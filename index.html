@@ -1,0 +1,834 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#0b0d10">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Chrono Karting</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+:root{--bg:#0b0d10;--fg:#f3f4f6;--dim:#8b93a1;--card:#161a20;--line:#262c35;--green:#22c55e;--red:#ef4444;--purple:#a855f7;--yellow:#facc15;--accent:#38bdf8}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden}
+button{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;cursor:pointer}
+button.primary{background:var(--accent);color:#04121c;border-color:var(--accent);font-weight:700}
+button.danger{border-color:#5b2020;color:#fca5a5}
+input,select{font:inherit;color:var(--fg);background:#0f1217;border:1px solid var(--line);border-radius:10px;padding:10px}
+.num{font-variant-numeric:tabular-nums;font-feature-settings:"tnum"}
+#bar{position:fixed;top:0;left:0;right:0;display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top) + 8px) 12px 8px;font-size:15px;color:var(--dim);z-index:5}
+#gpsDot{width:12px;height:12px;border-radius:50%;background:#444;flex:none}
+#bar>span{white-space:nowrap}#gpsTxt{overflow:hidden;text-overflow:ellipsis;min-width:0;flex:0 1 auto}#spd,#batt{flex:none}
+@media (max-width:440px){#bar{font-size:13px;gap:7px}#trk{display:none}#bar button{padding:5px 9px}}
+#trk{flex:1;text-align:center;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#bar button{padding:6px 12px;font-size:18px}
+#main{position:absolute;inset:0;padding:calc(env(safe-area-inset-top) + 52px) 14px 14px;display:flex;flex-direction:column;align-items:stretch}
+#status{text-align:center;color:var(--dim);font-size:17px;min-height:26px}
+#status button{margin-top:10px;font-size:20px;padding:16px 26px}
+#cur{text-align:center;font-weight:800;line-height:1;font-size:min(23vw,34vh);letter-spacing:-.02em;margin-top:2vh}
+#delta{text-align:center;font-weight:800;font-size:min(14vw,16vh);line-height:1.1;min-height:1.1em}
+#delta.neg{color:var(--green)}#delta.pos{color:var(--red)}
+#stats{display:grid;grid-template-columns:1fr 1fr .6fr;gap:10px;margin:2vh 0 1vh}
+#stats div{background:var(--card);border-radius:14px;padding:10px 12px}
+#stats label{display:block;font-size:13px;color:var(--dim);text-transform:uppercase;letter-spacing:.06em}
+#stats b{font-size:min(8vw,6vh)}
+#best{color:var(--purple)}
+#laps{list-style:none;margin:0;padding:0;overflow:auto;flex:1;font-size:18px}
+#laps li{display:flex;gap:12px;padding:8px 6px;border-bottom:1px solid var(--line)}
+#laps li .n{color:var(--dim);width:3.2em}
+#laps li .t{flex:1;font-weight:700}
+#laps li.best .t{color:var(--purple)}
+#laps li .d{color:var(--dim)}
+@media (orientation:landscape){
+ #main{display:grid;grid-template-columns:1.6fr 1fr;grid-template-rows:auto auto auto 1fr;column-gap:16px}
+ #status,#cur,#delta{grid-column:1}
+ #cur{font-size:min(15vw,40vh)}#delta{font-size:min(9vw,20vh)}
+ #stats{grid-column:1;grid-template-columns:1fr 1fr .6fr}
+ #laps{grid-column:2;grid-row:1/5}
+}
+#flash{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;z-index:20;background:#0b0d10f2;pointer-events:none}
+#flash .big{font-weight:900;font-size:min(22vw,34vh);line-height:1}
+#flash .sub{font-size:min(9vw,10vh);font-weight:800;margin-top:2vh}
+#flash.best .big{color:var(--purple)}#flash.better .big{color:var(--green)}#flash.worse .big{color:var(--yellow)}
+#markOverlay{position:fixed;inset:0;z-index:30;display:none;flex-direction:column;align-items:center;justify-content:center;background:#0c3b52;font-size:min(9vw,7vh);font-weight:900;text-align:center;padding:20px}
+#markOverlay small{font-size:18px;font-weight:500;margin-top:30px;opacity:.85}
+#markOverlay button{margin-top:30px;font-size:18px}
+#panel{position:fixed;inset:0;z-index:40;background:var(--bg);overflow:auto;padding:calc(env(safe-area-inset-top) + 14px) 16px 40px;display:none}
+#panel h2{font-size:15px;text-transform:uppercase;letter-spacing:.08em;color:var(--dim);margin:26px 0 10px}
+#panel .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
+#panel .row>*{flex:1 1 auto}
+#panel p{color:var(--dim);font-size:14px;margin:6px 0}
+#panel select{width:100%;min-width:0;flex-basis:100%}
+#panel .head{display:flex;justify-content:space-between;align-items:center}
+#panel .head h1{font-size:22px;margin:0}
+.box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin:8px 0}
+.box h3{margin:0 0 6px;font-size:16px}
+#tracks .trk{display:flex;gap:8px;align-items:center;padding:6px 0}
+#tracks .trk span{flex:1}
+#tracks .trk button{padding:8px 10px}
+#map{width:100%;height:220px;background:#0f1217;border-radius:12px;border:1px solid var(--line)}
+label.chk{display:flex;gap:10px;align-items:center}
+label.chk input{width:22px;height:22px}
+#toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 24px);transform:translateX(-50%);background:#1f2937;color:#fff;padding:12px 18px;border-radius:12px;z-index:60;display:none;font-size:16px;max-width:90vw;text-align:center}
+</style>
+</head>
+<body>
+<header id="bar">
+  <span id="gpsDot"></span><span id="gpsTxt" class="num">GPS éteint</span>
+  <span id="spd" class="num"></span>
+  <span id="batt" class="num"></span>
+  <span id="trk"></span>
+  <button id="fsBtn" title="Plein écran">⛶</button>
+  <button id="menuBtn" title="Menu">☰</button>
+</header>
+
+<main id="main">
+  <div id="status"></div>
+  <div id="cur" class="num">0:00.00</div>
+  <div id="delta" class="num"></div>
+  <div id="stats">
+    <div><label>Dernier</label><b id="last" class="num">–</b></div>
+    <div><label>Meilleur</label><b id="best" class="num">–</b></div>
+    <div><label>Tour</label><b id="lapn" class="num">0</b></div>
+  </div>
+  <ol id="laps" class="num"></ol>
+</main>
+
+<div id="flash"><div class="big num"></div><div class="sub num"></div></div>
+
+<div id="markOverlay">TAPE N'IMPORTE OÙ<br>EN PASSANT LA LIGNE
+  <small>La ligne sera placée là où tu es au moment du tap, perpendiculaire à ta trajectoire.</small>
+  <button id="markCancel">Annuler</button>
+</div>
+
+<section id="panel">
+  <div class="head"><h1>Réglages</h1><button id="closePanel" class="primary">Fermer</button></div>
+
+  <div class="row"><button id="installBtn" class="primary" style="display:none">Installer l'appli sur le téléphone</button></div>
+
+  <h2>Source GPS</h2>
+  <div class="box">
+    <h3>Boîtier KartBox (Bluetooth)</h3>
+    <p>Module GPS M10 + ESP32 : 10 à 25 positions par seconde au lieu d'environ 1 avec le téléphone. Chrome Android, page en HTTPS.</p>
+    <div class="row">
+      <button id="boxConnect" class="primary">Connecter le boîtier</button>
+      <button id="boxDisconnect">Déconnecter</button>
+    </div>
+    <div class="row">
+      <label>Mode</label>
+      <select id="boxMode">
+        <option value="10:7">10 Hz — GPS + Galileo + BeiDou (recommandé)</option>
+        <option value="10:15">10 Hz — 4 constellations (+ GLONASS)</option>
+        <option value="25:1">25 Hz — GPS seul (M10 : moins de satellites)</option>
+        <option value="25:15">25 Hz — 4 constellations (NEO-M9N uniquement)</option>
+      </select>
+    </div>
+    <p id="boxInfo" class="num">Boîtier non connecté</p>
+  </div>
+  <div class="row"><button id="usePhone">Utiliser le GPS du téléphone</button></div>
+
+  <h2>Ligne d'arrivée</h2>
+  <div class="row"><input id="trkName" placeholder="Nom du circuit (ex : Karting de …)"></div>
+
+  <div class="box">
+    <h3>Méthode 1 — à pied, sur la ligne</h3>
+    <p>Place-toi au bord de la piste sur la ligne, capture A, puis traverse jusqu'à l'autre bord et capture B. Reste immobile pendant chaque capture (5 s).</p>
+    <div class="row">
+      <button id="capA">Capturer A</button>
+      <button id="capB">Capturer B</button>
+    </div>
+    <p id="capInfo" class="num">A : – · B : –</p>
+    <div class="row"><button id="saveLine" class="primary">Valider et enregistrer</button></div>
+  </div>
+
+  <div class="box">
+    <h3>Méthode 2 — en roulant</h3>
+    <p>Arme le marquage, puis au passage de la ligne tape l'écran (idéalement fait par quelqu'un en bord de piste, ou pendant un tour de reconnaissance lent). Le chrono démarre aussitôt.</p>
+    <div class="row"><button id="armMark">Marquer la ligne au prochain passage</button></div>
+  </div>
+
+  <div class="box">
+    <h3>Aperçu de la trace</h3>
+    <canvas id="map"></canvas>
+    <p>Trajet GPS en bleu, ligne d'arrivée en rouge.</p>
+  </div>
+
+  <h2>Circuits enregistrés</h2>
+  <div id="tracks"></div>
+
+  <h2>Réglages</h2>
+  <div class="row"><label>Tour minimum (s)</label><input id="minLap" type="number" min="5" max="600" step="1"></div>
+  <div class="row"><label>Précision GPS max acceptée (m)</label><input id="maxAcc" type="number" min="5" max="100" step="1"></div>
+  <div class="row"><label class="chk"><input id="voice" type="checkbox"> Annonce vocale des tours</label></div>
+  <div class="row"><label class="chk"><input id="vib" type="checkbox"> Vibration à chaque tour</label></div>
+
+  <h2>Session</h2>
+  <div class="row">
+    <button id="expLaps">Exporter les tours (CSV)</button>
+    <button id="expTrace">Exporter la trace GPS (CSV)</button>
+  </div>
+  <div class="row"><button id="resetSess" class="danger">Nouvelle session (efface les tours)</button></div>
+
+  <h2>Tester à la maison</h2>
+  <p>Simule un kart qui tourne sur un circuit fictif avec un GPS bruité à 1 Hz.</p>
+  <div class="row">
+    <button id="sim1">Simulation ×1</button>
+    <button id="sim5">Simulation ×5</button>
+    <button id="simStop">Arrêter</button>
+  </div>
+</section>
+
+<div id="toast"></div>
+
+<script>
+// ===== CORE START =====
+const R = 6371008.8, D2R = Math.PI / 180;
+
+function makeProj(lat0, lon0) {
+  const k = Math.cos(lat0 * D2R);
+  return {
+    fwd: (la, lo) => [(lo - lon0) * D2R * R * k, (la - lat0) * D2R * R],
+    inv: (x, y) => [lat0 + y / R / D2R, lon0 + x / (R * k) / D2R]
+  };
+}
+
+// Intersection of segment P1->P2 with segment A->B.
+// u = fraction along P1->P2, v = fraction along A->B, den sign = crossing side.
+function intersect(P1, P2, A, B) {
+  const dx = P2[0] - P1[0], dy = P2[1] - P1[1];
+  const ex = B[0] - A[0], ey = B[1] - A[1];
+  const den = dx * ey - dy * ex;
+  if (Math.abs(den) < 1e-9) return null;
+  const wx = A[0] - P1[0], wy = A[1] - P1[1];
+  const u = (wx * ey - wy * ex) / den;
+  const v = (wx * dy - wy * dx) / den;
+  if (u < 0 || u > 1 || v < 0 || v > 1) return null;
+  return { u, v, den };
+}
+
+// Time at distance d on a [dist, time] trace (dist non-decreasing).
+function interpTime(tr, d) {
+  if (!tr || tr.length < 2 || d < tr[0][0] || d > tr[tr.length - 1][0]) return null;
+  let lo = 0, hi = tr.length - 1;
+  while (hi - lo > 1) { const mid = (lo + hi) >> 1; if (tr[mid][0] <= d) lo = mid; else hi = mid; }
+  const a = tr[lo], b = tr[hi], span = b[0] - a[0];
+  return span <= 0 ? a[1] : a[1] + (b[1] - a[1]) * (d - a[0]) / span;
+}
+
+function lineFromPoints(a, b, margin) { return { a, b, margin: margin == null ? 8 : margin, dir: 0 }; }
+
+// Line perpendicular to heading (deg, clockwise from north), centred on c=[lat,lon].
+function lineFromHeading(c, hdgDeg, half) {
+  half = half || 15;
+  const p = makeProj(c[0], c[1]);
+  const hx = Math.sin(hdgDeg * D2R), hy = Math.cos(hdgDeg * D2R);
+  const ex = -hy, ey = hx;
+  return { a: p.inv(-ex * half, -ey * half), b: p.inv(ex * half, ey * half), margin: 0, dir: 1 };
+}
+
+function bearing(f1, f2) {
+  const p = makeProj(f1.lat, f1.lon), q = p.fwd(f2.lat, f2.lon);
+  return (Math.atan2(q[0], q[1]) / D2R + 360) % 360;
+}
+
+function createTimer() {
+  const s = { proj: null, A: null, B: null, dir: 0, prev: null, lapStart: null, laps: [], best: null,
+    dist: 0, trace: [], bestTrace: null, minLap: 15000, delta: null };
+
+  s.setLine = function (line) {
+    const mla = (line.a[0] + line.b[0]) / 2, mlo = (line.a[1] + line.b[1]) / 2;
+    s.proj = makeProj(mla, mlo);
+    const a = s.proj.fwd(line.a[0], line.a[1]), b = s.proj.fwd(line.b[0], line.b[1]);
+    let ex = b[0] - a[0], ey = b[1] - a[1];
+    const L = Math.hypot(ex, ey) || 1; ex /= L; ey /= L;
+    const m = line.margin || 0;
+    s.A = [a[0] - ex * m, a[1] - ey * m];
+    s.B = [b[0] + ex * m, b[1] + ey * m];
+    s.dir = line.dir || 0;
+    s.prev = null; s.lapStart = null; s.trace = []; s.dist = 0; s.delta = null;
+  };
+
+  s.resetSession = function () {
+    s.laps = []; s.best = null; s.bestTrace = null; s.lapStart = null;
+    s.trace = []; s.dist = 0; s.delta = null; s.prev = null;
+  };
+
+  function add(seg, t) {
+    if (s.lapStart == null) return;
+    s.dist += seg;
+    const el = t - s.lapStart;
+    s.trace.push([s.dist, el]);
+    const r = interpTime(s.bestTrace, s.dist);
+    s.delta = r == null ? null : el - r;
+  }
+
+  function cross(tc, before, after, tf) {
+    let lap = null;
+    if (s.lapStart != null) {
+      const dt = tc - s.lapStart;
+      if (dt < s.minLap) return null;
+      const d = s.dist + before, prevLap = s.laps[s.laps.length - 1];
+      lap = { n: s.laps.length + 1, time: dt, dist: d, end: tc,
+        isBest: s.best == null || dt < s.best,
+        vsBest: s.best == null ? null : dt - s.best,
+        vsPrev: prevLap ? dt - prevLap.time : null };
+      s.laps.push(lap);
+      if (lap.isBest) { s.best = dt; s.bestTrace = s.trace.concat([[d, dt]]); }
+    }
+    s.lapStart = tc; s.dist = after; s.trace = [[0, 0], [after, tf - tc]]; s.delta = null;
+    return { type: lap ? 'lap' : 'start', lap, t: tc };
+  }
+
+  // fix = {lat, lon, t (ms)}
+  s.feed = function (f) {
+    if (!s.proj) return null;
+    const p = s.proj.fwd(f.lat, f.lon);
+    let ev = null;
+    if (s.prev) {
+      const seg = Math.hypot(p[0] - s.prev.p[0], p[1] - s.prev.p[1]);
+      const x = intersect(s.prev.p, p, s.A, s.B);
+      if (x) {
+        const side = Math.sign(x.den);
+        if (!s.dir) s.dir = side;
+        if (side === s.dir) {
+          const tc = s.prev.t + x.u * (f.t - s.prev.t);
+          ev = cross(tc, seg * x.u, seg * (1 - x.u), f.t);
+        }
+      }
+      if (!ev) add(seg, f.t);
+    }
+    s.prev = { p, t: f.t };
+    return ev;
+  };
+  return s;
+}
+
+// ---- KartBox : paquet Bluetooth de 20 octets (voir ubx.h) ----
+function decodeBox(dv) {
+  if (!dv || dv.byteLength < 20) return null;
+  const fl = dv.getUint8(18);
+  return {
+    iTOW: dv.getUint32(0, true),
+    lat: dv.getInt32(4, true) / 1e7,
+    lon: dv.getInt32(8, true) / 1e7,
+    spd: dv.getUint16(12, true) / 100,
+    hdg: dv.getUint16(14, true) / 100,
+    acc: dv.getUint8(16) / 10,
+    sats: dv.getUint8(17),
+    fixType: fl & 15,
+    fixOk: !!(fl & 16),
+    seq: dv.getUint8(19)
+  };
+}
+// Convertit l'heure GPS (iTOW, ms dans la semaine) en temps local stable.
+// Les tours sont mesurés sur l'horloge du GPS : la latence Bluetooth n'influe pas.
+function createBoxClock() {
+  const c = { off: null, last: null, week: 0, n: 0 };
+  c.reset = () => { c.off = null; c.last = null; c.week = 0; c.n = 0; };
+  c.toLocal = (iTOW, nowMs) => {
+    if (c.last != null && iTOW < c.last - 302400000) c.week += 604800000;
+    c.last = iTOW;
+    const g = iTOW + c.week;
+    if (c.off == null) c.off = nowMs - g;  // calé une seule fois : les écarts restent purement GPS
+    c.n++;
+    return g + c.off;
+  };
+  return c;
+}
+
+function fmt(ms) {
+  if (ms == null || !isFinite(ms)) return '–';
+  const neg = ms < 0; let cs = Math.round(Math.abs(ms) / 10);
+  const m = Math.floor(cs / 6000); cs %= 6000;
+  const sec = Math.floor(cs / 100), c = cs % 100;
+  const str = (m ? m + ':' + String(sec).padStart(2, '0') : String(sec)) + '.' + String(c).padStart(2, '0');
+  return (neg ? '-' : '') + str;
+}
+function fmtDelta(ms) {
+  if (ms == null || !isFinite(ms)) return '';
+  const cs = Math.round(Math.abs(ms) / 10);
+  return (ms < 0 ? '−' : '+') + Math.floor(cs / 100) + '.' + String(cs % 100).padStart(2, '0');
+}
+// ===== CORE END =====
+
+// ---------- storage ----------
+function load(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }
+function save(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+
+const $ = id => document.getElementById(id);
+const settings = Object.assign({ minLap: 15, maxAcc: 25, voice: true, vib: true, trackId: null, boxMode: '25:15' }, load('kt_settings', {}));
+let tracks = load('kt_tracks', []);
+const timer = createTimer();
+timer.minLap = settings.minLap * 1000;
+
+let lastFix = null, prevFix = null, fixTimes = [], gpsOn = false, watchId = null;
+let log = [];               // raw fixes of the session
+let capture = null, pendA = null, pendB = null, marking = false;
+let curTrack = null;
+
+// ---------- simulation clock ----------
+const sim = { on: false, speed: 1, base: 0, t: 0, th: 0, f: 1, lastEmit: 0, iv: null, proj: null };
+function now() { return sim.on ? sim.base + sim.t : Date.now(); }
+
+// ---------- UI helpers ----------
+let toastT;
+function toast(msg, ms) { const t = $('toast'); t.textContent = msg; t.style.display = 'block'; clearTimeout(toastT); toastT = setTimeout(() => t.style.display = 'none', ms || 2800); }
+
+function setStatus() {
+  const st = $('status');
+  if (!gpsOn && !sim.on && !box.connected) {
+    st.innerHTML = '<div>Choisis la source GPS :</div><button class="primary" id="startBox">Boîtier KartBox</button> <button id="startGps">GPS du téléphone</button>';
+    $('startGps').onclick = startGPS;
+    $('startBox').onclick = connectBox;
+  } else if (!timer.proj) {
+    st.innerHTML = 'Aucune ligne d\'arrivée — ouvre ☰ pour la définir';
+  } else if (timer.lapStart == null) {
+    st.textContent = 'Passe la ligne pour lancer le chrono';
+  } else st.textContent = '';
+}
+
+function renderLaps() {
+  const ol = $('laps'); ol.innerHTML = '';
+  for (let i = timer.laps.length - 1; i >= 0; i--) {
+    const l = timer.laps[i], li = document.createElement('li');
+    if (l.time === timer.best) li.className = 'best';
+    li.innerHTML = '<span class="n">T' + l.n + '</span><span class="t">' + fmt(l.time) + '</span><span class="d">' +
+      (l.time === timer.best ? 'meilleur' : fmtDelta(l.time - timer.best)) + '</span>';
+    ol.appendChild(li);
+  }
+  const last = timer.laps[timer.laps.length - 1];
+  $('last').textContent = last ? fmt(last.time) : '–';
+  $('best').textContent = fmt(timer.best);
+  $('lapn').textContent = timer.lapStart != null ? timer.laps.length + 1 : timer.laps.length;
+}
+
+function showFlash(l) {
+  const fl = $('flash');
+  fl.className = l.isBest ? 'best' : (l.vsPrev != null && l.vsPrev < 0 ? 'better' : 'worse');
+  fl.querySelector('.big').textContent = fmt(l.time);
+  fl.querySelector('.sub').textContent = l.isBest ? (l.vsBest != null ? 'MEILLEUR ' + fmtDelta(l.vsBest) : 'TOUR ' + l.n) : fmtDelta(l.vsBest);
+  fl.style.display = 'flex';
+  clearTimeout(showFlash.t); showFlash.t = setTimeout(() => fl.style.display = 'none', 4000);
+}
+
+function speak(text) {
+  if (!settings.voice || !('speechSynthesis' in window)) return;
+  try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.lang = 'fr-FR'; u.rate = 1.1; speechSynthesis.speak(u); } catch (e) {}
+}
+function sayLap(l) {
+  const tenths = Math.round(l.time / 100), m = Math.floor(tenths / 600), s = (tenths % 600) / 10;
+  let txt = (m ? m + (m > 1 ? ' minutes ' : ' minute ') : '') + String(s).replace('.', ' virgule ');
+  if (l.isBest) txt += l.vsBest != null ? ', meilleur tour' : '';
+  else { const d = Math.round(l.vsBest / 100) / 10; txt += ', plus ' + String(d).replace('.', ' virgule '); }
+  speak(txt);
+}
+
+function onEvent(ev) {
+  if (ev.type === 'lap') {
+    const l = ev.lap;
+    showFlash(l); sayLap(l);
+    if (settings.vib && navigator.vibrate) navigator.vibrate(l.isBest ? [120, 80, 120, 80, 120] : 200);
+    if (!sim.on) save('kt_session', { trackId: settings.trackId, laps: timer.laps, best: timer.best, bestTrace: timer.bestTrace });
+  } else {
+    speak('Chrono lancé');
+    if (settings.vib && navigator.vibrate) navigator.vibrate(100);
+  }
+  renderLaps(); setStatus();
+}
+
+// ---------- fix handling ----------
+function handleFix(f) {
+  prevFix = lastFix; lastFix = f;
+  fixTimes.push(f.t); if (fixTimes.length > 10) fixTimes.shift();
+  if (f.spd == null || isNaN(f.spd)) f.spd = prevFix ? distM(prevFix, f) / Math.max(0.001, (f.t - prevFix.t) / 1000) : 0;
+  log.push(f); if (log.length > 150000) log.splice(0, 10000);
+  updateGpsUI(f);
+  if (capture) capture.fixes.push(f);
+  if (f.acc > settings.maxAcc) return;
+  const ev = timer.feed(f);
+  if (ev) onEvent(ev);
+  if ($('panel').style.display === 'block' && performance.now() - (handleFix.lastDraw || 0) > 250) {
+    handleFix.lastDraw = performance.now(); drawMap();
+  }
+}
+function distM(a, b) { const p = makeProj(a.lat, a.lon), q = p.fwd(b.lat, b.lon); return Math.hypot(q[0], q[1]); }
+
+function updateGpsUI(f) {
+  const dot = $('gpsDot');
+  dot.style.background = f.acc <= 5 ? 'var(--green)' : f.acc <= 12 ? 'var(--yellow)' : 'var(--red)';
+  let hz = '';
+  if (fixTimes.length > 2) hz = ' · ' + ((fixTimes.length - 1) / ((fixTimes[fixTimes.length - 1] - fixTimes[0]) / 1000)).toFixed(1) + ' Hz';
+  $('gpsTxt').textContent = '±' + (f.acc < 10 ? f.acc.toFixed(1) : Math.round(f.acc)) + ' m' + hz + (f.sats != null ? ' · ' + f.sats + ' sat' : '');
+  $('spd').textContent = Math.round(f.spd * 3.6) + ' km/h';
+}
+
+// ---------- GPS ----------
+function startGPS() {
+  if (!('geolocation' in navigator)) { toast('GPS non disponible dans ce navigateur'); return; }
+  if (watchId != null) navigator.geolocation.clearWatch(watchId);
+  watchId = navigator.geolocation.watchPosition(pos => {
+    if (sim.on || box.connected) return;
+    const c = pos.coords; let t = pos.timestamp;
+    if (!t || Math.abs(t - Date.now()) > 5000) t = Date.now();
+    handleFix({ lat: c.latitude, lon: c.longitude, acc: c.accuracy, spd: c.speed, hdg: c.heading, t });
+  }, err => {
+    toast(err.code === 1 ? 'Accès à la position refusé — autorise-le dans le navigateur' : 'Erreur GPS : ' + err.message, 5000);
+  }, { enableHighAccuracy: true, maximumAge: 0, timeout: 15000 });
+  gpsOn = true; $('gpsTxt').textContent = 'Recherche GPS…';
+  requestWake(); setStatus();
+}
+
+// ---------- boîtier KartBox (Web Bluetooth) ----------
+const BOX_SVC = '8f1e0001-6b5d-4c2e-9a1f-4b6172744278';
+const BOX_DATA = '8f1e0002-6b5d-4c2e-9a1f-4b6172744278';
+const BOX_CMD = '8f1e0003-6b5d-4c2e-9a1f-4b6172744278';
+const BOX_STATUS = '8f1e0004-6b5d-4c2e-9a1f-4b6172744278';
+const box = { dev: null, data: null, cmd: null, status: null, connected: false, want: false, retrying: false, clock: createBoxClock(), last: null, lost: 0, lastSeq: null, batt: null, lowWarned: false };
+
+function switchSource() { timer.prev = null; lastFix = prevFix = null; fixTimes = []; }
+
+async function connectBox() {
+  if (!navigator.bluetooth) { toast('Bluetooth web indisponible : ouvre la page dans Chrome sur Android, en HTTPS', 5000); return; }
+  try {
+    const dev = await navigator.bluetooth.requestDevice({ filters: [{ services: [BOX_SVC] }] });
+    if (box.dev && box.dev !== dev) { try { box.dev.gatt.disconnect(); } catch (e) {} }
+    box.dev = dev; box.want = true;
+    dev.addEventListener('gattserverdisconnected', onBoxDisconnected);
+    await attachBox();
+  } catch (e) {
+    if (e.name !== 'NotFoundError') toast('Connexion impossible : ' + e.message, 4000);
+  }
+}
+
+async function attachBox() {
+  const gatt = await box.dev.gatt.connect();
+  const svc = await gatt.getPrimaryService(BOX_SVC);
+  box.data = await svc.getCharacteristic(BOX_DATA);
+  try { box.cmd = await svc.getCharacteristic(BOX_CMD); } catch (e) { box.cmd = null; }
+  try {  // batterie : seulement sur la version XIAO nRF52840
+    box.status = await svc.getCharacteristic(BOX_STATUS);
+    box.status.addEventListener('characteristicvaluechanged', e => onBoxStatus(e.target.value));
+    await box.status.startNotifications();
+    onBoxStatus(await box.status.readValue());
+  } catch (e) { box.status = null; }
+  box.data.addEventListener('characteristicvaluechanged', onBoxData);
+  await box.data.startNotifications();
+  box.clock.reset(); box.lastSeq = null; box.lost = 0;
+  box.connected = true;
+  switchSource();
+  sendBoxMode();
+  requestWake(); updateBoxUI(); setStatus();
+  toast('Boîtier connecté');
+  if (navigator.vibrate) navigator.vibrate(80);
+}
+
+function onBoxDisconnected() {
+  box.connected = false; updateBoxUI(); setStatus();
+  if (!box.want || box.retrying) return;
+  toast('Boîtier déconnecté — reconnexion…', 3000);
+  speak('Boîtier déconnecté');
+  box.retrying = true;
+  const retry = async () => {
+    if (!box.want) { box.retrying = false; return; }
+    try { await attachBox(); box.retrying = false; speak('Boîtier reconnecté'); }
+    catch (e) { setTimeout(retry, 2000); }
+  };
+  setTimeout(retry, 1000);
+}
+
+function disconnectBox() {
+  box.want = false;
+  if (box.dev && box.dev.gatt.connected) box.dev.gatt.disconnect();
+  box.connected = false; updateBoxUI(); setStatus();
+}
+
+async function sendBoxMode() {
+  if (!box.cmd || !box.connected) return;
+  const [hz, mask] = settings.boxMode.split(':').map(Number);
+  const val = new Uint8Array([hz, mask]);
+  try {
+    if (box.cmd.writeValueWithResponse) await box.cmd.writeValueWithResponse(val);
+    else await box.cmd.writeValue(val);
+  } catch (e) { toast('Impossible de changer le mode : ' + e.message); }
+}
+
+function onBoxData(e) {
+  if (sim.on) return;
+  const d = decodeBox(e.target.value);
+  if (!d) return;
+  if (box.lastSeq != null) box.lost += ((d.seq - box.lastSeq - 1) & 255);
+  box.lastSeq = d.seq; box.last = d;
+  const t = box.clock.toLocal(d.iTOW, Date.now());
+  if (!(d.fixType >= 2 && d.fixOk)) {
+    $('gpsDot').style.background = 'var(--red)';
+    $('gpsTxt').textContent = 'Recherche satellites (' + d.sats + ' sat)';
+    return;
+  }
+  handleFix({ lat: d.lat, lon: d.lon, acc: d.acc, spd: d.spd, hdg: d.spd > 1 ? d.hdg : null, t, sats: d.sats });
+  if ($('panel').style.display === 'block' && performance.now() - (onBoxData.lastUi || 0) > 1000) { onBoxData.lastUi = performance.now(); updateBoxUI(); }
+}
+
+function onBoxStatus(dv) {
+  if (!dv || dv.byteLength < 4) return;
+  box.batt = { pct: dv.getUint8(0), charging: !!dv.getUint8(1), mv: dv.getUint16(2, true) };
+  const b = box.batt;
+  if (b.pct <= 15 && !b.charging && !box.lowWarned) { box.lowWarned = true; speak('Batterie du boîtier faible'); toast('Batterie du boîtier faible : ' + b.pct + ' %', 4000); }
+  if (b.pct > 25 || b.charging) box.lowWarned = false;
+  updateBattUI(); updateBoxUI();
+}
+function updateBattUI() {
+  const el = $('batt'); if (!el) return;
+  if (!box.connected || !box.batt) { el.textContent = ''; return; }
+  const b = box.batt;
+  el.textContent = (b.charging ? '⚡' : '') + b.pct + '%';
+  el.style.color = b.pct <= 15 && !b.charging ? 'var(--red)' : 'var(--dim)';
+}
+
+function updateBoxUI() {
+  const el = $('boxInfo'); if (!el) return;
+  if (!box.connected) { el.textContent = box.want ? 'Reconnexion en cours…' : 'Boîtier non connecté'; return; }
+  const d = box.last;
+  el.textContent = 'Connecté' + (box.dev && box.dev.name ? ' (' + box.dev.name + ')' : '') +
+    (d ? ' · ' + d.sats + ' sat · ±' + d.acc.toFixed(1) + ' m · fix ' + (d.fixType >= 3 ? '3D' : d.fixType === 2 ? '2D' : 'aucun') : '') +
+    (box.batt ? ' · batterie ' + box.batt.pct + ' %' + (box.batt.charging ? ' (en charge)' : '') + ' · ' + (box.batt.mv / 1000).toFixed(2) + ' V' : '') +
+    (box.lost ? ' · ' + box.lost + ' paquets perdus' : '');
+  updateBattUI();
+}
+
+function hasSource() { return gpsOn || box.connected || sim.on; }
+
+// ---------- wake lock ----------
+let wake = null;
+async function requestWake() { try { if ('wakeLock' in navigator) wake = await navigator.wakeLock.request('screen'); } catch (e) {} }
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && hasSource()) requestWake(); });
+
+// ---------- tracks ----------
+function applyTrack(t, keepSession) {
+  curTrack = t;
+  timer.setLine(t.line);
+  if (lastFix) timer.feed(lastFix);
+  settings.trackId = t.id; save('kt_settings', settings);
+  $('trk').textContent = t.name; $('trkName').value = t.name;
+  if (!keepSession) { timer.resetSession(); if (lastFix) timer.feed(lastFix); }
+  renderLaps(); setStatus(); renderTracks();
+}
+function storeTrack(name, line) {
+  const t = { id: 't' + Date.now(), name: name || 'Circuit ' + (tracks.length + 1), line };
+  tracks.push(t); save('kt_tracks', tracks); return t;
+}
+function renderTracks() {
+  const box = $('tracks'); box.innerHTML = '';
+  if (!tracks.length) { box.innerHTML = '<p>Aucun circuit enregistré.</p>'; return; }
+  tracks.forEach(t => {
+    const d = document.createElement('div'); d.className = 'trk';
+    d.innerHTML = '<span>' + (t.id === settings.trackId ? '● ' : '') + escapeHtml(t.name) + '</span>';
+    const b1 = document.createElement('button'); b1.textContent = 'Charger'; b1.onclick = () => { applyTrack(t); toast('Circuit chargé : ' + t.name); };
+    const b2 = document.createElement('button'); b2.textContent = 'Suppr.'; b2.className = 'danger';
+    b2.onclick = () => { tracks = tracks.filter(x => x.id !== t.id); save('kt_tracks', tracks); renderTracks(); };
+    d.append(b1, b2); box.appendChild(d);
+  });
+}
+function escapeHtml(s) { return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+
+// ---------- capture A/B ----------
+function startCapture(which) {
+  if (!hasSource()) { toast('Démarre d\'abord le GPS'); return; }
+  capture = { which, fixes: [] };
+  toast('Capture ' + which.toUpperCase() + ' — ne bouge pas (5 s)…', 5000);
+  setTimeout(() => {
+    const fx = capture.fixes; capture = null;
+    if (fx.length < 2) { toast('Pas assez de positions GPS, réessaie'); return; }
+    let sw = 0, la = 0, lo = 0, acc = 0;
+    fx.forEach(f => { const w = 1 / Math.max(1, f.acc * f.acc); sw += w; la += f.lat * w; lo += f.lon * w; acc += f.acc; });
+    const p = [la / sw, lo / sw];
+    if (which === 'a') pendA = p; else pendB = p;
+    updateCapInfo(Math.round(acc / fx.length));
+  }, 5000);
+}
+function updateCapInfo(acc) {
+  let txt = 'A : ' + (pendA ? '✔' : '–') + ' · B : ' + (pendB ? '✔' : '–');
+  if (pendA && pendB) txt += ' · largeur ' + distM({ lat: pendA[0], lon: pendA[1] }, { lat: pendB[0], lon: pendB[1] }).toFixed(1) + ' m';
+  if (acc) txt += ' · précision moy. ±' + acc + ' m';
+  $('capInfo').textContent = txt;
+}
+
+// ---------- mark while driving ----------
+function doMark() {
+  marking = false; $('markOverlay').style.display = 'none';
+  const f = lastFix;
+  if (!f || !prevFix) { toast('Pas encore assez de positions GPS'); return; }
+  const hdg = (f.hdg != null && !isNaN(f.hdg) && f.spd > 2) ? f.hdg : bearing(prevFix, f);
+  if (f.spd < 2) { toast('Il faut rouler pour marquer la ligne (vitesse trop faible)'); return; }
+  const dt = Math.min(2, Math.max(0, (now() - f.t) / 1000));
+  const p = makeProj(f.lat, f.lon), d = f.spd * dt;
+  const c = p.inv(Math.sin(hdg * D2R) * d, Math.cos(hdg * D2R) * d);
+  const t = storeTrack($('trkName').value.trim(), lineFromHeading(c, hdg, 15));
+  applyTrack(t);
+  if (navigator.vibrate) navigator.vibrate(150);
+  toast('Ligne enregistrée : ' + t.name);
+}
+
+// ---------- map ----------
+function drawMap() {
+  const cv = $('map'), dpr = window.devicePixelRatio || 1;
+  const w = cv.clientWidth, h = cv.clientHeight; cv.width = w * dpr; cv.height = h * dpr;
+  const g = cv.getContext('2d'); g.scale(dpr, dpr); g.clearRect(0, 0, w, h);
+  const pts = log.slice(-1500);
+  let proj = timer.proj;
+  if (!proj) { if (!pts.length) return; proj = makeProj(pts[0].lat, pts[0].lon); }
+  const xy = pts.map(f => proj.fwd(f.lat, f.lon));
+  const all = xy.slice(); if (timer.A) all.push(timer.A, timer.B);
+  if (!all.length) return;
+  let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+  all.forEach(p => { x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); y0 = Math.min(y0, p[1]); y1 = Math.max(y1, p[1]); });
+  const sc = Math.min((w - 20) / Math.max(20, x1 - x0), (h - 20) / Math.max(20, y1 - y0));
+  const tx = p => [w / 2 + (p[0] - (x0 + x1) / 2) * sc, h / 2 - (p[1] - (y0 + y1) / 2) * sc];
+  g.strokeStyle = '#38bdf8'; g.lineWidth = 2; g.beginPath();
+  xy.forEach((p, i) => { const q = tx(p); i ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1]); }); g.stroke();
+  if (timer.A) { const a = tx(timer.A), b = tx(timer.B); g.strokeStyle = '#ef4444'; g.lineWidth = 4; g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.stroke(); }
+  if (xy.length) { const q = tx(xy[xy.length - 1]); g.fillStyle = '#fff'; g.beginPath(); g.arc(q[0], q[1], 4, 0, 7); g.fill(); }
+}
+
+// ---------- export ----------
+function download(name, text) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([text], { type: 'text/csv;charset=utf-8' }));
+  a.download = name; document.body.appendChild(a); a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+}
+function stamp() { const d = new Date(); return d.toISOString().slice(0, 16).replace(/[:T]/g, '-'); }
+
+// ---------- simulation ----------
+function simPos(th) { return [180 * Math.cos(th) + 40 * Math.cos(3 * th), 90 * Math.sin(th) + 25 * Math.sin(2 * th)]; }
+function simDeriv(th) { return Math.hypot(-180 * Math.sin(th) - 120 * Math.sin(3 * th), 90 * Math.cos(th) + 50 * Math.cos(2 * th)); }
+function gauss() { return Math.sqrt(-2 * Math.log(1 - Math.random())) * Math.cos(2 * Math.PI * Math.random()); }
+function startSim(speed) {
+  stopSim(true);
+  sim.on = true; sim.speed = speed; sim.base = Date.now(); sim.t = 0; sim.th = -0.25; sim.f = 1; sim.lastEmit = -1000;
+  sim.proj = makeProj(47.0, 2.0);
+  log = []; lastFix = prevFix = null; fixTimes = [];
+  const c = sim.proj.inv(220, 0);
+  timer.setLine(lineFromHeading(c, 0, 15)); timer.resetSession();
+  $('trk').textContent = 'Simulation ×' + speed;
+  sim.iv = setInterval(() => {
+    const steps = Math.round(speed);
+    for (let k = 0; k < steps; k++) {
+      const v = sim.f * (16 + 6 * Math.cos(2 * sim.th));
+      sim.th += v * 0.05 / simDeriv(sim.th);
+      if (sim.th >= 2 * Math.PI) { sim.th -= 2 * Math.PI; sim.f = 0.95 + Math.random() * 0.1; }
+      sim.t += 50;
+      if (sim.t - sim.lastEmit >= 1000) {
+        sim.lastEmit = sim.t;
+        const p = simPos(sim.th), ll = sim.proj.inv(p[0] + gauss() * 1.5, p[1] + gauss() * 1.5);
+        handleFix({ lat: ll[0], lon: ll[1], acc: 4, spd: v, hdg: null, t: sim.base + sim.t });
+      }
+    }
+  }, 50);
+  requestWake(); renderLaps(); setStatus(); closePanel();
+  toast('Simulation lancée');
+}
+function stopSim(silent) {
+  if (!sim.on) return;
+  clearInterval(sim.iv); sim.on = false;
+  timer.resetSession(); log = []; lastFix = prevFix = null; fixTimes = [];
+  const t = tracks.find(x => x.id === settings.trackId);
+  if (t) applyTrack(t); else { timer.proj = null; timer.A = timer.B = null; $('trk').textContent = ''; }
+  renderLaps(); setStatus();
+  if (!silent) toast('Simulation arrêtée');
+}
+
+// ---------- panel ----------
+function openPanel() {
+  $('panel').style.display = 'block';
+  $('minLap').value = settings.minLap; $('maxAcc').value = settings.maxAcc;
+  $('voice').checked = settings.voice; $('vib').checked = settings.vib;
+  $('boxMode').value = settings.boxMode; updateBoxUI();
+  renderTracks(); updateCapInfo(); setTimeout(drawMap, 30);
+}
+function closePanel() { $('panel').style.display = 'none'; }
+
+$('menuBtn').onclick = openPanel;
+$('closePanel').onclick = closePanel;
+$('fsBtn').onclick = () => { try { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); } catch (e) {} };
+$('capA').onclick = () => startCapture('a');
+$('capB').onclick = () => startCapture('b');
+$('saveLine').onclick = () => {
+  if (!pendA || !pendB) { toast('Capture A et B d\'abord'); return; }
+  const w = distM({ lat: pendA[0], lon: pendA[1] }, { lat: pendB[0], lon: pendB[1] });
+  if (w < 3) { toast('A et B sont trop proches (' + w.toFixed(1) + ' m) — capture les deux bords de la piste', 4000); return; }
+  const t = storeTrack($('trkName').value.trim(), lineFromPoints(pendA, pendB, 8));
+  pendA = pendB = null; applyTrack(t); updateCapInfo(); drawMap();
+  toast('Ligne enregistrée : ' + t.name);
+};
+$('armMark').onclick = () => {
+  if (!hasSource()) { toast('Démarre d\'abord le GPS'); return; }
+  closePanel(); marking = true; $('markOverlay').style.display = 'flex';
+};
+$('markOverlay').addEventListener('pointerdown', e => { if (e.target.id === 'markCancel') return; if (marking) doMark(); });
+$('markCancel').onclick = e => { e.stopPropagation(); marking = false; $('markOverlay').style.display = 'none'; };
+$('minLap').onchange = e => { settings.minLap = Math.max(5, +e.target.value || 15); timer.minLap = settings.minLap * 1000; save('kt_settings', settings); };
+$('maxAcc').onchange = e => { settings.maxAcc = Math.max(5, +e.target.value || 25); save('kt_settings', settings); };
+$('voice').onchange = e => { settings.voice = e.target.checked; save('kt_settings', settings); if (settings.voice) speak('Annonce vocale activée'); };
+$('vib').onchange = e => { settings.vib = e.target.checked; save('kt_settings', settings); };
+$('expLaps').onclick = () => {
+  if (!timer.laps.length) { toast('Aucun tour à exporter'); return; }
+  let csv = 'tour;temps_s;temps;ecart_meilleur_s;distance_m;heure\n';
+  timer.laps.forEach(l => { csv += [l.n, (l.time / 1000).toFixed(3), fmt(l.time), ((l.time - timer.best) / 1000).toFixed(3), Math.round(l.dist), new Date(l.end).toLocaleTimeString('fr-FR')].join(';') + '\n'; });
+  download('tours-' + stamp() + '.csv', csv);
+};
+$('expTrace').onclick = () => {
+  if (!log.length) { toast('Aucune trace'); return; }
+  let csv = 'horodatage_ms;lat;lon;precision_m;vitesse_kmh;satellites\n';
+  log.forEach(f => { csv += [Math.round(f.t), f.lat.toFixed(7), f.lon.toFixed(7), f.acc.toFixed(1), (f.spd * 3.6).toFixed(1), f.sats == null ? '' : f.sats].join(';') + '\n'; });
+  download('trace-' + stamp() + '.csv', csv);
+};
+$('resetSess').onclick = () => { timer.resetSession(); if (lastFix) timer.feed(lastFix); log = []; save('kt_session', null); renderLaps(); setStatus(); toast('Nouvelle session'); };
+$('boxConnect').onclick = connectBox;
+$('boxDisconnect').onclick = () => { disconnectBox(); toast('Boîtier déconnecté'); };
+$('boxMode').onchange = e => { settings.boxMode = e.target.value; save('kt_settings', settings); sendBoxMode(); toast('Mode envoyé au boîtier (quelques secondes sans position)'); };
+$('usePhone').onclick = () => { if (box.connected || box.want) disconnectBox(); switchSource(); startGPS(); toast('GPS du téléphone activé'); };
+$('sim1').onclick = () => startSim(1);
+$('sim5').onclick = () => startSim(5);
+$('simStop').onclick = () => stopSim();
+
+// ---------- main loop ----------
+function frame() {
+  const cur = $('cur');
+  if (timer.lapStart != null) cur.textContent = fmt(Math.max(0, now() - timer.lapStart));
+  else cur.textContent = '0:00.00';
+  const d = $('delta');
+  if (timer.delta != null && timer.lapStart != null) { d.textContent = fmtDelta(timer.delta); d.className = 'num ' + (timer.delta < 0 ? 'neg' : 'pos'); }
+  else { d.textContent = ''; d.className = 'num'; }
+  requestAnimationFrame(frame);
+}
+
+// ---------- installation comme appli (PWA) ----------
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+let installPrompt = null;
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault(); installPrompt = e;
+  const b = $('installBtn'); if (b) b.style.display = 'block';
+});
+window.addEventListener('appinstalled', () => { installPrompt = null; const b = $('installBtn'); if (b) b.style.display = 'none'; toast('Appli installée'); });
+
+// ---------- boot ----------
+(function boot() {
+  $('installBtn').onclick = async () => {
+    if (!installPrompt) { toast('Menu ⋮ de Chrome → « Ajouter à l\'écran d\'accueil »', 4000); return; }
+    installPrompt.prompt(); await installPrompt.userChoice; installPrompt = null;
+  };
+  const t = tracks.find(x => x.id === settings.trackId);
+  if (t) {
+    applyTrack(t, true);
+    const ss = load('kt_session', null);
+    if (ss && ss.trackId === t.id && ss.laps && ss.laps.length) { timer.laps = ss.laps; timer.best = ss.best; timer.bestTrace = ss.bestTrace; }
+  }
+  renderLaps(); setStatus(); requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
