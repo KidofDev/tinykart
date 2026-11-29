@@ -1,0 +1,85 @@
+/**
+ * i18n setup (lead). One JSON file per namespace and language; each namespace has one owner
+ * (see .team/CONTRACTS.md). Add keys to BOTH fr and en. Default language = device, fallback fr.
+ */
+import { createInstance } from 'i18next';
+import { initReactI18next } from 'react-i18next';
+import { getLocales } from 'expo-localization';
+
+import fr_common from './locales/fr/common.json';
+import fr_onboarding from './locales/fr/onboarding.json';
+import fr_live from './locales/fr/live.json';
+import fr_sessions from './locales/fr/sessions.json';
+import fr_analysis from './locales/fr/analysis.json';
+import fr_tracks from './locales/fr/tracks.json';
+import fr_kartbox from './locales/fr/kartbox.json';
+import fr_settings from './locales/fr/settings.json';
+import fr_share from './locales/fr/share.json';
+import en_common from './locales/en/common.json';
+import en_onboarding from './locales/en/onboarding.json';
+import en_live from './locales/en/live.json';
+import en_sessions from './locales/en/sessions.json';
+import en_analysis from './locales/en/analysis.json';
+import en_tracks from './locales/en/tracks.json';
+import en_kartbox from './locales/en/kartbox.json';
+import en_settings from './locales/en/settings.json';
+import en_share from './locales/en/share.json';
+
+export const namespaces = [
+  'common',
+  'onboarding',
+  'live',
+  'sessions',
+  'analysis',
+  'tracks',
+  'kartbox',
+  'settings',
+  'share',
+] as const;
+export type Namespace = (typeof namespaces)[number];
+
+export const resources = {
+  fr: {
+    common: fr_common,
+    onboarding: fr_onboarding,
+    live: fr_live,
+    sessions: fr_sessions,
+    analysis: fr_analysis,
+    tracks: fr_tracks,
+    kartbox: fr_kartbox,
+    settings: fr_settings,
+    share: fr_share,
+  },
+  en: {
+    common: en_common,
+    onboarding: en_onboarding,
+    live: en_live,
+    sessions: en_sessions,
+    analysis: en_analysis,
+    tracks: en_tracks,
+    kartbox: en_kartbox,
+    settings: en_settings,
+    share: en_share,
+  },
+} as const;
+
+export const supportedLanguages = ['fr', 'en'] as const;
+export type Language = (typeof supportedLanguages)[number];
+
+export function deviceLanguage(): Language {
+  const code = getLocales()[0]?.languageCode ?? 'fr';
+  return code === 'en' ? 'en' : 'fr';
+}
+
+const i18n = createInstance();
+void i18n.use(initReactI18next).init({
+  resources,
+  lng: deviceLanguage(),
+  fallbackLng: 'fr',
+  ns: namespaces,
+  defaultNS: 'common',
+  interpolation: { escapeValue: false },
+  returnNull: false,
+});
+
+export default i18n;

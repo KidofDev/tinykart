@@ -1,0 +1,9 @@
+legacy/
+firmware/
+node_modules/
+coverage/
+.expo/
+android/
+ios/
+package-lock.json
+*.md
