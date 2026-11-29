@@ -1,1 +1,59 @@
-{}
+{
+  "title": "Tracks",
+  "create": "Create a track",
+  "createHint": "Place the finish line and sectors on the map, or just drive one lap: the track creates itself.",
+  "notFound": "Track not found",
+  "empty": {
+    "title": "No tracks",
+    "message": "No track is preloaded: create yours on the map or by driving a lap."
+  },
+  "sectors_one": "{{count}} sector",
+  "sectors_other": "{{count}} sectors",
+  "detail": {
+    "title": "Track"
+  },
+  "mapA11y": "Map of {{name}} with the finish line and sectors",
+  "record": "Record",
+  "sessionsCount": "Sessions",
+  "length": "Length",
+  "sectorsLabel": "Sectors",
+  "sessionsTitle": "Sessions at this track",
+  "progressNeedTwo": "Progress shows once you have two timed sessions.",
+  "edit": "Edit track",
+  "delete": {
+    "action": "Delete track",
+    "title": "Delete this track?",
+    "message": "Sessions are kept but will no longer be linked to this track.",
+    "cancel": "Cancel",
+    "confirm": "Delete"
+  },
+  "map": {
+    "offline": "Offline view (trace without map background)"
+  },
+  "editor": {
+    "title": "Track editor",
+    "name": "Track name",
+    "mode": "Line to place",
+    "modeStart": "Finish line",
+    "modeSplit": "Sectors",
+    "tapStartA": "Tap the map on one side of the track, at the line.",
+    "tapStartB": "Tap the other side of the track to close the line.",
+    "startDone": "Finish line placed. Tap again to move it.",
+    "tapSplitA": "Sector {{n}}: tap one side of the track.",
+    "tapSplitB": "Tap the other side of the track.",
+    "mapA11y": "Editor map: tap twice to place a line",
+    "noBackground": "No background: enable maps in settings, allow location or create the track from a session.",
+    "undo": "Undo",
+    "clearSplits": "Clear sectors",
+    "direction": "Crossing direction",
+    "dirAuto": "Auto",
+    "dirPos": "Way 1",
+    "dirNeg": "Way 2",
+    "directionHint": "Auto: the direction is learnt on the first line crossing.",
+    "summary_one": "{{count}} sector",
+    "summary_other": "{{count}} sectors",
+    "save": "Save track",
+    "errorTitle": "Could not save",
+    "error": "The track could not be saved."
+  }
+}

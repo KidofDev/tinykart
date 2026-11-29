@@ -1,1 +1,59 @@
-{}
+{
+  "title": "Circuits",
+  "create": "Créer un circuit",
+  "createHint": "Pose la ligne d'arrivée et les secteurs sur la carte, ou roule simplement un tour : le circuit se crée tout seul.",
+  "notFound": "Circuit introuvable",
+  "empty": {
+    "title": "Aucun circuit",
+    "message": "Aucun circuit n'est préchargé : crée le tien sur la carte ou en roulant un tour."
+  },
+  "sectors_one": "{{count}} secteur",
+  "sectors_other": "{{count}} secteurs",
+  "detail": {
+    "title": "Circuit"
+  },
+  "mapA11y": "Carte du circuit {{name}} avec la ligne d'arrivée et les secteurs",
+  "record": "Record",
+  "sessionsCount": "Sessions",
+  "length": "Longueur",
+  "sectorsLabel": "Secteurs",
+  "sessionsTitle": "Sessions sur ce circuit",
+  "progressNeedTwo": "La progression s'affiche à partir de deux sessions chronométrées.",
+  "edit": "Modifier le circuit",
+  "delete": {
+    "action": "Supprimer le circuit",
+    "title": "Supprimer ce circuit ?",
+    "message": "Les sessions sont conservées, mais ne seront plus rattachées à ce circuit.",
+    "cancel": "Annuler",
+    "confirm": "Supprimer"
+  },
+  "map": {
+    "offline": "Vue hors ligne (tracé sans fond de carte)"
+  },
+  "editor": {
+    "title": "Éditeur de circuit",
+    "name": "Nom du circuit",
+    "mode": "Ligne à poser",
+    "modeStart": "Ligne d'arrivée",
+    "modeSplit": "Secteurs",
+    "tapStartA": "Touche la carte d'un côté de la piste, au niveau de la ligne.",
+    "tapStartB": "Touche l'autre côté de la piste pour fermer la ligne.",
+    "startDone": "Ligne d'arrivée posée. Touche à nouveau pour la replacer.",
+    "tapSplitA": "Secteur {{n}} : touche un côté de la piste.",
+    "tapSplitB": "Touche l'autre côté de la piste.",
+    "mapA11y": "Carte de l'éditeur : touche deux fois pour poser une ligne",
+    "noBackground": "Pas de fond : active les cartes dans les réglages, autorise la localisation ou crée le circuit depuis une session.",
+    "undo": "Annuler",
+    "clearSplits": "Effacer les secteurs",
+    "direction": "Sens de passage",
+    "dirAuto": "Auto",
+    "dirPos": "Sens 1",
+    "dirNeg": "Sens 2",
+    "directionHint": "Auto : le sens est appris au premier passage de la ligne.",
+    "summary_one": "{{count}} secteur",
+    "summary_other": "{{count}} secteurs",
+    "save": "Enregistrer le circuit",
+    "errorTitle": "Enregistrement impossible",
+    "error": "Le circuit n'a pas pu être enregistré."
+  }
+}
