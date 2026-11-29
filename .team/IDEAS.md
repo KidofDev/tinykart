@@ -16,3 +16,8 @@
 | [design] `NumericText monospaceDigits` : chaque glyphe dans une cellule fixe, les chiffres ne tressautent jamais même si la police ignore `tabular-nums` | faite | |
 | [design] Tableau de contrastes vérifié par test (casse la CI si un token passe sous AA) | faite | `__tests__/tokens.test.ts` |
 | [design] Rampe de vitesse testée en vision daltonienne simulée | faite | |
+| [hardware] Secours chaud du GPS téléphone pendant 30 s après le retour du boîtier : une deuxième coupure BLE ne laisse pas de trou | faite | `LocationHub` (`phoneHoldMs`) |
+| [hardware] Alerte batterie boîtier avec hystérésis (≤ 15 % / levée > 25 % ou en charge) : pas de clignotement d'alerte | faite | `KartBoxClient.snapshot.lowBattery` |
+| [hardware] `fallbackCount` dans le snapshot du hub : l'analyse de session peut signaler « 3 coupures boîtier » au pilote | faite | `HubSnapshot.fallbackCount` |
+| [hardware] DFU OTA intégrée (Legacy DFU sur ble-plx) | rejetée pour l'instant | risque de briquer sans banc de test ; parcours guidé à la place |
+| [hardware] Profil « DIY BLE » RaceChrono en parallèle du service KartBox | à étudier | permettrait d'utiliser le boîtier avec d'autres applis sans toucher au protocole |

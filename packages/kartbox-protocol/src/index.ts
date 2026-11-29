@@ -58,6 +58,8 @@ export interface InfoFrame {
   features: { imu: boolean; dfu: boolean; logging: boolean };
   gpsRateHz: number;
   gnssMask: number;
+  /** v1.0+: IMU streaming currently enabled (byte 8 bit 0). Optional addition. */
+  imuEnabled?: boolean;
 }
 
 export interface ImuFrame {
@@ -76,38 +78,30 @@ export type Command =
   | { type: 'enterDfu' }
   | { type: 'factoryReset' };
 
-const todo = (name: string): never => {
-  throw new Error(`kartbox-protocol: ${name} not implemented yet`);
-};
-
-/** Returns null when the buffer is shorter than 20 bytes. */
-export function decodePosition(_data: Uint8Array): PositionFrame | null {
-  return todo('decodePosition');
-}
-export function encodePosition(_f: PositionFrame): Uint8Array {
-  return todo('encodePosition');
-}
-export function decodeStatus(_data: Uint8Array): StatusFrame | null {
-  return todo('decodeStatus');
-}
-export function decodeInfo(_data: Uint8Array): InfoFrame | null {
-  return todo('decodeInfo');
-}
-export function decodeImu(_data: Uint8Array): ImuFrame | null {
-  return todo('decodeImu');
-}
-/** v0 boxes only understand setRate (encoded as the legacy 2-byte frame). */
-export function encodeCommand(_cmd: Command, _protocolVersion: number): Uint8Array {
-  return todo('encodeCommand');
-}
+// ------------------------------------------------------------------ implementation
+// Bodies live in small modules (covered by the tests); this file keeps the frozen surface.
+export {
+  /** Returns null when the buffer is shorter than 20 bytes. */
+  decodePosition,
+  encodePosition,
+  decodeStatus,
+  decodeInfo,
+  decodeImu,
+  /** v0 boxes only understand setRate (encoded as the legacy 2-byte frame). */
+  encodeCommand,
+  // additions (box side / fakes / tests)
+  encodeStatus,
+  encodeInfo,
+  encodeImu,
+  decodeCommand,
+  FRAME_LEN,
+  OPCODE,
+  FEATURE,
+  DFU_MAGIC,
+  RESET_MAGIC,
+  INFO_FLAG_IMU_ON,
+} from './codec';
 /** Counts lost frames from the wrapping seq counter. */
-export function createSeqTracker(): { push(seq: number): number; lost(): number; reset(): void } {
-  return todo('createSeqTracker');
-}
+export { createSeqTracker } from './seq';
 /** base64 helpers (react-native-ble-plx transports values as base64). */
-export function fromBase64(_b64: string): Uint8Array {
-  return todo('fromBase64');
-}
-export function toBase64(_bytes: Uint8Array): string {
-  return todo('toBase64');
-}
+export { fromBase64, toBase64 } from './base64';
