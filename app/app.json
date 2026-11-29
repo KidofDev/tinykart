@@ -42,7 +42,8 @@
       "expo-sqlite",
       "@maplibre/maplibre-react-native",
       "expo-localization",
-      "expo-sharing"
+      "expo-sharing",
+      "expo-build-properties"
     ],
     "experiments": {
       "typedRoutes": true,
