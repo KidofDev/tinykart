@@ -84,3 +84,5 @@
 - 2026-11-29 — [app] « Tout effacer » vide la base mais garde `onboardingDone` (évite de refaire l'onboarding) ; les réglages repartent des valeurs par défaut.
 - 2026-11-29 — [app] Composant `Field` (saisie texte) écrit dans `features/common/` : le design system n'a pas de champ de saisie ; à remonter dans `@/design` si design le souhaite.
 - 2026-11-29 — [app] Mise à jour firmware : parcours DFU guidé fourni par hardware (`firmwareUpdateInfo` + `enterDfu`), pas de DFU intégrée.
+- 2026-11-29 — [design] `TextField` / `NumberField` dans `@/design` : mêmes props que `features/common/Field` (remplacement direct), sans flex par défaut (le `flexBasis: 140` de Field étirait la hauteur dans les colonnes) ; `NumberField` garde le texte saisi, accepte `,` et `.`, signale le hors-bornes pendant la saisie et borne au blur.
+- 2026-11-29 — [design] Mock Reanimated : valeurs partagées stables par site d'appel ; une écriture hors rendu re-rend le composant propriétaire (sinon les styles animés écrits dans un effet restaient figés) ; `useFrameCallback` piloté par `advanceFrames(ms)`.
