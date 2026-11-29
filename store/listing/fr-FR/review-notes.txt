@@ -1,0 +1,8 @@
+Merci de tester Chrono Karting.
+
+- Aucun compte n'est nécessaire.
+- Le boîtier KartBox est un accessoire Bluetooth facultatif. Sans lui, l'appli utilise le GPS du téléphone.
+- Pour tout tester sans circuit : Accueil > Simulateur (ou ouvrir le lien chronokart://simulator?autostart=1&speed=4). Une session enregistrée est rejouée en accéléré : tours, delta, résumé, analyse, partage.
+- Localisation « Toujours » : demandée seulement si l'utilisateur active « Continuer écran éteint », après un écran d'explication. Elle sert uniquement à poursuivre le chronométrage d'une session en cours quand l'écran est verrouillé, et s'arrête avec la session.
+- Mode de fond bluetooth-central : garder la connexion au boîtier KartBox pendant une session écran verrouillé.
+- Aucune donnée ne quitte l'appareil (pas de serveur, pas d'analytics).

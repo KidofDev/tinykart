@@ -1,0 +1,1 @@
+kart,go kart,laptimer,stopwatch,race,track,circuit,GPS,delta,sector,telemetry,driver,motorsport

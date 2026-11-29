@@ -1,0 +1,7 @@
+Chrono Karting devient une vraie appli native, sur Android et iPhone :
+• delta prédictif en direct, secteurs et tour théorique
+• boîtier KartBox 25 Hz en Bluetooth, repli auto sur le GPS du téléphone
+• chrono écran verrouillé pendant une session
+• historique, graphes, carte et comparaison de tours
+• FR/EN, thème clair et sombre
+Les sessions de l'ancienne version web ne sont pas reprises.
