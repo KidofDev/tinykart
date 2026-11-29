@@ -1,133 +1,93 @@
-# KartBox : chrono GPS de karting à petit prix
+# Chrono Karting
 
-Un module GPS u-blox donne jusqu'à 25 positions par seconde. Une petite carte Bluetooth les envoie au téléphone, et l'appli **Chrono Karting** compte les tours.
+Chronomètre GPS de karting pour Android et iPhone, avec ou sans le boîtier **KartBox**.
 
-```
-[GPS NEO-M9N] --série UBX--> [XIAO nRF52840 Sense] --Bluetooth LE--> [Téléphone : appli Chrono Karting]
-                              (charge USB-C, batterie,
-                               capteur de mouvement)
-```
+- Tours, meilleur tour, **delta prédictif en direct**, secteurs et tour théorique.
+- GPS du téléphone (1 à 10 Hz) ou boîtier KartBox en Bluetooth (GPS u-blox 25 Hz, multi-constellations). Les temps du boîtier sont calculés sur l'horloge GPS : la latence Bluetooth ne change rien aux tours.
+- Analyse après la session : vitesse sur la distance, carte du tracé, comparaison de deux tours, régularité, notes de réglages.
+- Hors ligne, sans compte, sans publicité, sans traceur. Tout reste sur le téléphone ([confidentialité](docs/privacy.md)).
+- Interface en français et en anglais, thème sombre et clair.
 
-Contenu du dossier :
+> Captures d'écran : à venir (générées depuis le mode simulateur, voir [store/screenshots](store/screenshots/README.md)).
 
-| Dossier | Rôle |
-|---|---|
-| `firmware/KartBox_XIAO/` | **Version principale** : Seeed XIAO nRF52840 Sense + NEO-M9N |
-| `firmware/KartBox_ESP32/` | Ancienne version ESP32-C3 + M10 (sans gestion de batterie) |
-| `app/` | L'appli, installable sur le téléphone (PWA) |
-
----
-
-## 1. Pièces (version XIAO)
-
-| Pièce | Exemple | Prix indicatif |
-|---|---|---|
-| Carte Bluetooth + charge + capteur de mouvement | Seeed XIAO nRF52840 **Sense** | ~15 € |
-| GPS 25 Hz, 4 constellations, avec antenne | Carte « UBX NEO-M9N » + antenne céramique | ~23 € |
-| Batterie | **LiPo 1S 800 à 1100 mAh avec protection** (format plat) | ~6-8 € |
-| Divers | Fils fins (silicone), gaine thermo, colle chaude | — |
-| Fixation (plus tard) | 4 aimants néodyme 10×3 mm, insert fileté 1/4"-20 | ~3 € |
-
-## 2. Câblage
+## Le boîtier KartBox
 
 ```
-NEO-M9N            XIAO nRF52840 Sense
-  VCC  ──────────►  3V3
-  GND  ──────────►  GND
-  TX   ──────────►  D7  (RX de la XIAO)
-  RX   ◄──────────  D6  (TX de la XIAO)
-
-Batterie LiPo : + ──► pastille BAT+ (sous la XIAO)
-                − ──► pastille BAT− (sous la XIAO)
+[GPS NEO-M9N] --série UBX--> [XIAO nRF52840 Sense] --Bluetooth LE--> [Téléphone : Chrono Karting]
+                              (charge USB-C, batterie, capteur de mouvement)
 ```
 
-- **TX du GPS sur D7, RX du GPS sur D6.** C'est l'erreur la plus fréquente.
-- **Respecte le + et le − de la batterie** : la XIAO n'a pas de protection contre l'inversion.
-- Le GPS est alimenté par le 3,3 V de la XIAO (200 mA disponibles, le GPS en consomme environ 40 avec l'antenne active).
-- **Antenne :** colle une goutte de colle chaude sur le petit connecteur U.FL et fixe le câble au boîtier. Antenne à plat, céramique vers le ciel.
+Pièces, câblage et programmation : [`firmware/KartBox_XIAO/`](firmware/KartBox_XIAO/). Protocole Bluetooth : [`packages/kartbox-protocol/`](packages/kartbox-protocol/).
 
-**Charge :** par l'USB-C de la XIAO, à 100 mA (réglé par le programme). Une batterie de 800 mAh se charge en 8 à 9 h, ce qui fait une recharge la nuit. L'appareil marche aussi pendant la charge. La LED rouge de la carte est allumée pendant la charge.
+## Structure du dépôt
 
-**Autonomie estimée :** 40 à 50 mA en fonctionnement, soit environ 16 h avec 800 mAh et 22 h avec 1100 mAh.
+| Dossier                      | Contenu                                                                 |
+| ---------------------------- | ----------------------------------------------------------------------- |
+| `app/`                       | Appli Expo (SDK 58, React Native 0.88, TypeScript strict, expo-router)  |
+| `packages/timing-core/`      | Moteur de chrono et d'analyse en TypeScript pur (sans React), testé     |
+| `packages/kartbox-protocol/` | Codec des trames Bluetooth du boîtier et spécification                  |
+| `firmware/KartBox_XIAO/`     | Firmware Arduino du boîtier (cœur Seeed nRF52, Bluefruit)               |
+| `firmware/legacy-esp32/`     | Ancienne version ESP32-C3, référence seulement                          |
+| `docs/`                      | Publication, confidentialité, mentions légales, architecture            |
+| `store/`                     | Fiches Play Store / App Store et plan des captures                      |
+| `legacy/pwa/`                | Ancienne appli web, gardée comme référence de la logique de chrono      |
+| `.github/workflows/`         | CI (format, types, lint, tests), firmware, E2E Android, build EAS       |
 
-## 3. Programmer la XIAO
+Architecture : [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
-1. Arduino IDE → Préférences → URL de cartes supplémentaires :
-   `https://files.seeedstudio.com/arduino/package_seeeduino_boards_index.json`
-2. Gestionnaire de cartes : installe **« Seeed nRF52 Boards »**, **pas** la version « mbed ».
-3. Carte : **Seeed XIAO nRF52840 Sense**.
-4. Ouvre `firmware/KartBox_XIAO/KartBox_XIAO.ino` (`ubx.h` doit rester dans le même dossier), puis téléverse.
-5. Ouvre le moniteur série à 115200. Dehors, ciel dégagé, tu dois voir :
-   ```
-   [GPS] config 25 Hz, masque 0xF -> sortie:1 constellations:1 frequence:1
-   [GPS] logiciel : ROM SPG 4.04 ...
-   [GPS]   MOD=NEO-M9N ...
-   [GPS] 25.0 Hz | fix 3 | 22 sat | +/-1.3 m | 0 km/h | BLE non | batt 87% 4012mV | erreurs 0
-   ```
-   - `-1` partout : le GPS ne répond pas. Inverse D6 et D7, vérifie le 3V3.
-   - Pas de `MOD=NEO-M9N` : probablement une copie de la puce.
-   - `fix 0` : patiente 30 à 60 s dehors au premier démarrage.
+## Démarrer en développement
 
-**Si la XIAO ne se programme plus**, double-clique rapidement sur le bouton RESET : elle apparaît comme une clé USB et accepte un nouveau programme.
+Prérequis : Node LTS (≥ 20), npm, un téléphone Android ou iPhone. L'appli utilise des modules natifs (Bluetooth, carte, SQLite) : **Expo Go ne suffit pas**, il faut un _development build_.
 
-**LED bleue :**
-- clignotement lent : pas de position ;
-- clignotement rapide : position OK ;
-- allumée fixe : position OK et téléphone connecté.
+```bash
+npm ci                         # installe tout le monorepo (workspaces npm)
 
-## 4. L'appli sur le téléphone
+# 1. Construire le dev client une fois (cloud EAS, compte Expo requis)
+cd app
+npx eas-cli@latest build --profile development --platform android   # APK à installer
+npx eas-cli@latest build --profile development-simulator --platform ios   # simulateur iOS (Mac)
 
-L'appli est une **PWA** : elle s'installe comme une vraie appli (icône, plein écran, fonctionne sans réseau), mais se met à jour comme un site.
+# 2. Lancer le serveur de développement
+npx expo start --dev-client
+```
 
-1. Mets le contenu du dossier `app/` dans un dépôt GitHub (tous les fichiers, à la racine).
-2. Active **Settings → Pages**.
-3. Sur le téléphone Android, ouvre `https://<toi>.github.io/<dépôt>/` dans **Chrome**.
-4. Installe-la : menu ☰ de l'appli → « Installer l'appli », ou menu ⋮ de Chrome → « Ajouter à l'écran d'accueil ».
-5. Lance-la depuis l'icône **Chrono Kart**, choisis **Boîtier KartBox**, puis sélectionne « KartBox ».
+Sur un Mac ou un Linux avec le SDK Android, `npx expo run:android` / `npx expo run:ios` construisent le dev client en local.
 
-**Modes** (☰ → Source GPS) :
-- **25 Hz, 4 constellations** : par défaut, pour la NEO-M9N.
-- **10 Hz** : pour économiser la batterie ou pour un module M10.
+### Sans circuit ni boîtier : le mode simulateur
 
-L'appli affiche aussi le niveau de batterie du boîtier en haut de l'écran, et l'annonce à voix haute quand il passe sous 15 %.
+L'appli rejoue une session enregistrée (×1, ×2, ×4) depuis l'accueil, ou par lien profond :
 
-**Limites :**
-- Le Bluetooth web ne marche pas sur iPhone (Safari) : pour iOS, il faudra une appli native.
-- Écran éteint, Chrome peut mettre l'appli en pause. Laisse l'écran allumé : l'appli empêche la mise en veille.
+```bash
+adb shell am start -a android.intent.action.VIEW -d "chronokart://simulator?autostart=1&speed=4"   # Android
+xcrun simctl openurl booted "chronokart://simulator?autostart=1&speed=4"                       # simulateur iOS
+```
 
-## 5. Précision
+### Tests et qualité
 
-Les temps sont calculés sur l'**horloge du GPS** (le champ `iTOW` de chaque position), pas sur l'heure de réception Bluetooth. La latence radio n'a donc aucun effet sur les tours.
+```bash
+npm run format:check   # Prettier
+npm run typecheck      # TypeScript (appli + paquets)
+npm run lint           # ESLint, zéro avertissement
+npm test               # Jest (appli + paquets)
+npm run ci             # tout d'un coup, comme la CI
+```
 
-Tests en simulation (circuit d'environ 1 km, tours d'environ 1 min) :
+Tests de bout en bout : flows [Maestro](https://maestro.mobile.dev) dans `app/.maestro/` (lancés chaque nuit sur émulateur Android par la CI).
 
-| Source | Positions/s | Bruit simulé | Erreur par tour |
-|---|---|---|---|
-| Téléphone (navigateur) | ~1 | 1,5 m | ~0,1 à 0,2 s |
-| KartBox | 25 | 0,7 m | ~0,03 s |
+### Firmware
 
-## 6. Protocole Bluetooth
+```bash
+arduino-cli config init --additional-urls https://files.seeedstudio.com/arduino/package_seeeduino_boards_index.json
+arduino-cli core update-index && arduino-cli core install Seeeduino:nrf52
+arduino-cli compile --fqbn Seeeduino:nrf52:xiaonRF52840Sense firmware/KartBox_XIAO
+```
 
-Service `8f1e0001-6b5d-4c2e-9a1f-4b6172744278` :
+Ou Arduino IDE : carte **Seeed XIAO nRF52840 Sense** du paquet « Seeed nRF52 Boards » (pas la version mbed).
 
-| Caractéristique | Sens | Contenu |
-|---|---|---|
-| `8f1e0002-…` | notification | position, 20 octets (voir ci-dessous) |
-| `8f1e0003-…` | écriture | `[fréquence Hz, masque]` : GPS 1, Galileo 2, BeiDou 4, GLONASS 8 |
-| `8f1e0004-…` | notification, toutes les 5 s | `[batterie %, en charge 0/1, tension mV (u16)]` (XIAO uniquement) |
+## Publier
 
-Le service batterie Bluetooth standard (0x180F) est aussi présent sur la version XIAO.
+Toutes les commandes, dans l'ordre : [docs/PUBLISHING.md](docs/PUBLISHING.md).
 
-**Paquet de position (20 octets, petit-boutiste) :**
+## Licence
 
-| Octets | Champ |
-|---|---|
-| 0-3 | iTOW (ms, heure GPS de la semaine) |
-| 4-7 | latitude × 1e7 |
-| 8-11 | longitude × 1e7 |
-| 12-13 | vitesse (cm/s) |
-| 14-15 | cap (0,01°) |
-| 16 | précision horizontale (dm, plafonnée à 25,5 m) |
-| 17 | satellites |
-| 18 | fixType (bits 0-3) + gnssFixOK (bit 4) |
-| 19 | compteur (détection des pertes) |
+À définir par l'auteur : le dépôt n'a pas encore de fichier `LICENSE`, donc tous droits réservés par défaut. Les polices (Inter, JetBrains Mono, Barlow Condensed) sont sous licence SIL OFL ; les données cartographiques © contributeurs OpenStreetMap (ODbL).

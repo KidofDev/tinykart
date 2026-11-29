@@ -38,7 +38,7 @@ jobs:
         run: npm run lint
 
       - name: Jest
-        run: npm test -- --ci
+        run: npm test
 
       - name: Expo config
         working-directory: app
