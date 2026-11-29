@@ -79,6 +79,13 @@
     "preset": "jest-expo",
     "testMatch": [
       "**/?(*.)test.ts?(x)"
+    ],
+    "moduleNameMapper": {
+      "^react-native-reanimated$": "<rootDir>/src/design/__tests__/mocks/reanimated.tsx"
+    },
+    "testPathIgnorePatterns": [
+      "/node_modules/",
+      "/__tests__/mocks/"
     ]
   }
 }
