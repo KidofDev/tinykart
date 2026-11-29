@@ -38,9 +38,9 @@ export const speedScaleLight = [
   '#2A4CAE',
   '#0D6AA3',
   '#08806E',
-  '#3F9126',
-  '#809300',
-  '#AA8F00',
+  '#3B8A24',
+  '#7A8C00',
+  '#A58A00',
 ] as const;
 
 export const darkColors: DesignColors = {
@@ -103,8 +103,8 @@ export const liveColors = {
   slower: '#A11F1A',
   text: '#FFFFFF',
   textDim: '#E6EBF0',
-  personalBest: '#C29BFF',
-  accent: '#3CC8F4',
+  personalBest: '#D9C2FF',
+  accent: '#8FE3FF',
 } as const;
 
 /** 4-pt grid. `space(4)` = 16. */
