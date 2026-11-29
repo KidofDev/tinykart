@@ -1,54 +1,16 @@
 /**
- * Display formatting used by every screen.
- * `lap` / `delta` delegate to timing-core (contract formats) and fall back to an
- * identical local implementation while timing-core is still a stub, so screens never crash.
+ * Display formatting used by every screen (`lap` / `delta` = timing-core contract formats).
  */
 import { formatDelta, formatLap } from '@chrono/timing-core';
 
-const MINUS = '−';
-
-export function localFormatLap(ms: number | null | undefined, digits: 2 | 3 = 2): string {
-  if (ms == null || !Number.isFinite(ms)) return '--';
-  const neg = ms < 0;
-  const unit = digits === 3 ? 1 : 10;
-  const total = Math.round(Math.abs(ms) / unit);
-  const perSec = digits === 3 ? 1000 : 100;
-  const frac = total % perSec;
-  const secs = Math.floor(total / perSec);
-  const m = Math.floor(secs / 60);
-  const s = secs % 60;
-  const f = String(frac).padStart(digits, '0');
-  const body = m > 0 ? `${m}:${String(s).padStart(2, '0')}.${f}` : `${s}.${f}`;
-  return neg ? `${MINUS}${body}` : body;
-}
-
-export function localFormatDelta(ms: number | null | undefined, digits: 2 | 3 = 2): string {
-  if (ms == null || !Number.isFinite(ms)) return '--';
-  const sign = ms < 0 ? MINUS : '+';
-  const unit = digits === 3 ? 1 : 10;
-  const perSec = digits === 3 ? 1000 : 100;
-  const total = Math.round(Math.abs(ms) / unit);
-  const s = Math.floor(total / perSec);
-  const f = String(total % perSec).padStart(digits, '0');
-  return `${sign}${s}.${f}`;
-}
-
 export function lap(ms: number | null | undefined, digits: 2 | 3 = 2): string {
   if (ms == null || !Number.isFinite(ms)) return '--';
-  try {
-    return formatLap(ms, digits);
-  } catch {
-    return localFormatLap(ms, digits);
-  }
+  return formatLap(ms, digits);
 }
 
 export function delta(ms: number | null | undefined, digits: 2 | 3 = 2): string {
   if (ms == null || !Number.isFinite(ms)) return '--';
-  try {
-    return formatDelta(ms, digits);
-  } catch {
-    return localFormatDelta(ms, digits);
-  }
+  return formatDelta(ms, digits);
 }
 
 export type SpeedUnit = 'kmh' | 'mph';

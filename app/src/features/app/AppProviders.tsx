@@ -6,7 +6,7 @@ import { useCallback, useEffect, type ReactNode } from 'react';
 import { SplashScreen } from 'expo-router';
 
 import i18n, { deviceLanguage } from '@/i18n';
-import { ThemeProvider, type ThemePreference } from '@/features/_shim';
+import { ThemeProvider, useDesignFonts, type ThemePreference } from '@/design';
 import { getServices } from '@/services/registry';
 import { useSettingsStore, type LanguagePref } from '@/stores/settings';
 
@@ -20,6 +20,9 @@ export function AppProviders({ children }: { children: ReactNode }) {
   const hydrated = useSettingsStore((s) => s.hydrated);
   const theme = useSettingsStore((s) => s.settings.theme);
   const language = useSettingsStore((s) => s.settings.language);
+  // system fonts are a safe fallback: an error must not block the app
+  const [fontsLoaded, fontError] = useDesignFonts();
+  const ready = hydrated && (fontsLoaded || fontError != null);
 
   useEffect(() => {
     void useSettingsStore.getState().hydrate(getServices().repos.settings);
@@ -31,14 +34,14 @@ export function AppProviders({ children }: { children: ReactNode }) {
   }, [language]);
 
   useEffect(() => {
-    if (hydrated) void SplashScreen.hideAsync().catch(() => {});
-  }, [hydrated]);
+    if (ready) void SplashScreen.hideAsync().catch(() => {});
+  }, [ready]);
 
   const onPreferenceChange = useCallback((p: ThemePreference) => {
     void useSettingsStore.getState().update(getServices().repos.settings, { theme: p });
   }, []);
 
-  if (!hydrated) return null;
+  if (!ready) return null;
   return (
     <ThemeProvider initialPreference={theme} onPreferenceChange={onPreferenceChange}>
       {children}

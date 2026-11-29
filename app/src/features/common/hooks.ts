@@ -24,56 +24,58 @@ export interface AsyncState<T> {
   reload: () => void;
 }
 
-/** Loads data when the screen gains focus (and when `deps` change). */
-export function useFocusData<T>(loader: () => Promise<T>, deps: readonly unknown[]): AsyncState<T> {
-  const [data, setData] = useState<T | undefined>(undefined);
-  const [error, setError] = useState<unknown>(null);
-  const [loading, setLoading] = useState(true);
-  const loaderRef = useRef(loader);
-  loaderRef.current = loader;
-  const seq = useRef(0);
-
-  const run = useCallback(() => {
-    const n = ++seq.current;
-    setLoading(true);
-    loaderRef
-      .current()
-      .then((d) => {
-        if (n === seq.current) {
-          setData(d);
-          setError(null);
-        }
-      })
-      .catch((e: unknown) => {
-        if (n === seq.current) setError(e);
-      })
-      .finally(() => {
-        if (n === seq.current) setLoading(false);
-      });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, deps);
-
-  useFocusEffect(run);
-  return { data, error, loading, reload: run };
+interface LoadState<T> {
+  data: T | undefined;
+  error: unknown;
+  loading: boolean;
 }
 
-/** Same as useFocusData but without navigation (components outside screens). */
-export function useData<T>(loader: () => Promise<T>, deps: readonly unknown[]): AsyncState<T> {
-  const [data, setData] = useState<T | undefined>(undefined);
-  const [error, setError] = useState<unknown>(null);
-  const [loading, setLoading] = useState(true);
+function useLoader<T>(loader: () => Promise<T>) {
+  const ref = useRef(loader);
+  useEffect(() => {
+    ref.current = loader;
+  });
+  return ref;
+}
+
+/** Loads data each time the screen gains focus, when `key` changes and on `reload()`. */
+export function useFocusData<T>(loader: () => Promise<T>, key = ''): AsyncState<T> {
+  const [state, setState] = useState<LoadState<T>>({ data: undefined, error: null, loading: true });
   const [tick, setTick] = useState(0);
+  const ref = useLoader(loader);
+  useFocusEffect(
+    useCallback(() => {
+      let alive = true;
+      ref
+        .current()
+        .then((data) => alive && setState({ data, error: null, loading: false }))
+        .catch((error: unknown) => alive && setState((s) => ({ ...s, error, loading: false })));
+      return () => {
+        alive = false;
+      };
+      // key / tick are re-run triggers, not values read by the callback
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [ref, key, tick]),
+  );
+  const reload = useCallback(() => setTick((x) => x + 1), []);
+  return { ...state, reload };
+}
+
+/** Same as useFocusData for components outside the navigator. */
+export function useData<T>(loader: () => Promise<T>, key = ''): AsyncState<T> {
+  const [state, setState] = useState<LoadState<T>>({ data: undefined, error: null, loading: true });
+  const [tick, setTick] = useState(0);
+  const ref = useLoader(loader);
   useEffect(() => {
     let alive = true;
-    setLoading(true);
-    loader()
-      .then((d) => alive && setData(d))
-      .catch((e: unknown) => alive && setError(e))
-      .finally(() => alive && setLoading(false));
+    ref
+      .current()
+      .then((data) => alive && setState({ data, error: null, loading: false }))
+      .catch((error: unknown) => alive && setState((s) => ({ ...s, error, loading: false })));
     return () => {
       alive = false;
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [...deps, tick]);
-  return { data, error, loading, reload: () => setTick((x) => x + 1) };
+  }, [ref, key, tick]);
+  const reload = useCallback(() => setTick((x) => x + 1), []);
+  return { ...state, reload };
 }

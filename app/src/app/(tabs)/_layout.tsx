@@ -1,14 +1,16 @@
 import { Redirect, Tabs } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 
-import { Icon, useTheme, type IconName } from '@/features/_shim';
+import { Icon, useTheme, type IconName } from '@/design';
 import { useSettingsStore } from '@/stores/settings';
 
-const tabIcon =
-  (name: IconName) =>
-  ({ color, size }: { color: unknown; size: number }) => (
-    <Icon name={name} color={typeof color === 'string' ? color : undefined} size={size} />
-  );
+function tabIcon(name: IconName) {
+  return function TabIcon({ color, size }: { color: unknown; size: number }) {
+    return (
+      <Icon name={name} rawColor={typeof color === 'string' ? color : undefined} size={size} />
+    );
+  };
+}
 
 export default function TabsLayout() {
   const t = useTheme();

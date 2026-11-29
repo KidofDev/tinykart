@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { BackHandler, View } from 'react-native';
+import { BackHandler, Pressable, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useKeepAwake } from 'expo-keep-awake';
 import * as ScreenOrientation from 'expo-screen-orientation';
@@ -13,7 +13,7 @@ import { useTranslation } from 'react-i18next';
 
 import type { TimingEvent } from '@chrono/timing-core';
 
-import { Button, LiveDisplay, Metric, Text, useTheme } from '@/features/_shim';
+import { Icon, LiveDisplay, Metric, Text, ThemeProvider, liveColors, useTheme } from '@/design';
 import { dateTime, lap, speed } from '@/features/common/format';
 import { useServices, useSettings } from '@/features/common/hooks';
 import { getLiveController, takePendingReplay, useLiveStore } from '@/stores/live';
@@ -24,7 +24,16 @@ import { useRunningClock } from './useRunningClock';
 
 export const STOP_HOLD_MS = 1200;
 
+/** Live is always dark (read in sunlight, delta tints designed for dark). */
 export function LiveScreen() {
+  return (
+    <ThemeProvider forceScheme="dark">
+      <LiveSession />
+    </ThemeProvider>
+  );
+}
+
+function LiveSession() {
   useKeepAwake('live-session');
   const { t, i18n } = useTranslation(['live', 'common']);
   const theme = useTheme();
@@ -127,25 +136,23 @@ export function LiveScreen() {
             : null;
 
   return (
-    <View style={{ flex: 1, backgroundColor: theme.colors.bg }} testID="live-screen">
+    <View style={{ flex: 1, backgroundColor: liveColors.neutral }} testID="live-screen">
       <LiveDisplay
+        style={{ flex: 1 }}
         lapTimeMs={st?.lapElapsedMs ?? 0}
-        lapTimeSv={lapMs}
+        lapTimeValue={lapMs}
         deltaMs={st?.deltaMs ?? null}
         lastLapMs={st?.lastLap?.timeMs ?? null}
         bestLapMs={st?.bestLap?.timeMs ?? null}
+        lastLapIsBest={st?.lastLap != null && st.lastLap.n === st.bestLap?.n}
         predictedMs={st?.predictedMs ?? null}
         lapN={st?.lapN ?? 0}
         sector={st?.currentSector ?? 0}
+        sectorCount={(snapshot?.track?.splits.length ?? 0) + 1}
         signal={status?.quality ?? 'none'}
-        rateHz={status?.rateHz}
-        labels={{
-          lap: t('live:labels.lap'),
-          last: t('live:labels.last'),
-          best: t('live:labels.best'),
-          predicted: t('live:labels.predicted'),
-          sector: t('live:labels.sector'),
-        }}
+        signalHz={status?.rateHz ?? null}
+        orientation="landscape"
+        testID="live-display"
       />
       <View
         style={{
@@ -160,13 +167,13 @@ export function LiveScreen() {
         <Metric
           label={t('live:labels.theoretical')}
           value={lap(st?.theoreticalBestMs ?? null)}
-          size="s"
+          size="S"
           testID="live-theoretical"
         />
         <Metric
           label={t(settings.units === 'kmh' ? 'live:labels.speedKmh' : 'live:labels.speedMph')}
           value={speed(st?.speed ?? null, settings.units)}
-          size="s"
+          size="S"
           testID="live-speed"
         />
         <View style={{ flex: 1 }}>
@@ -176,22 +183,38 @@ export function LiveScreen() {
             </Text>
           ) : null}
           {stopHint ? (
-            <Text variant="caption" dim testID="live-stop-hint">
+            <Text variant="caption" color="textDim" testID="live-stop-hint">
               {t('live:stop.hint')}
             </Text>
           ) : null}
         </View>
-        <Button
-          title={t('live:stop.hold')}
-          variant="danger"
-          icon="stop"
-          loading={stopping}
+        <Pressable
           onPress={() => setStopHint(true)}
           onLongPress={() => void stop()}
           delayLongPress={STOP_HOLD_MS}
+          disabled={stopping}
+          accessibilityRole="button"
+          accessibilityLabel={t('live:stop.hold')}
           accessibilityHint={t('live:stop.a11y')}
+          accessibilityState={{ busy: stopping }}
           testID="live-stop"
-        />
+          style={({ pressed }) => ({
+            minHeight: theme.hitSlop,
+            minWidth: theme.hitSlop,
+            paddingHorizontal: theme.space(4),
+            borderRadius: theme.radius.pill,
+            alignItems: 'center',
+            justifyContent: 'center',
+            flexDirection: 'row',
+            gap: theme.space(2),
+            backgroundColor: pressed ? theme.colors.slower : theme.colors.danger,
+          })}
+        >
+          <Icon name="stop" rawColor={theme.colors.bg} size={18} />
+          <Text variant="bodyStrong" style={{ color: theme.colors.bg }}>
+            {stopping ? t('live:stop.saving') : t('live:stop.hold')}
+          </Text>
+        </Pressable>
       </View>
       <Animated.View
         pointerEvents="none"

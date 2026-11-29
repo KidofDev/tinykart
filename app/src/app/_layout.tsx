@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 
 import '@/i18n';
 import { AppProviders } from '@/features/app/AppProviders';
-import { useTheme } from '@/features/_shim';
+import { useTheme } from '@/design';
 
 function RootStack() {
   const t = useTheme();

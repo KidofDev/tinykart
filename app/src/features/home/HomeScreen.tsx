@@ -16,13 +16,13 @@ import {
   SectionHeader,
   SignalIndicator,
   Text,
-} from '@/features/_shim';
-import { lap, shortDate } from '@/features/common/format';
+} from '@/design';
+import { lap } from '@/features/common/format';
 import { useFocusData, useServices, useSettings } from '@/features/common/hooks';
 import type { GpsSourceStatus } from '@/services/contracts';
 
 export function HomeScreen() {
-  const { t, i18n } = useTranslation(['live', 'common']);
+  const { t } = useTranslation(['live', 'common']);
   const s = useServices();
   const [settings] = useSettings();
   const [trackId, setTrackId] = useState<string | null>(null);
@@ -36,7 +36,7 @@ export function HomeScreen() {
       s.repos.sessions.list({ limit: 1 }),
     ]);
     return { tracks, last: last[0] ?? null };
-  }, []);
+  });
 
   useEffect(() => {
     const u1 = s.kartbox.onConnection(setBoxConnected);
@@ -70,23 +70,18 @@ export function HomeScreen() {
             <Text variant="label">
               {usePhone ? t('live:home.sourcePhone') : t('live:home.sourceKartbox')}
             </Text>
-            <Text variant="caption" dim>
+            <Text variant="caption" color="textDim">
               {boxConnected ? t('live:home.boxConnected') : t('live:home.boxNotConnected')}
             </Text>
           </View>
           {boxConnected && battery ? (
             <BatteryIndicator pct={battery.pct} charging={battery.charging} testID="home-battery" />
           ) : null}
-          <SignalIndicator
-            quality={status.quality}
-            rateHz={status.rateHz}
-            label={t('live:signal.label')}
-            testID="home-signal"
-          />
+          <SignalIndicator quality={status.quality} hz={status.rateHz} testID="home-signal" />
         </View>
         {!boxConnected ? (
           <Button
-            title={t('live:home.pairBox')}
+            label={t('live:home.pairBox')}
             variant="ghost"
             size="sm"
             icon="bluetooth"
@@ -118,16 +113,17 @@ export function HomeScreen() {
           />
         ))}
       </ScrollView>
-      <Text variant="caption" dim>
+      <Text variant="caption" color="textDim">
         {trackId == null ? t('live:home.autoHint') : t('live:home.fixedHint')}
       </Text>
 
       <Button
-        title={t('live:home.start')}
+        label={t('live:home.start')}
         icon="play"
         size="lg"
+        block
         onPress={start}
-        haptic
+        haptic="success"
         testID="home-start"
       />
 
@@ -136,14 +132,11 @@ export function HomeScreen() {
           <SectionHeader title={t('live:home.lastSession')} />
           <ActivityCard
             title={last.name ?? lastTrack?.name ?? t('live:home.untitled')}
-            subtitle={shortDate(last.startedAt, i18n.language)}
-            outline={lastTrack?.outline ?? null}
+            date={last.startedAt}
+            subtitle={lastTrack?.name}
+            trace={lastTrack?.outline ?? undefined}
             metrics={[
-              {
-                label: t('live:labels.best'),
-                value: lap(last.bestLapMs),
-                testID: 'home-last-best',
-              },
+              { label: t('live:labels.best'), value: lap(last.bestLapMs) },
               { label: t('live:labels.laps'), value: String(last.lapCount) },
               {
                 label: t('live:labels.theoretical'),
@@ -160,6 +153,7 @@ export function HomeScreen() {
         title={t('live:home.simulator')}
         subtitle={t('live:home.simulatorHint')}
         icon="play"
+        chevron
         onPress={() => router.push('/simulator')}
         testID="home-simulator"
       />

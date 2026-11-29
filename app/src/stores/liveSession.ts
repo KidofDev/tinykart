@@ -189,7 +189,7 @@ export function createLiveController(deps: LiveDeps): LiveController {
     set({ state, laps: engine.getLaps(), fixCount: engine.getFixes().length });
   }
 
-  function useTrack(track: Track, learnt: boolean, replayFixes: readonly GpsFix[]) {
+  function applyTrack(track: Track, learnt: boolean, replayFixes: readonly GpsFix[]) {
     const e = makeEngine(engineOpts);
     e.setTrack(track);
     for (const f of replayFixes) e.push(f);
@@ -207,7 +207,7 @@ export function createLiveController(deps: LiveDeps): LiveController {
       if (found) {
         const buffered = pending;
         pending = [];
-        useTrack(found, false, buffered);
+        applyTrack(found, false, buffered);
       } else {
         set({ phase: 'learning' });
         tryLayLearningGate();
@@ -242,7 +242,7 @@ export function createLiveController(deps: LiveDeps): LiveController {
     };
     const buffered = pending.slice(idx);
     pending = [];
-    useTrack(temp, true, buffered);
+    applyTrack(temp, true, buffered);
   }
 
   async function completeLearning(lap: Lap) {
@@ -264,7 +264,7 @@ export function createLiveController(deps: LiveDeps): LiveController {
       source: 'user',
     };
     await deps.tracks.upsert(track);
-    useTrack(track, true, [...fixes]);
+    applyTrack(track, true, [...fixes]);
   }
 
   function onFix(fix: GpsFix) {
@@ -360,7 +360,7 @@ export function createLiveController(deps: LiveDeps): LiveController {
         setup,
         name: null,
       });
-      if (opts.track) useTrack(opts.track, false, []);
+      if (opts.track) applyTrack(opts.track, false, []);
       else set({});
       subs.push(deps.hub.onFix(onFix));
       subs.push(
