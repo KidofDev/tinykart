@@ -1,1 +1,96 @@
-{ "appName": "Chrono Karting" }
+{
+  "appName": "Chrono Karting",
+  "actions": {
+    "close": "Close",
+    "cancel": "Cancel",
+    "ok": "OK",
+    "retry": "Retry",
+    "loading": "Loading…",
+    "open": "Open"
+  },
+  "state": {
+    "on": "on",
+    "off": "off",
+    "selected": "selected"
+  },
+  "delta": {
+    "faster": "{{value}} s faster",
+    "slower": "{{value}} s slower",
+    "equal": "Same time",
+    "none": "No reference"
+  },
+  "signal": {
+    "none": "none",
+    "poor": "poor",
+    "fair": "fair",
+    "good": "good",
+    "label": "GPS signal: {{quality}}",
+    "labelRate": "GPS signal: {{quality}}, {{hz}} Hz"
+  },
+  "battery": {
+    "label": "Battery {{pct}} %",
+    "labelCharging": "Battery {{pct}} %, charging",
+    "unknown": "Battery unknown"
+  },
+  "live": {
+    "lap": "Lap",
+    "lapN": "Lap {{n}}",
+    "sector": "S{{n}}",
+    "sectorLong": "Sector {{n}}",
+    "last": "Last",
+    "best": "Best",
+    "predicted": "Predicted",
+    "delta": "Delta",
+    "lapTime": "Lap time",
+    "waiting": "Waiting for the line"
+  },
+  "activity": {
+    "trace": "Track trace",
+    "personalBest": "Record"
+  },
+  "share": {
+    "bestLap": "Best lap",
+    "brand": "Chrono Karting"
+  },
+  "theme": {
+    "system": "System",
+    "dark": "Dark",
+    "light": "Light"
+  },
+  "gallery": {
+    "title": "Design system",
+    "box": "KartBox",
+    "typography": "Typography",
+    "colors": "Colours",
+    "buttons": "Buttons",
+    "controls": "Controls",
+    "data": "Data",
+    "icons": "Pictograms",
+    "live": "Live screen",
+    "share": "Share image",
+    "lists": "Lists",
+    "sampleTitle": "Morning session",
+    "sampleTrack": "Sample track",
+    "sampleSubtitle": "12 laps · 18 °C",
+    "sampleBody": "Body text stays readable, numbers are tabular.",
+    "primary": "Start",
+    "secondary": "Import",
+    "ghost": "Later",
+    "danger": "Delete",
+    "openSheet": "Open the sheet",
+    "sheetTitle": "Sheet",
+    "sheetBody": "Simple bottom-of-screen content.",
+    "emptyTitle": "No sessions",
+    "emptyBody": "Start a Live session to see your laps here.",
+    "emptyAction": "New session",
+    "chipDry": "Dry",
+    "chipWet": "Wet",
+    "toggle": "Voice callouts",
+    "bestLap": "Best lap",
+    "laps": "Laps",
+    "topSpeed": "Top speed",
+    "consistency": "Consistency",
+    "kmh": "km/h",
+    "pct": "%"
+  }
+}

@@ -1,1 +1,96 @@
-{ "appName": "Chrono Karting" }
+{
+  "appName": "Chrono Karting",
+  "actions": {
+    "close": "Fermer",
+    "cancel": "Annuler",
+    "ok": "OK",
+    "retry": "Réessayer",
+    "loading": "Chargement…",
+    "open": "Ouvrir"
+  },
+  "state": {
+    "on": "activé",
+    "off": "désactivé",
+    "selected": "sélectionné"
+  },
+  "delta": {
+    "faster": "{{value}} s plus rapide",
+    "slower": "{{value}} s plus lent",
+    "equal": "Même temps",
+    "none": "Pas de référence"
+  },
+  "signal": {
+    "none": "aucun",
+    "poor": "faible",
+    "fair": "moyen",
+    "good": "bon",
+    "label": "Signal GPS : {{quality}}",
+    "labelRate": "Signal GPS : {{quality}}, {{hz}} Hz"
+  },
+  "battery": {
+    "label": "Batterie {{pct}} %",
+    "labelCharging": "Batterie {{pct}} %, en charge",
+    "unknown": "Batterie inconnue"
+  },
+  "live": {
+    "lap": "Tour",
+    "lapN": "Tour {{n}}",
+    "sector": "S{{n}}",
+    "sectorLong": "Secteur {{n}}",
+    "last": "Dernier",
+    "best": "Meilleur",
+    "predicted": "Prévu",
+    "delta": "Écart",
+    "lapTime": "Temps du tour",
+    "waiting": "En attente de la ligne"
+  },
+  "activity": {
+    "trace": "Tracé du circuit",
+    "personalBest": "Record"
+  },
+  "share": {
+    "bestLap": "Meilleur tour",
+    "brand": "Chrono Karting"
+  },
+  "theme": {
+    "system": "Système",
+    "dark": "Sombre",
+    "light": "Clair"
+  },
+  "gallery": {
+    "title": "Design system",
+    "box": "KartBox",
+    "typography": "Typographie",
+    "colors": "Couleurs",
+    "buttons": "Boutons",
+    "controls": "Contrôles",
+    "data": "Données",
+    "icons": "Pictogrammes",
+    "live": "Écran Live",
+    "share": "Image de partage",
+    "lists": "Listes",
+    "sampleTitle": "Session du matin",
+    "sampleTrack": "Circuit d'exemple",
+    "sampleSubtitle": "12 tours · 18 °C",
+    "sampleBody": "Le texte courant reste lisible, les chiffres sont tabulaires.",
+    "primary": "Démarrer",
+    "secondary": "Importer",
+    "ghost": "Plus tard",
+    "danger": "Supprimer",
+    "openSheet": "Ouvrir le panneau",
+    "sheetTitle": "Panneau",
+    "sheetBody": "Contenu simple en bas d'écran.",
+    "emptyTitle": "Aucune session",
+    "emptyBody": "Lance une session Live pour voir tes tours ici.",
+    "emptyAction": "Nouvelle session",
+    "chipDry": "Sec",
+    "chipWet": "Pluie",
+    "toggle": "Annonces vocales",
+    "bestLap": "Meilleur tour",
+    "laps": "Tours",
+    "topSpeed": "V. max",
+    "consistency": "Régularité",
+    "kmh": "km/h",
+    "pct": "%"
+  }
+}
