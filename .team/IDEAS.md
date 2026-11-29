@@ -7,3 +7,6 @@
 | Résumé de fin de session automatique | à faire | |
 | Widgets écran d'accueil | à évaluer | |
 | Compatibilité RaceChrono DIY BLE | à évaluer | mentionné dans CLAUDE.md |
+| Mode coach : secteur où l'on perd le plus (`sectorLosses`) | faite (moteur) | perte moyenne vs meilleur secteur sur les tours représentatifs ; UI côté app |
+| Delta prédictif robuste à la trajectoire (projection sur la trace de référence) | faite | évite les faux deltas quand on prend une autre ligne |
+| Circuit de démo fictif + simulateur déterministe avec vérité terrain | faite | sert au mode simulateur, aux tests E2E et à mesurer la précision |
