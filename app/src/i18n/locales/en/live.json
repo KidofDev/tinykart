@@ -1,1 +1,70 @@
-{}
+{
+  "home": {
+    "sourcePhone": "Source: phone GPS",
+    "sourceKartbox": "Source: KartBox",
+    "boxConnected": "KartBox connected",
+    "boxNotConnected": "No KartBox connected",
+    "pairBox": "Pair a KartBox",
+    "trackTitle": "Track",
+    "autoDetect": "Auto-detect",
+    "autoHint": "The track is recognised from the first GPS fix. Unknown? Drive one lap to create it.",
+    "fixedHint": "Timing will use this track.",
+    "start": "Start",
+    "lastSession": "Last session",
+    "untitled": "Session",
+    "simulator": "Simulator",
+    "simulatorHint": "Replay a demo session"
+  },
+  "labels": {
+    "lap": "Lap",
+    "last": "Last",
+    "best": "Best",
+    "predicted": "Predicted",
+    "sector": "Sector",
+    "theoretical": "Theoretical",
+    "laps": "Laps",
+    "speedKmh": "km/h",
+    "speedMph": "mph"
+  },
+  "signal": {
+    "label": "GPS signal"
+  },
+  "banner": {
+    "locating": "Looking for signal and track…",
+    "learning": "Unknown track: start driving, the line will be laid where you are",
+    "learningLap": "Drive one full lap to create the track",
+    "crossLine": "Cross the line to start timing"
+  },
+  "learn": {
+    "trackName": "Track of {{date}}"
+  },
+  "stop": {
+    "hold": "Hold to finish",
+    "hint": "Press and hold the button to end the session",
+    "a11y": "Long press to end the session",
+    "saving": "Saving…"
+  },
+  "voice": {
+    "bestLap": "Best lap",
+    "minus": "minus {{value}}",
+    "plus": "plus {{value}}",
+    "sectorMinus": "Sector {{n}}, minus {{value}}",
+    "sectorPlus": "Sector {{n}}, plus {{value}}"
+  },
+  "backgroundNotification": {
+    "title": "Chrono Karting is timing",
+    "body": "Session running: location is used for timing, nothing leaves the phone."
+  },
+  "simulator": {
+    "title": "Simulator",
+    "intro": "Replays a session on the demo track, no GPS needed. Also used for screenshots and tests.",
+    "speed": "Playback speed",
+    "trace": "Trace",
+    "demo": "Demo track",
+    "loaded": "File: {{name}}",
+    "load": "Load a trace (JSON)",
+    "loadError": "Invalid file: expected a JSON {track, fixes}",
+    "start": "Start simulation",
+    "laps": "{{count}} simulated laps"
+  }
+}

@@ -1,1 +1,70 @@
-{}
+{
+  "home": {
+    "sourcePhone": "Source : GPS du téléphone",
+    "sourceKartbox": "Source : boîtier KartBox",
+    "boxConnected": "KartBox connecté",
+    "boxNotConnected": "Aucun KartBox connecté",
+    "pairBox": "Appairer un KartBox",
+    "trackTitle": "Circuit",
+    "autoDetect": "Détection auto",
+    "autoHint": "Le circuit est reconnu au premier point GPS. Inconnu ? Roule un tour pour le créer.",
+    "fixedHint": "Le chrono utilisera ce circuit.",
+    "start": "Démarrer",
+    "lastSession": "Dernière session",
+    "untitled": "Session",
+    "simulator": "Simulateur",
+    "simulatorHint": "Rejoue une session de démonstration"
+  },
+  "labels": {
+    "lap": "Tour",
+    "last": "Dernier",
+    "best": "Meilleur",
+    "predicted": "Prévu",
+    "sector": "Secteur",
+    "theoretical": "Théorique",
+    "laps": "Tours",
+    "speedKmh": "km/h",
+    "speedMph": "mph"
+  },
+  "signal": {
+    "label": "Signal GPS"
+  },
+  "banner": {
+    "locating": "Recherche du signal et du circuit…",
+    "learning": "Circuit inconnu : roule, la ligne sera posée à ta position",
+    "learningLap": "Roule un tour complet pour créer le circuit",
+    "crossLine": "Passe la ligne pour lancer le chrono"
+  },
+  "learn": {
+    "trackName": "Circuit du {{date}}"
+  },
+  "stop": {
+    "hold": "Maintenir pour terminer",
+    "hint": "Maintiens le bouton pour terminer la session",
+    "a11y": "Appui long pour terminer la session",
+    "saving": "Enregistrement…"
+  },
+  "voice": {
+    "bestLap": "Meilleur tour",
+    "minus": "moins {{value}}",
+    "plus": "plus {{value}}",
+    "sectorMinus": "Secteur {{n}}, moins {{value}}",
+    "sectorPlus": "Secteur {{n}}, plus {{value}}"
+  },
+  "backgroundNotification": {
+    "title": "Chrono Karting chronomètre",
+    "body": "Session en cours : la position est utilisée pour le chrono, rien ne quitte le téléphone."
+  },
+  "simulator": {
+    "title": "Simulateur",
+    "intro": "Rejoue une session sur le circuit de démonstration, sans GPS. Sert aussi aux captures d'écran et aux tests.",
+    "speed": "Vitesse de lecture",
+    "trace": "Trace",
+    "demo": "Circuit de démonstration",
+    "loaded": "Fichier : {{name}}",
+    "load": "Charger une trace (JSON)",
+    "loadError": "Fichier invalide : attendu un JSON {track, fixes}",
+    "start": "Lancer la simulation",
+    "laps": "{{count}} tours simulés"
+  }
+}
