@@ -1,7 +1,7 @@
 /**
  * Thin BLE abstraction. The ONLY implementation touching react-native-ble-plx is
  * `blePlxAdapter.ts`; everything else (client, providers, tests) depends on this interface,
- * so it can be exercised with `test/fakeBle.ts`.
+ * so it can be exercised with `testing/fakeBle.ts`.
  * Values are raw bytes here: base64 conversion is the adapter's job.
  */
 import type { Unsubscribe } from '../contracts';
