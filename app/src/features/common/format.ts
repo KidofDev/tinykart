@@ -77,3 +77,11 @@ export function spokenDelta(ms: number, decimalSep: string): string {
   const tenths = Math.round(Math.abs(ms) / 100);
   return `${Math.floor(tenths / 10)}${decimalSep}${tenths % 10}`;
 }
+
+/** Parses a user-typed decimal ("2,5" or "2.5"); empty → null. */
+export function parseDecimal(s: string): number | null {
+  const v = s.trim().replace(',', '.');
+  if (!v) return null;
+  const n = Number(v);
+  return Number.isFinite(n) ? n : null;
+}

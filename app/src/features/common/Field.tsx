@@ -68,10 +68,4 @@ export function Field({
   );
 }
 
-/** Parses a user-typed decimal ("2,5" or "2.5"); empty → null. */
-export function parseDecimal(s: string): number | null {
-  const v = s.trim().replace(',', '.');
-  if (!v) return null;
-  const n = Number(v);
-  return Number.isFinite(n) ? n : null;
-}
+export { parseDecimal } from './format';
