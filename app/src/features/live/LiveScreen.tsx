@@ -125,17 +125,19 @@ function LiveSession() {
   const phase = snapshot?.phase ?? 'locating';
   const status = snapshot?.status;
   const banner =
-    phase === 'locating'
-      ? t('live:banner.locating')
-      : phase === 'learning'
-        ? t('live:banner.learning')
-        : snapshot?.learnt && snapshot.track?.splits.length === 0
-          ? t('live:banner.learningLap')
-          : st && !st.running
-            ? t('live:banner.crossLine')
-            : status && (status.quality === 'poor' || status.quality === 'none')
-              ? t('live:banner.poorSignal')
-              : null;
+    status?.state === 'error'
+      ? t('kartbox:gps.permissionDenied')
+      : phase === 'locating'
+        ? t('live:banner.locating')
+        : phase === 'learning'
+          ? t('live:banner.learning')
+          : snapshot?.learnt && snapshot.track?.splits.length === 0
+            ? t('live:banner.learningLap')
+            : st && !st.running
+              ? t('live:banner.crossLine')
+              : status && (status.quality === 'poor' || status.quality === 'none')
+                ? t('live:banner.poorSignal')
+                : null;
 
   return (
     <View style={{ flex: 1, backgroundColor: liveColors.neutral }} testID="live-screen">

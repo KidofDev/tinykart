@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { ScrollView, View } from 'react-native';
+import { Alert, ScrollView, View } from 'react-native';
+import * as Location from 'expo-location';
 import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 
@@ -19,6 +20,7 @@ import {
 } from '@/design';
 import { lap } from '@/features/common/format';
 import { useFocusData, useServices, useSettings } from '@/features/common/hooks';
+import { requestForegroundLocation } from '@/features/permissions/permissions';
 import { useKartBox } from '@/services/ble/hooks';
 import { useGpsStatus } from '@/services/gps/hooks';
 
@@ -46,7 +48,27 @@ export function HomeScreen() {
   const lastTrack = last?.trackId ? tracks.find((x) => x.id === last.trackId) : undefined;
   const usePhone = settings.preferredSource === 'phone' || !boxConnected;
 
-  const start = () => router.push({ pathname: '/live', params: trackId ? { trackId } : {} });
+  const go = () => router.push({ pathname: '/live', params: trackId ? { trackId } : {} });
+
+  /** Phone GPS needed (no box): explain before the system prompt if not granted yet. */
+  const start = async () => {
+    if (boxConnected) return go();
+    const perm = await Location.getForegroundPermissionsAsync().catch(() => null);
+    if (!perm || perm.granted || !perm.canAskAgain) return go();
+    Alert.alert(
+      t('onboarding:location.title'),
+      `${t('onboarding:location.why')}
+
+${t('onboarding:location.local')}`,
+      [
+        { text: t('onboarding:later'), style: 'cancel', onPress: go },
+        {
+          text: t('onboarding:location.allow'),
+          onPress: () => void requestForegroundLocation().then(go),
+        },
+      ],
+    );
+  };
 
   return (
     <Screen scroll testID="home-screen">
@@ -124,7 +146,7 @@ export function HomeScreen() {
         icon="play"
         size="lg"
         block
-        onPress={start}
+        onPress={() => void start()}
         haptic="success"
         testID="home-start"
       />
