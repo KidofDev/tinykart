@@ -1,1 +1,8 @@
-{}
+{
+  "title": "Image de partage",
+  "share": "Partager",
+  "dialogTitle": "Partager ma session",
+  "errorTitle": "Partage impossible",
+  "error": "L'image n'a pas pu être créée ou partagée.",
+  "record": "Record personnel"
+}

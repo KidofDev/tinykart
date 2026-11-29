@@ -1,1 +1,107 @@
-{}
+{
+  "title": "Settings",
+  "tabs": {
+    "track": "Track",
+    "sessions": "Sessions",
+    "tracks": "Tracks",
+    "settings": "Settings"
+  },
+  "appearance": {
+    "title": "Display",
+    "theme": "Theme",
+    "system": "System",
+    "dark": "Dark",
+    "light": "Light",
+    "language": "Language",
+    "units": "Speed units"
+  },
+  "voice": {
+    "title": "Voice and haptics",
+    "enabled": "Voice announcements",
+    "lapTime": "Lap time",
+    "delta": "Gap to best lap",
+    "bestLap": "Announce best laps",
+    "sectors": "Gap at every sector",
+    "test": "Test the voice",
+    "hint": "With an earpiece under the helmet",
+    "sample": "1 minute 2 seconds 4. Minus 0.3",
+    "rate": "Rate"
+  },
+  "haptics": "Vibrate on every lap",
+  "timing": {
+    "title": "Timing",
+    "minLap": "Minimum lap",
+    "maxAcc": "Maximum GPS accuracy",
+    "hint": "Laps shorter than the minimum and less accurate GPS points are ignored.",
+    "source": "GPS source",
+    "sourceAuto": "KartBox + phone fallback",
+    "sourcePhone": "Phone only"
+  },
+  "background": {
+    "toggle": "Keep timing with the screen off",
+    "hint": "Timing continues while the screen is locked, during a session only. Requires background location access."
+  },
+  "maps": {
+    "title": "Maps",
+    "tiles": "Online map background",
+    "hint": "Loads OpenFreeMap tiles when you open a map ({{attribution}}). Off: trace only, offline, no connection."
+  },
+  "equipment": {
+    "title": "Equipment"
+  },
+  "kartbox": {
+    "title": "KartBox",
+    "subtitle": "Pairing, battery, rate, update",
+    "gps": "GPS settings",
+    "rate": "Rate",
+    "rateHint": "25 Hz: more precise line crossing. 10 Hz: longer battery life.",
+    "scanIdle": "Tap “Search” to find your box.",
+    "cancel": "Cancel"
+  },
+  "karts": {
+    "title": "My karts",
+    "subtitle": "Chassis, engine, active kart",
+    "hint": "The active kart (tick) is recorded automatically in every new session.",
+    "empty": "No karts",
+    "add": "Add a kart",
+    "form": "Kart",
+    "name": "Name",
+    "chassis": "Chassis",
+    "engine": "Engine",
+    "notes": "Notes",
+    "save": "Save",
+    "edit": "Edit {{name}}",
+    "deleteA11y": "Delete {{name}}",
+    "deleteTitle": "Delete {{name}}?",
+    "deleteMessage": "Sessions already recorded keep their notes.",
+    "cancel": "Cancel",
+    "delete": "Delete",
+    "selectHint": "Makes this kart the active kart"
+  },
+  "data": {
+    "title": "Data",
+    "backup": "Export a backup",
+    "backupHint": "All sessions, tracks, karts and settings in one JSON file",
+    "backupDialog": "Chrono Karting backup",
+    "backupError": "The backup could not be created.",
+    "import": "Import",
+    "importHint": "Backup, session JSON, GPX, VBO or CSV",
+    "erase": "Erase everything",
+    "eraseTitle": "Erase everything?",
+    "eraseMessage": "Sessions, tracks, karts and settings will be deleted from this phone. Export a backup first if needed.",
+    "eraseConfirm": "Erase everything",
+    "erased": "All data has been erased.",
+    "cancel": "Cancel",
+    "errorTitle": "Error"
+  },
+  "about": {
+    "title": "About",
+    "subtitle": "Version, privacy, licences",
+    "version": "Version {{version}}",
+    "privacySummary": "Everything stays on your phone: no account, no analytics, no ads. The only connection is the map background, when you open a map.",
+    "privacy": "Privacy policy",
+    "source": "Source code",
+    "licences": "Open-source licences",
+    "gallery": "Design system gallery (developer)"
+  }
+}

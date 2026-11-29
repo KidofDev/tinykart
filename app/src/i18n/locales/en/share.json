@@ -1,1 +1,8 @@
-{}
+{
+  "title": "Share image",
+  "share": "Share",
+  "dialogTitle": "Share my session",
+  "errorTitle": "Sharing failed",
+  "error": "The image could not be created or shared.",
+  "record": "Personal record"
+}

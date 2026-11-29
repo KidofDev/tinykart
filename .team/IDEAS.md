@@ -21,3 +21,9 @@
 | [hardware] `fallbackCount` dans le snapshot du hub : l'analyse de session peut signaler « 3 coupures boîtier » au pilote | faite | `HubSnapshot.fallbackCount` |
 | [hardware] DFU OTA intégrée (Legacy DFU sur ble-plx) | rejetée pour l'instant | risque de briquer sans banc de test ; parcours guidé à la place |
 | [hardware] Profil « DIY BLE » RaceChrono en parallèle du service KartBox | à étudier | permettrait d'utiliser le boîtier avec d'autres applis sans toucher au protocole |
+| [app] Coach de fin de session : « c'est dans le secteur N que tu perds le plus (x s/tour) » via `sectorLosses` | faite | `features/sessions/SummaryScreen.tsx` |
+| [app] Créer un circuit depuis la trace d'une session déjà roulée, qui est alors rechronométrée | faite | `features/tracks/retime.ts`, éditeur `?sessionId=` |
+| [app] Flash violet plein écran + vibration « succès » au meilleur tour, annonce vocale « meilleur tour » pour l'oreillette | faite | `features/live/` |
+| [app] Bandeau Live « signal GPS faible » quand la qualité tombe à poor/none (temps possiblement imprécis) | faite | `LiveScreen` |
+| [app] Annonce vocale de l'écart à chaque secteur (désactivée par défaut, trop bavarde pour la plupart) | faite | réglage Voix → secteurs |
+| [app] Mode « tour fantôme » en direct (delta vs un tour d'une session précédente choisie) | à étudier | demande que le moteur accepte une trace de référence externe |

@@ -1,0 +1,121 @@
+import type { SqlDb } from './sql';
+
+/**
+ * Ordered migrations. Migration i brings the DB from user_version i to i+1.
+ * Never edit a shipped migration: append a new one.
+ */
+export const MIGRATIONS: readonly string[] = [
+  // v1 — initial schema
+  `
+  CREATE TABLE IF NOT EXISTS tracks (
+    id TEXT PRIMARY KEY NOT NULL,
+    name TEXT NOT NULL,
+    country TEXT,
+    city TEXT,
+    start_json TEXT NOT NULL,
+    direction INTEGER NOT NULL DEFAULT 0,
+    splits_json TEXT NOT NULL DEFAULT '[]',
+    outline_json TEXT,
+    length_m REAL,
+    source TEXT NOT NULL,
+    created_at INTEGER NOT NULL,
+    updated_at INTEGER NOT NULL
+  );
+  CREATE TABLE IF NOT EXISTS sessions (
+    id TEXT PRIMARY KEY NOT NULL,
+    track_id TEXT,
+    started_at INTEGER NOT NULL,
+    ended_at INTEGER,
+    source TEXT NOT NULL,
+    lap_count INTEGER NOT NULL DEFAULT 0,
+    best_lap_ms REAL,
+    theoretical_best_ms REAL,
+    consistency REAL,
+    setup_json TEXT NOT NULL DEFAULT '{}',
+    name TEXT
+  );
+  CREATE INDEX IF NOT EXISTS sessions_by_track ON sessions (track_id, started_at DESC);
+  CREATE INDEX IF NOT EXISTS sessions_by_date ON sessions (started_at DESC);
+  CREATE TABLE IF NOT EXISTS laps (
+    session_id TEXT NOT NULL,
+    n INTEGER NOT NULL,
+    start_t REAL NOT NULL,
+    end_t REAL NOT NULL,
+    time_ms REAL NOT NULL,
+    distance_m REAL NOT NULL,
+    sector_json TEXT NOT NULL,
+    max_speed REAL NOT NULL,
+    min_speed REAL NOT NULL,
+    valid INTEGER NOT NULL,
+    fix_start INTEGER NOT NULL,
+    fix_end INTEGER NOT NULL,
+    PRIMARY KEY (session_id, n)
+  );
+  CREATE TABLE IF NOT EXISTS fixes (
+    session_id TEXT NOT NULL,
+    idx INTEGER NOT NULL,
+    t REAL NOT NULL,
+    lat REAL NOT NULL,
+    lon REAL NOT NULL,
+    speed REAL,
+    heading REAL,
+    hacc REAL,
+    alt REAL,
+    sats INTEGER,
+    fix_type INTEGER,
+    source TEXT NOT NULL,
+    PRIMARY KEY (session_id, idx)
+  ) WITHOUT ROWID;
+  CREATE TABLE IF NOT EXISTS imu (
+    session_id TEXT NOT NULL,
+    idx INTEGER NOT NULL,
+    t REAL NOT NULL,
+    ax REAL NOT NULL,
+    ay REAL NOT NULL,
+    az REAL NOT NULL,
+    gx REAL,
+    gy REAL,
+    gz REAL,
+    PRIMARY KEY (session_id, idx)
+  ) WITHOUT ROWID;
+  CREATE TABLE IF NOT EXISTS karts (
+    id TEXT PRIMARY KEY NOT NULL,
+    name TEXT NOT NULL,
+    chassis TEXT,
+    engine TEXT,
+    notes TEXT,
+    created_at INTEGER NOT NULL
+  );
+  CREATE TABLE IF NOT EXISTS settings (
+    key TEXT PRIMARY KEY NOT NULL,
+    value TEXT NOT NULL
+  );
+  `,
+];
+
+export const SCHEMA_VERSION = MIGRATIONS.length;
+
+/** Applies pending migrations, each in its own transaction, tracked by PRAGMA user_version. */
+export async function migrate(db: SqlDb): Promise<number> {
+  const row = await db.getFirstAsync<{ user_version: number }>('PRAGMA user_version', []);
+  let version = row?.user_version ?? 0;
+  while (version < MIGRATIONS.length) {
+    const sql = MIGRATIONS[version]!;
+    const next = version + 1;
+    await db.withTransactionAsync(async () => {
+      await db.execAsync(sql);
+      await db.execAsync(`PRAGMA user_version = ${next}`);
+    });
+    version = next;
+  }
+  return version;
+}
+
+/** Deletes every row (Settings → Data → erase everything). Schema is kept. */
+export async function clearAll(db: SqlDb): Promise<void> {
+  await db.withTransactionAsync(async () => {
+    await db.execAsync(
+      'DELETE FROM fixes; DELETE FROM imu; DELETE FROM laps; DELETE FROM sessions; DELETE FROM tracks; DELETE FROM karts; DELETE FROM settings;',
+    );
+  });
+}

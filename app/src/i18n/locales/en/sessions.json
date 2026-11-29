@@ -1,1 +1,130 @@
-{}
+{
+  "title": "Sessions",
+  "notFound": "Session not found",
+  "noTrack": "No track",
+  "source": {
+    "kartbox": "KartBox",
+    "phone": "Phone GPS",
+    "replay": "Simulation"
+  },
+  "metrics": {
+    "bestLap": "Best lap",
+    "theoretical": "Theoretical",
+    "consistency": "Consistency",
+    "laps": "Laps",
+    "topSpeed": "Top speed"
+  },
+  "records": {
+    "title": "Personal records",
+    "a11y": "Record at {{track}}: {{time}}"
+  },
+  "filters": {
+    "all": "All"
+  },
+  "empty": {
+    "title": "No sessions yet",
+    "message": "Your sessions will show up here after your first run.",
+    "action": "Start"
+  },
+  "import": {
+    "title": "Import a file",
+    "hint": "Chrono Karting session (JSON), backup, GPX, VBO or CSV",
+    "errorTitle": "Import failed",
+    "doneTitle": "Import complete",
+    "backupRestored": "Backup restored.",
+    "errors": {
+      "unknown-format": "Unrecognised file format.",
+      "invalid": "The file is unreadable or incomplete.",
+      "empty": "The file contains no GPS points.",
+      "unsupported-version": "File created by a newer version of the app."
+    }
+  },
+  "summary": {
+    "title": "Session complete",
+    "record": "New record at this track!",
+    "progression": "Progress",
+    "vsPrevious": "vs last session ({{time}})",
+    "firstOnTrack": "First session at this track: next time you'll see your progress.",
+    "coach": "Where to find time",
+    "worstSector": "Sector {{n}} is where you lose the most: {{loss}} s per lap on average versus your best sector.",
+    "noCoach": "Not enough complete laps to analyse sectors.",
+    "saveAndOpen": "Save and see details",
+    "done": "Done"
+  },
+  "setup": {
+    "title": "Session setup",
+    "edit": "Edit",
+    "kart": "Kart",
+    "noKart": "None",
+    "pressureFront": "Front pressure",
+    "pressureRear": "Rear pressure",
+    "pressures": "Pressures front / rear",
+    "compound": "Compound",
+    "sprocketFront": "Front sprocket",
+    "sprocketRear": "Rear sprocket",
+    "sprockets": "Sprockets front / rear",
+    "weather": "Weather",
+    "weatherNone": "—",
+    "dry": "Dry",
+    "damp": "Damp",
+    "wet": "Wet",
+    "airTemp": "Air",
+    "trackTemp": "Track",
+    "temps": "Air / track temperatures",
+    "notes": "Notes",
+    "save": "Save",
+    "empty": "No setup noted."
+  },
+  "detail": {
+    "title": "Session"
+  },
+  "laps": {
+    "title": "Laps",
+    "none": "No complete lap.",
+    "a11y": "Lap {{n}}, {{time}} {{status}}",
+    "best": "best lap",
+    "invalid": "invalid lap",
+    "invalidShort": "invalid"
+  },
+  "compare": {
+    "title": "Compare two laps",
+    "action": "Compare",
+    "needTwo": "At least two laps are needed to compare.",
+    "reference": "Reference lap",
+    "compared": "Compared lap",
+    "vs": "vs {{time}}",
+    "lapN": "Lap {{n}}"
+  },
+  "actions": {
+    "title": "Actions",
+    "share": "Share an image",
+    "export": "Export",
+    "rename": "Rename",
+    "delete": "Delete session",
+    "openTrack": "Open track",
+    "createTrack": "Create a track from this trace"
+  },
+  "rename": {
+    "label": "Session name",
+    "save": "Save"
+  },
+  "delete": {
+    "title": "Delete this session?",
+    "message": "Laps and GPS trace will be erased from this phone.",
+    "cancel": "Cancel",
+    "confirm": "Delete"
+  },
+  "export": {
+    "dialogTitle": "Export session",
+    "errorTitle": "Export failed",
+    "error": "The file could not be created or shared.",
+    "csv": "CSV",
+    "csvHint": "One point per row, with lap and sector (spreadsheet)",
+    "gpx": "GPX 1.1",
+    "gpxHint": "One segment per lap, speed included (Strava, maps)",
+    "vbo": "VBO",
+    "vboHint": "Racelogic format (Circuit Tools)",
+    "json": "Chrono Karting JSON",
+    "jsonHint": "Complete session, re-importable"
+  }
+}

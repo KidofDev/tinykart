@@ -1,0 +1,155 @@
+/** Track detail: map with lines, record, progression over time, sessions. */
+import { Alert, View } from 'react-native';
+import { router } from 'expo-router';
+import { useTranslation } from 'react-i18next';
+
+import {
+  ActivityCard,
+  Card,
+  EmptyState,
+  ListItem,
+  Metric,
+  Screen,
+  SectionHeader,
+  Text,
+  useTheme,
+} from '@/design';
+import { ProgressChart } from '@/features/charts/Charts';
+import { distance, lap, shortDate } from '@/features/common/format';
+import { useFocusData, useServices, useSettings } from '@/features/common/hooks';
+import { gateLine } from '@/features/map/geo';
+import { TrackMap } from '@/features/map/TrackMap';
+
+export function TrackDetailScreen({ id }: { id: string }) {
+  const { t, i18n } = useTranslation(['tracks', 'sessions', 'analysis']);
+  const theme = useTheme();
+  const s = useServices();
+  const [settings] = useSettings();
+  const { data, loading } = useFocusData(async () => {
+    const [track, sessions] = await Promise.all([
+      s.repos.tracks.get(id),
+      s.repos.sessions.list({ trackId: id }),
+    ]);
+    return { track, sessions };
+  }, id);
+
+  const track = data?.track ?? null;
+  if (!track) {
+    return <Screen>{loading ? null : <EmptyState icon="warning" title={t('notFound')} />}</Screen>;
+  }
+  const sessions = data?.sessions ?? [];
+  const timed = sessions
+    .filter((x) => x.bestLapMs != null)
+    .sort((a, b) => a.startedAt - b.startedAt);
+  const record = timed.reduce<(typeof timed)[number] | null>(
+    (m, x) => (!m || x.bestLapMs! < m.bestLapMs! ? x : m),
+    null,
+  );
+
+  const remove = () =>
+    Alert.alert(t('delete.title'), t('delete.message'), [
+      { text: t('delete.cancel'), style: 'cancel' },
+      {
+        text: t('delete.confirm'),
+        style: 'destructive',
+        onPress: () => void s.repos.tracks.remove(id).then(() => router.back()),
+      },
+    ]);
+
+  return (
+    <Screen scroll testID="track-detail-screen">
+      <Text variant="title" accessibilityRole="header">
+        {track.name}
+      </Text>
+      <TrackMap
+        lines={[
+          ...(track.outline && track.outline.length > 1
+            ? [{ points: track.outline, color: theme.colors.accent, width: 4 }]
+            : []),
+          gateLine(track.start, theme.colors.text, 4),
+          ...track.splits.map((g, i) =>
+            gateLine(g, theme.colors.sectors[(i + 1) % theme.colors.sectors.length]!),
+          ),
+        ]}
+        label={t('mapA11y', { name: track.name })}
+        testID="track-map"
+      />
+      <Card>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: theme.space(4) }}>
+          <Metric
+            label={t('record')}
+            value={lap(record?.bestLapMs ?? null, 3)}
+            color="personalBest"
+            size="L"
+            testID="track-record"
+          />
+          <Metric label={t('sessionsCount')} value={String(sessions.length)} size="M" />
+          <Metric
+            label={t('length')}
+            value={track.lengthM ? distance(track.lengthM, settings.units) : '--'}
+            size="M"
+          />
+          <Metric label={t('sectorsLabel')} value={String(track.splits.length + 1)} size="M" />
+        </View>
+      </Card>
+
+      <SectionHeader title={t('analysis:progress.title')} />
+      {timed.length >= 2 ? (
+        <>
+          <ProgressChart
+            values={timed.map((x) => x.bestLapMs!)}
+            label={t('analysis:progress.a11y')}
+            testID="track-progress-chart"
+          />
+          <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+            <Text variant="caption" color="textDim">
+              {shortDate(timed[0]!.startedAt, i18n.language)}
+            </Text>
+            <Text variant="caption" color="textDim">
+              {shortDate(timed[timed.length - 1]!.startedAt, i18n.language)}
+            </Text>
+          </View>
+        </>
+      ) : (
+        <Text color="textDim">{t('progressNeedTwo')}</Text>
+      )}
+
+      <SectionHeader title={t('sessionsTitle')} />
+      {sessions.map((se) => (
+        <ActivityCard
+          key={se.id}
+          title={se.name ?? track.name}
+          date={se.startedAt}
+          trace={track.outline ?? undefined}
+          personalBest={record?.id === se.id}
+          metrics={[
+            {
+              label: t('sessions:metrics.bestLap'),
+              value: lap(se.bestLapMs),
+              highlight: record?.id === se.id,
+            },
+            { label: t('sessions:metrics.laps'), value: String(se.lapCount) },
+            { label: t('sessions:metrics.theoretical'), value: lap(se.theoreticalBestMs) },
+          ]}
+          onPress={() => router.push(`/session/${se.id}`)}
+          testID={`track-session-${se.id}`}
+        />
+      ))}
+
+      <ListItem
+        title={t('edit')}
+        icon="edit"
+        chevron
+        onPress={() => router.push({ pathname: '/track/edit', params: { id } })}
+        testID="track-edit"
+      />
+      <ListItem
+        title={t('delete.action')}
+        icon="trash"
+        destructive
+        onPress={remove}
+        testID="track-delete"
+      />
+    </Screen>
+  );
+}

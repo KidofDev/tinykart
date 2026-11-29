@@ -1,1 +1,32 @@
-{}
+{
+  "speed": {
+    "title": "Lap {{n}} speed",
+    "a11y": "Speed versus distance chart, lap {{n}}"
+  },
+  "map": {
+    "title": "Trace coloured by speed",
+    "a11y": "Map of the trace, coloured from slow to fast",
+    "overlay": "Overlaid traces",
+    "overlayA11y": "Map of both traces overlaid"
+  },
+  "grip": {
+    "title": "Friction circle",
+    "a11y": "Lateral and longitudinal accelerations of the lap, in G",
+    "none": "Not enough data for accelerations.",
+    "sourceImu": "Source: KartBox inertial sensor",
+    "sourceGps": "Source: computed from GPS"
+  },
+  "delta": {
+    "title": "Cumulative delta",
+    "a11y": "Cumulative delta along the lap, final {{value}} seconds",
+    "hint": "Below zero: the compared lap is ahead of the reference."
+  },
+  "speedCompare": {
+    "title": "Overlaid speeds",
+    "a11y": "Speed versus distance, laps {{a}} and {{b}}"
+  },
+  "progress": {
+    "title": "Progress",
+    "a11y": "Best lap of each session at this track, in chronological order"
+  }
+}
