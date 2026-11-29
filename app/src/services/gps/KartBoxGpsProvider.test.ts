@@ -6,7 +6,6 @@ import { createKartBoxClient, type KartBoxClientImpl } from '../ble/KartBoxClien
 import { createFakeBle, makeBox, posFrame, type FakeBle } from '../ble/testing/fakeBle';
 import { createKartBoxGpsProvider } from './KartBoxGpsProvider';
 import { createFakeTimers, type FakeTimers } from './testing/fakeTimers';
-import { createTestItowClock } from './testing/fakes';
 
 let ble: FakeBle;
 let timers: FakeTimers;
@@ -20,7 +19,7 @@ beforeEach(async () => {
 });
 
 function makeProvider() {
-  const p = createKartBoxGpsProvider(client, { timers, clockFactory: createTestItowClock });
+  const p = createKartBoxGpsProvider(client, { timers });
   const fixes: GpsFix[] = [];
   const imu: ImuSample[] = [];
   const statuses: GpsSourceStatus[] = [];

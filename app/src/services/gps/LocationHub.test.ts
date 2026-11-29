@@ -8,11 +8,7 @@ import { createKartBoxGpsProvider } from './KartBoxGpsProvider';
 import { createLocationHub, type LocationHubImpl } from './LocationHub';
 import { createReplayGpsProvider } from './ReplayGpsProvider';
 import { createFakeTimers, type FakeTimers } from './testing/fakeTimers';
-import {
-  createControlledProvider,
-  createTestItowClock,
-  type ControlledProvider,
-} from './testing/fakes';
+import { createControlledProvider, type ControlledProvider } from './testing/fakes';
 
 let timers: FakeTimers;
 let kb: ControlledProvider;
@@ -242,7 +238,7 @@ describe('LocationHub + real KartBox provider over a fake BLE link', () => {
     await client.connect('A');
     const ph = createControlledProvider('phone');
     const h = createLocationHub({
-      kartbox: createKartBoxGpsProvider(client, { timers: t, clockFactory: createTestItowClock }),
+      kartbox: createKartBoxGpsProvider(client, { timers: t }),
       phone: ph,
       timers: t,
     });

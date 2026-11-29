@@ -1,36 +1,9 @@
-/** Test doubles for the GPS layer: ItowClock, controllable provider, fake LocationApi. */
-import type { GpsFix, GpsSourceKind, ImuSample, ItowClock } from '@chrono/timing-core';
+/** Test doubles for the GPS layer: controllable provider, fake LocationApi. */
+import type { GpsFix, GpsSourceKind, ImuSample } from '@chrono/timing-core';
 
 import type { GpsProvider, GpsSourceStatus, Unsubscribe } from '../../contracts';
 import type { LocationApi, PhoneLocation } from '../PhoneGpsProvider';
 import { createEmitter } from '../util';
-
-const WEEK_MS = 604_800_000;
-
-/**
- * Local stand-in for timing-core's createItowClock (delivered in parallel by `timing`):
- * ms since the first iTOW, handling the weekly rollover.
- */
-export function createTestItowClock(): ItowClock {
-  let first: number | null = null;
-  let lastRaw = 0;
-  let weeks = 0;
-  return {
-    toSession(iTOW) {
-      if (first === null) {
-        first = iTOW;
-        lastRaw = iTOW;
-      }
-      if (iTOW < lastRaw - WEEK_MS / 2) weeks++;
-      lastRaw = iTOW;
-      return iTOW + weeks * WEEK_MS - first;
-    },
-    reset() {
-      first = null;
-      weeks = 0;
-    },
-  };
-}
 
 export interface ControlledProvider extends GpsProvider {
   running: boolean;

@@ -47,7 +47,7 @@ export interface HubSnapshot {
   active: GpsSourceKind | null;
   /** true while the phone stands in for a KartBox that went silent */
   fallback: boolean;
-  /** number of KartBox → phone switches since start */
+  /** times the phone took over in auto mode (box silent or absent) since start */
   fallbackCount: number;
   status: GpsSourceStatus;
   sources: Partial<Record<GpsSourceKind, GpsSourceStatus>>;
