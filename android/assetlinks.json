@@ -1,0 +1,8 @@
+[{
+  "relation": ["delegate_permission/common.handle_all_urls"],
+  "target": {
+    "namespace": "android_app",
+    "package_name": "io.github.kidofdev.chronokart",
+    "sha256_cert_fingerprints": ["68:25:22:CE:A6:B2:9E:16:0F:88:3F:83:75:56:D7:6E:65:15:D6:87:E5:C5:3D:FF:46:32:6C:47:2D:8A:D5:99"]
+  }
+}]

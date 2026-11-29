@@ -1,0 +1,11 @@
+# Clé de signature : NE JAMAIS publier (à sauvegarder hors du dépôt)
+android.keystore
+keystore-password.txt
+# Sorties de compilation
+*.apk
+*.aab
+*.idsig
+.gradle/
+build/
+app/build/
+local.properties
