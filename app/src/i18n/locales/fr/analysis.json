@@ -1,1 +1,32 @@
-{}
+{
+  "speed": {
+    "title": "Vitesse du tour {{n}}",
+    "a11y": "Graphe de la vitesse selon la distance, tour {{n}}"
+  },
+  "map": {
+    "title": "Tracé coloré par la vitesse",
+    "a11y": "Carte du tracé, couleur selon la vitesse, du lent au rapide",
+    "overlay": "Tracés superposés",
+    "overlayA11y": "Carte des deux tracés superposés"
+  },
+  "grip": {
+    "title": "Cercle d'adhérence",
+    "a11y": "Accélérations latérales et longitudinales du tour, en G",
+    "none": "Pas assez de données pour les accélérations.",
+    "sourceImu": "Source : centrale inertielle du KartBox",
+    "sourceGps": "Source : calculé depuis le GPS"
+  },
+  "delta": {
+    "title": "Écart cumulé",
+    "a11y": "Écart cumulé le long du tour, final {{value}} secondes",
+    "hint": "Sous zéro : le tour comparé est en avance sur la référence."
+  },
+  "speedCompare": {
+    "title": "Vitesses superposées",
+    "a11y": "Vitesse selon la distance, tours {{a}} et {{b}}"
+  },
+  "progress": {
+    "title": "Progression",
+    "a11y": "Meilleur tour de chaque session sur ce circuit, dans l'ordre chronologique"
+  }
+}

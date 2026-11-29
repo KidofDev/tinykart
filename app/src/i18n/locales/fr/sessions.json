@@ -1,1 +1,130 @@
-{}
+{
+  "title": "Sessions",
+  "notFound": "Session introuvable",
+  "noTrack": "Sans circuit",
+  "source": {
+    "kartbox": "KartBox",
+    "phone": "GPS du téléphone",
+    "replay": "Simulation"
+  },
+  "metrics": {
+    "bestLap": "Meilleur tour",
+    "theoretical": "Théorique",
+    "consistency": "Régularité",
+    "laps": "Tours",
+    "topSpeed": "V. max"
+  },
+  "records": {
+    "title": "Records personnels",
+    "a11y": "Record sur {{track}} : {{time}}"
+  },
+  "filters": {
+    "all": "Tous"
+  },
+  "empty": {
+    "title": "Aucune session",
+    "message": "Tes sessions apparaîtront ici après ton premier roulage.",
+    "action": "Démarrer"
+  },
+  "import": {
+    "title": "Importer un fichier",
+    "hint": "Session Chrono Karting (JSON), sauvegarde, GPX, VBO ou CSV",
+    "errorTitle": "Import impossible",
+    "doneTitle": "Import terminé",
+    "backupRestored": "Sauvegarde restaurée.",
+    "errors": {
+      "unknown-format": "Format de fichier non reconnu.",
+      "invalid": "Le fichier est illisible ou incomplet.",
+      "empty": "Le fichier ne contient aucun point GPS.",
+      "unsupported-version": "Fichier créé par une version plus récente de l'appli."
+    }
+  },
+  "summary": {
+    "title": "Fin de session",
+    "record": "Nouveau record sur ce circuit !",
+    "progression": "Progression",
+    "vsPrevious": "vs dernière session ({{time}})",
+    "firstOnTrack": "Première session sur ce circuit : la prochaine fois, tu verras ta progression.",
+    "coach": "Où gagner du temps",
+    "worstSector": "C'est dans le secteur {{n}} que tu perds le plus : {{loss}} s par tour en moyenne par rapport à ton meilleur secteur.",
+    "noCoach": "Pas assez de tours complets pour analyser les secteurs.",
+    "saveAndOpen": "Enregistrer et voir le détail",
+    "done": "Terminer"
+  },
+  "setup": {
+    "title": "Réglages de la session",
+    "edit": "Modifier",
+    "kart": "Kart",
+    "noKart": "Aucun",
+    "pressureFront": "Pression avant",
+    "pressureRear": "Pression arrière",
+    "pressures": "Pressions av / ar",
+    "compound": "Gomme",
+    "sprocketFront": "Pignon",
+    "sprocketRear": "Couronne",
+    "sprockets": "Pignon / couronne",
+    "weather": "Météo",
+    "weatherNone": "—",
+    "dry": "Sec",
+    "damp": "Humide",
+    "wet": "Pluie",
+    "airTemp": "Air",
+    "trackTemp": "Piste",
+    "temps": "Températures air / piste",
+    "notes": "Notes",
+    "save": "Enregistrer",
+    "empty": "Aucun réglage noté."
+  },
+  "detail": {
+    "title": "Session"
+  },
+  "laps": {
+    "title": "Tours",
+    "none": "Aucun tour complet.",
+    "a11y": "Tour {{n}}, {{time}} {{status}}",
+    "best": "meilleur tour",
+    "invalid": "tour non valide",
+    "invalidShort": "invalide"
+  },
+  "compare": {
+    "title": "Comparer deux tours",
+    "action": "Comparer",
+    "needTwo": "Il faut au moins deux tours pour comparer.",
+    "reference": "Tour de référence",
+    "compared": "Tour comparé",
+    "vs": "vs {{time}}",
+    "lapN": "Tour {{n}}"
+  },
+  "actions": {
+    "title": "Actions",
+    "share": "Partager une image",
+    "export": "Exporter",
+    "rename": "Renommer",
+    "delete": "Supprimer la session",
+    "openTrack": "Voir le circuit",
+    "createTrack": "Créer un circuit depuis cette trace"
+  },
+  "rename": {
+    "label": "Nom de la session",
+    "save": "Enregistrer"
+  },
+  "delete": {
+    "title": "Supprimer la session ?",
+    "message": "Les tours et la trace GPS seront effacés de ce téléphone.",
+    "cancel": "Annuler",
+    "confirm": "Supprimer"
+  },
+  "export": {
+    "dialogTitle": "Exporter la session",
+    "errorTitle": "Export impossible",
+    "error": "Le fichier n'a pas pu être créé ou partagé.",
+    "csv": "CSV",
+    "csvHint": "Un point par ligne, avec tour et secteur (tableur)",
+    "gpx": "GPX 1.1",
+    "gpxHint": "Un segment par tour, vitesse incluse (Strava, cartes)",
+    "vbo": "VBO",
+    "vboHint": "Format Racelogic (Circuit Tools)",
+    "json": "JSON Chrono Karting",
+    "jsonHint": "Session complète, réimportable"
+  }
+}
