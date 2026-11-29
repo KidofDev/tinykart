@@ -3,10 +3,14 @@ import { StatusBar } from 'expo-status-bar';
 import { useTranslation } from 'react-i18next';
 
 import '@/i18n';
+// registers the background location task in the global scope at bundle start
+import '@/services/gps/backgroundTask';
+import { useKartBoxAutoConnect } from '@/services/ble/hooks';
 import { AppProviders } from '@/features/app/AppProviders';
 import { useTheme } from '@/design';
 
 function RootStack() {
+  useKartBoxAutoConnect();
   const t = useTheme();
   const { t: tr } = useTranslation(['settings', 'sessions', 'tracks', 'live', 'onboarding']);
   return (

@@ -1,7 +1,7 @@
 /**
  * Service container. Screens call `getServices()`; nothing else instantiates services.
- * INTEGRATION (lead): replace `createFakeHub` / `createFakeKartBox` by the hardware
- * implementations from `@/services/gps` and `@/services/ble`.
+ * Hardware: app-wide LocationHub (KartBox + phone fallback + replay for the simulator) and
+ * KartBox client singletons from `@/services/gps` / `@/services/ble`.
  */
 import { randomUUID } from 'expo-crypto';
 
@@ -12,7 +12,8 @@ import {
   createTracksRepo,
   getDatabase,
 } from '@/data';
-import { createFakeHub, createFakeKartBox } from '@/features/_shim/fakeServices';
+import { getKartBoxClient } from '@/services/ble';
+import { getLocationHub } from '@/services/gps';
 import { createExporter, createImporter, type ExtendedImporter } from '@/services/export';
 import { readTextFile, writeCacheFile } from '@/services/export/fs';
 
@@ -51,8 +52,8 @@ export function createDefaultServices(): Services {
   };
   const newId = () => randomUUID();
   return {
-    hub: createFakeHub(),
-    kartbox: createFakeKartBox(),
+    hub: getLocationHub(),
+    kartbox: getKartBoxClient(),
     repos,
     exporter: createExporter({ ...repos, writeFile: writeCacheFile }),
     importer: createImporter({ ...repos, readFile: readTextFile, newId }),
