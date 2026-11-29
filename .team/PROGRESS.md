@@ -12,9 +12,9 @@
 ## Agents
 | Agent | Branche | État | Tâche |
 |---|---|---|---|
-| design | rebuild-design | interrompu (limite d usage), travail partiel sur la branche + non commité dans le worktree — relancer avec son brief | design system, composants, icône |
-| timing | rebuild-timing | interrompu (limite d usage), travail partiel sur la branche + non commité dans le worktree — relancer avec son brief | timing-core + tests + fixtures |
-| hardware | rebuild-hardware | interrompu (limite d usage), travail partiel sur la branche + non commité dans le worktree — relancer avec son brief | protocole v1, firmware, BLE/GPS/hub |
-| app | rebuild-app | interrompu (limite d usage), travail partiel sur la branche + non commité dans le worktree — relancer avec son brief | écrans, SQLite, export, simulateur |
+| design | rebuild-design | en cours (reprise) | design system, composants, icône |
+| timing | rebuild-timing | en cours (reprise) | timing-core + tests + fixtures |
+| hardware | rebuild-hardware | en cours (reprise) | protocole v1, firmware, BLE/GPS/hub |
+| app | rebuild-app | en cours (reprise) | écrans, SQLite, export, simulateur |
 | release | rebuild-release | fusionné (a202ed7) | en attente : MAJ CI firmware + captures après app |
 | qa | rebuild-qa | en attente | après intégration vague 1 |
