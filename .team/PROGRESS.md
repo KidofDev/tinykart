@@ -12,7 +12,7 @@
 ## Agents
 | Agent | Branche | État | Tâche |
 |---|---|---|---|
-| design | rebuild-design | en cours (reprise) | design system, composants, icône |
+| design | rebuild-design | fusionné (67 tests) | design system, composants, icône |
 | timing | rebuild-timing | fusionné (72 tests, 98,7 % couv.) | timing-core + tests + fixtures |
 | hardware | rebuild-hardware | en cours (reprise) | protocole v1, firmware, BLE/GPS/hub |
 | app | rebuild-app | en cours (reprise) | écrans, SQLite, export, simulateur |
