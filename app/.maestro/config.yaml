@@ -1,0 +1,8 @@
+# Maestro workspace (qa). `maestro test app/.maestro` runs the root flows only:
+# subflows/ are building blocks called by runFlow, never run on their own.
+flows:
+  - '*'
+excludeTags:
+  - screenshots
+executionOrder:
+  continueOnFailure: true

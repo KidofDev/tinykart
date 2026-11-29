@@ -84,3 +84,7 @@
 - 2026-11-29 — [app] « Tout effacer » vide la base mais garde `onboardingDone` (évite de refaire l'onboarding) ; les réglages repartent des valeurs par défaut.
 - 2026-11-29 — [app] Composant `Field` (saisie texte) écrit dans `features/common/` : le design system n'a pas de champ de saisie ; à remonter dans `@/design` si design le souhaite.
 - 2026-11-29 — [app] Mise à jour firmware : parcours DFU guidé fourni par hardware (`firmwareUpdateInfo` + `enterDfu`), pas de DFU intégrée.
+- 2026-11-29 — [qa] Maestro : `app/.maestro/config.yaml` ne lance que les flows racine (`flows: '*'`), les briques réutilisables sont dans `subflows/` ; chaque flow repart de `clearState` et fabrique ses données (simulateur ×4 via le lien profond) : indépendants, lançables seuls.
+- 2026-11-29 — [qa] Flows indépendants de la langue de l'appareil : sélection par `testID`, et regex FR|EN quand un élément n'a pas de testID (options de `Segmented`, action de `SectionHeader`, boutons système). Les captures fixent la langue dans les réglages de l'appli (plus fiable que la locale système), le thème sombre aussi.
+- 2026-11-29 — [qa] Export E2E : la feuille de partage système est vérifiée par le nom de fichier affiché (`.csv` / `.gpx`), seul repère commun Android/iOS ; fermeture par `back` (Android) ou « Close » (iOS).
+- 2026-11-29 — [qa] `check-testids.mjs` et `check-i18n.mjs` sans dépendance (js-yaml utilisé seulement s'il est résolu, sinon règles légères) ; `check-i18n` vérifie aussi les variables `{{x}}` FR = EN et que chaque clé littérale du code existe.

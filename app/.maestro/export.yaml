@@ -1,0 +1,55 @@
+# Export CSV then GPX: each one must reach the system share sheet (file name shown), no error.
+appId: io.github.kidofdev.chronokart
+tags:
+  - e2e
+  - export
+---
+- launchApp:
+    clearState: true
+- runFlow: subflows/finish-onboarding.yaml
+- runFlow: subflows/run-simulation.yaml
+- runFlow: subflows/open-session-detail.yaml
+# CSV
+- scrollUntilVisible:
+    element:
+      id: session-export
+    direction: DOWN
+    timeout: 20000
+- tapOn:
+    id: session-export
+- extendedWaitUntil:
+    visible:
+      id: session-export-csv
+    timeout: 10000
+- assertVisible:
+    id: session-export-gpx
+- tapOn:
+    id: session-export-csv
+- extendedWaitUntil:
+    visible:
+      text: ".*\\.csv.*"
+    timeout: 20000
+- assertNotVisible:
+    text: 'Export impossible|Export failed'
+- runFlow: subflows/close-share-sheet.yaml
+# GPX
+- scrollUntilVisible:
+    element:
+      id: session-export
+    direction: DOWN
+    timeout: 20000
+- tapOn:
+    id: session-export
+- extendedWaitUntil:
+    visible:
+      id: session-export-gpx
+    timeout: 10000
+- tapOn:
+    id: session-export-gpx
+- extendedWaitUntil:
+    visible:
+      text: ".*\\.gpx.*"
+    timeout: 20000
+- assertNotVisible:
+    text: 'Export impossible|Export failed'
+- runFlow: subflows/close-share-sheet.yaml

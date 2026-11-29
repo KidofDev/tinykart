@@ -1,0 +1,17 @@
+# Fastest path through the first launch: skip intro, no GPS source, land on Home.
+appId: io.github.kidofdev.chronokart
+---
+- extendedWaitUntil:
+    visible:
+      id: onboarding-screen
+    timeout: 30000
+- tapOn:
+    id: onboarding-skip-intro
+- tapOn:
+    id: onboarding-source-skip
+- tapOn:
+    id: onboarding-source-next
+- extendedWaitUntil:
+    visible:
+      id: home-screen
+    timeout: 15000

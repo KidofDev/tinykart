@@ -1,0 +1,70 @@
+# Open the session, speed chart, speed-coloured map, pick a lap, compare two laps.
+appId: io.github.kidofdev.chronokart
+tags:
+  - e2e
+  - analysis
+---
+- launchApp:
+    clearState: true
+- runFlow: subflows/finish-onboarding.yaml
+- runFlow: subflows/run-simulation.yaml
+- runFlow: subflows/open-session-detail.yaml
+- assertVisible:
+    id: session-title
+- assertVisible:
+    id: session-best-lap
+    text: ".*\\d{1,2}[.:]\\d{2}.*"
+- assertVisible:
+    id: session-laps
+- scrollUntilVisible:
+    element:
+      id: session-lap-2
+    direction: DOWN
+    timeout: 10000
+- tapOn:
+    id: session-lap-2
+- scrollUntilVisible:
+    element:
+      id: session-speed-chart
+    direction: DOWN
+    timeout: 20000
+- scrollUntilVisible:
+    element:
+      id: session-map
+    direction: DOWN
+    timeout: 20000
+# back to the laps header, open the comparison (SectionHeader action has no testID, BUGS.md)
+- scrollUntilVisible:
+    element:
+      text: 'Comparer|Compare'
+    direction: UP
+    timeout: 20000
+- tapOn:
+    text: 'Comparer|Compare'
+- extendedWaitUntil:
+    visible:
+      id: compare-screen
+    timeout: 10000
+- tapOn:
+    id: compare-ref-2
+- tapOn:
+    id: compare-cmp-3
+- assertVisible:
+    id: compare-final-delta
+- assertVisible:
+    id: compare-delta-chart
+- scrollUntilVisible:
+    element:
+      id: compare-speed-chart
+    direction: DOWN
+    timeout: 20000
+- scrollUntilVisible:
+    element:
+      id: compare-map
+    direction: DOWN
+    timeout: 20000
+- back
+- extendedWaitUntil:
+    visible:
+      id: session-detail-screen
+    timeout: 10000

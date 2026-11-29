@@ -1,0 +1,158 @@
+# Store screenshots (plan: store/screenshots/README.md), simulator data only, dark theme.
+#   maestro test app/.maestro/screenshots.yaml -e LANG=fr-FR -e PLATFORM=android
+#   maestro test app/.maestro/screenshots.yaml -e LANG=en-US -e PLATFORM=ios
+# Run from the repository root: files land in store/screenshots/<LANG>/<PLATFORM>/<nn>-<screen>.png
+# Excluded from the CI E2E run by its tag.
+appId: io.github.kidofdev.chronokart
+tags:
+  - screenshots
+---
+# LANG / PLATFORM are mandatory: never write "undefined/undefined/01-live.png"
+- evalScript: "${output.lang = (typeof LANG !== 'undefined' && LANG) ? String(LANG) : ''}"
+- evalScript: "${output.platform = (typeof PLATFORM !== 'undefined' && PLATFORM) ? String(PLATFORM) : ''}"
+- assertTrue:
+    condition: ${output.lang == 'fr-FR' || output.lang == 'en-US'}
+    label: LANG must be fr-FR or en-US
+- assertTrue:
+    condition: ${output.platform == 'android' || output.platform == 'ios'}
+    label: PLATFORM must be android or ios
+- evalScript: "${output.dir = 'store/screenshots/' + output.lang + '/' + output.platform}"
+
+- launchApp:
+    clearState: true
+- runFlow: subflows/finish-onboarding.yaml
+
+# in-app language + dark theme (independent of the device locale)
+- tapOn:
+    id: tab-settings
+- extendedWaitUntil:
+    visible:
+      id: settings-screen
+    timeout: 10000
+- runFlow:
+    when:
+      true: ${output.lang == 'fr-FR'}
+    commands:
+      - tapOn: Français
+- runFlow:
+    when:
+      true: ${output.lang == 'en-US'}
+    commands:
+      - tapOn: English
+- tapOn:
+    text: Sombre|Dark
+- tapOn:
+    id: tab-track
+
+# 01 Live (landscape, delta shown) and 02 the lap flash
+- openLink: chronokart://simulator?autostart=1&speed=4
+- extendedWaitUntil:
+    visible:
+      id: live-screen
+    timeout: 30000
+- extendedWaitUntil:
+    visible:
+      text: (Tour|Lap) 3
+    timeout: 240000
+# let the lap flash fade (bounded wait on the UI, not a fixed sleep)
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: ${output.dir}/01-live
+- extendedWaitUntil:
+    visible:
+      text: (Tour|Lap) 4
+    timeout: 120000
+- takeScreenshot: ${output.dir}/02-live-lap-flash
+- extendedWaitUntil:
+    visible:
+      text: (Tour|Lap) 6
+    timeout: 180000
+
+# 03 end-of-session summary (portrait)
+- longPressOn:
+    id: live-stop
+- extendedWaitUntil:
+    visible:
+      id: summary-screen
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: ${output.dir}/03-summary
+
+# 04 session detail (laps, then speed chart + map)
+- runFlow: subflows/open-session-detail.yaml
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: ${output.dir}/04-session-detail
+- scrollUntilVisible:
+    element:
+      id: session-map
+    direction: DOWN
+    timeout: 20000
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: ${output.dir}/04-session-analysis
+
+# 05 comparison of two laps
+- scrollUntilVisible:
+    element:
+      text: Comparer|Compare
+    direction: UP
+    timeout: 20000
+- tapOn:
+    text: Comparer|Compare
+- extendedWaitUntil:
+    visible:
+      id: compare-screen
+    timeout: 10000
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: ${output.dir}/05-compare
+- back
+
+# 07 share image (taken before leaving the session)
+- extendedWaitUntil:
+    visible:
+      id: session-detail-screen
+    timeout: 10000
+- scrollUntilVisible:
+    element:
+      id: session-share
+    direction: DOWN
+    timeout: 20000
+- tapOn:
+    id: session-share
+- extendedWaitUntil:
+    visible:
+      id: share-card
+    timeout: 10000
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: ${output.dir}/07-share
+- back
+
+# 06 tracks: library, then detail with the best-lap progression
+- repeat:
+    times: 4
+    while:
+      notVisible:
+        id: tab-tracks
+    commands:
+      - back
+- tapOn:
+    id: tab-tracks
+- extendedWaitUntil:
+    visible:
+      id: tracks-item-.*
+    timeout: 10000
+- takeScreenshot: ${output.dir}/06-tracks
+- tapOn:
+    id: tracks-item-.*
+- extendedWaitUntil:
+    visible:
+      id: track-detail-screen
+    timeout: 10000
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: ${output.dir}/06-track-detail
+# 08 (KartBox pairing) needs a real box: taken by hand, see app/.maestro/README.md
