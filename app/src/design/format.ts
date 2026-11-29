@@ -60,3 +60,47 @@ export function deltaTone(ms: number | null | undefined, deadbandMs = 0): DeltaT
   if (ms > deadbandMs) return 'slower';
   return 'neutral';
 }
+
+/**
+ * Parses a number typed by a person: accepts `,` or `.` as decimal separator (French keyboards),
+ * spaces / NBSP as thousands separators, and U+2212 or `-` as minus. Returns null when empty or
+ * not a finite number.
+ */
+export function parseLocaleNumber(input: string): number | null {
+  const s = input
+    .trim()
+    .replace(/[\s  ]/g, '')
+    .replace(MINUS, '-')
+    .replace(',', '.');
+  if (!s || s === '-' || s === '.' || s === '-.') return null;
+  if (!/^-?(\d+\.?\d*|\.\d+)$/.test(s)) return null;
+  const n = Number(s);
+  return Number.isFinite(n) ? n : null;
+}
+
+/** Decimal separator of a locale (`,` for fr, `.` for en). */
+export function decimalSeparator(locale?: string): ',' | '.' {
+  return (locale ?? 'en').toLowerCase().startsWith('en') ? '.' : ',';
+}
+
+/**
+ * Formats a number for an input field: fixed `decimals`, locale separator, ASCII minus (so the
+ * text stays editable and re-parseable). Empty string for null.
+ */
+export function formatLocaleNumber(
+  n: number | null | undefined,
+  decimals: number,
+  locale?: string,
+): string {
+  if (n === null || n === undefined || !Number.isFinite(n)) return '';
+  const s = n.toFixed(Math.max(0, decimals));
+  return decimalSeparator(locale) === ',' ? s.replace('.', ',') : s;
+}
+
+/** Number of decimals implied by a step (0.05 → 2, 1 → 0). */
+export function stepDecimals(step: number | undefined): number {
+  if (step === undefined || !Number.isFinite(step)) return 2;
+  const s = String(step);
+  const i = s.indexOf('.');
+  return i < 0 ? 0 : s.length - i - 1;
+}

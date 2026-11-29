@@ -28,6 +28,8 @@ export * from './components/ListItem';
 export * from './components/SectionHeader';
 export * from './components/Segmented';
 export * from './components/Toggle';
+export * from './components/TextField';
+export * from './components/NumberField';
 export * from './components/Chip';
 export * from './components/Sheet';
 export * from './components/EmptyState';
