@@ -33,7 +33,8 @@
     "locating": "Recherche du signal et du circuit…",
     "learning": "Circuit inconnu : roule, la ligne sera posée à ta position",
     "learningLap": "Roule un tour complet pour créer le circuit",
-    "crossLine": "Passe la ligne pour lancer le chrono"
+    "crossLine": "Passe la ligne pour lancer le chrono",
+    "poorSignal": "Signal GPS faible : les temps peuvent être imprécis"
   },
   "learn": {
     "trackName": "Circuit du {{date}}"

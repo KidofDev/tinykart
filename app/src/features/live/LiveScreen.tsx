@@ -133,7 +133,9 @@ function LiveSession() {
           ? t('live:banner.learningLap')
           : st && !st.running
             ? t('live:banner.crossLine')
-            : null;
+            : status && (status.quality === 'poor' || status.quality === 'none')
+              ? t('live:banner.poorSignal')
+              : null;
 
   return (
     <View style={{ flex: 1, backgroundColor: liveColors.neutral }} testID="live-screen">

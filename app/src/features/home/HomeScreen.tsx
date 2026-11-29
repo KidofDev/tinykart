@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { ScrollView, View } from 'react-native';
 import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
@@ -19,16 +19,19 @@ import {
 } from '@/design';
 import { lap } from '@/features/common/format';
 import { useFocusData, useServices, useSettings } from '@/features/common/hooks';
-import type { GpsSourceStatus } from '@/services/contracts';
+import { useKartBox } from '@/services/ble/hooks';
+import { useGpsStatus } from '@/services/gps/hooks';
 
 export function HomeScreen() {
   const { t } = useTranslation(['live', 'common']);
   const s = useServices();
   const [settings] = useSettings();
   const [trackId, setTrackId] = useState<string | null>(null);
-  const [boxConnected, setBoxConnected] = useState(() => s.kartbox.isConnected());
-  const [battery, setBattery] = useState<{ pct: number; charging: boolean } | null>(null);
-  const [status, setStatus] = useState<GpsSourceStatus>(() => s.hub.getStatus());
+  const box = useKartBox();
+  const gps = useGpsStatus();
+  const boxConnected = box.connected;
+  const battery = box.status ? { pct: box.status.batteryPct, charging: box.status.charging } : null;
+  const status = gps.status;
 
   const { data } = useFocusData(async () => {
     const [tracks, last] = await Promise.all([
@@ -37,17 +40,6 @@ export function HomeScreen() {
     ]);
     return { tracks, last: last[0] ?? null };
   });
-
-  useEffect(() => {
-    const u1 = s.kartbox.onConnection(setBoxConnected);
-    const u2 = s.kartbox.onStatus((f) => setBattery({ pct: f.batteryPct, charging: f.charging }));
-    const u3 = s.hub.onStatus(setStatus);
-    return () => {
-      u1();
-      u2();
-      u3();
-    };
-  }, [s]);
 
   const tracks: Track[] = data?.tracks ?? [];
   const last = data?.last ?? null;
@@ -79,6 +71,16 @@ export function HomeScreen() {
           ) : null}
           <SignalIndicator quality={status.quality} hz={status.rateHz} testID="home-signal" />
         </View>
+        {box.lowBattery && box.status ? (
+          <Text color="warning" testID="home-low-battery">
+            {t('kartbox:battery.low', { pct: box.status.batteryPct })}
+          </Text>
+        ) : null}
+        {gps.fallback ? (
+          <Text variant="caption" color="warning">
+            {t('kartbox:gps.fallback')}
+          </Text>
+        ) : null}
         {!boxConnected ? (
           <Button
             label={t('live:home.pairBox')}

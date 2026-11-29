@@ -33,7 +33,8 @@
     "locating": "Looking for signal and track…",
     "learning": "Unknown track: start driving, the line will be laid where you are",
     "learningLap": "Drive one full lap to create the track",
-    "crossLine": "Cross the line to start timing"
+    "crossLine": "Cross the line to start timing",
+    "poorSignal": "Weak GPS signal: times may be inaccurate"
   },
   "learn": {
     "trackName": "Track of {{date}}"
