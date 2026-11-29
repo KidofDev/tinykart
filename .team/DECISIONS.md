@@ -36,3 +36,5 @@
 - 2026-11-29 — [release] CI : Node `lts/*`, actions épinglées aux majeures actuelles (checkout/setup-node v7, cache v6…) vérifiées par `git ls-remote` ; workflows validés par actionlint 1.7.12. E2E : APK release (clé debug de prebuild, jamais publiée), émulateur API 35 x86_64, flows tagués `screenshots` exclus ; saute proprement tant que `app/.maestro` est vide.
 - 2026-11-29 — [release] Firmware CI : FQBN `Seeeduino:nrf52:xiaonRF52840Sense`, `adafruit-nrfutil` installé (requis par le cœur pour empaqueter), bibliothèques Arduino optionnelles lues dans `firmware/KartBox_XIAO/arduino-libraries.txt`, tests hôte g++ découverts dans `firmware/**/test*/*.cpp` ou `*_test.cpp`.
 - 2026-11-29 — [release] Politique de confidentialité hébergée en Markdown dans `docs/privacy.md` ; URL publique à fixer à la fusion sur `main` (lien GitHub ou Pages).
+- 2026-11-29 — [lead] Pas de fichier LICENSE imposé : le choix d'une licence engage juridiquement le propriétaire, laissé à l'utilisateur (noté dans FINAL_REPORT).
+- 2026-11-29 — [lead] Pas d'expo-updates (OTA) en 2.0.0 : chaque mise à jour passe par les stores, moins de surface de risque ; ajout possible plus tard.

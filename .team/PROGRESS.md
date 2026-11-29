@@ -16,5 +16,5 @@
 | timing | rebuild-timing | en cours | timing-core + tests + fixtures |
 | hardware | rebuild-hardware | en cours | protocole v1, firmware, BLE/GPS/hub |
 | app | rebuild-app | en cours | écrans, SQLite, export, simulateur |
-| release | rebuild-release | en cours | app.json, EAS, CI, docs, stores |
+| release | rebuild-release | fusionné (a202ed7) | en attente : MAJ CI firmware + captures après app |
 | qa | rebuild-qa | en attente | après intégration vague 1 |
