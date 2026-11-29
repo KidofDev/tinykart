@@ -33,6 +33,8 @@ export interface AppSettings {
   backgroundTracking: boolean;
   preferredSource: Exclude<GpsSourceKind, 'replay'>;
   activeKartId: string | null;
+  /** load online map tiles (OpenFreeMap); off = offline SVG trace only */
+  mapTiles: boolean;
   kartbox: { rateHz: 10 | 25; gnssMask: number; imu: boolean };
 }
 
@@ -50,6 +52,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   backgroundTracking: false,
   preferredSource: 'kartbox',
   activeKartId: null,
+  mapTiles: true,
   kartbox: { rateHz: 25, gnssMask: 0x0f, imu: true },
 };
 

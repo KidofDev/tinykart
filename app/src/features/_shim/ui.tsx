@@ -22,10 +22,11 @@ import Animated, { useAnimatedProps, type SharedValue } from 'react-native-reani
 import Svg, { Circle, Path, Polyline, Rect } from 'react-native-svg';
 import * as Haptics from 'expo-haptics';
 
-import { formatDelta, formatLap, type LatLon } from '@chrono/timing-core';
+import type { LatLon } from '@chrono/timing-core';
 import type { SignalQuality } from '@/services/contracts';
 
 import { formatRunningClock } from '../common/clock';
+import { delta as fmtDelta, lap as fmtLap } from '../common/format';
 import { useTheme } from './theme';
 
 // ------------------------------------------------------------------ Screen
@@ -509,7 +510,7 @@ export function DeltaBadge({ deltaMs, testID }: { deltaMs: number | null; testID
         backgroundColor: c,
       }}
     >
-      <NumericText value={formatDelta(deltaMs)} size="s" color="#fff" style={{ fontSize: 12 }} />
+      <NumericText value={fmtDelta(deltaMs)} size="s" color="#fff" style={{ fontSize: 12 }} />
     </View>
   );
 }
@@ -1065,20 +1066,20 @@ export function LiveDisplay({
         )}
         <NumericText
           testID="live-delta"
-          value={deltaMs == null ? '—' : formatDelta(deltaMs)}
+          value={deltaMs == null ? '—' : fmtDelta(deltaMs)}
           size="l"
           accessibilityLiveRegion="polite"
         />
       </View>
       <View style={{ flexDirection: 'row', justifyContent: 'space-around' }}>
-        <Metric label={labels.last} value={formatLap(lastLapMs)} testID="live-last-lap" />
+        <Metric label={labels.last} value={fmtLap(lastLapMs)} testID="live-last-lap" />
         <Metric
           label={labels.best}
-          value={formatLap(bestLapMs)}
+          value={fmtLap(bestLapMs)}
           color={t.colors.personalBest}
           testID="live-best-lap"
         />
-        <Metric label={labels.predicted} value={formatLap(predictedMs)} testID="live-predicted" />
+        <Metric label={labels.predicted} value={fmtLap(predictedMs)} testID="live-predicted" />
       </View>
     </View>
   );
