@@ -52,6 +52,8 @@ export function createKartBoxGpsProvider(
   let subs: Unsubscribe[] = [];
   let stopTicker: (() => void) | null = null;
   let lastFrameAt = -Infinity;
+  /** frames lost before the last (re)connection (the tracker is reset on each one) */
+  let lostBase = 0;
   let last: PositionFrame | null = null;
   let status: GpsSourceStatus = {
     kind: 'kartbox',
@@ -79,7 +81,7 @@ export function createKartBoxGpsProvider(
       quality: state === 'active' ? signalQuality('kartbox', hAcc, rateHz) : 'none',
       hAcc,
       sats: last ? last.sats : null,
-      lostFrames: seq.lost(),
+      lostFrames: lostBase + seq.lost(),
     };
   };
 
@@ -102,7 +104,7 @@ export function createKartBoxGpsProvider(
     const wasActive = status.state === 'active';
     lastFrameAt = now;
     last = f;
-    seq.push(f.seq);
+    const gap = seq.push(f.seq);
     if (f.fixType >= 2 && f.fixOk) {
       meter.push(now);
       fixE.emit({
@@ -117,17 +119,26 @@ export function createKartBoxGpsProvider(
         source: 'kartbox',
       });
     }
-    if (!wasActive) push();
+    if (!wasActive || gap > 0) push();
   };
 
   const onImu = (f: ImuFrame) => {
     if (!running || !clock) return;
-    imuE.emit({ t: clock.toSession(f.iTOW), ax: f.ax, ay: f.ay, az: f.az, gx: f.gx, gy: f.gy, gz: f.gz });
+    imuE.emit({
+      t: clock.toSession(f.iTOW),
+      ax: f.ax,
+      ay: f.ay,
+      az: f.az,
+      gx: f.gx,
+      gy: f.gy,
+      gz: f.gz,
+    });
   };
 
   const onConnection = (connected: boolean) => {
     if (!running) return;
     // the box restarts its seq counter after a reboot; iTOW stays valid (GPS time)
+    lostBase += seq.lost();
     seq.reset();
     if (!connected) lastFrameAt = -Infinity;
     push();
@@ -140,11 +151,16 @@ export function createKartBoxGpsProvider(
       running = true;
       clock = clockFactory();
       seq.reset();
+      lostBase = 0;
       meter.reset();
       last = null;
       lastFrameAt = -Infinity;
       status = { ...status, state: 'starting', lostFrames: 0 };
-      subs = [source.onPosition(onPosition), source.onImuFrame(onImu), source.onConnection(onConnection)];
+      subs = [
+        source.onPosition(onPosition),
+        source.onImuFrame(onImu),
+        source.onConnection(onConnection),
+      ];
       stopTicker = every(timers, statusEveryMs, () => push());
       push(true);
     },

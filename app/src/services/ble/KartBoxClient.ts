@@ -27,12 +27,7 @@ import { createEmitter, realTimers, type Timers } from '../gps/util';
 import type { BleAdapter, BluetoothState, KeyValueStore } from './adapter';
 
 export type KartBoxState =
-  | 'idle'
-  | 'scanning'
-  | 'connecting'
-  | 'connected'
-  | 'reconnecting'
-  | 'dfu';
+  'idle' | 'scanning' | 'connecting' | 'connected' | 'reconnecting' | 'dfu';
 
 export type KartBoxErrorCode =
   | 'permissionDenied'
@@ -152,7 +147,11 @@ export class KartBoxClientImpl implements KartBoxClient {
     if (state === 'unknown') state = await this.waitForState();
     this.patch({ bluetooth: state });
     if (state === 'on') {
-      if (this.snap.error === 'permissionDenied' || this.snap.error === 'bluetoothOff') {
+      if (
+        this.snap.error === 'permissionDenied' ||
+        this.snap.error === 'bluetoothOff' ||
+        this.snap.error === 'bluetoothUnsupported'
+      ) {
         this.patch({ error: null });
       }
       return true;

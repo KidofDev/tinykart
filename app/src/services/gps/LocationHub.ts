@@ -139,7 +139,7 @@ export function createLocationHub(opts: LocationHubOptions = {}): LocationHubImp
 
   const setActive = (kind: GpsSourceKind | null) => {
     if (active === kind) return;
-    if (kind === 'phone' && active === 'kartbox' && mode === 'auto') fallbackCount++;
+    if (kind === 'phone' && mode === 'auto') fallbackCount++;
     active = kind;
     const slot = kind ? slots.get(kind) : undefined;
     if (slot && lastT > -Infinity) slot.offset = NaN; // recomputed on its next fix
@@ -209,10 +209,7 @@ export function createLocationHub(opts: LocationHubOptions = {}): LocationHubImp
     const slot = slots.get(kind);
     if (!slot || slot.running) return;
     slot.running = true;
-    slot.subs = [
-      slot.provider.onFix(onFix(kind)),
-      slot.provider.onStatus(onSourceStatus(kind)),
-    ];
+    slot.subs = [slot.provider.onFix(onFix(kind)), slot.provider.onStatus(onSourceStatus(kind))];
     if (slot.provider.onImu) slot.subs.push(slot.provider.onImu(onImu(kind)));
     try {
       await slot.provider.start();

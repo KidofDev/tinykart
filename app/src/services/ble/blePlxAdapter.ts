@@ -35,7 +35,8 @@ const asError = (e: unknown): Error => (e instanceof Error ? e : new Error(Strin
 const lower = (u: string) => u.toLowerCase();
 
 async function requestAndroidPermissions(): Promise<boolean> {
-  const api = typeof Platform.Version === 'number' ? Platform.Version : parseInt(Platform.Version, 10);
+  const api =
+    typeof Platform.Version === 'number' ? Platform.Version : parseInt(Platform.Version, 10);
   if (api >= 31) {
     const res = await PermissionsAndroid.requestMultiple([
       PermissionsAndroid.PERMISSIONS.BLUETOOTH_SCAN,
@@ -128,7 +129,8 @@ export const blePlxAdapter: BleAdapter = {
 
   async write(id, serviceUuid, charUuid, data, withResponse) {
     const b64 = toBase64(data);
-    if (withResponse) await ble().writeCharacteristicWithResponseForDevice(id, serviceUuid, charUuid, b64);
+    if (withResponse)
+      await ble().writeCharacteristicWithResponseForDevice(id, serviceUuid, charUuid, b64);
     else await ble().writeCharacteristicWithoutResponseForDevice(id, serviceUuid, charUuid, b64);
   },
 

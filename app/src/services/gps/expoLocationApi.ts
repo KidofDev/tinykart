@@ -29,12 +29,13 @@ const toPhoneLocation = (l: Location.LocationObject): PhoneLocation => ({
   speed: l.coords.speed,
 });
 
-const WATCH_OPTIONS: Location.LocationOptions = {
+/** built lazily: module-level enum access breaks when expo-location is mocked in tests */
+const watchOptions = (): Location.LocationOptions => ({
   accuracy: Location.Accuracy.BestForNavigation,
   timeInterval: 0,
   distanceInterval: 0,
   mayShowUserSettingsDialog: true,
-};
+});
 
 export function createExpoLocationApi(opts: ExpoLocationApiOptions): LocationApi {
   return {
@@ -56,7 +57,7 @@ export function createExpoLocationApi(opts: ExpoLocationApiOptions): LocationApi
 
     async watch(cb, onError) {
       const sub = await Location.watchPositionAsync(
-        WATCH_OPTIONS,
+        watchOptions(),
         (l) => cb(toPhoneLocation(l)),
         (reason) => onError(reason),
       );
@@ -69,7 +70,7 @@ export function createExpoLocationApi(opts: ExpoLocationApiOptions): LocationApi
       });
       const { title, body } = opts.notification();
       await Location.startLocationUpdatesAsync(BACKGROUND_LOCATION_TASK, {
-        ...WATCH_OPTIONS,
+        ...watchOptions(),
         activityType: Location.ActivityType.AutomotiveNavigation,
         pausesUpdatesAutomatically: false,
         showsBackgroundLocationIndicator: true,
