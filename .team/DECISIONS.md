@@ -14,3 +14,7 @@
 - 2026-11-29 — Protocole BLE v1 rétrocompatible : 0002/0004 inchangés, ajout 0005 info + 0006 IMU, commandes à opcode ≥ 0xA0 sur 0003 (v0 = 2 octets).
 - 2026-11-29 — Identifiants : Android `io.github.kidofdev.chronokart` (même package que la TWA, versionCode 2), iOS même bundle id.
 - 2026-11-29 — Builds : EAS cloud et non `--local` : `eas build --local` ne marche pas sous Windows et l'iOS exige macOS.
+- 2026-11-29 — Équipe lancée en sous-agents Claude Code (un worktree + une branche chacun) au lieu d'onglets herdr : la session du lead ne tourne pas dans herdr (HERDR_ENV absent, serveur arrêté) et herdr interdit le pilotage depuis l'extérieur. Script prêt : `.team/scripts/launch-herdr.sh`.
+- 2026-11-29 — Branches d'agents nommées `rebuild-<rôle>` et non `rebuild/<rôle>` : git refuse `rebuild/x` quand la branche `rebuild` existe.
+- 2026-11-29 — `node_modules` partagé entre worktrees par jonctions NTFS (`.team/scripts/link-node-modules.ps1`) : 14 Go libres seulement ; les agents n'installent rien, le lead pré-installe.
+- 2026-11-29 — Agent `qa` lancé après la première vague de merges : rien à tester avant.

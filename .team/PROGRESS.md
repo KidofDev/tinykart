@@ -2,5 +2,19 @@
 
 ## Lead
 - [x] Phase 0 — audit (`.team/AUDIT.md`), branche `rebuild`, import firmware
-- [x] Phase 1 — stack, architecture, contrats, settings
-- [ ] Phase 2 — briefs et lancement de l'équipe
+- [x] Phase 1 — stack, architecture, contrats (fichiers TS), settings, monorepo
+- [x] Phase 2 — worktrees `../tinykart-<rôle>` + briefs
+- [ ] Vague 1 : design, timing, hardware, app, release en parallèle
+- [ ] Intégration vague 1 (merge, shims → vrais modules)
+- [ ] Vague 2 : qa (revue + E2E) ; corrections
+- [ ] Definition of Done
+
+## Agents
+| Agent | Branche | État | Tâche |
+|---|---|---|---|
+| design | rebuild-design | en cours | design system, composants, icône |
+| timing | rebuild-timing | en cours | timing-core + tests + fixtures |
+| hardware | rebuild-hardware | en cours | protocole v1, firmware, BLE/GPS/hub |
+| app | rebuild-app | en cours | écrans, SQLite, export, simulateur |
+| release | rebuild-release | en cours | app.json, EAS, CI, docs, stores |
+| qa | rebuild-qa | en attente | après intégration vague 1 |
