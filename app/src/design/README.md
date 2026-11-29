@@ -1,0 +1,222 @@
+# Design system — Chrono Karting
+
+Everything visual comes from `@/design`. Feature code never hard-codes a colour, a font size or a
+spacing value: it uses `useTheme()` and the components below.
+
+```tsx
+import { Screen, Text, Button, ActivityCard, useTheme } from '@/design';
+```
+
+## Principles
+
+1. **Instrument, not decoration.** Dark by default (`#0B0D10`, the legacy background), dense but
+   calm data, every figure readable at a glance. Colour carries meaning, never ornament.
+2. **One obvious action per screen.** One `primary` button; everything else is `secondary`,
+   `ghost` or a list row. Depth is one tap away (cards and rows open details).
+3. **Numbers never jump.** All figures use tabular figures (`fontVariant: ['tabular-nums']`) in
+   Barlow Condensed; running clocks use `NumericText monospaceDigits` or the Live UI-thread clock.
+4. **Never colour alone.** Deltas carry a sign (`−` U+2212 / `+`) and an arrow; signal bars carry a
+   count; battery carries a level. Green / red are reserved for faster / slower.
+5. **Accessible by construction.** AA contrast (measured below), 44 pt targets, roles, labels and
+   states on every interactive component, system text size honoured with per-variant caps.
+6. **Haptics on key events only**: lap, sector, best lap, toggles, confirmations (`haptic()`).
+
+## Accent colour — "Cyan chrono"
+
+Dark `#3CC8F4`, light `#006C99`. Why:
+
+- continuity with the legacy icon (cyan stopwatch hand on near-black);
+- cold, technical, "precision instrument" feeling, readable in sunlight on dark;
+- far from orange (Strava) and red (COROS), and distinct from the semantic green / red of deltas
+  and from the personal-best violet, so the accent never reads as "faster" or "slower".
+
+## Tokens (`tokens.ts`)
+
+| Token        | Values                                                                                                                         |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------------ |
+| Grid         | 4 pt: `space(n) = 4n` (`space(4)` = 16). Screen padding 16, card padding 16, list rows ≥ 56                                    |
+| Radius       | `sm 6` · `md 12` · `lg 20` · `pill 999`                                                                                        |
+| Elevation    | `0` · `1` (cards) · `2` (floating) · `3` (sheets) — iOS shadow + Android elevation                                             |
+| Durations    | `fast 120` · `base 220` · `slow 360` · `live 450` (background blend); 0 when Reduce Motion                                     |
+| Touch target | `HIT = 44` (`theme.hitSlop`)                                                                                                   |
+| Speed scale  | 7 stops blue → yellow per theme (`colors.speedScale`), monotonic lightness also under protan/deutan/tritan simulation (tested) |
+| Sectors      | 6 Okabe-Ito–based colours (`colors.sectors`)                                                                                   |
+| Live         | `liveColors`: always dark; neutral `#0B0D10` → faster `#0B7140` / slower `#A11F1A`                                             |
+
+Extra colours beyond the contract (`DesignColors`): `pressed`, `scrim`, `textFaint` (large text and
+UI parts only, ≥ 3:1), `accentSoft`, `sectors`.
+
+## Typography
+
+Text in **Inter**, titles and all numbers in **Barlow Condensed** (narrow, technical, big figures fit
+landscape), code / IDs in **JetBrains Mono**. Load them with `useDesignFonts()` (keep the splash up
+until it resolves; the system fonts are a safe fallback).
+
+| Variant               | Font                 | Size / line | Font-scale cap                    |
+| --------------------- | -------------------- | ----------- | --------------------------------- |
+| `display`             | Barlow Condensed 700 | 36 / 40     | 1.4                               |
+| `title`               | Inter 700            | 22 / 28     | 1.6                               |
+| `headline`            | Inter 600            | 17 / 22     | 1.8                               |
+| `body` / `bodyStrong` | Inter 400 / 600      | 16 / 22     | 2                                 |
+| `label` (uppercase)   | Inter 600            | 12 / 16     | 1.8                               |
+| `caption`             | Inter 400            | 13 / 18     | 1.8                               |
+| `mono`                | JetBrains Mono 500   | 13 / 18     | 1.6                               |
+| `numericXL`           | Barlow Condensed 700 | 112 / 116   | 1 (Live is sized to the viewport) |
+| `numericL`            | Barlow Condensed 600 | 56 / 60     | 1.15                              |
+| `numericM`            | Barlow Condensed 600 | 32 / 36     | 1.3                               |
+| `numericS`            | Barlow Condensed 600 | 20 / 24     | 1.5                               |
+
+## Theme
+
+```tsx
+<ThemeProvider
+  initialPreference={settings.theme}
+  onPreferenceChange={(p) => settingsRepo.set({ theme: p })}
+>
+  …
+</ThemeProvider>;
+
+const theme = useTheme(); // contract Theme + typography, durations, elevation
+const [pref, setPref] = useThemePreference(); // 'system' | 'dark' | 'light'
+```
+
+Dark is the default and the fallback when the OS has no preference. `forceScheme` forces a scheme
+(tests, previews; `ShareCard` and `LiveDisplay` are always dark).
+
+## Components
+
+| Component          | Key props                                                                                                                                                                        | Notes                                                                            |
+| ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| `Screen`           | `scroll`, `edges`, `padding`, `footer`, `refreshControl`                                                                                                                         | Safe area + status bar matching the theme                                        |
+| `Text`             | `variant`, `color`, `align`, `tabular`                                                                                                                                           | Applies the variant's font-scale cap                                             |
+| `NumericText`      | `value` (pre-formatted), `variant`, `color` / `rawColor`, `monospaceDigits`, `fontSize`                                                                                          | Tabular; spoken label with `-` instead of U+2212                                 |
+| `Button`           | `label`, `variant` (`primary` · `secondary` · `ghost` · `danger`), `size` (`sm` · `md` · `lg`), `icon`, `loading`, `block`, `haptic`                                             | `busy` / `disabled` states, hit slop to 44 pt                                    |
+| `IconButton`       | `icon`, `accessibilityLabel` (required), `variant` (`plain` · `tonal` · `filled`), `selected`                                                                                    | Always ≥ 44 pt                                                                   |
+| `Card`             | `variant` (`surface` · `outline` · `sunken`), `elevation`, `onPress`                                                                                                             | Becomes a button when pressable                                                  |
+| `ActivityCard`     | `title`, `date`, `subtitle`, `trace`, `metrics` (exactly 3), `personalBest`, `onPress`                                                                                           | Feed card: trace + title + date + 3 figures                                      |
+| `Metric`           | `label`, `value`, `unit`, `deltaMs`, `size` (`S` · `M` · `L`)                                                                                                                    | Read as one sentence                                                             |
+| `DeltaBadge`       | `deltaMs`, `digits`, `size`, `personalBest`                                                                                                                                      | Sign + arrow + colour, "0.42 s faster"                                           |
+| `ListItem`         | `title`, `subtitle`, `icon`, `value`, `right`, `chevron`, `destructive`, `onPress`                                                                                               | ≥ 56 pt row                                                                      |
+| `SectionHeader`    | `title`, `action`                                                                                                                                                                | Header role                                                                      |
+| `Segmented`        | `options`, `value`, `onChange`                                                                                                                                                   | Radio group, selected state, haptic                                              |
+| `Toggle`           | `value`, `onValueChange`, `label`                                                                                                                                                | Switch role + checked state                                                      |
+| `Chip`             | `label`, `selected`, `icon`, `onPress`                                                                                                                                           | Filters / tags                                                                   |
+| `Sheet`            | `visible`, `onClose`, `title`                                                                                                                                                    | Bottom sheet (Reanimated), scrim closes it                                       |
+| `EmptyState`       | `icon`, `title`, `message`, `action`                                                                                                                                             |                                                                                  |
+| `SignalIndicator`  | `quality` (`none` · `poor` · `fair` · `good`), `hz`, `onDark`                                                                                                                    | Bars count + colour + label                                                      |
+| `BatteryIndicator` | `pct`, `charging`, `showPercent`                                                                                                                                                 | Warning < 30 %, danger < 15 %                                                    |
+| `Divider`          | `inset`, `vertical`                                                                                                                                                              | Hairline                                                                         |
+| `Icon`             | `name`, `size`, `color` / `rawColor`, `strokeWidth`                                                                                                                              | 37 home-made SVG pictograms (`iconNames`) on a 24 grid, 2 pt strokes, round caps |
+| `TraceThumbnail`   | `points`, `width`, `height`, `colorBySpeed`, `closed`, `showStart`                                                                                                               | Projected, simplified SVG trace                                                  |
+| `LiveDisplay`      | `lapTimeMs` / `lapTimeValue` (SharedValue), `deltaMs`, `lastLapMs`, `bestLapMs`, `predictedMs`, `lapN`, `sector`, `sectorCount`, `signal`, `signalHz`, `orientation`, `viewport` | Presentation only (see below)                                                    |
+| `ShareCard`        | `trackName`, `date`, `bestLapMs`, `stats` (3), `trace`, `kicker`, `width`, `ref`                                                                                                 | 4:5 share image (see below)                                                      |
+| `BrandMark`        | `size`, `tile`                                                                                                                                                                   | Stopwatch mark, used discreetly                                                  |
+| `Gallery`          | —                                                                                                                                                                                | Internal demo screen of every component (mount it in a developer menu)           |
+
+Helpers: `formatTime`, `formatDeltaMs`, `deltaTone` (worklets), `haptic(kind)`, `contrastRatio`,
+`mix`, `withAlpha`, `simulateColorVision`, `projectTrace` / `simplify` / `toPathD` / `speedRuns`.
+
+### Examples
+
+```tsx
+<ActivityCard
+  title={session.name}
+  date={session.startedAt}
+  subtitle={track.name}
+  trace={bestLap.points}
+  personalBest={isRecord}
+  metrics={[
+    { label: t('bestLap'), value: formatLap(best), highlight: isRecord },
+    { label: t('laps'), value: String(laps.length) },
+    { label: t('topSpeed'), value: '78', unit: 'km/h' },
+  ]}
+  onPress={() => router.push(`/sessions/${session.id}`)}
+/>
+
+<Metric label={t('best')} value="1:00.87" deltaMs={-420} size="L" />
+<Button label={t('start')} icon="play" size="lg" block haptic="success" onPress={start} />
+```
+
+### LiveDisplay
+
+Landscape first: the delta fills ~58 % of the width, the running lap time ~42 %, last / best /
+predicted along the bottom; portrait stacks delta above the clock. The background blends from
+neutral to green (faster) or red (slower) over 450 ms, with a minimum tint as soon as a delta
+exists and full colour at `±deltaRangeMs` (default 1 s). White figures stay ≥ 5:1 on every tint.
+
+Drive the clock at display rate without React renders:
+
+```tsx
+const clock = useSharedValue(0);
+useFrameCallback(() => { clock.value = now() - lapStart; });
+<LiveDisplay lapTimeMs={null} lapTimeValue={clock} deltaMs={delta} … />
+```
+
+Keep the screen awake and lock landscape in the route (app agent); the component never changes
+system state.
+
+### ShareCard
+
+Always dark, 4:5, designed at 360 pt and scaled with `width`. Capture with
+`captureRef(ref, { format: 'png', width: 1080, height: 1350 })`. Brand mark and app name are small
+and bottom-right.
+
+## Accessibility — measured contrast (WCAG 2.x)
+
+Asserted in `__tests__/tokens.test.ts` (fails if a token change breaks AA).
+
+| Pair                                    | Dark bg | Dark surface | Dark surfaceAlt | Light bg | Light surface | Light surfaceAlt |
+| --------------------------------------- | ------- | ------------ | --------------- | -------- | ------------- | ---------------- |
+| `text`                                  | 17.80   | 16.31        | 14.67           | 17.97    | 19.46         | 16.55            |
+| `textDim`                               | 8.06    | 7.38         | 6.64            | 6.29     | 6.81          | 5.79             |
+| `textFaint` (large text / UI only)      | 4.26    | 3.90         | 3.51            | 3.51     | 3.80          | 3.23             |
+| `accent`                                | 9.97    | 9.13         | 8.21            | 5.38     | 5.83          | 4.95             |
+| `faster`                                | 10.12   | 9.27         | 8.34            | 5.63     | 6.10          | 5.19             |
+| `slower`                                | 6.96    | 6.38         | 5.74            | 5.40     | 5.85          | 4.98             |
+| `personalBest`                          | 8.73    | 8.00         | 7.19            | 6.16     | 6.67          | 5.67             |
+| `warning`                               | 12.28   | 11.25        | 10.12           | 5.85     | 6.33          | 5.38             |
+| `danger`                                | 7.23    | 6.62         | 5.96            | 6.04     | 6.54          | 5.56             |
+| `onAccent` on `accent` (primary button) | 9.61    |              |                 | 5.83     |               |                  |
+| `bg` on `danger` (danger button)        | 7.23    |              |                 | 6.04     |               |                  |
+
+| Live (always dark)                   | neutral `#0B0D10` | faster `#0B7140` | slower `#A11F1A` |
+| ------------------------------------ | ----------------- | ---------------- | ---------------- |
+| `text` `#FFFFFF`                     | 19.46             | 6.09             | 7.70             |
+| `textDim` `#E6EBF0`                  | 16.22             | 5.07             | 6.42             |
+| `personalBest` `#D9C2FF` (huge text) | 12.15             | 3.80             | 4.81             |
+| `accent` `#8FE3FF` (huge text)       | 13.53             | 4.23             | 5.36             |
+
+Other rules:
+
+- **Targets**: every pressable is ≥ 44 × 44 pt (`minHeight` / `minWidth` or `hitSlop`).
+- **Text size**: `allowFontScaling` stays on; each variant has a `maxFontSizeMultiplier` cap. Live
+  figures are sized to the viewport and not scaled further; Live labels cap at 1.3.
+- **Screen readers**: roles (`button`, `switch`, `header`, `radiogroup` / `radio`, `text`), states (`disabled`,
+  `busy`, `checked`, `selected`), labels in the current language; numbers spoken with `-`.
+- **Reduce Motion**: Sheet, Toggle and Live background switch to instant transitions.
+- **Colour vision**: speed scale order tested under protanopia / deuteranopia / tritanopia
+  (Machado 2009); faster / slower differ in lightness, plus sign and arrow.
+
+## Brand assets
+
+SVG sources in `app/assets/brand-src/*.svg` (geometric stopwatch with a cyan hand and a small
+checkered flag, redrawn from the legacy icon). Rasterise with:
+
+```sh
+node app/assets/brand-src/render.mjs
+```
+
+It uses CanvasKit (`canvaskit-wasm`, already installed with Skia) and writes `icon.png`,
+`android-icon-{foreground,background,monochrome}.png`, `splash-icon.png` (1024 px) and
+`favicon.png` (48 px) into `app/assets/images/`, at the paths `app.json` already uses.
+
+## Tests
+
+`__tests__/tokens.test.ts` (contrast, colour vision, formatters, theme resolution) and
+`__tests__/components.test.tsx` (rendering, accessibility labels and states, NumericText,
+DeltaBadge, LiveDisplay colour by delta sign, ShareCard). Reanimated 4.7's official mock crashes
+under jest-expo, so tests use `__tests__/mocks/reanimated.tsx`:
+
+```ts
+jest.mock('react-native-reanimated', () => jest.requireActual('./mocks/reanimated'));
+```

@@ -1,0 +1,36 @@
+Chrono Karting turns your phone into a karting lap timer. Mount it on the kart or keep it in your pocket: the app detects the track, counts your laps and shows live whether you are ahead of or behind your best lap.
+
+ON TRACK
+• Live predictive delta: green when you gain time, red when you lose it, against your best lap at the same point of the track.
+• Last lap, best lap, theoretical best (sum of your best sectors) and current sector, in big digits you read at a glance.
+• Full-screen flash, vibration and voice announcement on every lap, for an earpiece under the helmet.
+• Screen kept on in landscape, nothing to touch while driving. Long press to finish: no accidental stop.
+• Timing keeps running when the screen is locked, during the session only.
+
+TWO GPS SOURCES
+• Your phone's GPS, to start without buying anything.
+• The KartBox unit over Bluetooth: 25 positions per second, multi-constellation GPS. Times are computed on the GPS clock, so Bluetooth latency has no effect. If the unit drops out, the app switches to the phone's GPS by itself.
+
+TRACKS
+• Automatic track detection when you arrive.
+• Create a track on the map (finish line and sectors with two taps each) or just by driving one lap.
+• Follow how your best lap improves from session to session.
+
+AFTER THE SESSION
+• Automatic summary: best lap, theoretical best, consistency, progress, the sector where you lose the most.
+• Speed over distance, racing line colored by speed, accelerations.
+• Overlay two laps to see where the gap is made.
+• Setup notes: tire pressures, gearing, weather, kart.
+• Share image of your session, CSV, GPX and JSON export.
+
+YOUR PRIVACY
+• No account, no ads, no trackers.
+• Your sessions stay on your phone. Nothing is sent to a server.
+• Works offline; only the map downloads tiles when you open it.
+
+SIMULATOR MODE
+Explore the whole app without a track: a recorded session is replayed at high speed.
+
+French and English interface, dark and light themes.
+
+Chrono Karting is a driving aid for closed circuits. Accuracy depends on GPS signal quality; it does not replace official timing.

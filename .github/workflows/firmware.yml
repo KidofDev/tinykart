@@ -1,0 +1,103 @@
+name: Firmware
+
+on:
+  pull_request:
+    paths:
+      - 'firmware/**'
+      - '.github/workflows/firmware.yml'
+  push:
+    branches: [main, rebuild]
+    paths:
+      - 'firmware/**'
+      - '.github/workflows/firmware.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  SEEED_INDEX_URL: https://files.seeedstudio.com/arduino/package_seeeduino_boards_index.json
+  CORE: Seeeduino:nrf52
+  FQBN: Seeeduino:nrf52:xiaonRF52840Sense
+  SKETCH: firmware/KartBox_XIAO
+
+jobs:
+  ubx-tests:
+    name: UBX unit tests (g++)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Build and run host tests
+        shell: bash
+        run: |
+          shopt -s nullglob globstar
+          tests=(firmware/**/test*/*.cpp firmware/**/*_test.cpp)
+          if [ ${#tests[@]} -eq 0 ]; then
+            echo "No host test found under firmware/, skipping."
+            exit 0
+          fi
+          mkdir -p build-tests
+          for t in "${tests[@]}"; do
+            dir=$(dirname "$t")
+            out="build-tests/$(echo "$t" | tr '/.' '__')"
+            echo "::group::$t"
+            g++ -std=c++17 -Wall -Wextra -O1 -I "$dir" -I "$dir/.." -I "$SKETCH" "$t" -o "$out"
+            "$out"
+            echo "::endgroup::"
+          done
+
+  compile:
+    name: Compile KartBox_XIAO (arduino-cli)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: arduino/setup-arduino-cli@v2
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.x'
+
+      # The Seeed/Adafruit nRF52 core packages the firmware with adafruit-nrfutil.
+      - name: Install adafruit-nrfutil
+        run: pip install adafruit-nrfutil
+
+      - name: Cache Arduino data
+        uses: actions/cache@v6
+        with:
+          path: |
+            ~/.arduino15
+            ~/Arduino/libraries
+          key: arduino-${{ runner.os }}-${{ env.CORE }}-${{ hashFiles('firmware/**/arduino-libraries.txt') }}
+
+      - name: Install Seeed nRF52 core
+        run: |
+          arduino-cli config init --overwrite --additional-urls "$SEEED_INDEX_URL"
+          arduino-cli core update-index
+          arduino-cli core install "$CORE"
+
+      # Optional: one Arduino library name per line in firmware/KartBox_XIAO/arduino-libraries.txt
+      - name: Install extra libraries
+        shell: bash
+        run: |
+          list="$SKETCH/arduino-libraries.txt"
+          if [ -f "$list" ]; then
+            grep -vE '^\s*(#|$)' "$list" | while IFS= read -r lib; do
+              arduino-cli lib install "$lib"
+            done
+          else
+            echo "No $list, nothing to install."
+          fi
+
+      - name: Compile
+        run: arduino-cli compile --fqbn "$FQBN" --warnings default --output-dir build "$SKETCH"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: kartbox-xiao-firmware
+          path: build/
+          if-no-files-found: error
+          retention-days: 30

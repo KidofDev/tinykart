@@ -12,9 +12,9 @@
 ## Agents
 | Agent | Branche | État | Tâche |
 |---|---|---|---|
-| design | rebuild-design | en cours | design system, composants, icône |
-| timing | rebuild-timing | en cours | timing-core + tests + fixtures |
-| hardware | rebuild-hardware | en cours | protocole v1, firmware, BLE/GPS/hub |
-| app | rebuild-app | en cours | écrans, SQLite, export, simulateur |
-| release | rebuild-release | en cours | app.json, EAS, CI, docs, stores |
+| design | rebuild-design | fusionné (67 tests) | design system, composants, icône |
+| timing | rebuild-timing | fusionné (72 tests, 98,7 % couv.) | timing-core + tests + fixtures |
+| hardware | rebuild-hardware | en cours (reprise) | protocole v1, firmware, BLE/GPS/hub |
+| app | rebuild-app | en cours (reprise) | écrans, SQLite, export, simulateur |
+| release | rebuild-release | fusionné (a202ed7) | en attente : MAJ CI firmware + captures après app |
 | qa | rebuild-qa | en attente | après intégration vague 1 |
