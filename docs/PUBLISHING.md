@@ -12,7 +12,7 @@ Repères :
 | Version              | `2.0.0` (`expo.version` dans `app/app.json`)                                           |
 | Numéros de build     | gérés par EAS (`appVersionSource: remote`), +1 automatique à chaque build `production` |
 | versionCode Android  | doit être **≥ 2** (la TWA publiée est en 1)                                             |
-| Profils (`app/eas.json`) | `development` (dev client, APK), `development-simulator` (iOS simulateur), `preview` (APK interne), `production` (AAB / IPA store) |
+| Profils (`app/eas.json`) | `development` (dev client, APK), `development-simulator` (dev client simulateur iOS), `preview` (APK interne), `preview-simulator` (appli autonome pour simulateur iOS, captures), `production` (AAB / IPA store) |
 
 > Toutes les commandes `eas` se lancent **depuis `app/`**, avec `npx eas-cli@latest` (pas besoin d'installer EAS CLI). `eas build --local` ne marche pas sous Windows : les builds se font dans le cloud EAS (ou via la CI).
 

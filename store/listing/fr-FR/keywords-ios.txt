@@ -1,0 +1,1 @@
+kart,chronomètre,lap timer,tour,circuit,GPS,delta,secteur,piste,course,pilote,télémétrie

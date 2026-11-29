@@ -1,0 +1,1 @@
+Chronomètre tes tours de kart au GPS, avec le delta en direct et l'analyse après la session. Sans compte, sans pub : tout reste sur ton téléphone.
