@@ -1,1 +1,108 @@
-{}
+{
+  "title": "Boîtier KartBox",
+  "state": {
+    "idle": "Non connecté",
+    "scanning": "Recherche…",
+    "connecting": "Connexion…",
+    "connected": "Connecté",
+    "reconnecting": "Reconnexion…",
+    "dfu": "Mode mise à jour"
+  },
+  "errors": {
+    "permissionDenied": "Autorise le Bluetooth (appareils à proximité) dans les réglages du téléphone.",
+    "bluetoothOff": "Active le Bluetooth pour utiliser le boîtier.",
+    "bluetoothUnsupported": "Ce téléphone ne gère pas le Bluetooth basse consommation.",
+    "notConnected": "Aucun boîtier connecté.",
+    "connectFailed": "Connexion impossible. Rapproche le téléphone du boîtier et vérifie qu'il est allumé.",
+    "notKartBox": "Cet appareil n'est pas un boîtier KartBox.",
+    "unsupported": "Le firmware du boîtier ne gère pas cette fonction. Mets-le à jour.",
+    "commandFailed": "Le boîtier n'a pas accepté la commande. Réessaie.",
+    "scanFailed": "La recherche Bluetooth a échoué. Réessaie."
+  },
+  "pairing": {
+    "title": "Associer un boîtier",
+    "hint": "Allume le boîtier (LED bleue clignotante) et garde-le près du téléphone.",
+    "scan": "Rechercher",
+    "stop": "Arrêter",
+    "searching": "Recherche des boîtiers à proximité…",
+    "noneFound": "Aucun boîtier trouvé.",
+    "connect": "Connecter",
+    "disconnect": "Déconnecter",
+    "forget": "Oublier ce boîtier",
+    "forgetConfirm": "L'appli ne se reconnectera plus automatiquement à {{name}}.",
+    "paired": "Boîtier mémorisé : {{name}}",
+    "signal": "Signal {{rssi}} dBm",
+    "autoReconnect": "Reconnexion automatique (tentative {{attempt}})"
+  },
+  "battery": {
+    "level": "Batterie {{pct}} %",
+    "charging": "En charge",
+    "voltage": "{{volts}} V",
+    "low": "Batterie du boîtier faible ({{pct}} %) : recharge-le avant la prochaine session."
+  },
+  "info": {
+    "firmware": "Firmware {{version}}",
+    "hardware": "Matériel rév. {{rev}}",
+    "protocol": "Protocole v{{version}}",
+    "legacy": "Ancien firmware (protocole v0)",
+    "rate": "{{hz}} Hz",
+    "constellations": "Constellations",
+    "gps": "GPS",
+    "galileo": "Galileo",
+    "beidou": "BeiDou",
+    "glonass": "GLONASS",
+    "imu": "Centrale inertielle",
+    "imuOn": "Accéléromètre activé",
+    "factoryReset": "Réglages d'usine",
+    "factoryResetConfirm": "Remettre le boîtier à 25 Hz, toutes constellations, centrale inertielle coupée ?"
+  },
+  "gps": {
+    "notificationTitle": "Session en cours",
+    "notificationBody": "Chrono Karting enregistre ta position GPS pour chronométrer tes tours.",
+    "source": {
+      "kartbox": "KartBox",
+      "phone": "GPS du téléphone",
+      "replay": "Relecture"
+    },
+    "state": {
+      "idle": "Arrêté",
+      "starting": "Recherche du signal…",
+      "active": "Actif",
+      "lost": "Signal perdu",
+      "error": "Erreur GPS"
+    },
+    "quality": {
+      "none": "Pas de signal",
+      "poor": "Signal faible",
+      "fair": "Signal moyen",
+      "good": "Bon signal"
+    },
+    "fallback": "Boîtier muet : bascule sur le GPS du téléphone",
+    "backToKartBox": "Retour sur le boîtier",
+    "rate": "{{hz}} Hz",
+    "accuracy": "± {{m}} m",
+    "sats": "{{count}} satellites",
+    "lostFrames": "{{count}} trames perdues",
+    "permissionDenied": "Autorise la localisation pour chronométrer avec le GPS du téléphone.",
+    "unavailable": "Localisation indisponible : active-la dans les réglages."
+  },
+  "dfu": {
+    "title": "Mise à jour du boîtier",
+    "upToDate": "Le boîtier est à jour ({{version}}).",
+    "available": "Nouvelle version disponible : {{latest}} (installée : {{current}}).",
+    "availableLegacy": "Nouvelle version disponible : {{latest}}.",
+    "enter": "Passer en mode mise à jour",
+    "entered": "Le boîtier a redémarré en mode mise à jour (« AdaDFU »).",
+    "ota": {
+      "step1": "Télécharge le fichier de mise à jour (.zip) sur ce téléphone.",
+      "step2": "Touche « Passer en mode mise à jour » : le boîtier redémarre et s'annonce « AdaDFU ».",
+      "step3": "Ouvre l'appli gratuite « nRF Device Firmware Update » de Nordic, choisis le .zip puis l'appareil « AdaDFU ».",
+      "step4": "À la fin, le boîtier redémarre : reviens ici, il se reconnecte tout seul."
+    },
+    "usb": {
+      "step1": "Branche le boîtier en USB-C sur un ordinateur.",
+      "step2": "Appuie deux fois vite sur le bouton reset : un disque « XIAO-SENSE » apparaît.",
+      "step3": "Copie le fichier .uf2 sur ce disque ; le boîtier redémarre sur la nouvelle version."
+    }
+  }
+}

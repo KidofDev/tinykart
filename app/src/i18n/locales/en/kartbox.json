@@ -1,1 +1,108 @@
-{}
+{
+  "title": "KartBox",
+  "state": {
+    "idle": "Not connected",
+    "scanning": "Searching…",
+    "connecting": "Connecting…",
+    "connected": "Connected",
+    "reconnecting": "Reconnecting…",
+    "dfu": "Update mode"
+  },
+  "errors": {
+    "permissionDenied": "Allow Bluetooth (nearby devices) in the phone settings.",
+    "bluetoothOff": "Turn Bluetooth on to use the box.",
+    "bluetoothUnsupported": "This phone does not support Bluetooth Low Energy.",
+    "notConnected": "No box connected.",
+    "connectFailed": "Could not connect. Bring the phone closer and check the box is on.",
+    "notKartBox": "This device is not a KartBox.",
+    "unsupported": "The box firmware does not support this feature. Update it.",
+    "commandFailed": "The box did not accept the command. Try again.",
+    "scanFailed": "Bluetooth search failed. Try again."
+  },
+  "pairing": {
+    "title": "Pair a box",
+    "hint": "Turn the box on (blinking blue LED) and keep it close to the phone.",
+    "scan": "Search",
+    "stop": "Stop",
+    "searching": "Looking for nearby boxes…",
+    "noneFound": "No box found.",
+    "connect": "Connect",
+    "disconnect": "Disconnect",
+    "forget": "Forget this box",
+    "forgetConfirm": "The app will no longer reconnect to {{name}} automatically.",
+    "paired": "Remembered box: {{name}}",
+    "signal": "Signal {{rssi}} dBm",
+    "autoReconnect": "Reconnecting automatically (attempt {{attempt}})"
+  },
+  "battery": {
+    "level": "Battery {{pct}}%",
+    "charging": "Charging",
+    "voltage": "{{volts}} V",
+    "low": "Box battery low ({{pct}}%): charge it before the next session."
+  },
+  "info": {
+    "firmware": "Firmware {{version}}",
+    "hardware": "Hardware rev. {{rev}}",
+    "protocol": "Protocol v{{version}}",
+    "legacy": "Old firmware (protocol v0)",
+    "rate": "{{hz}} Hz",
+    "constellations": "Constellations",
+    "gps": "GPS",
+    "galileo": "Galileo",
+    "beidou": "BeiDou",
+    "glonass": "GLONASS",
+    "imu": "Inertial sensor",
+    "imuOn": "Accelerometer on",
+    "factoryReset": "Factory settings",
+    "factoryResetConfirm": "Reset the box to 25 Hz, all constellations, inertial sensor off?"
+  },
+  "gps": {
+    "notificationTitle": "Session in progress",
+    "notificationBody": "Chrono Karting is recording your GPS position to time your laps.",
+    "source": {
+      "kartbox": "KartBox",
+      "phone": "Phone GPS",
+      "replay": "Replay"
+    },
+    "state": {
+      "idle": "Stopped",
+      "starting": "Acquiring signal…",
+      "active": "Active",
+      "lost": "Signal lost",
+      "error": "GPS error"
+    },
+    "quality": {
+      "none": "No signal",
+      "poor": "Weak signal",
+      "fair": "Fair signal",
+      "good": "Good signal"
+    },
+    "fallback": "Box silent: switched to the phone GPS",
+    "backToKartBox": "Back on the box",
+    "rate": "{{hz}} Hz",
+    "accuracy": "± {{m}} m",
+    "sats": "{{count}} satellites",
+    "lostFrames": "{{count}} frames lost",
+    "permissionDenied": "Allow location access to time laps with the phone GPS.",
+    "unavailable": "Location unavailable: turn it on in the settings."
+  },
+  "dfu": {
+    "title": "Box update",
+    "upToDate": "The box is up to date ({{version}}).",
+    "available": "New version available: {{latest}} (installed: {{current}}).",
+    "availableLegacy": "New version available: {{latest}}.",
+    "enter": "Enter update mode",
+    "entered": "The box restarted in update mode (\"AdaDFU\").",
+    "ota": {
+      "step1": "Download the update file (.zip) to this phone.",
+      "step2": "Tap \"Enter update mode\": the box restarts and shows up as \"AdaDFU\".",
+      "step3": "Open Nordic's free \"nRF Device Firmware Update\" app, pick the .zip then the \"AdaDFU\" device.",
+      "step4": "When done the box restarts: come back here, it reconnects by itself."
+    },
+    "usb": {
+      "step1": "Plug the box into a computer with USB-C.",
+      "step2": "Press the reset button twice quickly: a \"XIAO-SENSE\" drive appears.",
+      "step3": "Copy the .uf2 file to that drive; the box restarts on the new version."
+    }
+  }
+}
