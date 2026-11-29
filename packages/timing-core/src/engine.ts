@@ -59,8 +59,47 @@ interface Node {
   hAcc: number | null;
 }
 
+function nodeOf(fix: GpsFix, p: Vec2): Node {
+  return {
+    t: fix.t,
+    p,
+    vel: velocityOf(fix.speed, fix.heading),
+    heading: fix.heading,
+    speedMeas: fix.speed != null && Number.isFinite(fix.speed) ? fix.speed : null,
+    hAcc: fix.hAcc,
+  };
+}
+
+/** Measurement variance (hAcc²), 0 when unknown. */
+function measVar(node: Node): number {
+  return node.hAcc != null && node.hAcc > 0 ? node.hAcc * node.hAcc : 0;
+}
+
+/**
+ * One step of the velocity-aided Kalman smoothing (per axis, shared variance P).
+ * Updates `node.p` in place and returns the new variance.
+ */
+function kalmanStep(prev: Node, node: Node, dt: number, kalmanP: number): number {
+  const r = measVar(node);
+  if (!node.vel || !prev.vel || r <= 0) return r;
+  const z = node.p;
+  const vx = (prev.vel[0] + node.vel[0]) / 2;
+  const vy = (prev.vel[1] + node.vel[1]) / 2;
+  const pred: Vec2 = [prev.p[0] + vx * dt, prev.p[1] + vy * dt];
+  const step = Math.hypot(vx, vy) * dt;
+  const turn = Math.abs(angleDiffDeg(prev.heading as number, node.heading as number)) * D2R;
+  const q = (0.25 * dt) ** 2 + (0.02 * step) ** 2 + (0.1 * step * turn) ** 2;
+  const pp = kalmanP + q;
+  const ix = z[0] - pred[0];
+  const iy = z[1] - pred[1];
+  if (Math.hypot(ix, iy) > 4 * Math.sqrt(pp + r) + 1) return r; // model break: restart on the measurement
+  const k = pp / (pp + r);
+  node.p = [pred[0] + k * ix, pred[1] + k * iy];
+  return (1 - k) * pp;
+}
+
 /** Growable trace of the lap in progress: projected position, distance, elapsed time. */
-class Trace {
+export class Trace {
   xs: number[] = [];
   ys: number[] = [];
   ds: number[] = [];
@@ -85,7 +124,65 @@ export interface TimingEngineDebug {
   debugStats(): { refPoints: number; tracePoints: number; trendPoints: number; fixes: number };
 }
 
-export function createTimingEngine(opts?: TimingEngineOptions): TimingEngine & TimingEngineDebug {
+type ReferenceLap = { fixes: readonly GpsFix[]; lap: Lap };
+type ReferenceMode = 'session-best' | 'reference' | 'best-of-both';
+
+/** Smoothing warm-up before the start crossing of an external reference lap. */
+const REF_WARMUP_MS = 3000;
+
+/**
+ * Builds a delta reference trace from a lap of another session (or of this one).
+ * Times are relative to `lap.startT`, so the other session's clock does not matter.
+ * The fixes go through the same Kalman smoothing as the live position (warmed up
+ * `REF_WARMUP_MS` before the start), and the start / finish points are interpolated at
+ * the crossing times. Returns null when the fixes do not cover the lap.
+ */
+export function buildReferenceTrace(r: ReferenceLap, p: Projection): Trace | null {
+  const { fixes: fx, lap } = r;
+  const t0 = lap.startT;
+  const t1 = lap.endT;
+  if (!Number.isFinite(t0) || !Number.isFinite(t1) || t1 <= t0) return null;
+  const tr = new Trace();
+  let d = 0;
+  let prev: Node | null = null;
+  let kp = 0;
+  for (const f of fx) {
+    if (!Number.isFinite(f.t) || !Number.isFinite(f.lat) || !Number.isFinite(f.lon)) continue;
+    if (f.t < t0 - REF_WARMUP_MS || (prev && f.t <= prev.t)) continue;
+    const node = nodeOf(f, p.fwd(f));
+    const dtMs = prev ? f.t - prev.t : 0;
+    kp = prev && dtMs <= MAX_GAP_MS ? kalmanStep(prev, node, dtMs / 1000, kp) : measVar(node);
+    if (prev) {
+      const lo = Math.max(prev.t, t0);
+      const hi = Math.min(f.t, t1);
+      if (hi > lo) {
+        const a = (lo - prev.t) / dtMs;
+        const b = (hi - prev.t) / dtMs;
+        const ax = prev.p[0];
+        const ay = prev.p[1];
+        const sx = node.p[0] - ax;
+        const sy = node.p[1] - ay;
+        const step =
+          node.speedMeas != null && prev.speedMeas != null
+            ? ((node.speedMeas + prev.speedMeas) / 2) * (dtMs / 1000)
+            : Math.hypot(sx, sy);
+        if (tr.length === 0) tr.push(ax + a * sx, ay + a * sy, 0, 0);
+        d += step * (b - a);
+        if (hi === t1 || d - tr.lastD() >= TRACE_MIN_STEP_M) {
+          tr.push(ax + b * sx, ay + b * sy, d, hi - t0);
+        }
+      }
+      if (f.t >= t1) break;
+    }
+    prev = node;
+  }
+  return tr.length >= 2 && (tr.ts[tr.length - 1] as number) === t1 - t0 ? tr : null;
+}
+
+export function createTimingEngine(
+  opts?: TimingEngineOptions,
+): TimingEngine &
+  TimingEngineDebug & { setReferenceLap: NonNullable<TimingEngine['setReferenceLap']> } {
   const minLapMs = opts?.minLapMs ?? 15000;
   const maxHAccM = opts?.maxHAccM ?? 25;
 
@@ -126,6 +223,16 @@ export function createTimingEngine(opts?: TimingEngineOptions): TimingEngine & T
   let deltaMs: number | null = null;
   let trendT: number[] = [];
   let trendD: number[] = [];
+  /** reference trace used for the current delta, and what it is */
+  let deltaTrace: Trace | null = null;
+  let deltaKind: 'session' | 'reference' | null = null;
+  let deltaLap: Lap | null = null;
+
+  // --- external reference lap (personal record, other session)
+  let extRef: ReferenceLap | null = null;
+  let extMode: ReferenceMode = 'best-of-both';
+  let extTrace: Trace | null = null;
+  let extProj: Projection | null = null;
 
   function gateToM(g: Gate, p: Projection): GateM {
     const a = p.fwd(g.a);
@@ -138,17 +245,6 @@ export function createTimingEngine(opts?: TimingEngineOptions): TimingEngine & T
     // hand-placed (short) gates get a margin, heading gates (30 m) are used as is
     const m = opts?.gateMarginM ?? (len < 25 ? 8 : 0);
     return { a: [a[0] - ex * m, a[1] - ey * m], b: [b[0] + ex * m, b[1] + ey * m] };
-  }
-
-  function nodeOf(fix: GpsFix, p: Vec2): Node {
-    return {
-      t: fix.t,
-      p,
-      vel: velocityOf(fix.speed, fix.heading),
-      heading: fix.heading,
-      speedMeas: fix.speed != null && Number.isFinite(fix.speed) ? fix.speed : null,
-      hAcc: fix.hAcc,
-    };
   }
 
   function resetLap(): void {
@@ -166,6 +262,9 @@ export function createTimingEngine(opts?: TimingEngineOptions): TimingEngine & T
     deltaMs = null;
     trendT = [];
     trendD = [];
+    deltaTrace = null;
+    deltaKind = null;
+    deltaLap = null;
   }
 
   function resetSession(): void {
@@ -186,6 +285,7 @@ export function createTimingEngine(opts?: TimingEngineOptions): TimingEngine & T
   }
 
   function setTrack(t: Track): void {
+    const hadTrack = track != null;
     const sameTrack = track != null && track.id === t.id;
     const learnt = direction;
     track = t;
@@ -193,6 +293,8 @@ export function createTimingEngine(opts?: TimingEngineOptions): TimingEngine & T
     startGate = gateToM(t.start, proj);
     splitGates = t.splits.map((g) => gateToM(g, proj as Projection));
     direction = t.direction !== 0 ? t.direction : sameTrack ? learnt : 0;
+    // a reference recorded on another circuit is meaningless here
+    if (!sameTrack && hadTrack) extRef = null;
     if (!sameTrack) {
       laps = [];
       bestLap = null;
@@ -213,7 +315,58 @@ export function createTimingEngine(opts?: TimingEngineOptions): TimingEngine & T
     }
   }
 
+  /** External reference trace in the current projection (rebuilt when it changes). */
+  function externalTrace(): Trace | null {
+    if (!extRef || !proj) return null;
+    if (extProj !== proj) {
+      extTrace = buildReferenceTrace(extRef, proj);
+      extProj = proj;
+    }
+    return extTrace;
+  }
+
+  /** Picks the reference for the live delta according to the mode. */
+  function selectReference(): void {
+    const ext = extMode !== 'session-best' ? externalTrace() : null;
+    let tr: Trace | null = null;
+    let kind: 'session' | 'reference' | null = null;
+    let lap: Lap | null = null;
+    if (
+      ext &&
+      extRef &&
+      (extMode === 'reference' || !bestLap || bestLap.timeMs >= extRef.lap.timeMs)
+    ) {
+      tr = ext;
+      kind = 'reference';
+      lap = extRef.lap;
+    } else if (ref && bestLap) {
+      tr = ref;
+      kind = 'session';
+      lap = bestLap;
+    }
+    if (tr !== deltaTrace) {
+      // switching mid-lap: restart the search where the kart is, drop the old trend
+      cursor = 0;
+      if (tr) {
+        while (cursor < tr.length - 2 && (tr.ds[cursor + 1] as number) <= dist) cursor++;
+      }
+      trendT = [];
+      trendD = [];
+    }
+    deltaTrace = tr;
+    deltaKind = kind;
+    deltaLap = lap;
+  }
+
+  function setReferenceLap(r: ReferenceLap | null, mode: ReferenceMode = 'best-of-both'): void {
+    extRef = r;
+    extMode = mode;
+    extTrace = null;
+    extProj = null;
+  }
+
   function computeDelta(p: Vec2, elapsed: number, speed: number, dt: number): number | null {
+    const ref = deltaTrace;
     if (!ref || ref.length < 2) return null;
     const n = ref.length;
     const dLimit = (ref.ds[cursor] as number) + Math.max(10, 2 * speed * dt + 5);
@@ -364,27 +517,7 @@ export function createTimingEngine(opts?: TimingEngineOptions): TimingEngine & T
 
     // velocity-aided Kalman smoothing (per axis, shared variance)
     const node = nodeOf(fix, z);
-    const r = fix.hAcc != null && fix.hAcc > 0 ? fix.hAcc * fix.hAcc : 0;
-    if (prev && !gap && node.vel && prev.vel && r > 0) {
-      const vx = (prev.vel[0] + node.vel[0]) / 2;
-      const vy = (prev.vel[1] + node.vel[1]) / 2;
-      const pred: Vec2 = [prev.p[0] + vx * dt, prev.p[1] + vy * dt];
-      const step = Math.hypot(vx, vy) * dt;
-      const turn = Math.abs(angleDiffDeg(prev.heading as number, fix.heading as number)) * D2R;
-      const q = (0.25 * dt) ** 2 + (0.02 * step) ** 2 + (0.1 * step * turn) ** 2;
-      const pp = kalmanP + q;
-      const ix = z[0] - pred[0];
-      const iy = z[1] - pred[1];
-      if (Math.hypot(ix, iy) > 4 * Math.sqrt(pp + r) + 1) {
-        kalmanP = r; // model break: restart on the measurement
-      } else {
-        const k = pp / (pp + r);
-        node.p = [pred[0] + k * ix, pred[1] + k * iy];
-        kalmanP = (1 - k) * pp;
-      }
-    } else {
-      kalmanP = r;
-    }
+    kalmanP = prev && !gap ? kalmanStep(prev, node, dt, kalmanP) : measVar(node);
 
     const speed =
       node.speedMeas ??
@@ -461,6 +594,7 @@ export function createTimingEngine(opts?: TimingEngineOptions): TimingEngine & T
         trace.push(node.p[0], node.p[1], dist, fix.t - lapStartT);
       }
       const elapsed = fix.t - lapStartT;
+      selectReference();
       deltaMs = computeDelta(node.p, elapsed, speed ?? 0, dt);
       if (deltaMs != null) {
         trendT.push(fix.t);
@@ -507,7 +641,8 @@ export function createTimingEngine(opts?: TimingEngineOptions): TimingEngine & T
       currentSector: running ? nextSplit : 0,
       deltaMs: running ? deltaMs : null,
       deltaTrend: running ? trend() : 0,
-      predictedMs: running && deltaMs != null && bestLap ? bestLap.timeMs + deltaMs : null,
+      predictedMs: running && deltaMs != null && deltaLap ? deltaLap.timeMs + deltaMs : null,
+      deltaReference: running && deltaMs != null ? deltaKind : null,
       lastLap,
       bestLap,
       bestSectorsMs: bs,
@@ -524,6 +659,7 @@ export function createTimingEngine(opts?: TimingEngineOptions): TimingEngine & T
     getLaps: () => laps.slice(),
     getFixes: () => fixes,
     getDirection: () => direction,
+    setReferenceLap,
     debugStats: () => ({
       refPoints: ref ? ref.length : 0,
       tracePoints: trace.length,

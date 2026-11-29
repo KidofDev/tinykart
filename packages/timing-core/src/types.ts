@@ -129,6 +129,11 @@ export interface LiveState {
   deltaTrend: -1 | 0 | 1;
   /** Predicted lap time = bestLap.timeMs + deltaMs */
   predictedMs: number | null;
+  /**
+   * What `deltaMs` / `predictedMs` compare against: the session best lap, the external
+   * reference lap (see `TimingEngine.setReferenceLap`), or null when there is no delta.
+   */
+  deltaReference?: 'session' | 'reference' | null;
   lastLap: Lap | null;
   bestLap: Lap | null;
   bestSectorsMs: (number | null)[];
@@ -159,6 +164,18 @@ export interface TimingEngine {
   getFixes(): readonly GpsFix[];
   /** Learnt crossing direction (useful to persist on a new track). */
   getDirection(): -1 | 0 | 1;
+  /**
+   * Optional external reference lap for the live delta (e.g. personal record from an
+   * earlier session; its clock may differ, only times relative to `lap.startT` are used).
+   * `fixes` is that session's fix array (index space of `lap.fixRange`).
+   * mode: 'session-best' ignores the reference, 'reference' always uses it,
+   * 'best-of-both' (default) uses it until the session best lap is faster.
+   * `null` removes the reference (back to the session best lap).
+   */
+  setReferenceLap?(
+    ref: { fixes: readonly GpsFix[]; lap: Lap } | null,
+    mode?: 'session-best' | 'reference' | 'best-of-both',
+  ): void;
 }
 
 /** Point of a lap trace, sampled along distance. */
