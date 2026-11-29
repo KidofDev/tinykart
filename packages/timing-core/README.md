@@ -8,7 +8,7 @@ Units everywhere: ms, metres, m/s, degrees clockwise from true north, G (9.80665
 
 | Module | Exports | Role |
 |---|---|---|
-| `engine.ts` | `createTimingEngine(opts?)` | Stateful live engine: `setTrack`, `reset`, `push(fix) → TimingEvent[]`, `getState()`, `getLaps()`, `getFixes()`, `getDirection()` (plus `debugStats()` for tests) |
+| `engine.ts` | `createTimingEngine(opts?)` | Stateful live engine: `setTrack`, `reset`, `push(fix) → TimingEvent[]`, `getState()`, `getLaps()`, `getFixes()`, `getDirection()`, `setReferenceLap(ref, mode?)` (plus `debugStats()` for tests) |
 | `geometry.ts` | `makeProjection`, `segmentIntersection`, `distanceM`, `bearingDeg`, `gateFromHeading` | Local projection and lines |
 | `tracks.ts` | `detectTrack`, `buildTrackFromFixes` | Picks the nearest circuit, or builds one from a driven lap |
 | `analysis.ts` | `lapTrace`, `compareTraces`, `consistencyScore`, `bestSectors`, `theoreticalBest`, `sectorLosses`, `gpsAccelerations`, `summarizeSession` | Post-session analysis |
@@ -53,9 +53,14 @@ const { deltaMs, predictedMs, theoreticalBestMs } = engine.getState();
    - It falls back to comparing at equal distance when the kart is more than 25 m off the reference line.
    - `deltaMs` is the elapsed time minus the reference time at that point, and `predictedMs = best + delta`.
    - `deltaTrend` is the sign of the least-squares slope of the delta over the last 1.1 s, with a dead band of ±0.02 ms/ms.
+   - **External reference lap** (personal record, ghost lap from another session): `setReferenceLap({ fixes, lap }, mode?)`, where `fixes` is that session's fix array and `lap` one of its laps. Its fixes between `lap.startT` and `lap.endT` go through the same Kalman smoothing (warmed up 3 s before the start) and become a trace with times relative to `lap.startT`, so the other session's clock does not matter. The trace is rebuilt when the projection changes (new track).
+     - `mode`: `'best-of-both'` (default) uses the reference until the session best lap is strictly faster, then the session best; `'reference'` always uses it; `'session-best'` ignores it. `setReferenceLap(null)` removes it.
+     - `LiveState.deltaReference` says what the delta compares against (`'session'`, `'reference'`, or null when there is no delta), and `predictedMs` uses that lap's time.
+     - The reference is kept by `reset()` and dropped by `setTrack()` with another track id. It can be set mid-lap: the search restarts at the current distance.
+     - Fixes that do not cover the whole lap make the reference unusable (ignored, delta as without it).
 9. **Missing speed.** It is derived from consecutive positions.
 
-Memory is bounded: two traces at most, a ~1 s trend window, and no structure that grows quadratically. `getFixes()` keeps the accepted fixes because `Lap.fixRange` indexes into them.
+Memory is bounded: three traces at most (lap in progress, session best, external reference), a ~1 s trend window, and no structure that grows quadratically. `getFixes()` keeps the accepted fixes because `Lap.fixRange` indexes into them.
 
 ### Tracks
 - `detectTrack`: the nearest track whose start line or outline point is within `radiusM` (default 1500 m).
@@ -105,6 +110,8 @@ The demo circuit is ~1 km with 3 sectors and 6 laps of ~48 s with lap-to-lap var
 | 5 Hz | 1.0 m | 60 | 8.2 | 9.9 | 22.9 | |
 | 1 Hz | 1.5 m | 60 | 30.7 | 39.8 | 123.6 | < 250 ms |
 | 1 Hz | 3.0 m | 60 | 45.4 | 61.1 | 204.7 | |
+
+Live delta against an external reference lap (`test/reference.test.ts`, 25 Hz): replaying the reference lap itself on a shifted clock gives |delta| < 10 ms; another session with σ 0.5 m on both laps stays within ~21 ms (test bound 50 ms), the same as against the session best.
 
 Sector times without noise are within < 1 ms at both 25 Hz and 1 Hz.
 
