@@ -1,1 +1,71 @@
-{}
+{
+  "next": "Suivant",
+  "start": "C'est parti",
+  "skipIntro": "Passer la présentation",
+  "later": "Plus tard",
+  "finish": "Terminer",
+  "progress": "Écran {{n}} sur {{total}}",
+  "slide1": {
+    "title": "Ton chrono de karting",
+    "body": "Temps au tour, écart en direct vert ou rouge, meilleur tour et tour théorique, sans toucher au téléphone en roulant."
+  },
+  "slide2": {
+    "title": "KartBox ou téléphone",
+    "body": "Avec le boîtier KartBox (GPS 25 Hz), la ligne est chronométrée au centième. Sans boîtier, le GPS du téléphone suffit pour commencer."
+  },
+  "slide3": {
+    "title": "Progresse session après session",
+    "body": "Secteurs, comparaison de tours, vitesse, records. Tout reste sur ton téléphone : pas de compte."
+  },
+  "source": {
+    "title": "Avec quoi vas-tu rouler ?",
+    "kartbox": {
+      "title": "Boîtier KartBox",
+      "body": "GPS 25 Hz en Bluetooth, le téléphone prend le relais si le boîtier se tait."
+    },
+    "phone": {
+      "title": "GPS du téléphone",
+      "body": "Rien à acheter. Précision plus faible (1 à 10 Hz)."
+    },
+    "skip": {
+      "title": "Je verrai plus tard",
+      "body": "Explore l'appli et le simulateur, tu pourras choisir dans les réglages."
+    }
+  },
+  "location": {
+    "title": "Accès à ta position",
+    "why": "Ta position GPS sert à détecter le passage de la ligne et des secteurs, et à dessiner ton tracé.",
+    "when": "Elle n'est utilisée que pendant une session, quand l'appli est ouverte.",
+    "whenKartbox": "Elle sert de secours si le boîtier KartBox se tait, et uniquement pendant une session.",
+    "local": "Tes positions restent sur ce téléphone : rien n'est envoyé, aucun compte.",
+    "allow": "Continuer",
+    "denied": "Sans la localisation, seul le boîtier KartBox ou le simulateur pourront chronométrer. Tu peux l'autoriser plus tard dans les réglages du téléphone."
+  },
+  "bluetooth": {
+    "title": "Bluetooth pour le KartBox",
+    "why": "Le Bluetooth relie le téléphone au boîtier KartBox, qui envoie 25 positions par seconde.",
+    "when": "L'appli ne cherche que les boîtiers KartBox, et seulement quand tu le demandes ou pour se reconnecter au tien.",
+    "local": "Le Bluetooth ne sert pas à te localiser et aucune donnée ne quitte le téléphone.",
+    "allow": "Continuer",
+    "denied": "Bluetooth non autorisé ou désactivé : tu pourras appairer le boîtier plus tard dans Réglages."
+  },
+  "screenOff": {
+    "title": "Écran éteint ?",
+    "body": "Par défaut, l'écran reste allumé pendant une session et le chrono s'arrête si tu verrouilles le téléphone. Tu peux continuer à chronométrer écran éteint, pour économiser la batterie.",
+    "toggle": "Continuer écran éteint",
+    "hint": "Optionnel. Demande l'accès à la position en arrière-plan, expliqué à l'écran suivant. Modifiable dans les réglages."
+  },
+  "background": {
+    "title": "Écran éteint",
+    "heading": "Chronométrer écran éteint",
+    "why": "Pour continuer à chronométrer quand l'écran est verrouillé, l'appli doit accéder à ta position en arrière-plan.",
+    "when": "Uniquement pendant une session que tu as démarrée. Une notification « session en cours » reste affichée tant que le chrono tourne ; rien ne tourne en dehors des sessions.",
+    "local": "Les positions restent sur ce téléphone, jamais envoyées ni partagées.",
+    "how": "À l'écran suivant, choisis « Toujours autoriser » (Android : « Toujours autoriser » dans les réglages de localisation).",
+    "allow": "Autoriser",
+    "later": "Pas maintenant",
+    "deniedTitle": "Accès refusé",
+    "denied": "Le chrono s'arrêtera quand l'écran est verrouillé. Tu peux autoriser « Toujours » dans les réglages du téléphone.",
+    "openSettings": "Ouvrir les réglages"
+  }
+}

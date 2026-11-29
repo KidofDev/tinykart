@@ -1,1 +1,107 @@
-{}
+{
+  "title": "Réglages",
+  "tabs": {
+    "track": "Piste",
+    "sessions": "Sessions",
+    "tracks": "Circuits",
+    "settings": "Réglages"
+  },
+  "appearance": {
+    "title": "Affichage",
+    "theme": "Thème",
+    "system": "Système",
+    "dark": "Sombre",
+    "light": "Clair",
+    "language": "Langue",
+    "units": "Unités de vitesse"
+  },
+  "voice": {
+    "title": "Annonces vocales et vibrations",
+    "enabled": "Annonces vocales",
+    "lapTime": "Temps au tour",
+    "delta": "Écart au meilleur tour",
+    "bestLap": "Annoncer les meilleurs tours",
+    "sectors": "Écart à chaque secteur",
+    "test": "Tester la voix",
+    "hint": "Avec une oreillette sous le casque",
+    "sample": "1 minute 2 secondes 4. Moins 0,3",
+    "rate": "Débit"
+  },
+  "haptics": "Vibrations à chaque tour",
+  "timing": {
+    "title": "Chronométrage",
+    "minLap": "Tour minimum",
+    "maxAcc": "Précision GPS maximale",
+    "hint": "Les tours plus courts que le minimum et les points GPS moins précis sont ignorés.",
+    "source": "Source GPS",
+    "sourceAuto": "KartBox + secours téléphone",
+    "sourcePhone": "Téléphone seul"
+  },
+  "background": {
+    "toggle": "Continuer écran éteint",
+    "hint": "Le chrono continue quand l'écran est verrouillé, pendant une session uniquement. Demande l'accès à la position en arrière-plan."
+  },
+  "maps": {
+    "title": "Cartes",
+    "tiles": "Fond de carte en ligne",
+    "hint": "Charge les tuiles OpenFreeMap quand tu ouvres une carte ({{attribution}}). Désactivé : tracé seul, hors ligne, aucune connexion."
+  },
+  "equipment": {
+    "title": "Matériel"
+  },
+  "kartbox": {
+    "title": "Boîtier KartBox",
+    "subtitle": "Appairage, batterie, fréquence, mise à jour",
+    "gps": "Réglages GPS",
+    "rate": "Fréquence",
+    "rateHint": "25 Hz : passage de ligne plus précis. 10 Hz : plus d'autonomie.",
+    "scanIdle": "Touche « Rechercher » pour trouver ton boîtier.",
+    "cancel": "Annuler"
+  },
+  "karts": {
+    "title": "Mes karts",
+    "subtitle": "Châssis, moteur, kart actif",
+    "hint": "Le kart actif (coche) est noté automatiquement dans chaque nouvelle session.",
+    "empty": "Aucun kart",
+    "add": "Ajouter un kart",
+    "form": "Kart",
+    "name": "Nom",
+    "chassis": "Châssis",
+    "engine": "Moteur",
+    "notes": "Notes",
+    "save": "Enregistrer",
+    "edit": "Modifier {{name}}",
+    "deleteA11y": "Supprimer {{name}}",
+    "deleteTitle": "Supprimer {{name}} ?",
+    "deleteMessage": "Les sessions déjà enregistrées gardent leurs notes.",
+    "cancel": "Annuler",
+    "delete": "Supprimer",
+    "selectHint": "Définit ce kart comme kart actif"
+  },
+  "data": {
+    "title": "Données",
+    "backup": "Exporter une sauvegarde",
+    "backupHint": "Toutes les sessions, circuits, karts et réglages dans un fichier JSON",
+    "backupDialog": "Sauvegarde Chrono Karting",
+    "backupError": "La sauvegarde n'a pas pu être créée.",
+    "import": "Importer",
+    "importHint": "Sauvegarde, session JSON, GPX, VBO ou CSV",
+    "erase": "Tout effacer",
+    "eraseTitle": "Tout effacer ?",
+    "eraseMessage": "Sessions, circuits, karts et réglages seront supprimés de ce téléphone. Exporte une sauvegarde avant si besoin.",
+    "eraseConfirm": "Tout effacer",
+    "erased": "Toutes les données ont été effacées.",
+    "cancel": "Annuler",
+    "errorTitle": "Erreur"
+  },
+  "about": {
+    "title": "À propos",
+    "subtitle": "Version, confidentialité, licences",
+    "version": "Version {{version}}",
+    "privacySummary": "Tout reste sur ton téléphone : pas de compte, pas de statistiques, pas de publicité. La seule connexion est le fond de carte, quand tu ouvres une carte.",
+    "privacy": "Politique de confidentialité",
+    "source": "Code source",
+    "licences": "Licences open source",
+    "gallery": "Galerie du design system (développeur)"
+  }
+}

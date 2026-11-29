@@ -1,1 +1,71 @@
-{}
+{
+  "next": "Next",
+  "start": "Let's go",
+  "skipIntro": "Skip intro",
+  "later": "Later",
+  "finish": "Finish",
+  "progress": "Screen {{n}} of {{total}}",
+  "slide1": {
+    "title": "Your karting stopwatch",
+    "body": "Lap times, a live green or red gap, best and theoretical laps, without touching the phone while driving."
+  },
+  "slide2": {
+    "title": "KartBox or phone",
+    "body": "With the KartBox unit (25 Hz GPS) the line is timed to the hundredth. Without it, the phone GPS is enough to get started."
+  },
+  "slide3": {
+    "title": "Improve session after session",
+    "body": "Sectors, lap comparison, speed, records. Everything stays on your phone: no account."
+  },
+  "source": {
+    "title": "What will you drive with?",
+    "kartbox": {
+      "title": "KartBox unit",
+      "body": "25 Hz GPS over Bluetooth, the phone takes over if the box goes silent."
+    },
+    "phone": {
+      "title": "Phone GPS",
+      "body": "Nothing to buy. Lower precision (1 to 10 Hz)."
+    },
+    "skip": {
+      "title": "I'll decide later",
+      "body": "Explore the app and the simulator, you can choose in settings."
+    }
+  },
+  "location": {
+    "title": "Access to your location",
+    "why": "Your GPS position is used to detect line and sector crossings and to draw your trace.",
+    "when": "It is only used during a session, while the app is open.",
+    "whenKartbox": "It is a fallback when the KartBox goes silent, and only during a session.",
+    "local": "Your positions stay on this phone: nothing is uploaded, no account.",
+    "allow": "Continue",
+    "denied": "Without location, only the KartBox or the simulator can time laps. You can allow it later in the phone settings."
+  },
+  "bluetooth": {
+    "title": "Bluetooth for the KartBox",
+    "why": "Bluetooth links the phone to the KartBox, which sends 25 positions per second.",
+    "when": "The app only looks for KartBox units, and only when you ask or to reconnect to yours.",
+    "local": "Bluetooth is not used to locate you and no data leaves the phone.",
+    "allow": "Continue",
+    "denied": "Bluetooth not allowed or off: you can pair the box later in Settings."
+  },
+  "screenOff": {
+    "title": "Screen off?",
+    "body": "By default the screen stays on during a session and timing stops if you lock the phone. You can keep timing with the screen off to save battery.",
+    "toggle": "Keep timing with the screen off",
+    "hint": "Optional. Requires background location access, explained on the next screen. Can be changed in settings."
+  },
+  "background": {
+    "title": "Screen off",
+    "heading": "Timing with the screen off",
+    "why": "To keep timing while the screen is locked, the app needs your location in the background.",
+    "when": "Only during a session you started. A “session running” notification stays visible while timing; nothing runs outside sessions.",
+    "local": "Positions stay on this phone, never uploaded or shared.",
+    "how": "On the next screen, choose “Allow all the time” (Android: “Allow all the time” in location settings).",
+    "allow": "Allow",
+    "later": "Not now",
+    "deniedTitle": "Access denied",
+    "denied": "Timing will stop when the screen is locked. You can allow “Always” in the phone settings.",
+    "openSettings": "Open settings"
+  }
+}
