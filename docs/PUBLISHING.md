@@ -100,7 +100,17 @@ Pour les gérer à part : `npx eas-cli@latest credentials --platform ios`.
 
 Pour que `eas submit` (et la CI) n'aient pas besoin de ton mot de passe Apple : App Store Connect → **Utilisateurs et accès → Intégrations → Clés API App Store Connect** → générer une clé (rôle « App Manager »), puis l'ajouter à EAS avec `npx eas-cli@latest credentials --platform ios` → **App Store Connect: Manage your API Key**. Le fichier `.p8` reste hors du dépôt (`*.p8` est dans `.gitignore`).
 
-## 5. Builds de test (`preview`)
+## 5. Vérifier le code avant un build
+
+Depuis la racine du dépôt :
+
+```bash
+npm run ci            # format, types, lint, tests Jest, puis vérifications statiques
+npm run test:static   # seul : testIDs utilisés par Maestro présents dans le code, clés i18n FR/EN complètes (aussi lancé par la CI)
+npm run test:e2e      # flows Maestro de app/.maestro sur un émulateur/téléphone où l'appli est installée (Maestro requis)
+```
+
+## 5 bis. Builds de test (`preview`)
 
 ```bash
 npx eas-cli@latest build --profile preview --platform android
@@ -177,7 +187,7 @@ Textes prêts dans [`store/listing/fr-FR/`](../store/listing/fr-FR/) et [`store/
 - [ ] **Règles relatives aux applis → Contenu de l'appli** :
   - [ ] **Politique de confidentialité** : URL publique de `docs/privacy.md` (par ex. `https://github.com/KidofDev/tinykart/blob/main/docs/privacy.md` une fois fusionné, ou une page GitHub Pages).
   - [ ] **Sécurité des données** : réponses dans `store/listing/*/data-safety.md` (« Aucune donnée collectée ni partagée »).
-  - [ ] **Autorisations de localisation en arrière-plan** : formulaire de déclaration avec le texte de `store/listing/*/background-location.md` et une **vidéo** (YouTube non répertoriée, ≤ 30 s) qui montre : l'écran d'explication dans l'appli → la demande système → une session qui continue écran verrouillé avec la notification visible → l'arrêt de la session. Tourne-la en mode simulateur.
+  - [ ] **Autorisations de localisation en arrière-plan** : formulaire de déclaration avec le texte de `store/listing/*/background-location.md` et une **vidéo** (YouTube non répertoriée, ≤ 30 s) qui montre : l'option « Continuer écran éteint » et son écran d'explication → la demande système « Toujours autoriser » → une session lancée → écran verrouillé avec la notification du service visible → retour dans l'appli, tour compté → arrêt de la session. **Pas en mode simulateur** (ni localisation réelle, ni service, ni notification) : GPS du téléphone, dehors, sur un petit circuit créé à la main sur un parking. Procédure pas à pas dans `store/listing/*/background-location.md`.
   - [ ] **Service de premier plan** (`FOREGROUND_SERVICE_LOCATION`) : déclarer l'usage « Localisation — suivi d'une session de chronométrage lancée par l'utilisateur », même vidéo.
   - [ ] **Classification du contenu** (questionnaire IARC) : aucune violence, aucun contenu sensible, pas d'interaction entre utilisateurs, pas d'achat → PEGI 3 / Tout public attendu.
   - [ ] **Public cible et contenu** : 13 ans et plus (choisir des tranches sous 13 ans soumet l'appli au programme Familles, inutile ici). L'appli n'attire pas spécialement les enfants.
@@ -187,6 +197,19 @@ Textes prêts dans [`store/listing/fr-FR/`](../store/listing/fr-FR/) et [`store/
   - [ ] **Applications gouvernementales / financières / santé** : non.
 - [ ] **Version** : notes de version depuis `store/listing/*/release-notes.txt`.
 - [ ] **Appareils** : l'appli ne réclame pas de BLE obligatoire, elle reste installable sur les appareils sans Bluetooth LE (GPS du téléphone).
+
+## 8 bis. Captures d'écran (Maestro)
+
+Appli `preview` installée sur un émulateur Android (ou un simulateur iOS avec le profil `preview-simulator`), Maestro installé. **Depuis la racine du dépôt** (les captures sont écrites relativement au dossier courant) :
+
+```bash
+npm run screenshots -- -e LANG=fr-FR -e PLATFORM=android
+npm run screenshots -- -e LANG=en-US -e PLATFORM=android
+npm run screenshots -- -e LANG=fr-FR -e PLATFORM=ios      # sur Mac
+npm run screenshots -- -e LANG=en-US -e PLATFORM=ios
+```
+
+(équivaut à `maestro test app/.maestro/screenshots.yaml -e LANG=… -e PLATFORM=…`). Résultat dans `store/screenshots/<LANG>/<PLATFORM>/` : `01-live`, `02-live-lap-flash`, `03-summary`, `04-session-detail`, `04-session-analysis`, `05-compare`, `06-tracks`, `06-track-detail`, `07-share`. Le flow règle lui-même la langue et le thème sombre dans l'appli et refuse de tourner si `LANG` ou `PLATFORM` manque. La capture **08 (appairage KartBox) est manuelle** : elle demande un vrai boîtier. Préparation de la barre d'état et détails : [`store/screenshots/README.md`](../store/screenshots/README.md).
 
 ## 9. Checklist App Store Connect
 
@@ -231,6 +254,6 @@ Avec la politique `appVersion`, une mise à jour OTA ne vise que les builds de l
 | `eas submit` et promotion en production                          | Une mise en ligne est irréversible pour les utilisateurs : décision humaine après test interne / TestFlight.         |
 | Questionnaires (Sécurité des données, IARC, public cible, confidentialité Apple, localisation en arrière-plan) | Déclarations légales engageant l'éditeur ; les réponses sont préparées dans `store/`, à relire et valider. |
 | Vidéo de démonstration de la localisation en arrière-plan        | Doit être filmée sur un vrai appareil et hébergée sur ton compte YouTube.                                            |
-| Captures d'écran                                                 | Générées par le flow Maestro `screenshots.yaml` (voir `store/screenshots/README.md`) puis vérifiées à l'œil.          |
+| Captures d'écran                                                 | Générées par `npm run screenshots` (flow Maestro `app/.maestro/screenshots.yaml`, voir § 8 bis) puis vérifiées à l'œil ; la 08 (appairage KartBox) se fait à la main avec un vrai boîtier. |
 | Mentions légales (`docs/legal.md`)                               | Informations sur l'éditeur que toi seul peux fournir (champs `<À COMPLÉTER>`).                                        |
 | Publication des pages confidentialité / mentions légales          | Les stores exigent une URL publique : à fusionner sur `main` ou à héberger.                                           |

@@ -1,6 +1,6 @@
 # Captures d'écran des stores
 
-Toutes les captures sont faites **en mode simulateur** (session rejouée, aucune donnée réelle), thème sombre, en français puis en anglais, par le flow Maestro `app/.maestro/screenshots.yaml` (écrit par le rôle `qa`).
+Toutes les captures sont faites **en mode simulateur** (session rejouée, aucune donnée réelle), thème sombre, en français puis en anglais, par le flow Maestro `app/.maestro/screenshots.yaml`, lancé par `npm run screenshots` **depuis la racine du dépôt**. Seule la capture 08 (appairage KartBox) est manuelle : elle demande un vrai boîtier.
 
 ## Plan des captures (ordre d'affichage)
 
@@ -29,7 +29,7 @@ Les légendes sont à ajouter au montage (ou laissées de côté : les captures 
 
 ## Génération
 
-Arborescence produite : `store/screenshots/<lang>/<plateforme>/<nn>-<écran>.png` (par ex. `fr-FR/android/01-live.png`).
+Arborescence produite : `store/screenshots/<LANG>/<PLATFORM>/<nn>-<écran>.png` (par ex. `fr-FR/android/01-live.png`).
 
 ### Android (émulateur ou téléphone)
 
@@ -49,9 +49,10 @@ adb shell am broadcast -a com.android.systemui.demo -e command clock -e hhmm 120
 adb shell am broadcast -a com.android.systemui.demo -e command battery -e level 100 -e plugged false
 adb shell am broadcast -a com.android.systemui.demo -e command notifications -e visible false
 
-# 4. Captures
-maestro test .maestro/screenshots.yaml -e LANG=fr-FR -e PLATFORM=android
-# recommencer avec --locales en-US et -e LANG=en-US
+# 4. Captures (depuis la racine du dépôt : cd ..)
+cd ..
+npm run screenshots -- -e LANG=fr-FR -e PLATFORM=android
+npm run screenshots -- -e LANG=en-US -e PLATFORM=android
 ```
 
 ### iOS (simulateur, sur Mac)
@@ -61,10 +62,15 @@ npx eas-cli@latest build --profile preview-simulator --platform ios   # app auto
 xcrun simctl boot "iPhone 17 Pro Max"
 xcrun simctl status_bar booted override --time 12:00 --batteryLevel 100 --batteryState charged --cellularBars 4
 xcrun simctl ui booted appearance dark
-maestro test .maestro/screenshots.yaml -e LANG=fr-FR -e PLATFORM=ios
+npm run screenshots -- -e LANG=fr-FR -e PLATFORM=ios   # depuis la racine du dépôt
+npm run screenshots -- -e LANG=en-US -e PLATFORM=ios
 ```
 
-Langue du simulateur : `-AppleLanguages "(fr)"` passé par Maestro (`launchApp: arguments`) ou réglage du simulateur.
+Le flow règle lui-même la langue et le thème sombre **dans l'appli** (indépendamment de la langue de l'appareil) et refuse de tourner si `LANG` (`fr-FR`/`en-US`) ou `PLATFORM` (`android`/`ios`) manque. Fichiers produits dans `store/screenshots/<LANG>/<PLATFORM>/` : `01-live`, `02-live-lap-flash`, `03-summary`, `04-session-detail`, `04-session-analysis`, `05-compare`, `06-tracks`, `06-track-detail`, `07-share`. Si ta version de Maestro écrit les captures ailleurs, ajoute `--test-output-dir .`. La capture 02 (flash) peut tomber en fin de fondu : relance si besoin. Détails : `app/.maestro/README.md`.
+
+### Capture 08 (manuelle)
+
+Téléphone réel + boîtier KartBox allumé dehors : Réglages → Boîtier KartBox → appairer, attendre l'état connecté (batterie, 25 Hz), capture système, puis enregistrer sous `store/screenshots/<LANG>/<PLATFORM>/08-kartbox.png` (même mode démo de la barre d'état).
 
 ## Vérifier avant d'envoyer
 
