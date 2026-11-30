@@ -13,6 +13,7 @@ import {
   Button,
   Card,
   EmptyState,
+  Icon,
   ListItem,
   Metric,
   Screen,
@@ -20,10 +21,18 @@ import {
   Sheet,
   Text,
   useTheme,
+  TextField,
 } from '@/design';
 import { FrictionCircle, LineChart } from '@/features/charts/Charts';
-import { Field } from '@/features/common/Field';
-import { dateTime, lap, speedValue } from '@/features/common/format';
+import {
+  dateTime,
+  formatLocaleNumber,
+  lap,
+  PLACEHOLDER,
+  score,
+  speedUnitKey,
+  speedValue,
+} from '@/features/common/format';
 import { useServices, useSettings } from '@/features/common/hooks';
 import { gateLine, speedRuns } from '@/features/map/geo';
 import { TrackMap } from '@/features/map/TrackMap';
@@ -31,7 +40,13 @@ import { exportAndShare } from '@/features/share/actions';
 import { ShareSheet } from '@/features/share/ShareSheet';
 import type { ExportFormat } from '@/services/contracts';
 
-import { bestValidLap, computeInsights, sectorTone, type SectorTone } from './analysis';
+import {
+  bestValidLap,
+  computeInsights,
+  defaultComparePair,
+  sectorTone,
+  type SectorTone,
+} from './analysis';
 import { SetupForm } from './SetupForm';
 import { lapAccelerations, useLapTrace, useSessionData } from './useSessionData';
 
@@ -68,7 +83,7 @@ export function SessionDetailScreen({ id }: { id: string }) {
         : tone === 'slow'
           ? theme.colors.slower
           : theme.colors.textDim;
-  const unitLabel = settings.units === 'kmh' ? 'km/h' : 'mph';
+  const unitLabel = t(speedUnitKey(settings.units));
   const speedSeries = trace.map((p) => ({ x: p.d, y: speedValue(p.speed, settings.units) ?? 0 }));
   const runs = speedRuns(trace, theme.colors.speedScale);
   const gates = track ? [track.start, ...track.splits] : [];
@@ -119,7 +134,7 @@ export function SessionDetailScreen({ id }: { id: string }) {
           />
           <Metric
             label={t('metrics.consistency')}
-            value={insights.consistency == null ? '--' : String(Math.round(insights.consistency))}
+            value={score(insights.consistency)}
             unit="/100"
             size="M"
             testID="session-consistency"
@@ -139,15 +154,14 @@ export function SessionDetailScreen({ id }: { id: string }) {
           laps.length >= 2
             ? {
                 label: t('compare.action'),
-                onPress: () =>
+                testID: 'session-compare',
+                onPress: () => {
+                  const [a, b] = defaultComparePair(laps, best, selected);
                   router.push({
                     pathname: '/session/[id]/compare',
-                    params: {
-                      id,
-                      a: String(best?.n ?? laps[0]!.n),
-                      b: String(selected?.n ?? laps[1]!.n),
-                    },
-                  }),
+                    params: { id, a: String(a), b: String(b) },
+                  });
+                },
               }
             : undefined
         }
@@ -180,10 +194,9 @@ export function SessionDetailScreen({ id }: { id: string }) {
                 backgroundColor: isSel ? theme.colors.surfaceAlt : theme.colors.surface,
                 borderWidth: isBest ? 1 : 0,
                 borderColor: theme.colors.personalBest,
-                opacity: l.valid ? 1 : 0.6,
               }}
             >
-              <Text variant="label" color="textDim" style={{ width: 28 }}>
+              <Text variant="label" color="textDim" tabular style={{ width: 28 }}>
                 {String(l.n)}
               </Text>
               <Text
@@ -204,14 +217,17 @@ export function SessionDetailScreen({ id }: { id: string }) {
                     tabular
                     style={{ color: toneColor(sectorTone(ms, insights.bestSectorsMs[k] ?? null)) }}
                   >
-                    {ms == null ? '--' : lap(ms)}
+                    {lap(ms)}
                   </Text>
                 ))}
               </View>
               {!l.valid ? (
-                <Text variant="caption" color="warning">
-                  {t('laps.invalidShort')}
-                </Text>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: theme.space(1) }}>
+                  <Icon name="warning" size={16} color="warning" />
+                  <Text variant="caption" color="warning">
+                    {t('laps.invalidShort')}
+                  </Text>
+                </View>
               ) : null}
             </Pressable>
           );
@@ -323,7 +339,7 @@ export function SessionDetailScreen({ id }: { id: string }) {
         title={t('actions.rename')}
       >
         <View style={{ gap: theme.space(3) }}>
-          <Field
+          <TextField
             label={t('rename.label')}
             value={name}
             onChangeText={setName}
@@ -410,30 +426,38 @@ function SetupSummary({
   session: { setup: import('@chrono/timing-core').SetupNotes };
   karts: readonly import('@chrono/timing-core').Kart[];
 }) {
-  const { t } = useTranslation('sessions');
+  const { t, i18n } = useTranslation('sessions');
+  const theme = useTheme();
   const st = session.setup;
+  const n = (v: number | null | undefined, d = 0) =>
+    v == null ? PLACEHOLDER : formatLocaleNumber(v, d, i18n.language);
   const rows: [string, string][] = [];
   const kart = st.kartId ? karts.find((k) => k.id === st.kartId) : undefined;
   if (kart) rows.push([t('setup.kart'), kart.name]);
   if (st.tyrePressureFrontBar != null || st.tyrePressureRearBar != null)
     rows.push([
       t('setup.pressures'),
-      `${st.tyrePressureFrontBar ?? '--'} / ${st.tyrePressureRearBar ?? '--'} bar`,
+      `${n(st.tyrePressureFrontBar, 2)} / ${n(st.tyrePressureRearBar, 2)} bar`,
     ]);
   if (st.tyreCompound) rows.push([t('setup.compound'), st.tyreCompound]);
   if (st.sprocketFront != null || st.sprocketRear != null)
-    rows.push([t('setup.sprockets'), `${st.sprocketFront ?? '--'} / ${st.sprocketRear ?? '--'}`]);
+    rows.push([t('setup.sprockets'), `${n(st.sprocketFront)} / ${n(st.sprocketRear)}`]);
   if (st.weather) rows.push([t('setup.weather'), t(`setup.${st.weather}`)]);
   if (st.airTempC != null || st.trackTempC != null)
-    rows.push([t('setup.temps'), `${st.airTempC ?? '--'} °C / ${st.trackTempC ?? '--'} °C`]);
+    rows.push([t('setup.temps'), `${n(st.airTempC)} °C / ${n(st.trackTempC)} °C`]);
   if (st.notes) rows.push([t('setup.notes'), st.notes]);
   if (rows.length === 0) return <Text color="textDim">{t('setup.empty')}</Text>;
   return (
     <Card testID="session-setup">
       {rows.map(([k, v]) => (
-        <View key={k} style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 12 }}>
+        <View
+          key={k}
+          style={{ flexDirection: 'row', justifyContent: 'space-between', gap: theme.space(3) }}
+        >
           <Text color="textDim">{k}</Text>
-          <Text style={{ flexShrink: 1, textAlign: 'right' }}>{v}</Text>
+          <Text tabular style={{ flexShrink: 1, textAlign: 'right' }}>
+            {v}
+          </Text>
         </View>
       ))}
     </Card>

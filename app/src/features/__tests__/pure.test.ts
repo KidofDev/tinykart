@@ -44,7 +44,7 @@ describe('format', () => {
   it('formats laps and deltas with the contract formats', () => {
     expect(lap(83456)).toBe('1:23.46');
     expect(lap(59999, 3)).toBe('59.999');
-    expect(lap(null)).toBe('--');
+    expect(lap(null)).toBe('—');
     expect(delta(-1234)).toBe('−1.23');
     expect(delta(0)).toBe('+0.00');
   });

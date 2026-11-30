@@ -70,7 +70,11 @@ export function AboutScreen() {
         {LICENCES.map((l) => (
           <View
             key={l.name}
-            style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 12 }}
+            style={{
+              flexDirection: 'row',
+              justifyContent: 'space-between',
+              gap: theme.space(3),
+            }}
           >
             <Text style={{ flexShrink: 1 }}>{l.name}</Text>
             <Text color="textDim">{l.licence}</Text>

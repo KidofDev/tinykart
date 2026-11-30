@@ -1,6 +1,6 @@
 /** Share image: renders the design ShareCard, captures it (view-shot) and opens the share sheet. */
 import { useRef, useState, type ComponentRef } from 'react';
-import { Alert, View } from 'react-native';
+import { Alert, View, useWindowDimensions } from 'react-native';
 import { captureRef } from 'react-native-view-shot';
 import { useTranslation } from 'react-i18next';
 
@@ -36,6 +36,8 @@ export function ShareSheet({
   const theme = useTheme();
   const ref = useRef<ComponentRef<typeof View>>(null);
   const [busy, setBusy] = useState(false);
+  const { width: windowWidth } = useWindowDimensions();
+  const cardWidth = Math.min(300, windowWidth - theme.space(8));
 
   const capture = async () => {
     if (!ref.current) return;
@@ -67,7 +69,7 @@ export function ShareSheet({
             trace={data.trace}
             stats={data.stats}
             kicker={data.kicker}
-            width={300}
+            width={cardWidth}
             testID="share-card"
           />
         </View>

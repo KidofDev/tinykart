@@ -3,13 +3,21 @@
  */
 import { formatDelta, formatLap } from '@chrono/timing-core';
 
+// pure modules of the design system (no React): safe in unit tests
+import { formatDeltaMs, formatLocaleNumber, PLACEHOLDER } from '@/design/format';
+
+export { formatLocaleNumber, PLACEHOLDER };
+
+/** Signed seconds with U+2212 (design formatter), e.g. axis labels. */
+export const formatDeltaMsSafe = (ms: number): string => formatDeltaMs(ms);
+
 export function lap(ms: number | null | undefined, digits: 2 | 3 = 2): string {
-  if (ms == null || !Number.isFinite(ms)) return '--';
+  if (ms == null || !Number.isFinite(ms)) return PLACEHOLDER;
   return formatLap(ms, digits);
 }
 
 export function delta(ms: number | null | undefined, digits: 2 | 3 = 2): string {
-  if (ms == null || !Number.isFinite(ms)) return '--';
+  if (ms == null || !Number.isFinite(ms)) return PLACEHOLDER;
   return formatDelta(ms, digits);
 }
 
@@ -23,16 +31,26 @@ export function speedValue(mps: number | null | undefined, unit: SpeedUnit): num
 
 export function speed(mps: number | null | undefined, unit: SpeedUnit, digits = 0): string {
   const v = speedValue(mps, unit);
-  return v == null ? '--' : v.toFixed(digits);
+  return v == null ? PLACEHOLDER : formatLocaleNumber(v, digits);
 }
 
-export function distance(m: number | null | undefined, unit: SpeedUnit): string {
-  if (m == null || !Number.isFinite(m)) return '--';
+export function distance(m: number | null | undefined, unit: SpeedUnit, lang?: string): string {
+  if (m == null || !Number.isFinite(m)) return PLACEHOLDER;
   if (unit === 'mph') {
     const mi = m / 1609.344;
-    return mi < 0.2 ? `${Math.round(m * 1.0936)} yd` : `${mi.toFixed(2)} mi`;
+    return mi < 0.2 ? `${Math.round(m * 1.0936)} yd` : `${formatLocaleNumber(mi, 2, lang)} mi`;
   }
-  return m < 1000 ? `${Math.round(m)} m` : `${(m / 1000).toFixed(2)} km`;
+  return m < 1000 ? `${Math.round(m)} m` : `${formatLocaleNumber(m / 1000, 2, lang)} km`;
+}
+
+/** i18n key of the speed unit label. */
+export function speedUnitKey(unit: SpeedUnit): 'live:labels.speedKmh' | 'live:labels.speedMph' {
+  return unit === 'kmh' ? 'live:labels.speedKmh' : 'live:labels.speedMph';
+}
+
+/** Consistency score 0..100 for display. */
+export function score(v: number | null | undefined): string {
+  return v == null || !Number.isFinite(v) ? PLACEHOLDER : String(Math.round(v));
 }
 
 export function dateTime(epoch: number, lang: string): string {
