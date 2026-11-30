@@ -43,7 +43,7 @@ export function AppProviders({ children }: { children: ReactNode }) {
 
   if (!ready) return null;
   return (
-    <ThemeProvider initialPreference={theme} onPreferenceChange={onPreferenceChange}>
+    <ThemeProvider preference={theme} onPreferenceChange={onPreferenceChange}>
       {children}
     </ThemeProvider>
   );
