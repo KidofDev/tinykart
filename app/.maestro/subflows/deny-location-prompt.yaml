@@ -1,0 +1,19 @@
+# Refuses the system location prompt, Android or iOS.
+appId: io.github.kidofdev.chronokart
+---
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - extendedWaitUntil:
+          visible:
+            id: com.android.permissioncontroller:id/permission_deny_button
+          timeout: 10000
+      - tapOn:
+          id: com.android.permissioncontroller:id/permission_deny_button
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - tapOn:
+          text: 'Don.t Allow|Refuser|Ne pas autoriser'

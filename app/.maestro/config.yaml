@@ -4,5 +4,7 @@ flows:
   - '*'
 excludeTags:
   - screenshots
+  # needs a build with app/.env + `supabase start` (docs/QA.md): --include-tags backend
+  - backend
 executionOrder:
   continueOnFailure: true

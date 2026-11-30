@@ -1,0 +1,45 @@
+# Body of account-import.yaml (backend configured).
+appId: io.github.kidofdev.chronokart
+---
+- tapOn:
+    id: account-sign-in
+- extendedWaitUntil:
+    visible:
+      id: account-auth-panel
+    timeout: 10000
+# Settings context: no "continue without account"
+- assertNotVisible:
+    id: auth-skip
+- runFlow: sign-up-email.yaml
+# callback -> local sessions never uploaded -> import screen
+- extendedWaitUntil:
+    visible:
+      id: account-import-screen
+    timeout: 30000
+- extendedWaitUntil:
+    visible:
+      id: import-ready
+    timeout: 15000
+- tapOn:
+    id: import-start
+- extendedWaitUntil:
+    visible:
+      id: import-done
+    timeout: 60000
+- assertVisible:
+    id: import-done-count
+    text: '.*[1-9].*'
+- tapOn:
+    id: import-finish
+- extendedWaitUntil:
+    visible:
+      id: settings-screen
+    timeout: 10000
+- scrollUntilVisible:
+    element:
+      id: account-sync-status
+    direction: DOWN
+    timeout: 20000
+# everything uploaded: no more import offer
+- assertNotVisible:
+    id: account-import

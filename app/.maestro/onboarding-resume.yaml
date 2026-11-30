@@ -1,0 +1,113 @@
+# An interrupted onboarding resumes where it stopped: the run is persisted after every step, so
+# killing the app on the Permissions step and relaunching it (WITHOUT clearState) reopens that
+# same step, answers kept (first name typed on the Profile step). Back still works after resume.
+appId: io.github.kidofdev.chronokart
+tags:
+  - e2e
+  - onboarding
+---
+- launchApp:
+    clearState: true
+    permissions:
+      all: deny
+- extendedWaitUntil:
+    visible:
+      id: onboarding-skip-intro
+    timeout: 30000
+- tapOn:
+    id: onboarding-skip-intro
+- runFlow:
+    when:
+      visible:
+        id: auth-skip
+    commands:
+      - tapOn:
+          id: auth-skip
+- extendedWaitUntil:
+    visible:
+      id: onboarding-profile
+    timeout: 10000
+- tapOn:
+    id: onboarding-profile-name
+- inputText: Sam
+- hideKeyboard
+- scrollUntilVisible:
+    element:
+      id: onboarding-profile-next
+    direction: DOWN
+    timeout: 10000
+- tapOn:
+    id: onboarding-profile-next
+- extendedWaitUntil:
+    visible:
+      id: onboarding-permissions-location
+    timeout: 10000
+- copyTextFrom:
+    id: onboarding-progress
+# kill the app mid-run
+- stopApp
+- launchApp
+- extendedWaitUntil:
+    visible:
+      id: onboarding-permissions-location
+    timeout: 30000
+# same progress label as before the kill ("Step 3 of 7" without account, "4 of 8" with)
+- assertVisible:
+    id: onboarding-progress
+    text: ${maestro.copiedText}
+# no slides again
+- assertNotVisible:
+    id: onboarding-skip-intro
+# the Profile answer survived: Back shows it
+- tapOn:
+    id: onboarding-back
+- extendedWaitUntil:
+    visible:
+      id: onboarding-profile
+    timeout: 10000
+- assertVisible:
+    text: 'Sam'
+# finish quickly from here
+- tapOn:
+    id: onboarding-skip
+- extendedWaitUntil:
+    visible:
+      id: onboarding-permissions-location
+    timeout: 10000
+- tapOn:
+    id: onboarding-skip
+- extendedWaitUntil:
+    visible:
+      id: onboarding-hardware
+    timeout: 10000
+- tapOn:
+    id: onboarding-skip
+- extendedWaitUntil:
+    visible:
+      id: onboarding-track
+    timeout: 10000
+- tapOn:
+    id: onboarding-skip
+- extendedWaitUntil:
+    visible:
+      id: onboarding-trial
+    timeout: 10000
+- tapOn:
+    id: onboarding-skip
+- extendedWaitUntil:
+    visible:
+      id: onboarding-finish
+    timeout: 10000
+- tapOn:
+    id: onboarding-finish
+- extendedWaitUntil:
+    visible:
+      id: home-screen
+    timeout: 15000
+# finished runs are not resumed
+- stopApp
+- launchApp
+- extendedWaitUntil:
+    visible:
+      id: home-screen
+    timeout: 30000

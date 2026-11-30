@@ -1,0 +1,69 @@
+# Body of account-email.yaml (only when the account step is shown).
+appId: io.github.kidofdev.chronokart
+---
+- assertVisible:
+    id: auth-skip
+- runFlow: sign-up-email.yaml
+# the link signs in: the onboarding moves on to the profile by itself
+- extendedWaitUntil:
+    visible:
+      id: onboarding-profile
+    timeout: 30000
+- tapOn:
+    id: onboarding-skip
+- extendedWaitUntil:
+    visible:
+      id: onboarding-permissions-location
+    timeout: 10000
+- tapOn:
+    id: onboarding-skip
+- extendedWaitUntil:
+    visible:
+      id: onboarding-hardware
+    timeout: 10000
+- tapOn:
+    id: onboarding-skip
+- extendedWaitUntil:
+    visible:
+      id: onboarding-track
+    timeout: 10000
+- tapOn:
+    id: onboarding-skip
+- extendedWaitUntil:
+    visible:
+      id: onboarding-trial
+    timeout: 10000
+- tapOn:
+    id: onboarding-skip
+# recap shows the account
+- extendedWaitUntil:
+    visible:
+      id: onboarding-recap-account
+    timeout: 10000
+- assertVisible:
+    id: onboarding-recap-account
+    text: .*${output.email}.*
+- scrollUntilVisible:
+    element:
+      id: onboarding-finish
+    direction: DOWN
+    timeout: 10000
+- tapOn:
+    id: onboarding-finish
+- extendedWaitUntil:
+    visible:
+      id: home-screen
+    timeout: 15000
+# Settings > Account: signed in, sync up to date
+- tapOn:
+    id: tab-settings
+- scrollUntilVisible:
+    element:
+      id: account-email
+    direction: DOWN
+    timeout: 20000
+- assertVisible:
+    id: account-email
+    text: .*${output.email}.*
+- assertVisible:
+    id: account-sync-status

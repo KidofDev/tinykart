@@ -1,5 +1,7 @@
-# First launch: intro, source choice, explanation before the location prompt, refusal, then
-# acceptance later from Home (explanation again, then the system prompt). Language-agnostic.
+# Complete first launch WITHOUT an account (build without .env: no account step), every step
+# answered: 3 slides, profile, location allowed (explanation BEFORE the system prompt), phone
+# source + mount tips, "I'll drive a lap to create it", guided trial lap in Live (tour, >= 1 lap,
+# summary), recap showing the answers, then Home greets the pilot by name. Language-agnostic.
 appId: io.github.kidofdev.chronokart
 tags:
   - e2e
@@ -13,59 +15,157 @@ tags:
     visible:
       id: onboarding-screen
     timeout: 30000
-# 3 intro slides: Next, Next, Let's go
+# 1. Welcome: 3 slides; "Start" stays visible until the last one
+- assertVisible:
+    id: onboarding-progress
 - tapOn:
     id: onboarding-next
 - assertVisible:
     id: onboarding-skip-intro
 - tapOn:
     id: onboarding-next
+- assertNotVisible:
+    id: onboarding-skip-intro
 - tapOn:
     id: onboarding-next
-# source: phone GPS
+# (build with a backend only) 2. Account: continue without an account
+- runFlow:
+    when:
+      visible:
+        id: auth-skip
+    commands:
+      - tapOn:
+          id: auth-skip
+# 3. Profile
 - extendedWaitUntil:
     visible:
-      id: onboarding-source-phone
-    timeout: 5000
+      id: onboarding-profile
+    timeout: 10000
+- assertVisible:
+    id: onboarding-back
 - tapOn:
-    id: onboarding-source-phone
+    id: onboarding-profile-name
+- inputText: Alex
+- hideKeyboard
 - tapOn:
-    id: onboarding-source-next
-# explanation screen BEFORE the system prompt
+    id: onboarding-level-regular
+- tapOn:
+    id: onboarding-kart-rental
+- scrollUntilVisible:
+    element:
+      id: onboarding-profile-next
+    direction: DOWN
+    timeout: 10000
+- tapOn:
+    id: onboarding-profile-next
+# 4. Permissions: explanation first, then the system prompt
 - extendedWaitUntil:
     visible:
       id: onboarding-location
-    timeout: 5000
+    timeout: 10000
 - assertVisible:
     id: onboarding-location-skip
 - tapOn:
     id: onboarding-location-allow
-# system prompt: refuse
-- runFlow:
-    when:
-      platform: Android
-    commands:
-      - extendedWaitUntil:
-          visible:
-            id: com.android.permissioncontroller:id/permission_deny_button
-          timeout: 10000
-      - tapOn:
-          id: com.android.permissioncontroller:id/permission_deny_button
-- runFlow:
-    when:
-      platform: iOS
-    commands:
-      - tapOn:
-          text: 'Don.t Allow|Refuser|Ne pas autoriser'
-# refusal explained, onboarding goes on (phone source: no Bluetooth step)
+- runFlow: subflows/allow-location-prompt.yaml
+- runFlow: subflows/skip-permission-explainers.yaml
+# granted: no refusal note
+- assertNotVisible:
+    id: onboarding-note
+# keep timing with the screen off: left off
+- tapOn:
+    id: onboarding-permissions-next
+# 5. Hardware: phone, then the mount tips
 - extendedWaitUntil:
     visible:
-      id: onboarding-note
+      id: onboarding-hardware
+    timeout: 10000
+- tapOn:
+    id: onboarding-source-phone
+- tapOn:
+    id: onboarding-source-next
+- extendedWaitUntil:
+    visible:
+      id: onboarding-mount
+    timeout: 10000
+- scrollUntilVisible:
+    element:
+      id: onboarding-mount-next
+    direction: DOWN
+    timeout: 10000
+- tapOn:
+    id: onboarding-mount-next
+# 6. Track: location granted -> detection (<= 10 s), nothing nearby in the emulator
+- extendedWaitUntil:
+    visible:
+      id: onboarding-track
+    timeout: 10000
+- extendedWaitUntil:
+    visible:
+      id: onboarding-track-learn
+    timeout: 20000
+- tapOn:
+    id: onboarding-track-learn
+# 7. Trial lap: demo replay x4 in Live with the guided tour
+- extendedWaitUntil:
+    visible:
+      id: onboarding-trial
+    timeout: 10000
+- tapOn:
+    id: onboarding-trial-start
+- extendedWaitUntil:
+    visible:
+      id: live-screen
+    timeout: 30000
+- extendedWaitUntil:
+    visible:
+      id: live-tour
+    timeout: 10000
+- tapOn:
+    id: live-tour-next
+- tapOn:
+    id: live-tour-skip
+- assertNotVisible:
+    id: live-tour
+# one complete lap (~13 s at x4), then stop
+- extendedWaitUntil:
+    visible:
+      text: '(Tour|Lap) ([2-9]|[1-9][0-9])'
+    timeout: 120000
+- longPressOn:
+    id: live-stop
+- extendedWaitUntil:
+    visible:
+      id: summary-screen
+    timeout: 30000
+- tapOn:
+    id: summary-done
+# back in the onboarding (still not finished), trial marked as done
+- extendedWaitUntil:
+    visible:
+      id: onboarding-trial-done
+    timeout: 15000
+- tapOn:
+    id: onboarding-trial-next
+# 8. Recap: the answers are shown, each row reopens its step
+- extendedWaitUntil:
+    visible:
+      id: onboarding-done
     timeout: 10000
 - assertVisible:
-    id: onboarding-screen-off
+    id: onboarding-recap-profile
+    text: '.*Alex.*'
+- assertVisible:
+    id: onboarding-recap-hardware
+- assertVisible:
+    id: onboarding-recap-track
 - assertNotVisible:
-    id: onboarding-bluetooth
+    id: onboarding-skip
+- scrollUntilVisible:
+    element:
+      id: onboarding-finish
+    direction: DOWN
+    timeout: 10000
 - tapOn:
     id: onboarding-finish
 - extendedWaitUntil:
@@ -73,47 +173,17 @@ tags:
       id: home-screen
     timeout: 15000
 - assertVisible:
-    id: tab-track
-# acceptance: Start -> explanation dialog -> system prompt -> allow -> Live
-- tapOn:
-    id: home-start
-- runFlow:
-    when:
-      platform: Android
-    commands:
-      # RN Alert: the last button ("Continue") is the positive one
-      - extendedWaitUntil:
-          visible:
-            id: android:id/button1
-          timeout: 10000
-      - tapOn:
-          id: android:id/button1
-      - extendedWaitUntil:
-          visible:
-            id: com.android.permissioncontroller:id/permission_allow_foreground_only_button
-          timeout: 10000
-      - tapOn:
-          id: com.android.permissioncontroller:id/permission_allow_foreground_only_button
-- runFlow:
-    when:
-      platform: iOS
-    commands:
-      - tapOn:
-          text: 'Continuer|Continue'
-      - tapOn:
-          text: 'Allow While Using App|Autoriser pendant l.utilisation de l.app'
-- extendedWaitUntil:
-    visible:
-      id: live-screen
-    timeout: 20000
+    id: home-greeting
+    text: '.*Alex.*'
+# the trial session is kept: it is the last session
 - assertVisible:
-    id: live-banner
-# no fix in the emulator: ending saves nothing and goes back Home
-- longPressOn:
-    id: live-stop
+    id: home-last-session
+# relaunch: no onboarding, no "what's new"
+- stopApp
+- launchApp
 - extendedWaitUntil:
     visible:
       id: home-screen
-    timeout: 20000
+    timeout: 30000
 - assertNotVisible:
-    id: home-last-session
+    id: onboarding-screen

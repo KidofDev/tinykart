@@ -1,0 +1,35 @@
+# Onboarding WITH an e-mail account (step 2), on a LOCAL backend. Needs a build made with an
+# app/.env pointing at `supabase start` (see docs/QA.md). Tag `backend`: excluded from the default
+# run (config.yaml); run with `maestro test app/.maestro --include-tags backend`.
+# Without a configured backend the account step does not exist: the flow then checks that and
+# stops (skipped, passes).
+appId: io.github.kidofdev.chronokart
+tags:
+  - backend
+  - account
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible:
+      id: onboarding-skip-intro
+    timeout: 30000
+- tapOn:
+    id: onboarding-skip-intro
+- extendedWaitUntil:
+    visible:
+      id: onboarding-screen
+    timeout: 10000
+# no backend in this build: the first step after the slides is the profile
+- runFlow:
+    when:
+      notVisible:
+        id: onboarding-account
+    commands:
+      - assertVisible:
+          id: onboarding-profile
+- runFlow:
+    when:
+      visible:
+        id: onboarding-account
+    file: subflows/account-email-body.yaml
