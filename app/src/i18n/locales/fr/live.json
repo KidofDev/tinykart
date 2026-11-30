@@ -75,13 +75,13 @@
   },
   "simulator": {
     "title": "Simulateur",
-    "intro": "Rejoue une session sur le circuit de démonstration, sans GPS. Sert aussi aux captures d'écran et aux tests.",
+    "intro": "Rejoue une vraie session sur le circuit de démonstration, sans GPS : idéal pour découvrir le chrono et l'analyse.",
     "speed": "Vitesse de lecture",
     "trace": "Trace",
     "demo": "Circuit de démonstration",
     "loaded": "Fichier : {{name}}",
     "load": "Charger une trace (JSON)",
-    "loadError": "Fichier invalide : attendu un JSON {track, fixes}",
+    "loadError": "Ce fichier n'est pas une trace de simulateur. Choisis un JSON qui contient un circuit et des points GPS.",
     "start": "Lancer la simulation",
     "laps": "{{count}} tours simulés"
   },

@@ -3,6 +3,6 @@
   "share": "Share",
   "dialogTitle": "Share my session",
   "errorTitle": "Sharing failed",
-  "error": "The image could not be created or shared.",
+  "error": "The image couldn't be created or shared. Try again; if it still fails, check the phone's free space.",
   "record": "Personal record"
 }

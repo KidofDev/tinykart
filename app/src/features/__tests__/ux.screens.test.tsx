@@ -99,10 +99,16 @@ jest.mock('@/services/gps/hooks', () => ({
 }));
 jest.mock('@/data', () => ({ clearAll: jest.fn(), getDatabase: jest.fn() }));
 jest.mock('@/features/sessions/useImportFile', () => ({ useImportFile: () => jest.fn() }));
-jest.mock('@/features/charts/Charts', () => ({ LineChart: () => null, FrictionCircle: () => null }));
+jest.mock('@/features/charts/Charts', () => ({
+  LineChart: () => null,
+  FrictionCircle: () => null,
+}));
 jest.mock('@/features/map/TrackMap', () => ({ TrackMap: () => null }));
 jest.mock('@/features/share/ShareSheet', () => ({ ShareSheet: () => null }));
-jest.mock('@/features/share/actions', () => ({ exportAndShare: jest.fn(), shareBackup: jest.fn() }));
+jest.mock('@/features/share/actions', () => ({
+  exportAndShare: jest.fn(),
+  shareBackup: jest.fn(),
+}));
 jest.mock('@/features/sessions/LapSwipe', () => {
   const actual = jest.requireActual('@/features/sessions/LapSwipe');
   return { ...actual, LapSwipe: ({ children }: { children: React.ReactNode }) => children };
@@ -231,9 +237,7 @@ describe('Home', () => {
     expect(mockPush).not.toHaveBeenCalled();
     // tap 2 (then the system prompt)
     await fireEvent.press(allow);
-    await waitFor(() =>
-      expect(mockPush).toHaveBeenCalledWith({ pathname: '/live', params: {} }),
-    );
+    await waitFor(() => expect(mockPush).toHaveBeenCalledWith({ pathname: '/live', params: {} }));
     expect(mockRequest).toHaveBeenCalled();
   });
 
@@ -291,7 +295,9 @@ describe('Tip', () => {
     setSettings({ tipsEnabled: true, tipsSeen: {} });
     const first = await renderScreen(<Tip id={TIP_IDS.homeStart} text="Astuce test" />);
     expect(screen.getByTestId('tip-home-start')).toBeTruthy();
-    await waitFor(() => expect(useSettingsStore.getState().settings.tipsSeen['home-start']).toBe(true));
+    await waitFor(() =>
+      expect(useSettingsStore.getState().settings.tipsSeen['home-start']).toBe(true),
+    );
     await fireEvent.press(screen.getByTestId('tip-home-start-close'));
     expect(screen.queryByTestId('tip-home-start')).toBeNull();
     await first.unmount();

@@ -130,7 +130,7 @@
   "export": {
     "dialogTitle": "Exporter la session",
     "errorTitle": "Export impossible",
-    "error": "Le fichier n'a pas pu être créé ou partagé.",
+    "error": "Le fichier n'a pas pu être créé ou partagé. Réessaie ; si ça bloque, vérifie l'espace libre du téléphone.",
     "csv": "CSV",
     "csvHint": "Un point par ligne, avec tour et secteur (tableur)",
     "gpx": "GPX 1.1",

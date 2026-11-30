@@ -130,7 +130,7 @@
   "export": {
     "dialogTitle": "Export session",
     "errorTitle": "Export failed",
-    "error": "The file could not be created or shared.",
+    "error": "The file couldn't be created or shared. Try again; if it still fails, check the phone's free space.",
     "csv": "CSV",
     "csvHint": "One point per row, with lap and sector (spreadsheet)",
     "gpx": "GPX 1.1",
