@@ -5,4 +5,3 @@
 *.otf binary
 .team/DECISIONS.md merge=union
 .team/IDEAS.md merge=union
-.team/BUGS.md merge=union
