@@ -19,7 +19,16 @@ import { buildDemoReplay, parseTraceFile, type TraceFile } from './trace';
 
 type Speed = '1' | '2' | '4';
 
-export function SimulatorScreen({ autostart, speed }: { autostart?: string; speed?: string }) {
+export function SimulatorScreen({
+  autostart,
+  speed,
+  flashHoldMs,
+}: {
+  autostart?: string;
+  speed?: string;
+  /** reserved to store captures: holds the Live lap flash (ms) */
+  flashHoldMs?: string;
+}) {
   const { t } = useTranslation('live');
   const s = useServices();
   const [sp, setSp] = useState<Speed>(speed === '1' || speed === '2' ? speed : '4');
@@ -44,7 +53,10 @@ export function SimulatorScreen({ autostart, speed }: { autostart?: string; spee
       const existing = await s.repos.tracks.get(track.id);
       if (!existing) await s.repos.tracks.upsert(track);
       setPendingReplay({ fixes, speed: speedValue });
-      router.push({ pathname: '/live', params: { trackId: track.id } });
+      router.push({
+        pathname: '/live',
+        params: flashHoldMs ? { trackId: track.id, flashHoldMs } : { trackId: track.id },
+      });
     } finally {
       setBusy(false);
     }

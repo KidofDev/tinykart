@@ -35,7 +35,10 @@
     "hint": "Laps shorter than the minimum and less accurate GPS points are ignored.",
     "source": "GPS source",
     "sourceAuto": "KartBox + phone fallback",
-    "sourcePhone": "Phone only"
+    "sourcePhone": "Phone only",
+    "deltaAgainst": "Live gap against",
+    "deltaRecord": "Personal record",
+    "deltaSession": "Session best lap"
   },
   "background": {
     "toggle": "Keep timing with the screen off",

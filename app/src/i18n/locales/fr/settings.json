@@ -35,7 +35,10 @@
     "hint": "Les tours plus courts que le minimum et les points GPS moins précis sont ignorés.",
     "source": "Source GPS",
     "sourceAuto": "KartBox + secours téléphone",
-    "sourcePhone": "Téléphone seul"
+    "sourcePhone": "Téléphone seul",
+    "deltaAgainst": "Écart en direct contre",
+    "deltaRecord": "Record personnel",
+    "deltaSession": "Meilleur tour de la session"
   },
   "background": {
     "toggle": "Continuer écran éteint",
