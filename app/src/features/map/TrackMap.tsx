@@ -206,7 +206,11 @@ function TraceLayer({
   }));
   const fit = fitOf(layer.item, w, height);
   return (
-    <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, layerStyle]}>
+    <Animated.View
+      pointerEvents="none"
+      testID="track-trace-layer"
+      style={[StyleSheet.absoluteFill, layerStyle]}
+    >
       <Svg width={w} height={height} style={StyleSheet.absoluteFill}>
         {layer.item.lines.map((l, i) => (
           <TraceLine key={i} line={l} fit={fit} end={end} />
