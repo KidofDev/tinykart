@@ -22,6 +22,10 @@ export interface AsyncState<T> {
   error: unknown;
   loading: boolean;
   reload: () => void;
+  /** true between `refresh()` (pull to refresh) and the end of that reload */
+  refreshing: boolean;
+  /** reload and flag `refreshing` until the data is back */
+  refresh: () => void;
 }
 
 interface LoadState<T> {
@@ -42,6 +46,7 @@ function useLoader<T>(loader: () => Promise<T>) {
 export function useFocusData<T>(loader: () => Promise<T>, key = ''): AsyncState<T> {
   const [state, setState] = useState<LoadState<T>>({ data: undefined, error: null, loading: true });
   const [tick, setTick] = useState(0);
+  const [refreshing, setRefreshing] = useState(false);
   const ref = useLoader(loader);
   useFocusEffect(
     useCallback(() => {
@@ -49,7 +54,8 @@ export function useFocusData<T>(loader: () => Promise<T>, key = ''): AsyncState<
       ref
         .current()
         .then((data) => alive && setState({ data, error: null, loading: false }))
-        .catch((error: unknown) => alive && setState((s) => ({ ...s, error, loading: false })));
+        .catch((error: unknown) => alive && setState((s) => ({ ...s, error, loading: false })))
+        .finally(() => alive && setRefreshing(false));
       return () => {
         alive = false;
       };
@@ -58,24 +64,34 @@ export function useFocusData<T>(loader: () => Promise<T>, key = ''): AsyncState<
     }, [ref, key, tick]),
   );
   const reload = useCallback(() => setTick((x) => x + 1), []);
-  return { ...state, reload };
+  const refresh = useCallback(() => {
+    setRefreshing(true);
+    setTick((x) => x + 1);
+  }, []);
+  return { ...state, reload, refreshing, refresh };
 }
 
 /** Same as useFocusData for components outside the navigator. */
 export function useData<T>(loader: () => Promise<T>, key = ''): AsyncState<T> {
   const [state, setState] = useState<LoadState<T>>({ data: undefined, error: null, loading: true });
   const [tick, setTick] = useState(0);
+  const [refreshing, setRefreshing] = useState(false);
   const ref = useLoader(loader);
   useEffect(() => {
     let alive = true;
     ref
       .current()
       .then((data) => alive && setState({ data, error: null, loading: false }))
-      .catch((error: unknown) => alive && setState((s) => ({ ...s, error, loading: false })));
+      .catch((error: unknown) => alive && setState((s) => ({ ...s, error, loading: false })))
+      .finally(() => alive && setRefreshing(false));
     return () => {
       alive = false;
     };
   }, [ref, key, tick]);
   const reload = useCallback(() => setTick((x) => x + 1), []);
-  return { ...state, reload };
+  const refresh = useCallback(() => {
+    setRefreshing(true);
+    setTick((x) => x + 1);
+  }, []);
+  return { ...state, reload, refreshing, refresh };
 }

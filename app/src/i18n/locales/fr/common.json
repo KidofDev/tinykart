@@ -6,7 +6,10 @@
     "ok": "OK",
     "retry": "Réessayer",
     "loading": "Chargement…",
-    "open": "Ouvrir"
+    "open": "Ouvrir",
+    "undo": "Annuler",
+    "show": "Afficher",
+    "hide": "Masquer"
   },
   "state": {
     "on": "activé",
@@ -102,5 +105,9 @@
     "max": "Au plus {{max}}",
     "decrease": "Diminuer {{label}}",
     "increase": "Augmenter {{label}}"
+  },
+  "loadError": {
+    "title": "Lecture impossible",
+    "message": "Les données de ce téléphone n'ont pas pu être lues. Réessaie ; si ça continue, redémarre l'appli."
   }
 }

@@ -6,7 +6,10 @@
     "ok": "OK",
     "retry": "Retry",
     "loading": "Loading…",
-    "open": "Open"
+    "open": "Open",
+    "undo": "Undo",
+    "show": "Show",
+    "hide": "Hide"
   },
   "state": {
     "on": "on",
@@ -102,5 +105,9 @@
     "max": "At most {{max}}",
     "decrease": "Decrease {{label}}",
     "increase": "Increase {{label}}"
+  },
+  "loadError": {
+    "title": "Couldn't load",
+    "message": "The data on this phone couldn't be read. Try again; if it keeps failing, restart the app."
   }
 }

@@ -58,14 +58,17 @@
     "gps": "GPS settings",
     "rate": "Rate",
     "rateHint": "25 Hz: more precise line crossing. 10 Hz: longer battery life.",
-    "scanIdle": "Tap “Search” to find your box.",
-    "cancel": "Cancel"
+    "scanIdle": "Tap “Search”: your box shows up within a few seconds.",
+    "cancel": "Cancel",
+    "advanced": "Advanced",
+    "advancedHint": "GPS rate, satellites, motion sensor, update",
+    "updateAvailable": "Update {{latest}} available"
   },
   "karts": {
     "title": "My karts",
     "subtitle": "Chassis, engine, active kart",
     "hint": "The active kart (tick) is recorded automatically in every new session.",
-    "empty": "No karts",
+    "empty": "No karts yet",
     "add": "Add a kart",
     "form": "Kart",
     "name": "Name",
@@ -75,11 +78,9 @@
     "save": "Save",
     "edit": "Edit {{name}}",
     "deleteA11y": "Delete {{name}}",
-    "deleteTitle": "Delete {{name}}?",
-    "deleteMessage": "Sessions already recorded keep their notes.",
-    "cancel": "Cancel",
-    "delete": "Delete",
-    "selectHint": "Makes this kart the active kart"
+    "selectHint": "Makes this kart the active kart",
+    "emptyMessage": "Add your kart: it's recorded with every session so you can compare setups.",
+    "deleted": "“{{name}}” deleted"
   },
   "data": {
     "title": "Data",
@@ -106,5 +107,43 @@
     "source": "Source code",
     "licences": "Open-source licences",
     "gallery": "Design system gallery (developer)"
+  },
+  "profile": {
+    "title": "Driver profile",
+    "empty": "Add your first name",
+    "emptyHint": "Level, kart type, class",
+    "firstName": "First name",
+    "level": "Level",
+    "kartType": "Kart type",
+    "category": "Class",
+    "categoryPlaceholder": "e.g. X30 Senior, Rotax Max",
+    "save": "Save",
+    "levels": {
+      "beginner": "Beginner",
+      "regular": "Regular",
+      "advanced": "Experienced",
+      "competition": "Racing"
+    },
+    "kartTypes": {
+      "rental": "Rental",
+      "twoStroke": "2-stroke",
+      "fourStroke": "4-stroke",
+      "electric": "Electric"
+    }
+  },
+  "help": {
+    "title": "Help",
+    "replay": "Replay the introduction",
+    "replayHint": "The first-launch screens, at your own pace",
+    "tips": "Contextual tips",
+    "tipsHint": "Small bubbles that explain a gesture, once each.",
+    "tipsReset": "Show tips again",
+    "tipsResetDone": "Tips will show again, once each."
+  },
+  "advanced": {
+    "title": "Advanced",
+    "subtitle": "Minimum lap, GPS accuracy, gap, source, maps",
+    "expand": "Shows the advanced settings",
+    "collapse": "Folds the advanced settings"
   }
 }

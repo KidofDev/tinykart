@@ -1,11 +1,12 @@
 {
   "title": "Tracks",
   "create": "Create a track",
-  "createHint": "Place the finish line and sectors on the map, or just drive one lap: the track creates itself.",
+  "createHint": "Tip: ride one lap at an unknown track and it creates itself.",
   "notFound": "Track not found",
   "empty": {
-    "title": "No tracks",
-    "message": "No track is preloaded: create yours on the map or by driving a lap."
+    "title": "No tracks yet",
+    "message": "Place the finish line on the map, or just ride one lap: the track creates itself.",
+    "rideAction": "Ride a lap to create it"
   },
   "sectors_one": "{{count}} sector",
   "sectors_other": "{{count}} sectors",
@@ -22,10 +23,7 @@
   "edit": "Edit track",
   "delete": {
     "action": "Delete track",
-    "title": "Delete this track?",
-    "message": "Sessions are kept but will no longer be linked to this track.",
-    "cancel": "Cancel",
-    "confirm": "Delete"
+    "done": "Track “{{name}}” deleted"
   },
   "map": {
     "offline": "Offline view (trace without map background)",
