@@ -48,43 +48,37 @@ Cibles npm proposées (package.json racine = lead) :
 
 et `npm run test:static` dans le job `ci.yml`.
 
-## 3. Couverture actuelle (2026-11-29)
+## 3. Couverture actuelle (revue finale, 2026-11-30)
 
-Résultats : appli 207 tests (18 suites) verts, timing-core 72 (+2 ignorés), kartbox-protocol 34. Pas de mesure de couverture en lignes (non demandée en CI) ; couverture fonctionnelle :
+Résultats : appli 260 tests (24 suites) verts, timing-core 80 (+2 ignorés), kartbox-protocol 34 ; `npm run ci` vert. Pas de mesure de couverture en lignes (non demandée en CI) ; couverture fonctionnelle :
 
 | Domaine | Couvert par | Non couvert |
 |---|---|---|
 | Moteur : franchissements, secteurs, delta prédictif, théorique, régularité, horloge iTOW | timing-core `engine/analysis/geometry` | — |
 | Protocole BLE v0/v1, vecteurs partagés firmware | kartbox-protocol `codec.test.ts` | test firmware PC (`firmware/test`) non lancé sur Windows |
-| Hub : repli KartBox → téléphone, continuité d'horloge, relecture | `LocationHub/ReplayGpsProvider/PhoneGpsProvider/KartBoxGpsProvider.test.ts` | vrai `expo-location`, vrai BLE |
-| Contrôleur Live : détection, apprentissage d'un circuit, sauvegarde | `liveSession.test.ts`, `integration.test.ts` | — |
+| Hub : repli KartBox → téléphone, continuité d'horloge, relecture ; arrière-plan seulement sur option (téléphone et keep-alive KartBox) | `LocationHub/ReplayGpsProvider/PhoneGpsProvider/KartBoxGpsProvider/backgroundLocation/expoLocationApi.test.ts` | vrai `expo-location`, vrai BLE, service de premier plan réel |
+| Contrôleur Live : détection, apprentissage d'un circuit, sauvegarde, échec d'écriture puis reprise, delta contre le record | `liveSession.test.ts`, `integration.test.ts`, `wave3.test.ts`, timing-core `reference.test.ts` | — |
 | **Chaîne complète 25 Hz** : relecture ×4 → hub réel → moteur réel → SQLite ; mêmes tours que le moteur seul, toutes les positions stockées, écritures groupées (~1/s), aucun minuteur restant après l'arrêt | `qa.pipeline.test.ts` | — |
 | **30 min à 25 Hz** (45 000 positions) : stockage complet, coût linéaire, abonnements libérés ; 30 min immobile au stand : tampon borné | `qa.pipeline.test.ts` | mémoire native réelle (à vérifier au profileur, §6) |
 | **Pont React** : ≤ ~10 mises à jour/s quelle que soit la cadence GPS | `qa.bridge.test.ts` | — |
-| Exports CSV/GPX/VBO/JSON, imports, sauvegarde globale | `export.test.ts` ; **CSV et GPX valides et ré-importés avec les mêmes tours** (`qa.pipeline.test.ts`) | GPX : écart ≤ 25 ms toléré (BUGS.md) |
+| Exports CSV/GPX/VBO/JSON, imports, sauvegarde globale | `export.test.ts` ; **CSV et GPX valides et ré-importés avec les mêmes tours à 2 ms près** (`qa.pipeline.test.ts`) | — |
 | Écrans (rendu, i18n FR/EN, résumé) | `screens.test.tsx`, `i18n.test.ts` | interactions carte, feuille de partage → E2E |
 | Parcours utilisateur | Maestro (6 flows) | appairage KartBox réel, écran verrouillé |
 
 ## 4. Résultat de la revue de code
 
-Revue de l'état intégré (design, timing, hardware, app, release). Détail et repro dans `.team/BUGS.md`. **0 bloquant, 5 majeurs, 14 mineurs.**
+### Revue finale (2026-11-30, commit 6fca343)
 
-Majeurs :
-1. Réglage « Continuer écran éteint » ignoré : la localisation en arrière-plan s'active dès que l'OS l'autorise (contredit la politique de confidentialité et la déclaration Play).
-2. Live : un échec à l'arrêt bloque le pilote sur l'écran Live (pas de gestion d'erreur).
-3. Éditeur de circuit sans fond de carte : lignes dégénérées (quelques centimètres).
-4. Source KartBox sur Android : aucun service de premier plan, chrono écran verrouillé non garanti.
-5. Vidéo de déclaration « localisation en arrière-plan » prévue en mode simulateur, qui n'utilise pas la localisation.
+**Verdict : 0 bloquant, 1 majeur, 5 mineurs ouverts.** Les 27 bugs de la première revue sont corrigés ; chaque correctif a été relu (et testé quand c'était possible : ré-import GPX resserré à 2 ms, flows Maestro passés sur les nouveaux testID). Détail dans `.team/BUGS.md`, section « Revue finale ».
 
-Points vérifiés et conformes :
-- **Perf Live** : le chrono à 60 fps passe par une shared value Reanimated (`useRunningClock` + `TextInput` animé), sans `setState` par position ni par frame ; l'écran Live se re-rend via le store zustand limité à ~10 Hz (testé) ; flash et retours par événements de tour seulement.
-- **Écriture en base groupée** : une transaction par seconde (`flushEveryMs` 1000) et à l'arrêt, jamais par position (testé : ~100 positions par écriture à ×4).
-- **Fuites** : contrôleur Live, hub, fournisseurs téléphone/relecture et client BLE se désabonnent tous à l'arrêt (testé : 0 minuteur et 0 écouteur après `stop()`) ; `BackHandler` et orientation restaurés au démontage ; `watchPositionAsync` retiré par `sub.remove()`. Deux cas limites signalés (scan BLE démonté pendant la demande de permission, écouteur de tâche si le service refuse de démarrer).
-- **Permissions** : écran d'explication avant chaque demande système (localisation au premier lancement et au premier « Démarrer », Bluetooth, arrière-plan) ; arrière-plan seulement sur option. Exception : reconnexion auto au lancement (mineur).
-- **i18n** : 9 espaces de noms, 504 clés, FR = EN (clés et variables), toutes les clés littérales du code existent, aucune chaîne JSX en dur (`check-i18n.mjs` OK). Restent des nombres formatés avec `toFixed` (point décimal en français) et la langue par défaut des appareils non francophones.
-- **Accessibilité** : libellés présents sur boutons, métriques et graphes ; cibles ≥ 44 pt sauf options de `Segmented` (40 pt) ; contrastes tenus par les jetons du design (tests `tokens.test.ts`).
-- **Sécurité / vie privée** : aucun secret ni clé dans le dépôt, aucune requête réseau hors tuiles de carte OpenFreeMap (HTTPS, sans clé) ; pas de télémétrie ; `allowBackup: false` ; ATS strict.
-- **Promesses store / confidentialité** : delta prédictif, secteurs, théorique, flash/vibration/voix, paysage écran allumé, appui long, bascule KartBox → téléphone, détection et création de circuit (carte ou en roulant), progression, résumé, comparaison, réglages, partage, exports CSV/GPX/JSON, simulateur, FR/EN, sombre/clair : tous présents. Écarts : arrière-plan (majeurs 1 et 4).
+- Majeur restant (release) : la déclaration Play « localisation en arrière-plan » ne mentionne pas le keep-alive du KartBox sur Android (localisation basse précision lancée pour porter le service de premier plan). À déclarer avant l'envoi, ou passer à un service `connectedDevice`. Pas bloquant pour le code, mais à régler avant de soumettre la fiche Android.
+- Mineurs : priorité du bandeau « arrière-plan indisponible », « Retour » après échec de démarrage qui peut annuler une session en cours (cas du lien profond), « Quitter sans enregistrer » sans confirmation, absence d'avertissement côté GPS téléphone quand la permission « Toujours » manque, référence « record » chargée en entier et possiblement d'une ancienne géométrie de circuit.
+- Cohérence promesses ↔ code : la localisation en arrière-plan n'est plus utilisée que si « Continuer écran éteint » est activé **et** la permission accordée, uniquement pendant une session (hub → fournisseurs, arrêt à `stop()`) : conforme à `docs/privacy.md` et aux fiches. Les seules requêtes réseau restent les tuiles de carte ; aucun secret, aucune télémétrie.
+- Perf / fuites sur le nouveau code : chrono toujours sur shared value, store Live ≤ ~10 Hz, écritures groupées avec reprise après échec, contrôleur d'arrière-plan sérialisé et libéré à l'arrêt, scan BLE annulé au démontage ; `check-i18n` (527 clés FR = EN) et `check-testids` OK.
+
+### Première revue (2026-11-29, commit 34884c5)
+
+0 bloquant, 5 majeurs, 14 mineurs (plus 8 points de design ajoutés par l'équipe), tous corrigés depuis : réglage arrière-plan ignoré, arrêt Live sans gestion d'erreur, éditeur sans fond, KartBox Android sans service de premier plan, vidéo Play en simulateur ; testID manquants, nombres non localisés, GPX sans hAcc, etc.
 
 ## 5. E2E Maestro
 
@@ -106,7 +100,10 @@ Sur la piste (téléphone seul, puis KartBox)
 - [ ] Delta lisible en plein soleil, gants mis ; vert quand on gagne, rouge quand on perd.
 - [ ] Appui court sur Terminer : rien ne s'arrête (rappel affiché) ; appui long 1,2 s : résumé.
 - [ ] KartBox débranché en roulant : bascule sur le téléphone (bandeau), retour au boîtier quand il revient, tours non perdus.
-- [ ] Écran verrouillé 2 tours avec « Continuer écran éteint » **activé** : tours comptés, notification visible (Android). Option **désactivée** : pas de localisation en arrière-plan (voir BUGS.md, majeur 1).
+- [ ] Écran verrouillé 2 tours avec « Continuer écran éteint » **activé** et permission « Toujours » : tours comptés, notification visible (Android), en GPS téléphone **et** avec le KartBox. Option **désactivée** : aucune notification, aucune localisation en arrière-plan (icône de localisation absente écran verrouillé).
+- [ ] Option activée **sans** permission « Toujours » : bandeau d'avertissement en Live avec le KartBox (et vérifier ce qu'affiche le GPS téléphone, BUGS.md).
+- [ ] Delta « vs record » (réglage par défaut) : sur un circuit déjà roulé, le delta part du record dès le premier tour ; libellé de référence affiché sous le delta.
+- [ ] Couper le réseau / remplir le stockage puis terminer : message d'erreur, « Réessayer » enregistre bien la session.
 - [ ] Session de 30 min : appli fluide jusqu'au bout, température et batterie raisonnables, aucune perte de positions (nombre de points de l'export ≈ durée × fréquence).
 
 Après

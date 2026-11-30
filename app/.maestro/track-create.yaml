@@ -31,9 +31,9 @@ tags:
 - tapOn:
     id: editor-map
     point: '35%,50%'
-# sectors mode (Segmented options carry no testID: the label is tapped, see BUGS.md)
+# sectors mode
 - tapOn:
-    text: 'Secteurs|Sectors'
+    id: editor-mode-split
 - tapOn:
     id: editor-map
     point: '50%,20%'

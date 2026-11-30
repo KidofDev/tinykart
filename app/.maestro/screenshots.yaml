@@ -33,19 +33,21 @@ tags:
     when:
       true: ${output.lang == 'fr-FR'}
     commands:
-      - tapOn: Français
+      - tapOn:
+          id: settings-language-fr
 - runFlow:
     when:
       true: ${output.lang == 'en-US'}
     commands:
-      - tapOn: English
+      - tapOn:
+          id: settings-language-en
 - tapOn:
-    text: Sombre|Dark
+    id: settings-theme-dark
 - tapOn:
     id: tab-track
 
 # 01 Live (landscape, delta shown) and 02 the lap flash
-- openLink: chronokart://simulator?autostart=1&speed=4
+- openLink: chronokart://simulator?autostart=1&speed=4&flashHoldMs=2500
 - extendedWaitUntil:
     visible:
       id: live-screen
@@ -54,9 +56,9 @@ tags:
     visible:
       text: (Tour|Lap) 3
     timeout: 240000
-# let the lap flash fade (bounded wait on the UI, not a fixed sleep)
+# flash held 2.5 s by flashHoldMs: wait for it to fade (bounded wait on the UI)
 - waitForAnimationToEnd:
-    timeout: 2000
+    timeout: 4000
 - takeScreenshot: ${output.dir}/01-live
 - extendedWaitUntil:
     visible:
@@ -96,11 +98,11 @@ tags:
 # 05 comparison of two laps
 - scrollUntilVisible:
     element:
-      text: Comparer|Compare
+      id: session-compare
     direction: UP
     timeout: 20000
 - tapOn:
-    text: Comparer|Compare
+    id: session-compare
 - extendedWaitUntil:
     visible:
       id: compare-screen

@@ -349,10 +349,8 @@ describe('exports re-imported identically (real engine)', () => {
       expect(back!.laps).toHaveLength(res!.laps.length);
       back!.laps.forEach((l, i) => {
         // export precision: ms for CSV, ms ISO times for GPX
-        // CSV keeps hAcc: identical to the ms. GPX drops hAcc (Kalman weight in the engine):
-        // up to ~20 ms drift, reported in .team/BUGS.md.
-        const tol = name.endsWith('.csv') ? 2 : 25;
-        expect(Math.abs(l.timeMs - res!.laps[i]!.timeMs)).toBeLessThanOrEqual(tol);
+        // CSV and GPX both carry hAcc / fix type (used by the engine): same laps to 2 ms
+        expect(Math.abs(l.timeMs - res!.laps[i]!.timeMs)).toBeLessThanOrEqual(2);
       });
     }
   });

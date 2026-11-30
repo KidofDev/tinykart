@@ -15,11 +15,12 @@ appId: io.github.kidofdev.chronokart
     visible:
       text: '(Tour|Lap) ([4-9]|[1-9][0-9])'
     timeout: 240000
-# predictive delta: a signed value once a best lap exists. The id sits on the accessible
-# block whose label is "Delta <value>" (works on Android and iOS).
+# predictive delta: a signed value once a best lap exists (accessible block "Delta -0.23")
 - assertVisible:
     id: live-delta
     text: '.*[+\-−]\d+[.,]\d{2}.*'
+- assertVisible:
+    id: live-best
 - assertVisible:
     id: live-theoretical
 - longPressOn:
