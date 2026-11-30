@@ -1,6 +1,6 @@
 /**
  * i18n setup (lead). One JSON file per namespace and language; each namespace has one owner
- * (see .team/CONTRACTS.md). Add keys to BOTH fr and en. Default language = device, fallback fr.
+ * (see .team/CONTRACTS.md). Add keys to BOTH fr and en. Default language = device (fr for French devices, en otherwise).
  */
 import { createInstance } from 'i18next';
 import { initReactI18next } from 'react-i18next';
@@ -67,15 +67,16 @@ export const supportedLanguages = ['fr', 'en'] as const;
 export type Language = (typeof supportedLanguages)[number];
 
 export function deviceLanguage(): Language {
-  const code = getLocales()[0]?.languageCode ?? 'fr';
-  return code === 'en' ? 'en' : 'fr';
+  // French only for French-speaking devices; every other language gets English.
+  const code = getLocales()[0]?.languageCode ?? 'en';
+  return code === 'fr' ? 'fr' : 'en';
 }
 
 const i18n = createInstance();
 void i18n.use(initReactI18next).init({
   resources,
   lng: deviceLanguage(),
-  fallbackLng: 'fr',
+  fallbackLng: 'en',
   ns: namespaces,
   defaultNS: 'common',
   interpolation: { escapeValue: false },
