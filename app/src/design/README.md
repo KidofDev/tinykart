@@ -37,7 +37,7 @@ Dark `#3CC8F4`, light `#006C99`. Why:
 | Grid         | 4 pt: `space(n) = 4n` (`space(4)` = 16). Screen padding 16, card padding 16, list rows ≥ 56                                    |
 | Radius       | `sm 6` · `md 12` · `lg 20` · `pill 999`                                                                                        |
 | Elevation    | `0` · `1` (cards) · `2` (floating) · `3` (sheets) — iOS shadow + Android elevation                                             |
-| Durations    | `fast 120` · `base 220` · `slow 360` · `live 450` (background blend); 0 when Reduce Motion                                     |
+| Durations    | `fast 150` · `base 250` (`standard`) · `slow 400` (`emphasis`) · `live 450` (background blend) — see [motion](./motion/README.md) |
 | Touch target | `HIT = 44` (`theme.hitSlop`)                                                                                                   |
 | Speed scale  | 7 stops blue → yellow per theme (`colors.speedScale`), monotonic lightness also under protan/deutan/tritan simulation (tested) |
 | Sectors      | 6 Okabe-Ito–based colours (`colors.sectors`)                                                                                   |
@@ -229,9 +229,15 @@ Other rules:
   figures are sized to the viewport and not scaled further; Live labels cap at 1.3.
 - **Screen readers**: roles (`button`, `switch`, `header`, `radiogroup` / `radio`, `text`), states (`disabled`,
   `busy`, `checked`, `selected`), labels in the current language; numbers spoken with `-`.
-- **Reduce Motion**: Sheet, Toggle and Live background switch to instant transitions.
+- **Reduce Motion**: movement and scale become fades (or nothing) everywhere — see [motion](./motion/README.md).
 - **Colour vision**: speed scale order tested under protanopia / deuteranopia / tritanopia
   (Machado 2009); faster / slower differ in lightness, plus sign and arrow.
+
+## Motion
+
+Animations, micro-interactions, toasts, skeletons, pull to refresh, Live flash and chart drawing
+live in [`motion/`](./motion/README.md): tokens (durations, curves, springs), when to use what,
+Reduce Motion rules and the Live screen constraints. Read it before animating anything.
 
 ## Brand assets
 

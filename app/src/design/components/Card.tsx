@@ -1,7 +1,8 @@
 import type { ReactNode } from 'react';
-import { Pressable, View, type StyleProp, type ViewStyle } from 'react-native';
+import { View, type StyleProp, type ViewStyle } from 'react-native';
 
-import { haptic, type HapticKind } from '../haptics';
+import type { HapticKind } from '../haptics';
+import { PressableScale } from '../motion/PressableScale';
 import { useTheme } from '../theme';
 import type { Elevation } from '../tokens';
 
@@ -51,22 +52,17 @@ export function Card({
     );
   }
   return (
-    <Pressable
+    <PressableScale
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
       accessibilityHint={accessibilityHint}
       testID={testID}
-      onPress={() => {
-        if (hapticKind) haptic(hapticKind);
-        onPress();
-      }}
-      style={({ pressed }) => [
-        base,
-        pressed && { backgroundColor: colors.surfaceAlt, transform: [{ scale: 0.99 }] },
-        style,
-      ]}
+      haptic={hapticKind}
+      scaleTo={0.98}
+      onPress={() => onPress()}
+      style={({ pressed }) => [base, pressed && { backgroundColor: colors.surfaceAlt }, style]}
     >
       {children}
-    </Pressable>
+    </PressableScale>
   );
 }

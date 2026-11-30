@@ -1,8 +1,9 @@
 import type { ReactNode } from 'react';
-import { Pressable, View, type StyleProp, type ViewStyle } from 'react-native';
+import { View, type StyleProp, type ViewStyle } from 'react-native';
 
-import { haptic, type HapticKind } from '../haptics';
+import type { HapticKind } from '../haptics';
 import type { IconName } from '../icons';
+import { PressableScale } from '../motion/PressableScale';
 import { useTheme } from '../theme';
 import { Icon } from './Icon';
 import { Text, type TextColor } from './Text';
@@ -104,20 +105,19 @@ export function ListItem({
     );
   }
   return (
-    <Pressable
+    <PressableScale
       accessibilityRole="button"
       accessibilityLabel={a11yLabel}
       accessibilityHint={accessibilityHint}
       accessibilityState={{ disabled }}
       disabled={disabled}
       testID={testID}
-      onPress={() => {
-        if (hapticKind) haptic(hapticKind);
-        onPress();
-      }}
+      haptic={hapticKind}
+      scaleTo={0.985}
+      onPress={() => onPress()}
       style={({ pressed }) => [rowStyle, pressed && { backgroundColor: colors.pressed }, style]}
     >
       {content}
-    </Pressable>
+    </PressableScale>
   );
 }

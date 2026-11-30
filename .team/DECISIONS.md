@@ -151,3 +151,13 @@
 - 2026-11-30 — [auth] bouton Google = bouton du design system (pas de logo copié, règle 10) ; bouton Apple = bouton natif officiel chargé à la demande (exigence App Store).
 - 2026-11-30 — [auth] modules natifs Google / Apple / IntentLauncher importés dynamiquement au premier usage : builds sans comptes et tests Jest ne les chargent jamais.
 - 2026-11-30 — [auth] changement d'utilisateur sur le même téléphone : file, marqueurs et curseurs remis à zéro (`sync_meta.owner`), données locales conservées et import reproposé.
+- 2026-11-30 — [motion] Pas de transitions d'éléments partagés : `ENABLE_SHARED_ELEMENT_TRANSITIONS` est désactivé par défaut dans Reanimated 4.7 (drapeau expérimental) ; carte → détail = échelle à l'appui + fondu de l'écran.
+- 2026-11-30 — [motion] Glisser pour fermer (Toast, poignée de Sheet) via `PanResponder` : Gesture Handler 3.3 exige `setGestureHandlerConfig` natif, absent de la config Jest partagée (package.json du lead) ; animation toujours sur le thread UI.
+- 2026-11-30 — [motion] `runOnJS` de Reanimated plutôt que `scheduleOnRN` dans design/motion : `react-native-worklets` plante à l'import sous Jest sans mock par fichier ; `Sheet` n'importe plus worklets.
+- 2026-11-30 — [motion] `tokens.durations` aligné sur la motion (fast 150, base 250, slow 400, alias standard/emphasis) ; `live 450` inchangé.
+- 2026-11-30 — [motion] Flash Live dessiné derrière les chiffres (`LiveDisplay underlay`), couleurs `liveFlashColors` (blanc ≥ 3:1) ; premier tour (pas de référence) = cyan ; haptique : meilleur = succès, plus rapide = impact fort, plus lent = avertissement.
+- 2026-11-30 — [motion] Barre de delta : se remplit à droite si plus rapide, à gauche si plus lent, blanche (position + signe, jamais la couleur seule).
+- 2026-11-30 — [motion] TrackMap hors ligne reste en react-native-svg (tracé par `strokeDashoffset` animé sur le thread UI) au lieu de Skia : Skia ne se charge pas sous Jest et casserait les tests des écrans qui l'utilisent ; graphes `Charts.tsx` en Skia `end`. Carte éditable (éditeur de piste) statique.
+- 2026-11-30 — [motion] AnimatedNumber : le défilement met à jour le texte via le thread JS (format non-worklet) ; réservé aux écrans calmes, jamais Live ; libellé accessible = valeur finale.
+- 2026-11-30 — [motion] Tirer pour rafraîchir : chrono maison sur iOS (spinner natif masqué) ; Android garde le contrôle natif aux couleurs de l'accent (pas d'overscroll à révéler).
+- 2026-11-30 — [motion] Tip d'arrêt de l'agent ux placé au-dessus du bouton Stop en position absolue (ne pousse ni ne couvre le chrono) ; l'aide locale `StopHint` (appui court / retour, 4 s) est conservée.

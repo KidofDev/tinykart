@@ -32,3 +32,5 @@
 | [onboarding] Recherche de circuit insensible aux accents et à la casse dans l'étape Circuit | faite | `trackDetect.ts` |
 | [ux] Accueil : record du circuit choisi dans la ligne « Circuit », carte « Ton record à X » qui ouvre la session record | faite | motive sans ajouter d'écran |
 | [ux] Sessions : état vide filtré (« Aucune session sur ce circuit » + « Voir toutes les sessions ») | faite | évite le message de premier lancement quand un filtre est actif |
+- [motion] Poignée de `Sheet` : glisser vers le bas pour fermer — faite (geste attendu sur mobile, retour élastique sinon).
+- [motion] Haptique distincte pour un tour plus lent (motif « avertissement ») — faite : le pilote sent la tendance sans regarder.
