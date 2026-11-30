@@ -7,7 +7,7 @@ Mission précédente (« improve ») : terminée, voir `.team/archive/improve/PR
 - [x] Skills globaux team-resume / team-up, hook SessionStart, ligne CLAUDE.md
 - [x] Subagents `.claude/agents/` (architect, scout, test-runner, reviewer, doc-writer, fixer), settings (env, allow/deny)
 - [x] `.team/` (PROTOCOL, PANES, USAGE, DECISIONS), scripts `team-up.ps1` / `team-down.ps1` (dry-run ok)
-- [ ] `docs/TEAM.md` (doc-writer)
+- [x] `docs/TEAM.md` (doc-writer)
 
 ## Phases
 - [x] Phase 0 — inventaire MCP (`.design/TOOLS.md`), liste des écrans (`.design/SCREENS.md`)

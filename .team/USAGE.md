@@ -5,3 +5,4 @@
 | 2026-11-30 | Mise en place de l'équipe (skills, subagents, scripts) | lead | opus (session principale, voir DECISIONS) | non |
 | 2026-11-30 | R1-R3 recherche et directions | research | sonnet / medium | non |
 | 2026-11-30 | D0 preview web + captures avant | dev | sonnet / high | non |
+| 2026-11-30 | docs/TEAM.md | doc-writer | haiku | non |
