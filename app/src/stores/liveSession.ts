@@ -122,9 +122,6 @@ const IDLE_STATUS: GpsSourceStatus = {
   lostFrames: 0,
 };
 
-/** Fixes kept before the record lap starts (ms), so the delta has a run-up. */
-const REFERENCE_RUN_UP_MS = 3000;
-
 /** Minimal speed (m/s) before laying the learning start line. */
 export const LEARN_MIN_SPEED = 5;
 
@@ -221,37 +218,22 @@ export function createLiveController(deps: LiveDeps): LiveController {
     set({ track, learnt, phase: 'timing' });
     refreshFromEngine();
     if (!learnt && deltaAgainst === 'record' && reference?.trackId !== track.id) {
-      void loadReference(track.id);
+      void loadReference(track);
     }
   }
 
-  /** Loads the personal record of the track (best lap of an earlier session). */
-  async function loadReference(trackId: string) {
+  /**
+   * Loads the personal record of the track: best valid lap of an earlier session timed with
+   * the current line geometry (sessions ended before the last edit of the track — line or
+   * sectors moved — are ignored). Only the fixes of that lap (+ warm-up) are kept in memory.
+   */
+  async function loadReference(track: Track) {
     try {
-      const rec = (await deps.sessions.records()).find((r) => r.trackId === trackId);
-      if (!rec || rec.sessionId === snap.sessionId) return;
-      const [session, fixes] = await Promise.all([
-        deps.sessions.get(rec.sessionId),
-        deps.sessions.getFixes(rec.sessionId),
-      ]);
-      const lap = session?.laps.find((l) => l.n === rec.lapN);
-      if (!session || !lap || lap.fixRange[1] >= fixes.length) return;
-      // a record timed before the track geometry last changed is not comparable
-      const track = snap.track?.id === trackId ? snap.track : await deps.tracks.get(trackId);
-      if (track && session.startedAt < track.updatedAt) return;
-      // keep only the lap (+ a short run-up) instead of the whole session
-      const [from, to] = lap.fixRange;
-      const runUpT = (fixes[from]?.t ?? 0) - REFERENCE_RUN_UP_MS;
-      let first = from;
-      while (first > 0 && (fixes[first - 1]?.t ?? -Infinity) >= runUpT) first--;
-      const last = Math.min(fixes.length - 1, to + 1);
-      reference = {
-        trackId,
-        fixes: fixes.slice(first, last + 1),
-        lap: { ...lap, fixRange: [from - first, to - first] },
-      };
-      if (engine && snap.track?.id === trackId && !snap.learnt) {
-        applyReference(engine, trackId);
+      const ref = await findRecordLap(deps.sessions, track, snap.sessionId);
+      if (!ref) return;
+      reference = { trackId: track.id, ...ref };
+      if (engine && snap.track?.id === track.id && !snap.learnt) {
+        applyReference(engine, track.id);
         refreshFromEngine();
       }
     } catch {
@@ -399,7 +381,8 @@ export function createLiveController(deps: LiveDeps): LiveController {
       return null;
     }
     if (track && track.direction === 0 && engine.getDirection() !== 0) {
-      const updated: Track = { ...track, direction: engine.getDirection(), updatedAt: now() };
+      // learning the direction is not a geometry change: updatedAt is kept (records stay valid)
+      const updated: Track = { ...track, direction: engine.getDirection() };
       await deps.tracks.upsert(updated).catch(() => {});
     }
     const base = {
@@ -555,4 +538,44 @@ export function createLiveController(deps: LiveDeps): LiveController {
     },
     flush,
   };
+}
+
+/** Fixes kept before the record lap start (engine warm-up for the reference trace). */
+export const REFERENCE_WARMUP_MS = 3000;
+
+/**
+ * Best valid lap on `track` among finished sessions that ended after the last edit of the
+ * track, sliced to that lap's fixes (+ `REFERENCE_WARMUP_MS` before); `lap.fixRange` is
+ * re-based on the slice. null when there is none.
+ */
+export async function findRecordLap(
+  sessions: SessionsRepo,
+  track: Track,
+  excludeSessionId: string | null,
+): Promise<{ fixes: GpsFix[]; lap: Lap } | null> {
+  const candidates = (await sessions.list({ trackId: track.id }))
+    .filter(
+      (x) =>
+        x.id !== excludeSessionId &&
+        x.bestLapMs != null &&
+        (x.endedAt ?? x.startedAt) >= track.updatedAt,
+    )
+    .sort((a, b) => a.bestLapMs! - b.bestLapMs!);
+  for (const c of candidates) {
+    const session = await sessions.get(c.id);
+    const lap = session?.laps
+      .filter((l) => l.valid)
+      .reduce<Lap | null>((m, l) => (!m || l.timeMs < m.timeMs ? l : m), null);
+    if (!lap) continue;
+    const all = await sessions.getFixes(c.id);
+    if (lap.fixRange[1] >= all.length) continue;
+    let from = lap.fixRange[0];
+    while (from > 0 && all[from - 1]!.t >= lap.startT - REFERENCE_WARMUP_MS) from--;
+    const fixes = all.slice(from, lap.fixRange[1] + 1);
+    return {
+      fixes,
+      lap: { ...lap, fixRange: [lap.fixRange[0] - from, lap.fixRange[1] - from] },
+    };
+  }
+  return null;
 }

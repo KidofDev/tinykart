@@ -2,8 +2,10 @@
  * Phone GPS provider. Highest accuracy, minimal time interval, distanceInterval 0.
  * Background updates (Android foreground service / iOS background mode) are used only when
  * `start({ background: true })` was called (user setting « Continuer écran éteint ») AND the
- * background permission is already granted; otherwise foreground watching. If the OS refuses
- * the background task, the provider falls back to foreground watching.
+ * background permission is already granted; otherwise foreground watching. If background was
+ * asked but is missing (no « Always » permission) or refused by the OS, the provider watches
+ * in the foreground and its status carries `error: 'backgroundUnavailable'` (state stays
+ * 'active'), like the KartBox provider.
  * The platform API is injected (`LocationApi`) so the logic is testable; the default
  * implementation is `expoLocationApi.ts`.
  */

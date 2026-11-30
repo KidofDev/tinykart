@@ -77,7 +77,7 @@ demandent jamais, c'est le rôle de l'onboarding) :
   Les deux usages partagent une seule tâche (`backgroundLocation.ts`) : pendant un repli sur le téléphone,
   la tâche passe en pleine précision, puis redescend en *keep-alive* au retour du boîtier. Elle ne
   s'arrête qu'en fin de session.
-- Sans permission d'arrière-plan, ou si le service est refusé, le statut KartBox porte
+- Sans permission d'arrière-plan, ou si le service est refusé, le statut de la source (KartBox ou téléphone) porte
   `error: 'backgroundUnavailable'` (texte `kartbox:gps.backgroundUnavailable`). Le chrono continue tant
   que l'écran reste allumé.
 - Pourquoi pas un service de type `connectedDevice` : aucun paquet installé n'en fournit un, et une
