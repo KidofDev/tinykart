@@ -13,9 +13,9 @@
 ## Agents
 | Agent | Branche | État | Tâche |
 |---|---|---|---|
-| design | rebuild-design | en cours | bugs qa : Segmented/SectionHeader testID, LiveDisplay a11y iOS, ThemeProvider contrôlé |
+| design | rebuild-design | fusionné (bugs qa corrigés) | — |
 | timing | rebuild-timing | en cours (suivi) | delta contre le record personnel |
-| hardware | rebuild-hardware | en cours | bugs qa : arrière-plan respectant le réglage, service premier plan KartBox, 3 mineurs |
-| app | rebuild-app | en attente (après design/hardware) | bugs qa + revue design, Field→TextField, delta vs record |
-| release | rebuild-release | en cours | bug qa vidéo Play, docs scripts, firmware.yml |
+| hardware | rebuild-hardware | fusionné (bugs qa corrigés) | — |
+| app | rebuild-app | en cours | 16 bugs + intégrations (arrière-plan, TextField, thème, delta vs record) |
+| release | rebuild-release | fusionné (bug qa corrigé) | — |
 | qa | rebuild-qa | fusionné | revue finale après corrections |
