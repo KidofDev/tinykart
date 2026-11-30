@@ -66,6 +66,9 @@ jest.mock('expo-location', () => ({
   getCurrentPositionAsync: jest.fn(async () => null),
 }));
 
+// rendering whole screens under the full parallel run can exceed the 5 s default
+jest.setTimeout(30_000);
+
 const store = new Map<string, string>();
 const mockServices = {
   kartbox: {

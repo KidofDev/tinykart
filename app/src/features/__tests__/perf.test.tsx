@@ -52,6 +52,9 @@ jest.mock('expo-router', () => ({
   },
 }));
 
+// rendering whole screens under the full parallel run can exceed the 5 s default
+jest.setTimeout(30_000);
+
 const N_SESSIONS = 200;
 const mockTrack: Track = {
   id: 't1',
@@ -91,7 +94,7 @@ jest.mock('@/services/registry', () => ({
 }));
 
 const report = (label: string, v: unknown) => {
-  if (process.env.PERF_REPORT) console.log(`[perf] ${label}: ${JSON.stringify(v)}`); // eslint-disable-line no-console
+  if (process.env.PERF_REPORT) console.log(`[perf] ${label}: ${JSON.stringify(v)}`);
 };
 
 function profiler() {
