@@ -54,7 +54,9 @@ Sans `app/.env`, l'app n'a pas de comptes : ces flows le constatent et s'arrête
 
 ```bash
 supabase start                       # Docker requis ; API 54321, Mailpit 54324 (supabase/config.toml)
-# app/.env : EXPO_PUBLIC_SUPABASE_URL=http://10.0.2.2:54321 (émulateur Android) ou http://127.0.0.1:54321 (simulateur iOS)
+# L'app n'accepte qu'une URL https (services/auth/client.ts, isBackendConfigured) : exposer l'API
+# locale en https, par ex. `cloudflared tunnel --url http://localhost:54321` (outil installé sur le poste)
+# app/.env : EXPO_PUBLIC_SUPABASE_URL=https://<tunnel>  (voir BUGS.md : exception http pour les builds de dev demandée)
 #            EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY=<clé publishable/anon affichée par `supabase start`>
 # rebuild de l'app (les variables EXPO_PUBLIC_ sont figées au build), puis :
 maestro test app/.maestro --include-tags backend

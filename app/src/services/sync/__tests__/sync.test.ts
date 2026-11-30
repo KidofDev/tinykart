@@ -590,3 +590,133 @@ describe('sync engine', () => {
     expect(await h.engine.localOnlyCount()).toEqual({ sessions: 1, tracks: 0 });
   });
 });
+
+// ---------------------------------------------------------------- qa (vague 2) complements
+describe('sync engine — qa', () => {
+  it('a Live session starting during a sync stops the uploads at once and skips the pull', async () => {
+    const server = new FakeServer();
+    const h = track_(makeEngine(await freshDb(), server));
+    h.host.live = true; // keep the start-up sync from sending anything yet
+    h.engine.start();
+    for (const id of ['s1', 's2', 's3']) await recordSession(h, id);
+    await flush(h.engine);
+    h.host.live = false;
+    const realPush = server.push.bind(server);
+    const push = jest.spyOn(server, 'push').mockImplementation(async (r) => {
+      const ok = await realPush(r);
+      h.host.live = true; // the pilot pressed Start while the first item was uploading
+      return ok;
+    });
+    const pull = jest.spyOn(server, 'pull');
+    await h.engine.syncNow();
+    expect(push).toHaveBeenCalledTimes(1);
+    expect(pull).not.toHaveBeenCalled();
+    expect(h.engine.getStatus().pending).toBe(2);
+    // Live over: the rest goes
+    push.mockImplementation(realPush);
+    h.host.live = false;
+    await h.engine.syncNow();
+    expect(h.engine.getStatus()).toMatchObject({ state: 'idle', pending: 0 });
+  });
+
+  it('concurrent syncNow calls are coalesced (one at a time, one more round at most)', async () => {
+    const server = new FakeServer();
+    const h = track_(makeEngine(await freshDb(), server));
+    await h.repos.tracks.upsert(track('t1'));
+    const pull = jest.spyOn(server, 'pull');
+    await Promise.all([h.engine.syncNow(), h.engine.syncNow(), h.engine.syncNow()]);
+    // 4 entities pulled per round: first round + one coalesced round
+    expect(pull.mock.calls.length).toBeLessThanOrEqual(8);
+    expect(pull.mock.calls.length % 4).toBe(0);
+  });
+
+  it('offline: queue kept and reported, then flushed when the network is back', async () => {
+    const server = new FakeServer();
+    const h = track_(makeEngine(await freshDb(), server));
+    h.engine.start();
+    server.offline = true;
+    await recordSession(h, 's1');
+    await h.repos.tracks.upsert(track('t9'));
+    await flush(h.engine);
+    await h.engine.syncNow();
+    expect(h.engine.getStatus()).toMatchObject({ state: 'offline', pending: 2 });
+    expect(server.rows.size).toBe(0);
+    server.offline = false;
+    await h.engine.syncNow();
+    expect(h.engine.getStatus()).toMatchObject({ state: 'idle', pending: 0 });
+    expect(server.get('session', 's1')).toBeDefined();
+    expect(server.get('track', 't9')).toBeDefined();
+  });
+
+  it('LWW: a local deletion newer than a remote edit wins on both sides', async () => {
+    const server = new FakeServer();
+    const h = track_(makeEngine(await freshDb(), server));
+    h.engine.start();
+    await recordSession(h, 's1');
+    await flush(h.engine);
+    await h.engine.syncNow();
+    // another phone renamed it long ago (old clock), we delete it now
+    server.remoteWrite({
+      entity: 'session',
+      id: 's1',
+      payload: { summary: { ...summary('s1'), name: 'old rename' } },
+      updatedAt: 50,
+      deletedAt: null,
+    });
+    await h.repos.sessions.remove('s1');
+    await flush(h.engine);
+    await h.engine.syncNow();
+    expect(server.get('session', 's1')?.deletedAt).not.toBeNull();
+    expect(await h.repos.sessions.get('s1')).toBeNull();
+  });
+
+  it('LWW: a remote edit newer than the local copy replaces it, an older one does not', async () => {
+    const server = new FakeServer();
+    const h = track_(makeEngine(await freshDb(), server));
+    await h.repos.karts.upsert({ id: 'k1', name: 'Local', createdAt: 1 });
+    await h.engine.syncNow(); // not started: nothing queued; pull only
+    const localAt = Date.now();
+    server.remoteWrite({
+      entity: 'kart',
+      id: 'k1',
+      payload: { id: 'k1', name: 'Older', createdAt: 1 },
+      updatedAt: 1,
+      deletedAt: null,
+    });
+    await h.engine.syncNow();
+    expect((await h.repos.karts.list()).find((k) => k.id === 'k1')?.name).toBe('Local');
+    server.remoteWrite({
+      entity: 'kart',
+      id: 'k1',
+      payload: { id: 'k1', name: 'Newer', createdAt: 1 },
+      updatedAt: localAt + 60_000,
+      deletedAt: null,
+    });
+    await h.engine.syncNow();
+    expect((await h.repos.karts.list()).find((k) => k.id === 'k1')?.name).toBe('Newer');
+  });
+
+  // BUGS.md (qa, vague 2): an item the server refuses MAX_ATTEMPTS (5) times stays in the outbox
+  // for ever, never retried, while the status says "idle" with 1 pending: the user is never told.
+  it.failing(
+    'an item refused 5 times by the server is reported, not left pending silently',
+    async () => {
+      const server = new FakeServer();
+      const h = track_(makeEngine(await freshDb(), server));
+      h.host.live = true;
+      h.engine.start();
+      await h.repos.tracks.upsert(track('bad'));
+      await flush(h.engine);
+      h.host.live = false;
+      const realPush = server.push.bind(server);
+      jest.spyOn(server, 'push').mockImplementation(async (r) => {
+        if (r.id === 'bad') throw new SyncError('server', 'value too long');
+        return realPush(r);
+      });
+      for (let i = 0; i < 6; i++) await h.engine.syncNow();
+      const st = h.engine.getStatus();
+      // what happens today: { state: 'idle', pending: 1 } for ever
+      expect(st.state === 'error' || st.pending === 0).toBe(true);
+    },
+  );
+});
