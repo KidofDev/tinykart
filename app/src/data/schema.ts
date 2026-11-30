@@ -91,6 +91,34 @@ export const MIGRATIONS: readonly string[] = [
     value TEXT NOT NULL
   );
   `,
+  // v2 — cloud sync (mission improve): client `updated_at` (epoch ms, LWW) on sessions and karts,
+  // persistent offline queue, per-item upload markers and sync metadata (cursors, owner).
+  `
+  ALTER TABLE sessions ADD COLUMN updated_at INTEGER NOT NULL DEFAULT 0;
+  UPDATE sessions SET updated_at = COALESCE(ended_at, started_at);
+  ALTER TABLE karts ADD COLUMN updated_at INTEGER NOT NULL DEFAULT 0;
+  UPDATE karts SET updated_at = created_at;
+  CREATE TABLE IF NOT EXISTS sync_outbox (
+    entity TEXT NOT NULL,
+    id TEXT NOT NULL,
+    op TEXT NOT NULL,
+    queued_at INTEGER NOT NULL,
+    attempts INTEGER NOT NULL DEFAULT 0,
+    PRIMARY KEY (entity, id)
+  );
+  CREATE TABLE IF NOT EXISTS sync_uploaded (
+    entity TEXT NOT NULL,
+    id TEXT NOT NULL,
+    uploaded_at INTEGER NOT NULL,
+    -- sessions: number of GPS fixes already sent (raw fixes are re-sent only when it changes)
+    fixes INTEGER NOT NULL DEFAULT 0,
+    PRIMARY KEY (entity, id)
+  );
+  CREATE TABLE IF NOT EXISTS sync_meta (
+    key TEXT PRIMARY KEY NOT NULL,
+    value TEXT NOT NULL
+  );
+  `,
 ];
 
 export const SCHEMA_VERSION = MIGRATIONS.length;
@@ -111,11 +139,15 @@ export async function migrate(db: SqlDb): Promise<number> {
   return version;
 }
 
-/** Deletes every row (Settings → Data → erase everything). Schema is kept. */
+/**
+ * Deletes every row (Settings → Data → erase everything). Schema is kept. The local sync state
+ * goes too (queue, upload markers, cursors): the cloud copy is untouched and comes back on the
+ * next sync when an account is signed in.
+ */
 export async function clearAll(db: SqlDb): Promise<void> {
   await db.withTransactionAsync(async () => {
     await db.execAsync(
-      'DELETE FROM fixes; DELETE FROM imu; DELETE FROM laps; DELETE FROM sessions; DELETE FROM tracks; DELETE FROM karts; DELETE FROM settings;',
+      'DELETE FROM fixes; DELETE FROM imu; DELETE FROM laps; DELETE FROM sessions; DELETE FROM tracks; DELETE FROM karts; DELETE FROM settings; DELETE FROM sync_outbox; DELETE FROM sync_uploaded; DELETE FROM sync_meta;',
     );
   });
 }
