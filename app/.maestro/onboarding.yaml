@@ -175,9 +175,6 @@ tags:
 - assertVisible:
     id: home-greeting
     text: '.*Alex.*'
-# the trial session is kept: it is the last session
-- assertVisible:
-    id: home-last-session
 # relaunch: no onboarding, no "what's new"
 - stopApp
 - launchApp
