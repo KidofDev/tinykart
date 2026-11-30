@@ -27,3 +27,5 @@
 | [app] Bandeau Live « signal GPS faible » quand la qualité tombe à poor/none (temps possiblement imprécis) | faite | `LiveScreen` |
 | [app] Annonce vocale de l'écart à chaque secteur (désactivée par défaut, trop bavarde pour la plupart) | faite | réglage Voix → secteurs |
 | [app] Mode « tour fantôme » en direct (delta vs un tour d'une session précédente choisie) | faite en partie | le moteur accepte une référence externe (`setReferenceLap`) : delta Live contre le record personnel (réglage `deltaAgainst`) ; choix d'un tour arbitraire reporté |
+| [ux] Accueil : record du circuit choisi dans la ligne « Circuit », carte « Ton record à X » qui ouvre la session record | faite | motive sans ajouter d'écran |
+| [ux] Sessions : état vide filtré (« Aucune session sur ce circuit » + « Voir toutes les sessions ») | faite | évite le message de premier lancement quand un filtre est actif |
