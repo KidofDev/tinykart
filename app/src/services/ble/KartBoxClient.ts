@@ -132,10 +132,17 @@ export class KartBoxClientImpl implements KartBoxClient {
   }
 
   // ------------------------------------------------------------ readiness
-  async ensureReady(): Promise<boolean> {
+  /**
+   * Permissions + Bluetooth state. `{ request: false }` only checks (never shows a system
+   * prompt): use it at app start-up; prompt only from the KartBox screen.
+   */
+  async ensureReady(opts: { request?: boolean } = {}): Promise<boolean> {
     let granted = false;
     try {
-      granted = await this.adapter.requestPermissions();
+      granted =
+        opts.request === false
+          ? await this.adapter.hasPermissions()
+          : await this.adapter.requestPermissions();
     } catch {
       granted = false;
     }

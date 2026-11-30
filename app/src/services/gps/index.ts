@@ -7,14 +7,20 @@ import './backgroundTask';
 
 import i18n from '../../i18n';
 
+import type { GpsProvider } from '../contracts';
 import { getKartBoxClient } from '../ble';
 import { createExpoLocationApi } from './expoLocationApi';
+import { createKartBoxGpsProvider } from './KartBoxGpsProvider';
 import { createLocationHub, type LocationHubImpl } from './LocationHub';
 import { createPhoneGpsProvider } from './PhoneGpsProvider';
 import { createReplayGpsProvider } from './ReplayGpsProvider';
 
 export { BACKGROUND_LOCATION_TASK } from './backgroundTask';
-export { createKartBoxGpsProvider, type KartBoxFrameSource } from './KartBoxGpsProvider';
+export {
+  BACKGROUND_UNAVAILABLE,
+  createKartBoxGpsProvider,
+  type KartBoxFrameSource,
+} from './KartBoxGpsProvider';
 export { createLocationHub, type HubSnapshot, type LocationHubImpl } from './LocationHub';
 export { createPhoneGpsProvider, toPhoneFix, type LocationApi } from './PhoneGpsProvider';
 export { createReplayGpsProvider, type ReplayGpsProvider } from './ReplayGpsProvider';
@@ -25,16 +31,19 @@ let hub: LocationHubImpl | null = null;
 /** App-wide LocationHub: KartBox (with phone fallback), phone, replay. */
 export function getLocationHub(): LocationHubImpl {
   if (!hub) {
-    const phone = createPhoneGpsProvider({
-      api: createExpoLocationApi({
-        notification: () => ({
-          title: i18n.t('kartbox:gps.notificationTitle'),
-          body: i18n.t('kartbox:gps.notificationBody'),
-        }),
+    const api = createExpoLocationApi({
+      notification: () => ({
+        title: i18n.t('kartbox:gps.notificationTitle'),
+        body: i18n.t('kartbox:gps.notificationBody'),
       }),
     });
+    const phone = createPhoneGpsProvider({ api });
+    let kartbox: GpsProvider | null = null;
     hub = createLocationHub({
-      kartbox: () => getKartBoxClient().asGpsProvider(),
+      kartbox: () =>
+        (kartbox ??= createKartBoxGpsProvider(getKartBoxClient(), {
+          keepAlive: () => api.keepAlive?.() ?? Promise.resolve(null),
+        })),
       phone,
       replay: (src) => createReplayGpsProvider(src),
     });

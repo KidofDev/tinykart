@@ -49,10 +49,32 @@ async function requestAndroidPermissions(): Promise<boolean> {
   return r === PermissionsAndroid.RESULTS.GRANTED;
 }
 
+async function checkAndroidPermissions(): Promise<boolean> {
+  const api =
+    typeof Platform.Version === 'number' ? Platform.Version : parseInt(Platform.Version, 10);
+  const perms =
+    api >= 31
+      ? [
+          PermissionsAndroid.PERMISSIONS.BLUETOOTH_SCAN,
+          PermissionsAndroid.PERMISSIONS.BLUETOOTH_CONNECT,
+        ]
+      : [PermissionsAndroid.PERMISSIONS.ACCESS_FINE_LOCATION];
+  const res = await Promise.all(perms.map((p) => PermissionsAndroid.check(p)));
+  return res.every(Boolean);
+}
+
 export const blePlxAdapter: BleAdapter = {
   async requestPermissions() {
     if (Platform.OS === 'android') return requestAndroidPermissions();
     // iOS: the system prompt appears when BleManager is created; state() tells the outcome.
+    const s = await ble().state();
+    return s !== State.Unauthorized;
+  },
+
+  async hasPermissions() {
+    if (Platform.OS === 'android') return checkAndroidPermissions();
+    // iOS: the system shows its Bluetooth prompt only once (first BleManager); after that
+    // creating the manager never prompts, and state() reports 'unauthorized' when revoked.
     const s = await ble().state();
     return s !== State.Unauthorized;
   },

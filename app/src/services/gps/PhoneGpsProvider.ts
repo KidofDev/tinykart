@@ -1,14 +1,15 @@
 /**
  * Phone GPS provider. Highest accuracy, minimal time interval, distanceInterval 0.
- * Background updates (Android foreground service / iOS background mode) are used only while
- * the provider runs — i.e. during an active session — and only when the user already
- * granted background permission; otherwise foreground watching.
+ * Background updates (Android foreground service / iOS background mode) are used only when
+ * `start({ background: true })` was called (user setting « Continuer écran éteint ») AND the
+ * background permission is already granted; otherwise foreground watching. If the OS refuses
+ * the background task, the provider falls back to foreground watching.
  * The platform API is injected (`LocationApi`) so the logic is testable; the default
  * implementation is `expoLocationApi.ts`.
  */
 import type { GpsFix } from '@chrono/timing-core';
 
-import type { GpsProvider, GpsSourceStatus, Unsubscribe } from '../contracts';
+import type { GpsProvider, GpsSourceStatus, GpsStartOptions, Unsubscribe } from '../contracts';
 import { signalQuality } from './quality';
 import { createEmitter, createRateMeter, every, realTimers, type Timers } from './util';
 
@@ -30,14 +31,22 @@ export interface LocationApi {
   hasBackground(): Promise<boolean>;
   /** Foreground watch. */
   watch(cb: (l: PhoneLocation) => void, onError: (msg: string) => void): Promise<Unsubscribe>;
-  /** Background updates through a task + foreground service. */
+  /** Background updates through a task + foreground service. Rejects if the OS refuses. */
   startBackground(cb: (l: PhoneLocation) => void): Promise<Unsubscribe>;
+  /**
+   * Keeps the process alive screen-locked for another source (KartBox) — Android: low-power
+   * background location carrying a foreground service. Resolves null when not permitted.
+   */
+  keepAlive?(): Promise<Unsubscribe | null>;
 }
 
 export interface PhoneProviderOptions {
   api: LocationApi;
   timers?: Timers;
-  /** Use background updates when permitted (default true). */
+  /**
+   * Allows background updates at all (default true). They are still only used when
+   * `start({ background: true })` is called.
+   */
   background?: boolean;
   lostAfterMs?: number;
   statusEveryMs?: number;
@@ -74,7 +83,7 @@ export function createPhoneGpsProvider(opts: PhoneProviderOptions): GpsProvider 
   const lostAfterMs = opts.lostAfterMs ?? 3000;
   const statusEveryMs = opts.statusEveryMs ?? 500;
   const minSpeedForHeading = opts.minSpeedForHeading ?? 1;
-  const wantBackground = opts.background ?? true;
+  const allowBackground = opts.background ?? true;
 
   const fixE = createEmitter<GpsFix>();
   const statusE = createEmitter<GpsSourceStatus>();
@@ -149,7 +158,7 @@ export function createPhoneGpsProvider(opts: PhoneProviderOptions): GpsProvider 
   return {
     kind: 'phone',
     mode: () => mode,
-    async start() {
+    async start(startOpts?: GpsStartOptions) {
       if (running) return;
       running = true;
       const gen = ++generation;
@@ -163,13 +172,21 @@ export function createPhoneGpsProvider(opts: PhoneProviderOptions): GpsProvider 
       stopTicker = every(timers, statusEveryMs, () => push());
       try {
         if (!(await api.requestForeground())) throw new Error('permissionDenied');
-        const bg = wantBackground && (await api.hasBackground());
-        const u = bg
-          ? await api.startBackground(onLocation(gen))
-          : await api.watch(onLocation(gen), (msg) => {
-              error = msg || 'unavailable';
-              push();
-            });
+        let bg = startOpts?.background === true && allowBackground && (await api.hasBackground());
+        let u: Unsubscribe | null = null;
+        if (bg) {
+          try {
+            u = await api.startBackground(onLocation(gen));
+          } catch {
+            bg = false; // service refused by the OS: foreground watching instead
+          }
+        }
+        if (!u) {
+          u = await api.watch(onLocation(gen), (msg) => {
+            error = msg || 'unavailable';
+            push();
+          });
+        }
         if (gen !== generation || !running) {
           u();
           return;

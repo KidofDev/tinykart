@@ -14,8 +14,8 @@ beforeEach(() => {
   api = createFakeLocationApi();
 });
 
-function make(background = true) {
-  const p = createPhoneGpsProvider({ api, timers, background });
+function make(allowBackground = true) {
+  const p = createPhoneGpsProvider({ api, timers, background: allowBackground });
   const fixes: GpsFix[] = [];
   const statuses: GpsSourceStatus[] = [];
   p.onFix((f) => fixes.push(f));
@@ -61,10 +61,42 @@ describe('PhoneGpsProvider', () => {
     expect(statuses.at(-1)?.quality).toBe('good');
   });
 
-  it('uses background updates (foreground service) when already permitted', async () => {
+  it('never goes to the background without start({ background: true }), even if permitted', async () => {
+    api.background = true; // OS permission « Always » granted…
+    const { p } = make();
+    await p.start(); // …but the user setting is off
+    expect(api.mode).toBe('watch');
+    expect(api.backgroundStarts).toBe(0);
+    expect(p.mode()).toBe('foreground');
+    await p.stop();
+    await p.start({ background: false });
+    expect(api.backgroundStarts).toBe(0);
+  });
+
+  it('stays in the foreground when background is asked but not permitted', async () => {
+    const { p } = make();
+    await p.start({ background: true });
+    expect(api.mode).toBe('watch');
+    expect(api.backgroundStarts).toBe(0);
+  });
+
+  it('falls back to foreground watching when the OS refuses the background task', async () => {
+    api.background = true;
+    api.backgroundFails = true;
+    const { p, fixes, statuses } = make();
+    await p.start({ background: true });
+    expect(api.backgroundStarts).toBe(1);
+    expect(api.mode).toBe('watch');
+    expect(p.mode()).toBe('foreground');
+    api.push({ timestamp: T0 });
+    expect(fixes).toHaveLength(1);
+    expect(statuses.at(-1)?.state).not.toBe('error');
+  });
+
+  it('uses background updates (foreground service) when asked and permitted', async () => {
     api.background = true;
     const { p } = make();
-    await p.start();
+    await p.start({ background: true });
     expect(api.mode).toBe('background');
     expect(p.mode()).toBe('background');
     await p.stop();
@@ -75,7 +107,7 @@ describe('PhoneGpsProvider', () => {
   it('never uses background updates when disabled', async () => {
     api.background = true;
     const { p } = make(false);
-    await p.start();
+    await p.start({ background: true });
     expect(api.mode).toBe('watch');
   });
 

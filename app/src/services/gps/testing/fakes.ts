@@ -1,7 +1,7 @@
 /** Test doubles for the GPS layer: controllable provider, fake LocationApi. */
 import type { GpsFix, GpsSourceKind, ImuSample } from '@chrono/timing-core';
 
-import type { GpsProvider, GpsSourceStatus, Unsubscribe } from '../../contracts';
+import type { GpsProvider, GpsSourceStatus, GpsStartOptions, Unsubscribe } from '../../contracts';
 import type { LocationApi, PhoneLocation } from '../PhoneGpsProvider';
 import { createEmitter } from '../util';
 
@@ -9,6 +9,7 @@ export interface ControlledProvider extends GpsProvider {
   running: boolean;
   starts: number;
   stops: number;
+  lastStartOpts: GpsStartOptions | undefined;
   emitFix(f: Partial<GpsFix> & { t: number }): void;
   emitImu(s: ImuSample): void;
   emitStatus(s: Partial<GpsSourceStatus>): void;
@@ -24,8 +25,10 @@ export function createControlledProvider(kind: GpsSourceKind): ControlledProvide
     running: false,
     starts: 0,
     stops: 0,
-    async start() {
+    lastStartOpts: undefined,
+    async start(opts) {
       p.starts++;
+      p.lastStartOpts = opts;
       if (p.failNextStart) {
         const e = p.failNextStart;
         p.failNextStart = undefined;
@@ -68,6 +71,9 @@ export interface FakeLocationApi extends LocationApi {
   background: boolean;
   mode: 'none' | 'watch' | 'background';
   unsubscribed: number;
+  /** startBackground rejects (foreground service refused by the OS) */
+  backgroundFails: boolean;
+  backgroundStarts: number;
   push(l: Partial<PhoneLocation> & { timestamp: number }): void;
   fail(msg: string): void;
 }
@@ -80,6 +86,8 @@ export function createFakeLocationApi(): FakeLocationApi {
     background: false,
     mode: 'none',
     unsubscribed: 0,
+    backgroundFails: false,
+    backgroundStarts: 0,
     async requestForeground() {
       return api.foreground;
     },
@@ -97,6 +105,8 @@ export function createFakeLocationApi(): FakeLocationApi {
       };
     },
     async startBackground(c) {
+      api.backgroundStarts++;
+      if (api.backgroundFails) throw new Error('foreground service not allowed');
       cb = c;
       api.mode = 'background';
       return () => {

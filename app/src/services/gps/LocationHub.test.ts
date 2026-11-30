@@ -173,6 +173,20 @@ describe('LocationHub', () => {
     expect(imu).toEqual([{ t: 20, ax: 0.1, ay: 0.2, az: 1 }]);
   });
 
+  it('passes background only when asked (user setting), to every source', async () => {
+    await hub.start();
+    expect(kb.lastStartOpts).toEqual({ background: false });
+    await hub.stop();
+    await hub.start({ background: true });
+    expect(kb.lastStartOpts).toEqual({ background: true });
+    timers.advance(2250); // fallback: the phone gets it too
+    await timers.flush();
+    expect(phone.lastStartOpts).toEqual({ background: true });
+    await hub.stop();
+    await hub.start({ preferred: 'phone', background: false });
+    expect(phone.lastStartOpts).toEqual({ background: false });
+  });
+
   it("preferred: 'phone' never starts the KartBox", async () => {
     await hub.start({ preferred: 'phone' });
     expect(kb.starts).toBe(0);

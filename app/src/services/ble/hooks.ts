@@ -45,8 +45,11 @@ export function useKartBoxScan(client: KartBoxClientImpl = getKartBoxClient()): 
   const [error, setError] = useState<KartBoxErrorCode | null>(null);
   const stopRef = useRef<(() => void) | null>(null);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  /** bumped by every stop() (and unmount): a start() awaiting ensureReady() is cancelled */
+  const genRef = useRef(0);
 
   const stop = useCallback(() => {
+    genRef.current++;
     stopRef.current?.();
     stopRef.current = null;
     if (timerRef.current) clearTimeout(timerRef.current);
@@ -57,9 +60,12 @@ export function useKartBoxScan(client: KartBoxClientImpl = getKartBoxClient()): 
   const start = useCallback(
     async (timeoutMs = 15000) => {
       stop();
+      const gen = genRef.current;
       setError(null);
       setDevices([]);
-      if (!(await client.ensureReady())) {
+      const ready = await client.ensureReady();
+      if (gen !== genRef.current) return; // stopped or unmounted meanwhile
+      if (!ready) {
         setError(client.getSnapshot().error ?? 'bluetoothOff');
         return;
       }
@@ -87,7 +93,8 @@ export function useKartBoxScan(client: KartBoxClientImpl = getKartBoxClient()): 
 
 /**
  * Reconnects to the remembered box once when the component mounts (use in the root
- * layout). No-op when nothing is paired.
+ * layout). No-op when nothing is paired. Never shows a system permission prompt: if the
+ * Bluetooth permission was revoked it does nothing (the KartBox screen asks again).
  */
 export function useKartBoxAutoConnect(client: KartBoxClientImpl = getKartBoxClient()): void {
   useEffect(() => {
@@ -95,7 +102,10 @@ export function useKartBoxAutoConnect(client: KartBoxClientImpl = getKartBoxClie
     void (async () => {
       const id = await client.getPairedId();
       if (!id || cancelled) return;
-      if (await client.ensureReady()) await client.autoConnect();
+      if (cancelled) return;
+      if (await client.ensureReady({ request: false })) {
+        if (!cancelled) await client.autoConnect();
+      }
     })();
     return () => {
       cancelled = true;
