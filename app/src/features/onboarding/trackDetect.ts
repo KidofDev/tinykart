@@ -51,7 +51,7 @@ export async function locateNearbyTrack(tracks: readonly Track[]): Promise<Nearb
 
 /** Case- and accent-insensitive filter of the library. */
 export function filterTracks(tracks: readonly Track[], query: string): Track[] {
-  const norm = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
+  const norm = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim();
   const q = norm(query);
   const sorted = [...tracks].sort((a, b) => a.name.localeCompare(b.name));
   return q ? sorted.filter((tr) => norm(tr.name).includes(q)) : sorted;

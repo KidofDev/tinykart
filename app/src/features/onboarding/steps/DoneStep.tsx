@@ -48,7 +48,7 @@ export function DoneStep({
     : auth.status === 'signedIn'
       ? (auth.user.email ?? t('done.accountSignedIn'))
       : t('done.accountNone');
-  const source = state.data.source ?? (state.skipped.includes('hardware') ? null : undefined);
+  const source = state.data.source;
   const hardware =
     source === 'kartbox'
       ? t('source.kartbox.title')
