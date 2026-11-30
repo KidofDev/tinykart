@@ -1,8 +1,8 @@
 Merci de tester Chrono Karting.
 
-- Aucun compte n'est nécessaire.
+- Aucun compte n'est nécessaire (« Continuer sans compte » à l'étape Compte du premier lancement). Le compte est facultatif : e-mail, Google, Sign in with Apple ; suppression dans Réglages → Compte → Supprimer mon compte. Compte de démonstration pour la revue : à créer et renseigner ici avant la soumission.
 - Le boîtier KartBox est un accessoire Bluetooth facultatif. Sans lui, l'appli utilise le GPS du téléphone.
 - Pour tout tester sans circuit : Accueil > Simulateur (ou ouvrir le lien chronokart://simulator?autostart=1&speed=4). Une session enregistrée est rejouée en accéléré : tours, delta, résumé, analyse, partage.
 - Localisation « Toujours » : demandée seulement si l'utilisateur active « Continuer écran éteint », après un écran d'explication. Elle sert uniquement à poursuivre le chronométrage d'une session en cours quand l'écran est verrouillé, et s'arrête avec la session.
 - Mode de fond bluetooth-central : garder la connexion au boîtier KartBox pendant une session écran verrouillé.
-- Aucune donnée ne quitte l'appareil (pas de serveur, pas d'analytics).
+- Sans compte, aucune donnée ne quitte l'appareil. Avec un compte, sauvegarde chiffrée en transit chez Supabase (UE), sans analytics.
