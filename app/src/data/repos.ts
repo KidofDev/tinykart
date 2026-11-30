@@ -17,6 +17,7 @@ import type {
   TracksRepo,
 } from '@/services/contracts';
 
+import { markDirty } from './dirty';
 import type { DbProvider, SqlValue } from './sql';
 
 // ------------------------------------------------------------------ helpers
@@ -32,6 +33,13 @@ function parse<T>(s: string | null | undefined, fallback: T): T {
 
 /** Rows per multi-row INSERT (stays well under SQLite's 999 bound-parameter floor). */
 const CHUNK = 64;
+
+/** Client clock for last-writer-wins (sessions, karts); never goes backwards within a run. */
+let lastStamp = 0;
+export function nextUpdatedAt(): number {
+  lastStamp = Math.max(Date.now(), lastStamp + 1);
+  return lastStamp;
+}
 
 // ------------------------------------------------------------------ tracks
 interface TrackRow {
@@ -103,14 +111,24 @@ export function createTracksRepo(getDb: DbProvider): TracksRepo {
           t.updatedAt,
         ],
       );
+      markDirty('track', t.id, 'upsert');
     },
     async remove(id) {
       const db = await getDb();
+      const detached = await db.getAllAsync<{ id: string }>(
+        'SELECT id FROM sessions WHERE track_id = ?',
+        [id],
+      );
       await db.withTransactionAsync(async () => {
         // Sessions are kept (they hold the driver's history) but detached from the track.
-        await db.runAsync('UPDATE sessions SET track_id = NULL WHERE track_id = ?', [id]);
+        await db.runAsync(
+          'UPDATE sessions SET track_id = NULL, updated_at = ? WHERE track_id = ?',
+          [nextUpdatedAt(), id],
+        );
         await db.runAsync('DELETE FROM tracks WHERE id = ?', [id]);
       });
+      markDirty('track', id, 'delete');
+      for (const s of detached) markDirty('session', s.id, 'upsert');
     },
   };
 }
@@ -261,8 +279,8 @@ export function createSessionsRepo(getDb: DbProvider): SessionsRepo {
     async create(s) {
       const db = await getDb();
       await db.runAsync(
-        `INSERT INTO sessions (id, track_id, started_at, ended_at, source, lap_count, best_lap_ms, theoretical_best_ms, consistency, setup_json, name)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        `INSERT INTO sessions (id, track_id, started_at, ended_at, source, lap_count, best_lap_ms, theoretical_best_ms, consistency, setup_json, name, updated_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
         [
           s.id,
           s.trackId,
@@ -275,10 +293,12 @@ export function createSessionsRepo(getDb: DbProvider): SessionsRepo {
           s.consistency,
           json(s.setup ?? {}),
           s.name ?? null,
+          nextUpdatedAt(),
         ],
       );
       nextFix.set(s.id, 0);
       nextImu.set(s.id, 0);
+      markDirty('session', s.id, 'upsert');
     },
     async appendFixes(sessionId, fixes) {
       if (fixes.length === 0) return;
@@ -387,7 +407,7 @@ export function createSessionsRepo(getDb: DbProvider): SessionsRepo {
         }
         await db.runAsync(
           `UPDATE sessions SET track_id = ?, ended_at = ?, source = ?, lap_count = ?, best_lap_ms = ?,
-             theoretical_best_ms = ?, consistency = ?, setup_json = ?, name = ? WHERE id = ?`,
+             theoretical_best_ms = ?, consistency = ?, setup_json = ?, name = ?, updated_at = ? WHERE id = ?`,
           [
             summary.trackId,
             summary.endedAt,
@@ -398,25 +418,31 @@ export function createSessionsRepo(getDb: DbProvider): SessionsRepo {
             summary.consistency,
             json(summary.setup ?? {}),
             summary.name ?? null,
+            nextUpdatedAt(),
             sessionId,
           ],
         );
       });
+      markDirty('session', sessionId, 'upsert');
     },
     async updateSetup(sessionId, setup) {
       const db = await getDb();
-      await db.runAsync('UPDATE sessions SET setup_json = ? WHERE id = ?', [
+      await db.runAsync('UPDATE sessions SET setup_json = ?, updated_at = ? WHERE id = ?', [
         json(setup),
+        nextUpdatedAt(),
         sessionId,
       ]);
+      markDirty('session', sessionId, 'upsert');
     },
     async rename(sessionId, name) {
       const db = await getDb();
       const trimmed = name.trim();
-      await db.runAsync('UPDATE sessions SET name = ? WHERE id = ?', [
+      await db.runAsync('UPDATE sessions SET name = ?, updated_at = ? WHERE id = ?', [
         trimmed.length ? trimmed : null,
+        nextUpdatedAt(),
         sessionId,
       ]);
+      markDirty('session', sessionId, 'upsert');
     },
     async remove(id) {
       const db = await getDb();
@@ -428,6 +454,7 @@ export function createSessionsRepo(getDb: DbProvider): SessionsRepo {
       });
       nextFix.delete(id);
       nextImu.delete(id);
+      markDirty('session', id, 'delete');
     },
     async records() {
       const db = await getDb();
@@ -478,7 +505,10 @@ export function createKartsRepo(getDb: DbProvider): KartsRepo {
   return {
     async list() {
       const db = await getDb();
-      const rows = await db.getAllAsync<KartRow>('SELECT * FROM karts ORDER BY created_at', []);
+      const rows = await db.getAllAsync<KartRow>(
+        'SELECT id, name, chassis, engine, notes, created_at FROM karts ORDER BY created_at',
+        [],
+      );
       return rows.map((r): Kart => ({
         id: r.id,
         name: r.name,
@@ -491,15 +521,25 @@ export function createKartsRepo(getDb: DbProvider): KartsRepo {
     async upsert(k) {
       const db = await getDb();
       await db.runAsync(
-        `INSERT INTO karts (id, name, chassis, engine, notes, created_at) VALUES (?, ?, ?, ?, ?, ?)
+        `INSERT INTO karts (id, name, chassis, engine, notes, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?)
          ON CONFLICT(id) DO UPDATE SET name = excluded.name, chassis = excluded.chassis,
-           engine = excluded.engine, notes = excluded.notes`,
-        [k.id, k.name, k.chassis ?? null, k.engine ?? null, k.notes ?? null, k.createdAt],
+           engine = excluded.engine, notes = excluded.notes, updated_at = excluded.updated_at`,
+        [
+          k.id,
+          k.name,
+          k.chassis ?? null,
+          k.engine ?? null,
+          k.notes ?? null,
+          k.createdAt,
+          nextUpdatedAt(),
+        ],
       );
+      markDirty('kart', k.id, 'upsert');
     },
     async remove(id) {
       const db = await getDb();
       await db.runAsync('DELETE FROM karts WHERE id = ?', [id]);
+      markDirty('kart', id, 'delete');
     },
   };
 }

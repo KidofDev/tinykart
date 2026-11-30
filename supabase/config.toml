@@ -1,0 +1,119 @@
+# Supabase project configuration for Chrono Karting (Supabase CLI).
+# Local: `supabase start`. Hosted project: `supabase link` then `supabase config push`
+# (auth settings, providers, e-mail templates) and `supabase db push` (migrations).
+# Secrets are NEVER written here: every secret comes from env(...), see docs/AUTH_SETUP.md.
+
+project_id = "chrono-karting"
+
+[api]
+enabled = true
+port = 54321
+schemas = ["public"]
+extra_search_path = ["public", "extensions"]
+max_rows = 1000
+
+[db]
+port = 54322
+shadow_port = 54320
+major_version = 17
+
+[db.seed]
+enabled = false
+
+[realtime]
+enabled = false
+
+[studio]
+enabled = true
+port = 54323
+
+[inbucket]
+# local e-mail catcher (http://localhost:54324) for `supabase start`
+enabled = true
+port = 54324
+
+[storage]
+enabled = false
+
+[auth]
+enabled = true
+# The app's custom scheme: links in e-mails come back to the app (app.json "scheme").
+site_url = "chronokart://"
+additional_redirect_urls = [
+  "chronokart://**",
+  "chronokart://account/callback",
+  "chronokart://account/reset",
+]
+jwt_expiry = 3600
+enable_refresh_token_rotation = true
+refresh_token_reuse_interval = 10
+enable_signup = true
+enable_anonymous_sign_ins = false
+enable_manual_linking = false
+# same rule as the app's live validation (features/auth/validation.ts)
+minimum_password_length = 8
+password_requirements = "letters_digits"
+
+[auth.rate_limit]
+# e-mails sent per hour (custom SMTP required in production, see AUTH_SETUP.md)
+email_sent = 30
+token_refresh = 150
+sign_in_sign_ups = 30
+token_verifications = 30
+
+[auth.email]
+enable_signup = true
+# the address must be verified before the first sign-in
+enable_confirmations = true
+double_confirm_changes = true
+secure_password_change = false
+# "Resend" in the app waits 60 s too
+max_frequency = "60s"
+otp_length = 6
+otp_expiry = 3600
+
+[auth.email.template.confirmation]
+subject = "Confirme ton adresse · Confirm your email — Chrono Karting"
+content_path = "./supabase/templates/confirmation.html"
+
+[auth.email.template.magic_link]
+subject = "Ton lien de connexion · Your sign-in link — Chrono Karting"
+content_path = "./supabase/templates/magic_link.html"
+
+[auth.email.template.recovery]
+subject = "Nouveau mot de passe · Reset your password — Chrono Karting"
+content_path = "./supabase/templates/recovery.html"
+
+[auth.email.template.email_change]
+subject = "Confirme ta nouvelle adresse · Confirm your new email — Chrono Karting"
+content_path = "./supabase/templates/email_change.html"
+
+# Production SMTP (Supabase's built-in sender is for tests only). Uncomment and set the env vars.
+# [auth.email.smtp]
+# enabled = true
+# host = "env(SMTP_HOST)"
+# port = 587
+# user = "env(SMTP_USER)"
+# pass = "env(SMTP_PASS)"
+# admin_email = "env(SMTP_ADMIN_EMAIL)"
+# sender_name = "Chrono Karting"
+
+[auth.sms]
+enable_signup = false
+
+# Google: native sign-in (Android Credential Manager / iOS SDK) sends an ID token to
+# signInWithIdToken. client_id = comma-separated list of the authorized client IDs:
+# WEB client first (the token audience), then iOS and Android clients.
+[auth.external.google]
+enabled = true
+client_id = "env(SUPABASE_AUTH_EXTERNAL_GOOGLE_CLIENT_ID)"
+secret = "env(SUPABASE_AUTH_EXTERNAL_GOOGLE_SECRET)"
+# the Google iOS SDK does not let the app pass a nonce: skip the check for Google only
+skip_nonce_check = true
+
+# Apple: native sheet on iOS (nonce checked). client_id = the app bundle ID
+# (io.github.kidofdev.chronokart), plus the Services ID if web sign-in is ever added.
+[auth.external.apple]
+enabled = true
+client_id = "env(SUPABASE_AUTH_EXTERNAL_APPLE_CLIENT_ID)"
+secret = "env(SUPABASE_AUTH_EXTERNAL_APPLE_SECRET)"

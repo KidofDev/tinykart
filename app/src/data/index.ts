@@ -4,6 +4,7 @@ import { migrate } from './schema';
 import type { SqlDb } from './sql';
 
 export * from './repos';
+export { markDirty, setDirtyListener, type DirtyListener, type DirtyOp } from './dirty';
 export * from './schema';
 export type { DbProvider, SqlDb, SqlValue } from './sql';
 

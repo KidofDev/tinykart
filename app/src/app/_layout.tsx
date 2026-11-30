@@ -7,10 +7,12 @@ import '@/i18n';
 import '@/services/gps/backgroundTask';
 import { useKartBoxAutoConnect } from '@/services/ble/hooks';
 import { AppProviders } from '@/features/app/AppProviders';
+import { useAccountBoot } from '@/features/auth/useAccountBoot';
 import { useTheme } from '@/design';
 
 function RootStack() {
   useKartBoxAutoConnect();
+  useAccountBoot();
   const t = useTheme();
   const { t: tr } = useTranslation(['settings', 'sessions', 'tracks', 'live', 'onboarding']);
   return (

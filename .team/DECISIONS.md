@@ -142,3 +142,12 @@
 - 2026-11-30 — [ux] `Screen` n'espace pas ses enfants (captures « avant » : blocs collés) : mes écrans passent `contentStyle={{ gap: theme.space(4) }}` au lieu de toucher `design/` (motion).
 - 2026-11-30 — [ux] Réglages : la voix secondaire (temps, écart, records, secteurs, test) n'apparaît que si les annonces sont activées ; « Continuer écran éteint » est rangé dans Matériel ; « Avancé » regroupe tour mini, précision, écart contre, source, tuiles.
 - 2026-11-30 — [ux] KartBox : fréquence, satellites, capteur de mouvement, mise à jour, versions et réglages d'usine repliés sous « Avancé » ; une ligne « Mise à jour x disponible » reste visible et ouvre le groupe.
+- 2026-11-30 — [auth] repos → synchro par un écouteur (`data/dirty.ts`, `setDirtyListener`) plutôt qu'un import de `@/services/sync` : pas de dépendance data → réseau, aucun effet sans backend.
+- 2026-11-30 — [auth] SQLite v2 : `updated_at` sur sessions et karts, tables `sync_outbox`, `sync_uploaded` (marqueurs d'envoi + nombre de points GPS envoyés), `sync_meta` (curseurs, propriétaire) ; « Tout effacer » vide aussi l'état de synchro.
+- 2026-11-30 — [auth] LWW côté client : la version distante ne remplace la locale que si elle est strictement plus récente (l'égalité = écho de notre envoi, évite de re-télécharger les traces). Détails : `services/sync/README.md`.
+- 2026-11-30 — [auth] nouvelle migration `20261130000100_sync_tombstones.sql` (pas d'édition de la v1) : une tombe efface le contenu côté serveur (traces GPS, tours, réglage).
+- 2026-11-30 — [auth] liens d'e-mail = `{{ .ConfirmationURL }}` https (cliquable partout) qui redirige vers `chronokart://account/callback` ; `handleDeepLink` accepte jetons en fragment, `code` PKCE et `token_hash`.
+- 2026-11-30 — [auth] la synchro ne tourne pas tant que `useAccountBoot` n'a pas enregistré la sonde Live (défaut « Live en cours ») : impossible de synchroniser pendant une session par oubli de câblage.
+- 2026-11-30 — [auth] bouton Google = bouton du design system (pas de logo copié, règle 10) ; bouton Apple = bouton natif officiel chargé à la demande (exigence App Store).
+- 2026-11-30 — [auth] modules natifs Google / Apple / IntentLauncher importés dynamiquement au premier usage : builds sans comptes et tests Jest ne les chargent jamais.
+- 2026-11-30 — [auth] changement d'utilisateur sur le même téléphone : file, marqueurs et curseurs remis à zéro (`sync_meta.owner`), données locales conservées et import reproposé.
