@@ -109,7 +109,7 @@ function TileTrackMap({
             paint={{
               'circle-color': ['get', 'color'],
               'circle-radius': 6,
-              'circle-stroke-color': '#FFFFFF',
+              'circle-stroke-color': theme.colors.surface,
               'circle-stroke-width': 2,
             }}
           />
@@ -133,16 +133,19 @@ export function SvgTrackMap({
   const [w, setW] = useState(0);
   const all = fitPoints ?? lines.flatMap((l) => l.points);
   const fit = fitProjection(all.length ? all : dots.map((d) => d.p), w || 1, height, 16);
+  // Taps need a fixed extent: fitting on the placed points would make every new point land
+  // next to the previous one (degenerate lines). Only an explicit `fitPoints` allows taps.
+  const tappable = onPress != null && fitPoints != null && fitPoints.length > 0;
   const tap = (e: GestureResponderEvent) => {
-    if (!onPress || !w) return;
+    if (!tappable || !w) return;
     onPress(fit.toLatLon(e.nativeEvent.locationX, e.nativeEvent.locationY));
   };
   return (
     <View testID={testID}>
       <Pressable
-        onPress={onPress ? tap : undefined}
-        disabled={!onPress}
-        accessibilityRole={onPress ? 'button' : 'image'}
+        onPress={tappable ? tap : undefined}
+        disabled={!tappable}
+        accessibilityRole={tappable ? 'button' : 'image'}
         accessibilityLabel={label}
         onLayout={(e) => setW(Math.round(e.nativeEvent.layout.width))}
         style={{
@@ -174,7 +177,7 @@ export function SvgTrackMap({
                   cy={y}
                   r={6}
                   fill={d.color}
-                  stroke="#FFFFFF"
+                  stroke={theme.colors.surface}
                   strokeWidth={2}
                 />
               );
@@ -183,7 +186,7 @@ export function SvgTrackMap({
         ) : null}
       </Pressable>
       <Text variant="caption" color="textDim">
-        {t('map.offline')}
+        {onPress && !tappable ? t('map.noExtent') : t('map.offline')}
       </Text>
     </View>
   );

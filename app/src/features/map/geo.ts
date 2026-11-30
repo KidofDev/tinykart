@@ -1,5 +1,5 @@
 /** Pure geometry for the maps: fit-to-box projection (and its inverse), speed runs, GeoJSON. */
-import type { Gate, LatLon } from '@chrono/timing-core';
+import { distanceM, type Gate, type LatLon } from '@chrono/timing-core';
 
 import { speedBucket } from '../charts/paths';
 
@@ -120,4 +120,11 @@ export function nearestIndex(points: readonly LatLon[], p: LatLon): number {
     }
   });
   return best;
+}
+
+/** A timing line shorter than this would never be crossed reliably. */
+export const MIN_GATE_M = 5;
+
+export function gateLength(a: LatLon, b: LatLon): number {
+  return distanceM(a, b);
 }

@@ -28,7 +28,8 @@
     "confirm": "Supprimer"
   },
   "map": {
-    "offline": "Vue hors ligne (tracé sans fond de carte)"
+    "offline": "Vue hors ligne (tracé sans fond de carte)",
+    "noExtent": "Carte hors ligne sans fond : autorise la localisation ou pars d'une session pour poser les lignes."
   },
   "editor": {
     "title": "Éditeur de circuit",
@@ -54,6 +55,8 @@
     "summary_other": "{{count}} secteurs",
     "save": "Enregistrer le circuit",
     "errorTitle": "Enregistrement impossible",
-    "error": "Le circuit n'a pas pu être enregistré."
+    "error": "Le circuit n'a pas pu être enregistré.",
+    "tooShortTitle": "Ligne trop courte",
+    "tooShort": "Une ligne doit mesurer au moins {{m}} m : touche les deux bords de la piste."
   }
 }

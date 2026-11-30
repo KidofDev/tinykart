@@ -19,7 +19,8 @@
   "delta": {
     "title": "Cumulative delta",
     "a11y": "Cumulative delta along the lap, final {{value}} seconds",
-    "hint": "Below zero: the compared lap is ahead of the reference."
+    "hint": "Below zero: the compared lap is ahead of the reference.",
+    "seconds": "{{value}} s"
   },
   "speedCompare": {
     "title": "Overlaid speeds",
