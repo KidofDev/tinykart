@@ -1,8 +1,8 @@
 Thank you for reviewing Chrono Karting.
 
-- No account is needed.
+- No account is needed ("Continue without an account" at the Account step of the first launch). The account is optional: e-mail, Google, Sign in with Apple; deletion in Settings → Account → Delete my account. Demo account for review: create it and fill it in here before submitting.
 - The KartBox unit is an optional Bluetooth accessory. Without it, the app uses the phone's GPS.
 - To test everything without a race track: Home > Simulator (or open the link chronokart://simulator?autostart=1&speed=4). A recorded session is replayed at high speed: laps, live delta, summary, analysis, sharing.
 - "Always" location: requested only if the user turns on "Keep timing with screen off", after an in-app explanation screen. It is used only to keep timing a running session while the screen is locked, and stops when the session ends.
 - bluetooth-central background mode: keeps the connection to the KartBox unit during a session with the screen locked.
-- No data leaves the device (no server, no analytics).
+- Without an account, no data leaves the device. With one, backup encrypted in transit at Supabase (EU), no analytics.

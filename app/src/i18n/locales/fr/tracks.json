@@ -1,11 +1,12 @@
 {
   "title": "Circuits",
   "create": "Créer un circuit",
-  "createHint": "Pose la ligne d'arrivée et les secteurs sur la carte, ou roule simplement un tour : le circuit se crée tout seul.",
+  "createHint": "Astuce : roule un tour sur un circuit inconnu, il se crée tout seul.",
   "notFound": "Circuit introuvable",
   "empty": {
     "title": "Aucun circuit",
-    "message": "Aucun circuit n'est préchargé : crée le tien sur la carte ou en roulant un tour."
+    "message": "Pose la ligne d'arrivée sur la carte, ou roule simplement un tour : le circuit se crée tout seul.",
+    "rideAction": "Rouler un tour pour le créer"
   },
   "sectors_one": "{{count}} secteur",
   "sectors_other": "{{count}} secteurs",
@@ -22,10 +23,7 @@
   "edit": "Modifier le circuit",
   "delete": {
     "action": "Supprimer le circuit",
-    "title": "Supprimer ce circuit ?",
-    "message": "Les sessions sont conservées, mais ne seront plus rattachées à ce circuit.",
-    "cancel": "Annuler",
-    "confirm": "Supprimer"
+    "done": "Circuit « {{name}} » supprimé"
   },
   "map": {
     "offline": "Vue hors ligne (tracé sans fond de carte)",

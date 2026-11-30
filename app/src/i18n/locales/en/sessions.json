@@ -23,8 +23,12 @@
   },
   "empty": {
     "title": "No sessions yet",
-    "message": "Your sessions will show up here after your first run.",
-    "action": "Start"
+    "message": "Start a session: your laps, best time and analysis land here.",
+    "action": "Start my first session",
+    "simulator": "Try the simulator",
+    "filteredTitle": "No sessions at this track",
+    "filteredMessage": "Ride at this track or show all your sessions.",
+    "showAll": "Show all sessions"
   },
   "import": {
     "title": "Import a file",
@@ -48,8 +52,15 @@
     "coach": "Where to find time",
     "worstSector": "Sector {{n}} is where you lose the most: {{loss}} s per lap on average versus your best sector.",
     "noCoach": "Not enough complete laps to analyse sectors.",
-    "saveAndOpen": "Save and see details",
-    "done": "Done"
+    "done": "Done",
+    "openAnalysis": "See the analysis",
+    "addSetup": "Add setup notes",
+    "setupTitle": "Session setup",
+    "setupHint": "Pressures, sprockets, weather, notes… saved automatically",
+    "setupSaving": "Saving…",
+    "setupSaved": "Saved",
+    "setupExpand": "Shows the setup form",
+    "setupCollapse": "Folds the setup form"
   },
   "setup": {
     "title": "Session setup",
@@ -84,7 +95,11 @@
     "a11y": "Lap {{n}}, {{time}} {{status}}",
     "best": "best lap",
     "invalid": "invalid lap",
-    "invalidShort": "invalid"
+    "invalidShort": "invalid",
+    "lapN": "Lap {{n}}",
+    "previous": "Previous lap",
+    "next": "Next lap",
+    "noTrace": "No GPS trace for this lap."
   },
   "compare": {
     "title": "Compare two laps",
@@ -102,22 +117,20 @@
     "rename": "Rename",
     "delete": "Delete session",
     "openTrack": "Open track",
-    "createTrack": "Create a track from this trace"
+    "createTrack": "Create a track from this trace",
+    "shareShort": "Share"
   },
   "rename": {
     "label": "Session name",
     "save": "Save"
   },
   "delete": {
-    "title": "Delete this session?",
-    "message": "Laps and GPS trace will be erased from this phone.",
-    "cancel": "Cancel",
-    "confirm": "Delete"
+    "done": "“{{name}}” deleted"
   },
   "export": {
     "dialogTitle": "Export session",
     "errorTitle": "Export failed",
-    "error": "The file could not be created or shared.",
+    "error": "The file couldn't be created or shared. Try again; if it still fails, check the phone's free space.",
     "csv": "CSV",
     "csvHint": "One point per row, with lap and sector (spreadsheet)",
     "gpx": "GPX 1.1",

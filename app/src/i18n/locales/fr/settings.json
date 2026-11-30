@@ -16,7 +16,7 @@
     "units": "Unités de vitesse"
   },
   "voice": {
-    "title": "Annonces vocales et vibrations",
+    "title": "Voix et vibrations",
     "enabled": "Annonces vocales",
     "lapTime": "Temps au tour",
     "delta": "Écart au meilleur tour",
@@ -58,8 +58,11 @@
     "gps": "Réglages GPS",
     "rate": "Fréquence",
     "rateHint": "25 Hz : passage de ligne plus précis. 10 Hz : plus d'autonomie.",
-    "scanIdle": "Touche « Rechercher » pour trouver ton boîtier.",
-    "cancel": "Annuler"
+    "scanIdle": "Touche « Rechercher » : ton boîtier apparaît en quelques secondes.",
+    "cancel": "Annuler",
+    "advanced": "Avancé",
+    "advancedHint": "Fréquence GPS, satellites, capteur de mouvement, mise à jour",
+    "updateAvailable": "Mise à jour {{latest}} disponible"
   },
   "karts": {
     "title": "Mes karts",
@@ -75,11 +78,9 @@
     "save": "Enregistrer",
     "edit": "Modifier {{name}}",
     "deleteA11y": "Supprimer {{name}}",
-    "deleteTitle": "Supprimer {{name}} ?",
-    "deleteMessage": "Les sessions déjà enregistrées gardent leurs notes.",
-    "cancel": "Annuler",
-    "delete": "Supprimer",
-    "selectHint": "Définit ce kart comme kart actif"
+    "selectHint": "Définit ce kart comme kart actif",
+    "emptyMessage": "Ajoute ton kart : il sera noté dans chaque session pour comparer tes réglages.",
+    "deleted": "« {{name}} » supprimé"
   },
   "data": {
     "title": "Données",
@@ -106,5 +107,43 @@
     "source": "Code source",
     "licences": "Licences open source",
     "gallery": "Galerie du design system (développeur)"
+  },
+  "profile": {
+    "title": "Profil pilote",
+    "empty": "Ajoute ton prénom",
+    "emptyHint": "Niveau, type de kart, catégorie",
+    "firstName": "Prénom",
+    "level": "Niveau",
+    "kartType": "Type de kart",
+    "category": "Catégorie",
+    "categoryPlaceholder": "ex. X30 Senior, Rotax Max",
+    "save": "Enregistrer",
+    "levels": {
+      "beginner": "Débutant",
+      "regular": "Régulier",
+      "advanced": "Confirmé",
+      "competition": "Compétition"
+    },
+    "kartTypes": {
+      "rental": "Location",
+      "twoStroke": "2 temps",
+      "fourStroke": "4 temps",
+      "electric": "Électrique"
+    }
+  },
+  "help": {
+    "title": "Aide",
+    "replay": "Revoir la présentation",
+    "replayHint": "Les écrans du premier lancement, à ton rythme",
+    "tips": "Aides contextuelles",
+    "tipsHint": "Petites bulles qui expliquent un geste, une seule fois chacune.",
+    "tipsReset": "Réafficher les aides",
+    "tipsResetDone": "Les aides réapparaîtront une fois chacune."
+  },
+  "advanced": {
+    "title": "Avancé",
+    "subtitle": "Tour minimum, précision GPS, écart, source, cartes",
+    "expand": "Affiche les réglages avancés",
+    "collapse": "Replie les réglages avancés"
   }
 }

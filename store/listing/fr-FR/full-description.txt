@@ -24,8 +24,8 @@ APRÈS LA SESSION
 • Image de partage de ta session, export CSV, GPX et JSON.
 
 RESPECT DE TA VIE PRIVÉE
-• Aucun compte, aucune publicité, aucun traceur.
-• Tes sessions restent sur ton téléphone. Rien n'est envoyé sur un serveur.
+• Compte facultatif : sans compte, tout reste sur ton téléphone. Avec un compte (e-mail, Google ou Apple), tes sessions sont sauvegardées et synchronisées entre tes appareils.
+• Aucune publicité, aucun traceur. Suppression du compte et export de tes données depuis l'appli.
 • Fonctionne hors ligne ; seule la carte télécharge des tuiles quand tu l'affiches.
 
 MODE SIMULATEUR

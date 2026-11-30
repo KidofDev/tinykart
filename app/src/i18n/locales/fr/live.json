@@ -1,19 +1,36 @@
 {
   "home": {
-    "sourcePhone": "Source : GPS du téléphone",
-    "sourceKartbox": "Source : boîtier KartBox",
-    "boxConnected": "KartBox connecté",
-    "boxNotConnected": "Aucun KartBox connecté",
-    "pairBox": "Appairer un KartBox",
-    "trackTitle": "Circuit",
-    "autoDetect": "Détection auto",
-    "autoHint": "Le circuit est reconnu au premier point GPS. Inconnu ? Roule un tour pour le créer.",
+    "pairBox": "Appairer",
+    "autoDetect": "détection auto",
+    "autoHint": "Reconnu au départ. Circuit inconnu ? Roule un tour, il se crée tout seul.",
     "fixedHint": "Le chrono utilisera ce circuit.",
     "start": "Démarrer",
     "lastSession": "Dernière session",
     "untitled": "Session",
     "simulator": "Simulateur",
-    "simulatorHint": "Rejoue une session de démonstration"
+    "simulatorHint": "Rejoue une session de démo",
+    "greeting": "Salut {{name}} !",
+    "greetingNoName": "Prêt à rouler ?",
+    "status": {
+      "box": "KartBox connecté, prêt à chronométrer",
+      "boxBattery": "KartBox connecté · batterie {{pct}} %",
+      "boxConnecting": "Connexion au KartBox…",
+      "phone": "GPS du téléphone prêt",
+      "phoneAsk": "GPS du téléphone : l'autorisation sera demandée au départ",
+      "phoneBlocked": "Localisation refusée : autorise-la dans les réglages du téléphone pour chronométrer."
+    },
+    "trackRow": "Circuit : {{name}}",
+    "trackPickerTitle": "Choisir le circuit",
+    "trackPickerHint": "Ouvre la liste des circuits",
+    "createTrack": "Créer un circuit sur la carte",
+    "record": "Record : {{time}}",
+    "recordAt": "Ton record à {{track}}",
+    "recordA11y": "Ton record à {{track}} : {{time}}",
+    "firstRun": {
+      "title": "Première fois ? Essaie le simulateur",
+      "message": "Il rejoue une vraie session sur un circuit de démo : chrono, écarts et analyse, sans quitter ton canapé.",
+      "action": "Lancer le simulateur"
+    }
   },
   "labels": {
     "lap": "Tour",
@@ -58,13 +75,13 @@
   },
   "simulator": {
     "title": "Simulateur",
-    "intro": "Rejoue une session sur le circuit de démonstration, sans GPS. Sert aussi aux captures d'écran et aux tests.",
+    "intro": "Rejoue une vraie session sur le circuit de démonstration, sans GPS : idéal pour découvrir le chrono et l'analyse.",
     "speed": "Vitesse de lecture",
     "trace": "Trace",
     "demo": "Circuit de démonstration",
     "loaded": "Fichier : {{name}}",
     "load": "Charger une trace (JSON)",
-    "loadError": "Fichier invalide : attendu un JSON {track, fixes}",
+    "loadError": "Ce fichier n'est pas une trace de simulateur. Choisis un JSON qui contient un circuit et des points GPS.",
     "start": "Lancer la simulation",
     "laps": "{{count}} tours simulés"
   },
@@ -80,5 +97,14 @@
   "deltaRef": {
     "record": "vs record",
     "session": "vs meilleur tour"
+  },
+  "start": {
+    "permission": {
+      "title": "Le chrono a besoin de ta position",
+      "why": "Sans KartBox, c'est le GPS du téléphone qui détecte la ligne et chronomètre tes tours.",
+      "local": "Ta position reste sur ce téléphone. Elle n'est utilisée que pendant une session.",
+      "allow": "Autoriser et démarrer",
+      "later": "Démarrer sans autoriser"
+    }
   }
 }

@@ -1,294 +1,259 @@
 /**
- * First launch: 3 intro screens, source choice, then an explanation before each system
- * permission (foreground location, Bluetooth if KartBox, background location only if the user
- * turns on "keep timing with the screen off"). Language = system (changeable in settings).
+ * First launch (8 steps) and "what's new" for existing users. The run lives in the pure machine
+ * (`machine.ts`) and is persisted after every transition, so a killed app resumes at the same
+ * step. `/onboarding?replay=1` replays the full run without touching any data.
+ * Progress ("Step 3 of 8"), Back and Skip are always visible (except Back on the first step and
+ * Skip on the recap).
  */
-import { useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { useEffect, useState } from 'react';
+import { BackHandler, View } from 'react-native';
 import { router } from 'expo-router';
+import Animated, { FadeIn, SlideInRight } from 'react-native-reanimated';
 import { useTranslation } from 'react-i18next';
 
-import {
-  BrandMark,
-  Button,
-  Card,
-  Icon,
-  Screen,
-  Text,
-  Toggle,
-  useTheme,
-  type IconName,
-} from '@/design';
+import { Button, IconButton, Screen, Skeleton, Text, useMotion, useTheme } from '@/design';
+import { AuthPanel } from '@/features/auth/AuthPanel';
 import { useServices, useSettings } from '@/features/common/hooks';
-import { PermissionExplainer } from '@/features/permissions/PermissionExplainer';
-import {
-  requestBackgroundLocation,
-  requestForegroundLocation,
-} from '@/features/permissions/permissions';
+import type { OnboardingState } from '@/services/contracts';
 
-type Source = 'kartbox' | 'phone' | 'skip';
-type Step = 'intro' | 'source' | 'location' | 'bluetooth' | 'screenOff' | 'background';
+import { isFirst, WHATS_NEW_VERSION } from './machine';
+import { DoneStep } from './steps/DoneStep';
+import { HardwareStep } from './steps/HardwareStep';
+import { PermissionsStep } from './steps/PermissionsStep';
+import { ProfileStep } from './steps/ProfileStep';
+import { TrackStep } from './steps/TrackStep';
+import { TrialStep } from './steps/TrialStep';
+import { WelcomeStep } from './steps/WelcomeStep';
+import { WhatsNewStep } from './steps/WhatsNewStep';
+import { useOnboardingRun } from './useOnboardingRun';
 
-const SLIDES: readonly { icon: IconName; key: string }[] = [
-  { icon: 'chrono', key: 'slide1' },
-  { icon: 'box', key: 'slide2' },
-  { icon: 'chart', key: 'slide3' },
-];
+/** Import screen of the account feature (auth agent), opened after signing up from "what's new". */
+export const ACCOUNT_IMPORT_ROUTE = '/account/import';
+/** Route to replay the presentation (Settings → "Replay the introduction"). */
+export const ONBOARDING_REPLAY_ROUTE = '/onboarding?replay=1';
 
-export function OnboardingScreen() {
+export function OnboardingScreen({ replay = false }: { replay?: boolean }) {
   const { t } = useTranslation('onboarding');
   const theme = useTheme();
+  const { reduced } = useMotion();
   const s = useServices();
-  const [, update] = useSettings();
-  const [step, setStep] = useState<Step>('intro');
-  const [slide, setSlide] = useState(0);
-  const [source, setSource] = useState<Source>('phone');
+  const [settings, update] = useSettings();
+  const run = useOnboardingRun(s.repos.settings, replay);
   const [busy, setBusy] = useState(false);
-  const [screenOff, setScreenOff] = useState(false);
-  const [note, setNote] = useState<string | null>(null);
+  const st = run.state;
 
-  const finish = async (opts: { background?: boolean; pair?: boolean } = {}) => {
-    await update({
-      onboardingDone: true,
-      preferredSource: source === 'phone' ? 'phone' : 'kartbox',
-      backgroundTracking: opts.background ?? false,
+  // nothing to show: mark "what's new" as seen (no redirect loop) and go home
+  useEffect(() => {
+    if (!run.none) return;
+    void (async () => {
+      if (settings.whatsNewSeen !== WHATS_NEW_VERSION)
+        await update({ whatsNewSeen: WHATS_NEW_VERSION });
+      router.replace('/');
+    })();
+  }, [run.none, settings.whatsNewSeen, update]);
+
+  // Android back = previous step (leaves the screen only from the first one)
+  const canGoBack = st != null && !isFirst(st, run.env);
+  useEffect(() => {
+    if (!canGoBack) return;
+    const sub = BackHandler.addEventListener('hardwareBackPress', () => {
+      void run.back();
+      return true;
     });
+    return () => sub.remove();
+  }, [canGoBack, run]);
+
+  /** Ends the run, writes the settings that close the onboarding, then navigates. */
+  const complete = async (to: 'home' | 'live' | 'import') => {
+    if (!st) return;
+    setBusy(true);
+    try {
+      const done: OnboardingState = await run.finish();
+      await update(
+        done.mode === 'full'
+          ? { onboardingDone: true, whatsNewSeen: WHATS_NEW_VERSION }
+          : { whatsNewSeen: WHATS_NEW_VERSION },
+      );
+    } finally {
+      setBusy(false);
+    }
     router.replace('/');
-    if (opts.pair) router.push('/kartbox');
+    if (to === 'live') {
+      const trackId = st.data.trackId;
+      router.push(trackId ? { pathname: '/live', params: { trackId } } : '/live');
+    } else if (to === 'import') {
+      router.push(ACCOUNT_IMPORT_ROUTE);
+    }
   };
 
-  const afterLocation = () => setStep(source === 'kartbox' ? 'bluetooth' : 'screenOff');
+  if (!st) {
+    return (
+      <Screen edges={['top', 'bottom', 'left', 'right']} testID="onboarding-screen">
+        <View style={{ gap: theme.space(4), paddingTop: theme.space(8) }}>
+          <Skeleton height={8} />
+          <Skeleton height={200} />
+          <Skeleton height={56} />
+        </View>
+      </Screen>
+    );
+  }
+
+  const whatsNew = st.mode === 'whatsNew';
+  const step = st.step;
 
   let body: React.ReactNode;
-  if (step === 'intro') {
-    const sl = SLIDES[slide]!;
+  if (whatsNew && step === 'welcome') {
     body = (
-      <View style={{ flex: 1, justifyContent: 'space-between', gap: theme.space(6) }}>
-        <View style={{ alignItems: 'center', gap: theme.space(4), marginTop: theme.space(8) }}>
-          {slide === 0 ? (
-            <BrandMark size={88} tile />
-          ) : (
-            <Icon name={sl.icon} size={72} color="accent" />
-          )}
-          <Text variant="display" align="center" accessibilityRole="header">
-            {t(`${sl.key}.title`)}
-          </Text>
-          <Text align="center" color="textDim">
-            {t(`${sl.key}.body`)}
-          </Text>
-        </View>
-        <View style={{ gap: theme.space(3) }}>
-          <View
-            style={{ flexDirection: 'row', justifyContent: 'center', gap: theme.space(2) }}
-            accessibilityLabel={t('progress', { n: slide + 1, total: SLIDES.length })}
-            accessible
-          >
-            {SLIDES.map((x, i) => (
-              <View
-                key={x.key}
-                style={{
-                  width: i === slide ? 20 : 8,
-                  height: 8,
-                  borderRadius: 4,
-                  backgroundColor: i === slide ? theme.colors.accent : theme.colors.border,
-                }}
-              />
-            ))}
-          </View>
-          <Button
-            label={slide < SLIDES.length - 1 ? t('next') : t('start')}
-            block
-            size="lg"
-            onPress={() => (slide < SLIDES.length - 1 ? setSlide(slide + 1) : setStep('source'))}
-            testID="onboarding-next"
-          />
-          {slide < SLIDES.length - 1 ? (
-            <Button
-              label={t('skipIntro')}
-              variant="ghost"
-              block
-              onPress={() => setStep('source')}
-              testID="onboarding-skip-intro"
-            />
-          ) : null}
-        </View>
-      </View>
+      <WhatsNewStep
+        busy={busy}
+        onAccount={() => void run.next()}
+        onClose={() => void complete('home')}
+      />
     );
-  } else if (step === 'source') {
-    const opt = (value: Source, icon: IconName) => {
-      const checked = source === value;
-      return (
-        <Pressable
-          onPress={() => setSource(value)}
-          accessibilityRole="radio"
-          accessibilityState={{ checked }}
-          accessibilityLabel={`${t(`source.${value}.title`)}. ${t(`source.${value}.body`)}`}
-          testID={`onboarding-source-${value}`}
-          style={({ pressed }) => ({
-            minHeight: theme.hitSlop,
-            padding: theme.space(4),
-            borderRadius: theme.radius.lg,
-            borderWidth: checked ? 2 : 1,
-            borderColor: checked ? theme.colors.accent : theme.colors.border,
-            backgroundColor: pressed
-              ? theme.colors.pressed
-              : checked
-                ? theme.colors.surface
-                : theme.colors.bg,
-          })}
-        >
-          <View style={{ flexDirection: 'row', gap: theme.space(3), alignItems: 'center' }}>
-            <Icon name={icon} size={28} color={checked ? 'accent' : 'textDim'} />
-            <View style={{ flex: 1 }}>
-              <Text variant="headline">{t(`source.${value}.title`)}</Text>
-              <Text color="textDim">{t(`source.${value}.body`)}</Text>
-            </View>
-            {checked ? <Icon name="check" color="accent" /> : null}
-          </View>
-        </Pressable>
-      );
-    };
+  } else if (whatsNew) {
+    body = (
+      <AuthPanel
+        context="onboarding"
+        testID="onboarding-account"
+        onDone={(r) => void complete(r === 'signedIn' ? 'import' : 'home')}
+      />
+    );
+  } else if (step === 'welcome') {
+    body = <WelcomeStep onStart={() => void run.next()} />;
+  } else if (step === 'account') {
     body = (
       <View style={{ gap: theme.space(4) }}>
         <Text variant="title" accessibilityRole="header">
-          {t('source.title')}
+          {t('account.title')}
         </Text>
-        {opt('kartbox', 'box')}
-        {opt('phone', 'gps')}
-        {opt('skip', 'chevronRight')}
-        <Button
-          label={t('next')}
-          block
-          size="lg"
-          onPress={() => (source === 'skip' ? void finish() : setStep('location'))}
-          testID="onboarding-source-next"
+        <Text color="textDim">{t('account.body')}</Text>
+        <AuthPanel
+          context="onboarding"
+          testID="onboarding-account"
+          onDone={(r) => void (r === 'signedIn' ? run.next() : run.skip())}
         />
       </View>
     );
-  } else if (step === 'location') {
+  } else if (step === 'profile') {
+    body = <ProfileStep onDone={() => void run.next()} />;
+  } else if (step === 'permissions') {
+    body = <PermissionsStep source={st.data.source} onDone={() => void run.next()} />;
+  } else if (step === 'hardware') {
     body = (
-      <PermissionExplainer
-        icon="gps"
-        title={t('location.title')}
-        points={[
-          { icon: 'chrono', text: t('location.why') },
-          {
-            icon: 'info',
-            text: t(source === 'kartbox' ? 'location.whenKartbox' : 'location.when'),
-          },
-          { icon: 'check', text: t('location.local') },
-        ]}
-        primary={t('location.allow')}
-        onPrimary={() => {
-          setBusy(true);
-          void requestForegroundLocation().then((r) => {
-            setBusy(false);
-            setNote(r === 'granted' ? null : t('location.denied'));
-            afterLocation();
-          });
-        }}
-        secondary={t('later')}
-        onSecondary={afterLocation}
-        busy={busy}
-        testID="onboarding-location"
+      <HardwareStep
+        initialSource={st.data.source}
+        onDone={(source) => void run.next({ source })}
+        onSkip={() => void run.skip()}
       />
     );
-  } else if (step === 'bluetooth') {
+  } else if (step === 'track') {
     body = (
-      <PermissionExplainer
-        icon="bluetooth"
-        title={t('bluetooth.title')}
-        points={[
-          { icon: 'box', text: t('bluetooth.why') },
-          { icon: 'info', text: t('bluetooth.when') },
-          { icon: 'check', text: t('bluetooth.local') },
-        ]}
-        primary={t('bluetooth.allow')}
-        onPrimary={() => {
-          setBusy(true);
-          void s.kartbox
-            .ensureReady()
-            .catch(() => false)
-            .then((ok) => {
-              setBusy(false);
-              setNote(ok ? null : t('bluetooth.denied'));
-              setStep('screenOff');
-            });
-        }}
-        secondary={t('later')}
-        onSecondary={() => setStep('screenOff')}
-        busy={busy}
-        testID="onboarding-bluetooth"
-      />
+      <TrackStep selectedId={st.data.trackId} onDone={(trackId) => void run.next({ trackId })} />
     );
-  } else if (step === 'screenOff') {
+  } else if (step === 'trial') {
     body = (
-      <View style={{ gap: theme.space(5) }}>
-        <Text variant="title" accessibilityRole="header">
-          {t('screenOff.title')}
-        </Text>
-        <Text color="textDim">{t('screenOff.body')}</Text>
-        <Card>
-          <Toggle
-            label={t('screenOff.toggle')}
-            value={screenOff}
-            onValueChange={setScreenOff}
-            testID="onboarding-screen-off"
-          />
-        </Card>
-        <Text variant="caption" color="textDim">
-          {t('screenOff.hint')}
-        </Text>
-        <Button
-          label={screenOff ? t('next') : t('finish')}
-          block
-          size="lg"
-          onPress={() =>
-            screenOff ? setStep('background') : void finish({ pair: source === 'kartbox' })
-          }
-          testID="onboarding-finish"
-        />
-      </View>
+      <TrialStep
+        done={st.data.trialDone === true}
+        onLaunched={() => run.setData({ trialDone: true })}
+        onDone={() => void run.next()}
+      />
     );
   } else {
     body = (
-      <PermissionExplainer
-        icon="gps"
-        title={t('background.heading')}
-        points={[
-          { icon: 'chrono', text: t('background.why') },
-          { icon: 'info', text: t('background.when') },
-          { icon: 'check', text: t('background.local') },
-          { icon: 'settings', text: t('background.how') },
-        ]}
-        primary={t('background.allow')}
-        onPrimary={() => {
-          setBusy(true);
-          void requestBackgroundLocation().then((r) => {
-            setBusy(false);
-            void finish({ background: r === 'granted', pair: source === 'kartbox' });
-          });
-        }}
-        secondary={t('background.later')}
-        onSecondary={() => void finish({ pair: source === 'kartbox' })}
+      <DoneStep
+        state={st}
         busy={busy}
-        testID="onboarding-background"
+        onEdit={(target) => void run.goTo(target)}
+        onLaunch={() => void complete('live')}
+        onHome={() => void complete('home')}
       />
     );
   }
 
+  const showSkip = step !== 'done' && !(whatsNew && step === 'welcome');
+  const progressLabel = t('progress', { n: run.progress.index, total: run.progress.total });
+
+  const header = (
+    <View style={{ gap: theme.space(2), paddingTop: theme.space(2) }}>
+      <View
+        style={{
+          flexDirection: 'row',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          minHeight: theme.hitSlop,
+        }}
+      >
+        {canGoBack ? (
+          <IconButton
+            icon="chevronLeft"
+            accessibilityLabel={t('back')}
+            onPress={() => void run.back()}
+            testID="onboarding-back"
+          />
+        ) : (
+          <View style={{ width: theme.hitSlop }} />
+        )}
+        <Text
+          variant="label"
+          color="textDim"
+          accessibilityLiveRegion="polite"
+          accessibilityLabel={progressLabel}
+          testID="onboarding-progress"
+        >
+          {progressLabel}
+        </Text>
+        {showSkip ? (
+          <Button
+            label={t('skip')}
+            variant="ghost"
+            size="sm"
+            accessibilityHint={t('skipHint')}
+            onPress={() => void (whatsNew ? complete('home') : run.skip())}
+            testID="onboarding-skip"
+          />
+        ) : (
+          <View style={{ width: theme.hitSlop }} />
+        )}
+      </View>
+      <View
+        style={{ height: 4, borderRadius: 2, backgroundColor: theme.colors.border }}
+        accessibilityElementsHidden
+        importantForAccessibility="no-hide-descendants"
+      >
+        <View
+          style={{
+            height: 4,
+            borderRadius: 2,
+            width: `${(run.progress.index / run.progress.total) * 100}%`,
+            backgroundColor: theme.colors.accent,
+          }}
+        />
+      </View>
+    </View>
+  );
+
+  const animated = (
+    <Animated.View
+      key={`${st.mode}-${step}`}
+      entering={reduced ? FadeIn : SlideInRight}
+      style={step === 'welcome' && !whatsNew ? { flex: 1 } : undefined}
+    >
+      {body}
+    </Animated.View>
+  );
+
   return (
     <Screen
-      scroll={step !== 'intro'}
+      scroll={step !== 'welcome' || whatsNew}
       edges={['top', 'bottom', 'left', 'right']}
       testID="onboarding-screen"
     >
-      {note ? (
-        <Text color="warning" testID="onboarding-note">
-          {note}
-        </Text>
-      ) : null}
-      {body}
+      {header}
+      {step === 'welcome' && !whatsNew ? (
+        <View style={{ flex: 1, marginTop: theme.space(2) }}>{animated}</View>
+      ) : (
+        <View style={{ marginTop: theme.space(4) }}>{animated}</View>
+      )}
     </Screen>
   );
 }

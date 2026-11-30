@@ -1,1 +1,9 @@
-{}
+{
+  "close": "Close tip",
+  "a11y": "Tip: {{text}}",
+  "homeStart": "Tap Start: the track is recognised on its own and timing begins at the line.",
+  "sessionLap": "Swipe left or right on the chart to move from one lap to the next.",
+  "editorLine": "Tap one edge of the track, then the other: the line goes between them.",
+  "sessionsFilters": "Tap a track to see only its sessions.",
+  "liveStop": "To stop, keep your finger on Stop for a second."
+}

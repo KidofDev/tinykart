@@ -24,6 +24,8 @@ import { dateTime, lap, speed } from '@/features/common/format';
 import { useServices, useSettings } from '@/features/common/hooks';
 import { getLiveController, takePendingReplay, useLiveStore } from '@/stores/live';
 import { useSettingsStore } from '@/stores/settings';
+import { Tip, TIP_IDS } from '@/features/common/Tip';
+import { LiveTour } from '@/features/onboarding/LiveTour';
 
 import { createFeedback, lapTone } from './announcer';
 import { LapFlash, useLapFlash } from './LapFlash';
@@ -48,7 +50,7 @@ export function LiveScreen() {
 
 function LiveSession() {
   useKeepAwake('live-session');
-  const { t, i18n } = useTranslation(['live', 'common']);
+  const { t, i18n } = useTranslation(['live', 'common', 'tips']);
   const theme = useTheme();
   const s = useServices();
   const [settings] = useSettings();
@@ -277,56 +279,71 @@ function LiveSession() {
           ) : null}
           <StopHint visible={stopHint} onHide={hideStopHint} />
         </View>
-        <Pressable
-          onPress={() => setStopHint(true)}
-          onPressIn={() => {
-            haptic('tap');
-            holdProgress.set(withTiming(1, { duration: STOP_HOLD_MS }));
-          }}
-          onPressOut={() => {
-            if (!stopping) holdProgress.set(withTiming(0, { duration: 150 }));
-          }}
-          onLongPress={() => void stop()}
-          delayLongPress={STOP_HOLD_MS}
-          disabled={stopping}
-          accessibilityRole="button"
-          accessibilityLabel={t('live:stop.hold')}
-          accessibilityHint={t('live:stop.a11y')}
-          accessibilityState={{ busy: stopping }}
-          testID="live-stop"
-          style={({ pressed }) => ({
-            minHeight: theme.hitSlop,
-            minWidth: theme.hitSlop,
-            paddingHorizontal: theme.space(4),
-            borderRadius: theme.radius.pill,
-            alignItems: 'center',
-            justifyContent: 'center',
-            flexDirection: 'row',
-            gap: theme.space(2),
-            overflow: 'hidden',
-            backgroundColor: pressed
-              ? mix(theme.colors.danger, theme.colors.bg, 0.3)
-              : theme.colors.danger,
-          })}
-        >
-          <Animated.View
-            pointerEvents="none"
-            style={[
-              {
-                position: 'absolute',
-                left: 0,
-                top: 0,
-                bottom: 0,
-                backgroundColor: theme.colors.danger,
-              },
-              holdStyle,
-            ]}
-          />
-          <Icon name="stop" rawColor={theme.colors.bg} size={18} />
-          <Text variant="bodyStrong" style={{ color: theme.colors.bg }}>
-            {stopping ? t('live:stop.saving') : t('live:stop.hold')}
-          </Text>
-        </Pressable>
+        <View>
+          {/* first-session tip, floating above the button: it never pushes or covers the clock */}
+          <View
+            pointerEvents="box-none"
+            style={{
+              position: 'absolute',
+              right: 0,
+              bottom: '100%',
+              marginBottom: theme.space(2),
+              width: 280,
+            }}
+          >
+            <Tip id={TIP_IDS.liveStop} text={t('tips:liveStop')} placement="above" />
+          </View>
+          <Pressable
+            onPress={() => setStopHint(true)}
+            onPressIn={() => {
+              haptic('tap');
+              holdProgress.set(withTiming(1, { duration: STOP_HOLD_MS }));
+            }}
+            onPressOut={() => {
+              if (!stopping) holdProgress.set(withTiming(0, { duration: 150 }));
+            }}
+            onLongPress={() => void stop()}
+            delayLongPress={STOP_HOLD_MS}
+            disabled={stopping}
+            accessibilityRole="button"
+            accessibilityLabel={t('live:stop.hold')}
+            accessibilityHint={t('live:stop.a11y')}
+            accessibilityState={{ busy: stopping }}
+            testID="live-stop"
+            style={({ pressed }) => ({
+              minHeight: theme.hitSlop,
+              minWidth: theme.hitSlop,
+              paddingHorizontal: theme.space(4),
+              borderRadius: theme.radius.pill,
+              alignItems: 'center',
+              justifyContent: 'center',
+              flexDirection: 'row',
+              gap: theme.space(2),
+              overflow: 'hidden',
+              backgroundColor: pressed
+                ? mix(theme.colors.danger, theme.colors.bg, 0.3)
+                : theme.colors.danger,
+            })}
+          >
+            <Animated.View
+              pointerEvents="none"
+              style={[
+                {
+                  position: 'absolute',
+                  left: 0,
+                  top: 0,
+                  bottom: 0,
+                  backgroundColor: theme.colors.danger,
+                },
+                holdStyle,
+              ]}
+            />
+            <Icon name="stop" rawColor={theme.colors.bg} size={18} />
+            <Text variant="bodyStrong" style={{ color: theme.colors.bg }}>
+              {stopping ? t('live:stop.saving') : t('live:stop.hold')}
+            </Text>
+          </Pressable>
+        </View>
       </View>
       {error ? (
         <View
@@ -363,6 +380,7 @@ function LiveSession() {
           </View>
         </View>
       ) : null}
+      <LiveTour />
     </View>
   );
 }

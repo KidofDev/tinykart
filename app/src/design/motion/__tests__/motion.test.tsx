@@ -55,7 +55,8 @@ type Flat = {
   transform?: Record<string, number>[];
   backgroundColor?: string;
 };
-const flat = (node: { props: { style?: unknown } }) => StyleSheet.flatten(node.props.style) as Flat;
+const flat = (node: { props: { style?: unknown } }) =>
+  StyleSheet.flatten(node.props.style as never) as Flat;
 const transformOf = (s: Flat, key: string) => s.transform?.find((t) => key in t)?.[key];
 
 const SAFE_AREA = {
@@ -349,8 +350,12 @@ describe('Toast', () => {
     );
   }
 
-  beforeEach(() => jest.useFakeTimers());
-  afterEach(() => jest.useRealTimers());
+  beforeEach(() => {
+    jest.useFakeTimers();
+  });
+  afterEach(() => {
+    jest.useRealTimers();
+  });
 
   test('slides in as a polite live region with a light haptic', async () => {
     await renderWithTheme(
@@ -362,7 +367,7 @@ describe('Toast', () => {
     const toast = screen.getByTestId('toast');
     expect(toast.props.accessibilityLiveRegion).toBe('polite');
     expect(screen.getByText('Session deleted')).toBeTruthy();
-    expect(Haptics.impactAsync).toHaveBeenCalledWith('light');
+    expect(Haptics.impactAsync).toHaveBeenCalledWith(Haptics.ImpactFeedbackStyle.Light);
     const s = flat(toast);
     expect(s.opacity).toBe(1);
     expect(transformOf(s, 'translateY')).toBe(0);

@@ -133,3 +133,24 @@ le circuit de démonstration, ouvre directement l'écran Live). Paramètre rése
 ## Simulateur (`simulator-screen`)
 
 `simulator-trace-name`, `simulator-load`, `simulator-speed`, `simulator-start`
+
+## Mission « improve » (ux) — ajouts et changements
+
+| testID | Élément |
+| --- | --- |
+| `home-greeting`, `home-status` | Salutation, ligne d'état GPS / KartBox |
+| `home-track-picker`, `home-track-sheet`, `home-track-create` | Ligne « Circuit : … » et feuille de choix (`home-track-auto` / `home-track-{id}` sont dans la feuille) |
+| `home-first-run` | Carte « Essaie le simulateur » (aucune session) ; son bouton garde `home-simulator` |
+| `home-track-record` | Record sur le circuit de la dernière session |
+| `start-location`, `start-location-allow`, `start-location-skip` | Explication localisation avant Démarrer (2e tap) |
+| `tip-{id}`, `tip-{id}-close` | Aides contextuelles (`home-start`, `session-lap`, `editor-line`, `sessions-filters`, `live-stop`) |
+| `sessions-skeleton`, `sessions-empty`, `sessions-empty-simulator`, `sessions-empty-import`, `sessions-filters` | Sessions : chargement, état vide, filtres ; `sessions-import` est maintenant un bouton icône en haut |
+| `summary-skeleton`, `summary-open-analysis`, `summary-setup-toggle` | Fin de session : chargement, **Voir l'analyse** (remplace `setup-save` dans le flux), réglages repliés (enregistrés automatiquement, plus de `setup-save` ici) |
+| `session-detail-skeleton`, `session-actions`, `session-analysis`, `session-lap-prev`, `session-lap-next`, `session-lap-current` | Détail : chargement, barre Partager / Exporter / Renommer en haut (ids `session-share`, `session-export`, `session-rename` inchangés), navigation entre tours |
+| `tracks-skeleton`, `tracks-empty`, `tracks-empty-ride` | Circuits : chargement, état vide ; `tracks-create` existe dans les deux états |
+| `track-detail-skeleton`, `karts-skeleton` | Chargements |
+| `settings-profile`, `profile-sheet`, `profile-first-name`, `profile-level-{level}`, `profile-kart-{type}`, `profile-category`, `profile-save` | Profil pilote |
+| `settings-replay-onboarding`, `settings-tips`, `settings-tips-reset` | Aide : revoir la présentation, aides contextuelles |
+| `settings-advanced`, `settings-advanced-panel` | Groupe « Avancé » replié (`settings-min-lap`, `settings-max-acc`, `settings-delta-against`, `settings-source`, `settings-map-tiles` n'existent qu'une fois déplié) |
+| `kartbox-advanced`, `kartbox-advanced-panel`, `kartbox-update-hint`, `kartbox-versions` | KartBox : réglages techniques repliés |
+| `toast`, `toast-action` | Toast « Annuler » après une suppression (design) |

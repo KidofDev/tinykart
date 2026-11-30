@@ -13,8 +13,8 @@
     "title": "Friction circle",
     "a11y": "Lateral and longitudinal accelerations of the lap, in G",
     "none": "Not enough data for accelerations.",
-    "sourceImu": "Source: KartBox inertial sensor",
-    "sourceGps": "Source: computed from GPS"
+    "sourceImu": "Source: KartBox motion sensor",
+    "sourceGps": "Source: worked out from GPS"
   },
   "delta": {
     "title": "Cumulative delta",

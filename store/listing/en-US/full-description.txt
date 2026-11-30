@@ -24,8 +24,8 @@ AFTER THE SESSION
 • Share image of your session, CSV, GPX and JSON export.
 
 YOUR PRIVACY
-• No account, no ads, no trackers.
-• Your sessions stay on your phone. Nothing is sent to a server.
+• Optional account: without one, everything stays on your phone. With one (e-mail, Google or Apple), your sessions are backed up and synced across your devices.
+• No ads, no trackers. Delete your account and export your data from the app.
 • Works offline; only the map downloads tiles when you open it.
 
 SIMULATOR MODE

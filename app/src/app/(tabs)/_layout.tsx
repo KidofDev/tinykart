@@ -2,6 +2,7 @@ import { Redirect, Tabs } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 
 import { Icon, useTheme, type IconName } from '@/design';
+import { WHATS_NEW_VERSION } from '@/features/onboarding/machine';
 import { useSettingsStore } from '@/stores/settings';
 
 function tabIcon(name: IconName) {
@@ -16,7 +17,9 @@ export default function TabsLayout() {
   const t = useTheme();
   const { t: tr } = useTranslation('common');
   const onboardingDone = useSettingsStore((s) => s.settings.onboardingDone);
-  if (!onboardingDone) return <Redirect href="/onboarding" />;
+  const whatsNewSeen = useSettingsStore((s) => s.settings.whatsNewSeen);
+  // first launch, or existing user who has not seen "what's new" yet (shown once)
+  if (!onboardingDone || whatsNewSeen !== WHATS_NEW_VERSION) return <Redirect href="/onboarding" />;
   return (
     <Tabs
       screenOptions={{
