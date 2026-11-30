@@ -67,7 +67,13 @@ const ThemeContext = createContext<ThemeContextValue | null>(null);
 
 export interface ThemeProviderProps {
   children: ReactNode;
-  /** Initial preference (persisted by the app through SettingsRepo). Default `'dark'`. */
+  /**
+   * Controlled preference: when given it always wins and changes are followed (settings reloaded
+   * after "erase all" or a backup restore). `setPreference` then only calls `onPreferenceChange`;
+   * the app updates its store, which flows back here.
+   */
+  preference?: ThemePreference;
+  /** Uncontrolled initial preference, read at mount only. Default `'dark'`. */
   initialPreference?: ThemePreference;
   /** Called when the user changes the preference, so the app can persist it. */
   onPreferenceChange?: (p: ThemePreference) => void;
@@ -77,12 +83,15 @@ export interface ThemeProviderProps {
 
 export function ThemeProvider({
   children,
+  preference: controlled,
   initialPreference = 'dark',
   onPreferenceChange,
   forceScheme,
 }: ThemeProviderProps) {
   const system = useColorScheme();
-  const [preference, setPref] = useState<ThemePreference>(initialPreference);
+  const [local, setLocal] = useState<ThemePreference>(initialPreference);
+  const isControlled = controlled !== undefined;
+  const preference = isControlled ? controlled : local;
   const scheme = forceScheme ?? resolveScheme(preference, system);
 
   const value = useMemo<ThemeContextValue>(
@@ -90,11 +99,11 @@ export function ThemeProvider({
       theme: scheme === 'dark' ? darkTheme : lightTheme,
       preference,
       setPreference: (p) => {
-        setPref(p);
+        if (!isControlled) setLocal(p);
         onPreferenceChange?.(p);
       },
     }),
-    [scheme, preference, onPreferenceChange],
+    [scheme, preference, isControlled, onPreferenceChange],
   );
 
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;

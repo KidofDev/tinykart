@@ -70,8 +70,8 @@ until it resolves; the system fonts are a safe fallback).
 
 ```tsx
 <ThemeProvider
-  initialPreference={settings.theme}
-  onPreferenceChange={(p) => settingsRepo.set({ theme: p })}
+  preference={settings.theme} // controlled: follows reloads (erase all, backup restore)
+  onPreferenceChange={(p) => void update({ theme: p })}
 >
   …
 </ThemeProvider>;
@@ -80,7 +80,10 @@ const theme = useTheme(); // contract Theme + typography, durations, elevation
 const [pref, setPref] = useThemePreference(); // 'system' | 'dark' | 'light'
 ```
 
-Dark is the default and the fallback when the OS has no preference. `forceScheme` forces a scheme
+`preference` (controlled) always wins and is followed when it changes; `setPreference` then only
+calls `onPreferenceChange`, the app store flows back. `initialPreference` (uncontrolled, read at
+mount) still works when `preference` is omitted. Dark is the default and the fallback when the OS
+has no preference. `forceScheme` forces a scheme
 (tests, previews; `ShareCard` and `LiveDisplay` are always dark).
 
 ## Components
@@ -97,8 +100,8 @@ Dark is the default and the fallback when the OS has no preference. `forceScheme
 | `Metric`           | `label`, `value`, `unit`, `deltaMs`, `size` (`S` · `M` · `L`)                                                                                                                    | Read as one sentence                                                                 |
 | `DeltaBadge`       | `deltaMs`, `digits`, `size`, `personalBest`                                                                                                                                      | Sign + arrow + colour, "0.42 s faster"                                               |
 | `ListItem`         | `title`, `subtitle`, `icon`, `value`, `right`, `chevron`, `destructive`, `onPress`                                                                                               | ≥ 56 pt row                                                                          |
-| `SectionHeader`    | `title`, `action`                                                                                                                                                                | Header role                                                                          |
-| `Segmented`        | `options`, `value`, `onChange`                                                                                                                                                   | Radio group, selected state, haptic                                                  |
+| `SectionHeader`    | `title`, `action` (`{ label, onPress, testID? }`)                                                                                                                                | Header role                                                                          |
+| `Segmented`        | `options`, `value`, `onChange`, `testID` (options get `${testID}-${value}`)                                                                                                      | Radio group, selected state, haptic                                                  |
 | `Toggle`           | `value`, `onValueChange`, `label`                                                                                                                                                | Switch role + checked state                                                          |
 | `TextField`        | `label`, `value`, `onChangeText`, `placeholder`, `keyboardType`, `multiline`, `unit`, `hint`, `error`, `disabled`, `trailing`, `style`                                           | Same props as the former `features/common/Field`; 44 pt, focus ring, error announced |
 | `NumberField`      | `value: number \| null`, `onChangeValue`, `min`, `max`, `step`, `decimals`, `integer`, `stepper`, `unit`, `locale`                                                               | Decimal pad, `,` or `.` accepted, clamps on blur, − / + buttons (44 pt)              |
@@ -179,6 +182,11 @@ const clock = useSharedValue(0);
 useFrameCallback(() => { clock.value = now() - lapStart; });
 <LiveDisplay lapTimeMs={null} lapTimeValue={clock} deltaMs={delta} … />
 ```
+
+Test ids sit on the accessible blocks (iOS hides children of an `accessible` view), each with an
+accessibility label holding the value: `live-delta` ("Delta -0.42"), `live-clock` ("Lap time
+42.3", value at the last render), `live-last`, `live-best`, `live-predicted`. The raw figures
+keep `live-delta-text` / `live-clock-text` (Android, Jest).
 
 Keep the screen awake and lock landscape in the route (app agent); the component never changes
 system state.

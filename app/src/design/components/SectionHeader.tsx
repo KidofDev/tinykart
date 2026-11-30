@@ -5,7 +5,8 @@ import { Text } from './Text';
 
 export interface SectionHeaderProps {
   title: string;
-  action?: { label: string; onPress: () => void };
+  /** Text button at the right; `testID` lands on the pressable. */
+  action?: { label: string; onPress: () => void; testID?: string };
   style?: StyleProp<ViewStyle>;
 }
 
@@ -33,6 +34,7 @@ export function SectionHeader({ title, action, style }: SectionHeaderProps) {
           accessibilityRole="button"
           accessibilityLabel={action.label}
           onPress={action.onPress}
+          testID={action.testID}
           hitSlop={14}
           style={{ minHeight: 24, justifyContent: 'center' }}
         >
