@@ -180,3 +180,5 @@
 - 2026-11-30 — [lead] Muzli Free : une session de design de 2 h par semaine → toutes les recherches Muzli en une seule séance par l'agent `research`.
 - 2026-11-30 — [lead] Figma plan Starter (siège Full) : 20 appels MCP de lecture/mois, écritures exemptes ; Code Connect indisponible (Organization/Enterprise). Stratégie : tokens dans le code = source de vérité, poussés dans Figma par `use_figma` ; budget de lectures tenu dans `.design/FIGMA.md` ; vérification visuelle par captures de la preview web plutôt que `get_screenshot`.
 - 2026-11-30 — [lead] Équipe : 4 workers Sonnet (`research`, `system`, `screens`, `dev`) lancés par phase (le script accepte `-Roles`), pas tous en même temps.
+- 2026-11-30 — [lead] team-up.ps1 : PowerShell 5.1 casse les guillemets imbriqués passés à wmux → Claude est lancé sans prompt, le brief est envoyé ensuite par `wmux send` + `send-key enter`. Script enregistré en UTF-8 avec BOM.
+- 2026-11-30 — [lead] Limite d'usage de 5 h à 94 % au lancement de research et dev (remise à zéro 1 h 30) : l'état est dans `.team/` ; reprise par `/team-resume`.

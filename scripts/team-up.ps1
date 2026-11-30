@@ -1,4 +1,4 @@
-# Lance l'équipe d'agents dans wmux (idempotent).
+﻿# Lance l'équipe d'agents dans wmux (idempotent).
 # Usage : powershell -File scripts/team-up.ps1 [-Roles research,system] [-DryRun]
 # Pour chaque rôle : worktree ../tinykart-<role> sur team/<role> (depuis la branche d'intégration),
 # node_modules relié par jonctions, nouveau pane wmux, Claude Code avec son modèle et son effort,
@@ -52,14 +52,23 @@ foreach ($role in $Roles) {
   $alive = $agents | Where-Object { $_.label -eq "team-$role" -and $_.status -eq 'running' }
   if ($alive) { Write-Output "$role : déjà actif ($($alive.surfaceId))"; continue }
 
-  # 3. pane + Claude Code
+  # 3. pane (réutilise celui de PANES.md s'il existe encore) + Claude Code
+  # PowerShell 5.1 casse les guillemets imbriqués vers un exe natif : la commande n'a pas d'espace
+  # entre guillemets, et le brief est envoyé ensuite avec wmux send.
   $prompt = "Tu es l'agent $role. Lis .team/briefs/$role.md et .team/PROTOCOL.md puis commence .team/tasks/$role.md."
-  $cmd = "claude --model $($cfg.model) --effort $($cfg.effort) --permission-mode bypassPermissions -n $role `"$prompt`""
-  if ($DryRun) { Write-Output "[dry] pane $role : $cmd (cwd $wt)"; continue }
-  $split = & $wmux split --down | ConvertFrom-Json
-  $pane = $split.paneId
+  $cmd = "claude --model $($cfg.model) --effort $($cfg.effort) --permission-mode bypassPermissions -n $role"
+  if ($DryRun) { Write-Output "[dry] pane $role : $cmd (cwd $wt) puis : $prompt"; continue }
+  $known = (Get-Content $panesFile -Encoding utf8 | Where-Object { $_ -match "^| $role |" }) -split '|' | ForEach-Object { $_.Trim() }
+  $livePanes = (& $wmux list-panes | ConvertFrom-Json).panes.paneId
+  if ($known.Count -gt 4 -and $known[4] -and ($livePanes -contains $known[4])) { $pane = $known[4] }
+  else { $pane = (& $wmux split --down | ConvertFrom-Json).paneId }
   $spawn = & $wmux agent spawn --cmd $cmd --label "team-$role" --cwd $wt --pane $pane --replace-tab | ConvertFrom-Json
+  if (-not $spawn.surfaceId) { Write-Warning "$role : échec du lancement"; continue }
   & $wmux rename-surface $spawn.surfaceId $role | Out-Null
+  Start-Sleep -Seconds 12
+  & $wmux send --surface $spawn.surfaceId $prompt | Out-Null
+  Start-Sleep -Milliseconds 500
+  & $wmux send-key --surface $spawn.surfaceId enter | Out-Null
 
   # 4. PANES.md
   $line = "| $role | $($cfg.model) | $($cfg.effort) | $pane | $($spawn.surfaceId) | $($spawn.agentId) | $wt | $branch |"

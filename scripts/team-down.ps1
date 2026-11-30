@@ -1,4 +1,4 @@
-# Arrête l'équipe : tue les agents wmux, ferme leurs panes, supprime les worktrees déjà mergés
+﻿# Arrête l'équipe : tue les agents wmux, ferme leurs panes, supprime les worktrees déjà mergés
 # dans la branche d'intégration (jamais un worktree avec des modifications non commitées).
 # Usage : powershell -File scripts/team-down.ps1 [-Roles dev] [-Base redesign] [-DryRun]
 param([string[]]$Roles = @(), [string]$Base = 'redesign', [switch]$DryRun)
