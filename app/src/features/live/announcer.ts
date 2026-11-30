@@ -12,6 +12,32 @@ import type { VoiceSettings } from '@/stores/settings';
 
 import { spokenDelta, spokenLap } from '../common/format';
 
+/**
+ * How a completed lap compares, for the flash and the haptic: a new best lap (beating a
+ * previous best), faster or slower than the reference, or no reference yet (first lap).
+ */
+export type LapTone = 'best' | 'faster' | 'slower' | 'neutral';
+
+export function lapTone(e: Extract<TimingEvent, { type: 'lap' }>): LapTone {
+  if (e.deltaMs == null || !Number.isFinite(e.deltaMs)) return 'neutral';
+  if (e.isBest) return 'best';
+  if (e.deltaMs < 0) return 'faster';
+  if (e.deltaMs > 0) return 'slower';
+  return 'neutral';
+}
+
+/** Haptic of each lap tone: success pattern, one strong tap, warning pattern, one strong tap. */
+export function lapHaptic(tone: LapTone): Promise<void> {
+  switch (tone) {
+    case 'best':
+      return Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+    case 'slower':
+      return Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
+    default:
+      return Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
+  }
+}
+
 export function buildAnnouncement(
   e: TimingEvent,
   voice: VoiceSettings,
@@ -46,11 +72,11 @@ export function createFeedback(getOpts: () => FeedbackOptions) {
   return (e: TimingEvent) => {
     const o = getOpts();
     if (o.haptics && e.type === 'lap') {
-      void (
-        e.isBest
-          ? Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success)
-          : Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy)
-      ).catch(() => {});
+      try {
+        void lapHaptic(lapTone(e)).catch(() => {});
+      } catch {
+        // no haptics on this platform
+      }
     }
     const sep = o.language === 'en' ? '.' : ',';
     const text = buildAnnouncement(e, o.voice, o.t, sep);

@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 import {
   StyleSheet,
   TextInput,
@@ -8,11 +8,15 @@ import {
   type ViewStyle,
 } from 'react-native';
 import Animated, {
+  Easing,
   interpolateColor,
   useAnimatedProps,
   useAnimatedStyle,
   useReducedMotion,
   useSharedValue,
+  withDelay,
+  withSequence,
+  withSpring,
   withTiming,
   type SharedValue,
 } from 'react-native-reanimated';
@@ -20,7 +24,8 @@ import { useTranslation } from 'react-i18next';
 
 import type { SignalQuality } from '@/services/contracts';
 
-import { mix } from '../color';
+import { mix, withAlpha } from '../color';
+import { motionSprings } from '../motion/tokens';
 import { formatDeltaMs, formatTime } from '../format';
 import { useTheme } from '../theme';
 import { liveColors, typography } from '../tokens';
@@ -59,6 +64,18 @@ export interface LiveDisplayProps {
   viewport?: { width: number; height: number };
   /** Digits of the running clock (default 1: tenths are readable at speed). */
   clockDigits?: 1 | 2;
+  /**
+   * Layer drawn behind the figures (e.g. the line-crossing flash): full size, under the text,
+   * so the figures always stay on top and readable.
+   */
+  underlay?: ReactNode;
+  /** Bar under the delta that glides with it on the UI thread (default true). */
+  deltaBar?: boolean;
+  /**
+   * Short, sober celebration when `bestLapMs` improves on a previous best: the « Best » figure
+   * pulses once and a violet border glows (default true). Never on the first lap.
+   */
+  celebrateBest?: boolean;
   style?: StyleProp<ViewStyle>;
   testID?: string;
 }
@@ -74,6 +91,18 @@ export function deltaIntensity(deltaMs: number | null, rangeMs = 1000): number {
   const v = MIN_TINT + (1 - MIN_TINT) * mag;
   return deltaMs < 0 ? v : -v;
 }
+
+/** Delta bar position −1 (slower, fills left) … 0 … +1 (faster, fills right). */
+export function deltaBarValue(deltaMs: number | null, rangeMs = 1000): number {
+  'worklet';
+  if (deltaMs == null || !Number.isFinite(deltaMs)) return 0;
+  return Math.max(-1, Math.min(1, -deltaMs / Math.max(1, rangeMs)));
+}
+
+/** Glide of the delta bar between two updates (ms): smooth at 10–25 Hz, never lagging behind. */
+export const DELTA_BAR_GLIDE_MS = 220;
+/** Best-lap celebration: pulse up, hold, fade (ms). */
+export const BEST_PULSE_MS = { in: 140, hold: 700, out: 600 } as const;
 
 /** Static background colour for a delta (same blend as the animated one). */
 export function liveBackground(deltaMs: number | null, rangeMs = 1000): string {
@@ -106,6 +135,9 @@ export function LiveDisplay({
   orientation = 'auto',
   clockDigits = 1,
   viewport,
+  underlay,
+  deltaBar = true,
+  celebrateBest = true,
   style,
   testID = 'live-display',
 }: LiveDisplayProps) {
@@ -129,6 +161,49 @@ export function LiveDisplay({
       [liveColors.slower, liveColors.neutral, liveColors.faster],
     ),
   }));
+
+  // ---- delta bar: glides between updates on the UI thread ----
+  const barTarget = deltaBarValue(deltaMs, deltaRangeMs);
+  const bar = useSharedValue(barTarget);
+  useEffect(() => {
+    bar.set(
+      reduced
+        ? barTarget
+        : withTiming(barTarget, { duration: DELTA_BAR_GLIDE_MS, easing: Easing.out(Easing.quad) }),
+    );
+  }, [barTarget, reduced, bar]);
+  const barAheadStyle = useAnimatedStyle(() => ({
+    transform: [{ scaleX: Math.max(0.0001, bar.get()) }],
+  }));
+  const barBehindStyle = useAnimatedStyle(() => ({
+    transform: [{ scaleX: Math.max(0.0001, -bar.get()) }],
+  }));
+
+  // ---- best-lap celebration (UI thread) ----
+  const best = useSharedValue(0);
+  const pulse = useSharedValue(1);
+  const prevBest = useRef(bestLapMs);
+  useEffect(() => {
+    const prev = prevBest.current;
+    prevBest.current = bestLapMs;
+    if (!celebrateBest || prev == null || bestLapMs == null || !(bestLapMs < prev)) return;
+    best.set(
+      withSequence(
+        withTiming(1, { duration: BEST_PULSE_MS.in }),
+        withDelay(BEST_PULSE_MS.hold, withTiming(0, { duration: BEST_PULSE_MS.out })),
+      ),
+    );
+    if (!reduced) {
+      pulse.set(
+        withSequence(
+          withTiming(1.14, { duration: BEST_PULSE_MS.in }),
+          withSpring(1, motionSprings['bouncy-sobre']),
+        ),
+      );
+    }
+  }, [bestLapMs, celebrateBest, reduced, best, pulse]);
+  const ringStyle = useAnimatedStyle(() => ({ opacity: best.get() }));
+  const bestStyle = useAnimatedStyle(() => ({ transform: [{ scale: pulse.get() }] }));
 
   // ---- running clock on the UI thread ----
   const fallbackClock = useSharedValue(lapTimeMs ?? 0);
@@ -186,6 +261,39 @@ export function LiveDisplay({
         align="center"
         testID="live-delta-text"
       />
+      {deltaBar ? (
+        <View
+          testID="live-delta-bar"
+          accessibilityElementsHidden
+          importantForAccessibility="no-hide-descendants"
+          style={[
+            styles.bar,
+            {
+              height: Math.max(6, Math.round(labelSize * 0.45)),
+              borderRadius: Math.max(3, Math.round(labelSize * 0.22)),
+              backgroundColor: withAlpha(liveColors.text, 0.16),
+            },
+          ]}
+        >
+          <Animated.View
+            style={[
+              styles.barHalf,
+              styles.barAhead,
+              { backgroundColor: liveColors.text },
+              barAheadStyle,
+            ]}
+          />
+          <Animated.View
+            style={[
+              styles.barHalf,
+              styles.barBehind,
+              { backgroundColor: liveColors.text },
+              barBehindStyle,
+            ]}
+          />
+          <View style={[styles.barTick, { backgroundColor: liveColors.text }]} />
+        </View>
+      ) : null}
     </View>
   );
 
@@ -225,13 +333,27 @@ export function LiveDisplay({
     name: string,
     value: number | null,
     color: string = liveColors.text,
+    animated?: boolean,
   ) => (
-    <View
-      style={styles.center}
+    <Animated.View
+      style={[styles.center, animated ? bestStyle : null]}
       accessible
       accessibilityLabel={`${name} ${spokenNumber(formatTime(value, 2))}`}
       testID={id}
     >
+      {animated ? (
+        <Animated.View
+          pointerEvents="none"
+          style={[
+            StyleSheet.absoluteFill,
+            {
+              borderRadius: space(3),
+              backgroundColor: withAlpha(liveColors.personalBest, 0.22),
+            },
+            ringStyle,
+          ]}
+        />
+      ) : null}
       {label(name)}
       <NumericText
         value={formatTime(value, 2)}
@@ -241,7 +363,7 @@ export function LiveDisplay({
         align="center"
         maxFontSizeMultiplier={1}
       />
-    </View>
+    </Animated.View>
   );
 
   return (
@@ -249,6 +371,22 @@ export function LiveDisplay({
       testID={testID}
       style={[styles.root, { padding: space(landscape ? 4 : 3) }, bgStyle, style]}
     >
+      {underlay ? (
+        <View pointerEvents="none" style={StyleSheet.absoluteFill}>
+          {underlay}
+        </View>
+      ) : null}
+      <Animated.View
+        pointerEvents="none"
+        testID="live-best-ring"
+        accessibilityElementsHidden
+        importantForAccessibility="no-hide-descendants"
+        style={[
+          StyleSheet.absoluteFill,
+          { borderWidth: space(1.5), borderColor: liveColors.personalBest },
+          ringStyle,
+        ]}
+      />
       <View style={styles.topBar}>
         <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: space(3) }}>
           <Text
@@ -301,7 +439,7 @@ export function LiveDisplay({
           lastLapMs,
           lastLapIsBest ? liveColors.personalBest : liveColors.text,
         )}
-        {stat('live-best', t('live.best'), bestLapMs, liveColors.personalBest)}
+        {stat('live-best', t('live.best'), bestLapMs, liveColors.personalBest, true)}
         {stat('live-predicted', t('live.predicted'), predictedMs)}
       </View>
     </Animated.View>
@@ -318,4 +456,9 @@ const styles = StyleSheet.create({
   portraitMain: { flex: 1, justifyContent: 'space-evenly' },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   bottom: { flexDirection: 'row', alignItems: 'stretch' },
+  bar: { width: '72%', marginTop: 8, overflow: 'hidden' },
+  barHalf: { position: 'absolute', top: 0, bottom: 0, width: '50%' },
+  barAhead: { left: '50%', transformOrigin: 'left' },
+  barBehind: { right: '50%', transformOrigin: 'right' },
+  barTick: { position: 'absolute', left: '50%', top: 0, bottom: 0, width: 2, marginLeft: -1 },
 });

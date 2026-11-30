@@ -286,6 +286,19 @@ export function withRepeat<T>(
   return animation;
 }
 
+let sequenceLog: unknown[][] = [];
+
+/**
+ * Test helper: the steps of every `withSequence` started since the last call (each step as its
+ * resolved target), then clears the log. Lets a test see a pulse or a flash that the instant
+ * mock has already brought back to rest.
+ */
+export function takeSequenceLog(): unknown[][] {
+  const out = sequenceLog;
+  sequenceLog = [];
+  return out;
+}
+
 export function withSequence<T>(...animations: T[]): T {
   const first = animations[0];
   // optional leading ReduceMotion argument, as in Reanimated
@@ -293,6 +306,7 @@ export function withSequence<T>(...animations: T[]): T {
     typeof first === 'string' && Object.values(ReduceMotion).includes(first as never)
       ? animations.slice(1)
       : animations;
+  sequenceLog.push(list);
   return list[list.length - 1];
 }
 

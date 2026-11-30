@@ -1,15 +1,9 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Alert, BackHandler, Pressable, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useKeepAwake } from 'expo-keep-awake';
 import * as ScreenOrientation from 'expo-screen-orientation';
-import Animated, {
-  useAnimatedStyle,
-  useSharedValue,
-  withDelay,
-  withSequence,
-  withTiming,
-} from 'react-native-reanimated';
+import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { useTranslation } from 'react-i18next';
 
 import type { TimingEvent } from '@chrono/timing-core';
@@ -31,16 +25,17 @@ import { useServices, useSettings } from '@/features/common/hooks';
 import { getLiveController, takePendingReplay, useLiveStore } from '@/stores/live';
 import { useSettingsStore } from '@/stores/settings';
 
-import { createFeedback } from './announcer';
+import { createFeedback, lapTone } from './announcer';
+import { LapFlash, useLapFlash } from './LapFlash';
 import { statusErrorKey } from './status';
+import { StopHint } from './StopHint';
 import { useRunningClock } from './useRunningClock';
 
 export const STOP_HOLD_MS = 1200;
 /** How long the "no background tracking" warning stays over the driving banners. */
 const BACKGROUND_WARNING_MS = 6000;
 const BACKGROUND_WARNING_KEY = 'kartbox:gps.backgroundUnavailable';
-/** Default fade of the lap flash; `flashHoldMs` (simulator deep link, store captures) holds it longer. */
-export const FLASH_FADE_MS = 700;
+export { FLASH_FADE_MS } from './LapFlash';
 
 /** Live is always dark (read in sunlight, delta tints designed for dark). */
 export function LiveScreen() {
@@ -61,11 +56,12 @@ function LiveSession() {
   const flashHoldMs = Math.min(10_000, Math.max(0, Number(params.flashHoldMs) || 0));
   const snapshot = useLiveStore((x) => x.snapshot);
   const { lapMs, publish } = useRunningClock();
-  const [flashColor, setFlashColor] = useState<string>(theme.colors.accent);
   const [stopHint, setStopHint] = useState(false);
   const [stopping, setStopping] = useState(false);
   const [error, setError] = useState<'start' | 'stop' | null>(null);
-  const flash = useSharedValue(0);
+  const flash = useLapFlash(flashHoldMs);
+  const triggerFlash = flash.trigger;
+  const hideStopHint = useCallback(() => setStopHint(false), []);
   const holdProgress = useSharedValue(0);
   const started = useRef(false);
   const [showBgWarning, setShowBgWarning] = useState(true);
@@ -119,7 +115,8 @@ function LiveSession() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // clock anchor + timing events (voice, haptics, flash)
+  // clock anchor + timing events (voice, haptics, flash). The flash only writes shared values:
+  // no React render on a lap, the UI-thread clock is never held up.
   useEffect(() => {
     const c = getLiveController();
     const feedback = createFeedback(() => {
@@ -129,23 +126,14 @@ function LiveSession() {
     const u1 = c.subscribe(() => publish(c.getAnchor()));
     const u2 = c.onEvent((e: TimingEvent) => {
       feedback(e);
-      if (e.type === 'lap') {
-        setFlashColor(e.isBest ? theme.colors.personalBest : theme.colors.accent);
-        flash.set(
-          withSequence(
-            withTiming(0.85, { duration: 80 }),
-            withDelay(flashHoldMs, withTiming(0, { duration: FLASH_FADE_MS })),
-          ),
-        );
-      }
+      if (e.type === 'lap') triggerFlash(lapTone(e));
     });
     return () => {
       u1();
       u2();
     };
-  }, [publish, flash, flashHoldMs, theme, t, i18n.language]);
+  }, [publish, triggerFlash, t, i18n.language]);
 
-  const flashStyle = useAnimatedStyle(() => ({ opacity: flash.get() }));
   const holdStyle = useAnimatedStyle(() => ({ width: `${holdProgress.get() * 100}%` }));
 
   const stop = async () => {
@@ -234,6 +222,7 @@ function LiveSession() {
         signal={status?.quality ?? 'none'}
         signalHz={status?.rateHz ?? null}
         orientation="landscape"
+        underlay={<LapFlash flash={flash.flash} tone={flash.tone} />}
         testID="live-display"
       />
       <View
@@ -286,11 +275,7 @@ function LiveSession() {
               {banner}
             </Text>
           ) : null}
-          {stopHint ? (
-            <Text variant="body" testID="live-stop-hint">
-              {t('live:stop.hint')}
-            </Text>
-          ) : null}
+          <StopHint visible={stopHint} onHide={hideStopHint} />
         </View>
         <Pressable
           onPress={() => setStopHint(true)}
@@ -378,21 +363,6 @@ function LiveSession() {
           </View>
         </View>
       ) : null}
-      <Animated.View
-        pointerEvents="none"
-        style={[
-          {
-            position: 'absolute',
-            top: 0,
-            left: 0,
-            right: 0,
-            bottom: 0,
-            backgroundColor: flashColor,
-          },
-          flashStyle,
-        ]}
-        testID="live-flash"
-      />
     </View>
   );
 }

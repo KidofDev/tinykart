@@ -110,3 +110,19 @@ export function speedBucket(v: number, min: number, max: number, n: number): num
   const u = Math.min(1, Math.max(0, (v - min) / (max - min)));
   return Math.min(n - 1, Math.floor(u * n));
 }
+
+/**
+ * Cheap identity of a data set for animations: same key = same data (no cross-fade), even when
+ * the caller rebuilds its arrays on every render. Length, end points and an inner sample.
+ */
+export function dataKey(series: readonly (readonly XY[])[], extra: readonly string[] = []): string {
+  const one = (pts: readonly XY[]) => {
+    const n = pts.length;
+    if (n === 0) return '0';
+    const a = pts[0]!;
+    const m = pts[Math.floor(n / 2)]!;
+    const z = pts[n - 1]!;
+    return `${n}:${a.x},${a.y}:${m.x},${m.y}:${z.x},${z.y}`;
+  };
+  return [...series.map(one), ...extra].join('|');
+}

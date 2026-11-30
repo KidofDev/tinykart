@@ -1,16 +1,41 @@
 /**
  * Skia charts: speed / distance (one or two laps), cumulative delta, friction circle (G-G),
  * progression (best lap per session). Geometry comes from ./paths (pure, tested).
+ *
+ * Motion (UI thread, Reduce Motion aware, see design/motion): lines draw in on first display
+ * (Skia `end`), a data change (lap switch) cross-fades the old lines into the new ones, dots
+ * fade in. Under Reduce Motion lines appear whole and fade in.
  */
 import { useState, type ReactNode } from 'react';
 import { View, type LayoutChangeEvent } from 'react-native';
-import { Canvas, Circle, Line, Path, vec } from '@shopify/react-native-skia';
+import { Canvas, Circle, Group, Line, Path, vec } from '@shopify/react-native-skia';
+import { interpolate, useDerivedValue } from 'react-native-reanimated';
 
 import { useTranslation } from 'react-i18next';
 
-import { formatLocaleNumber, Text, useTheme, withAlpha } from '@/design';
+import {
+  formatLocaleNumber,
+  Text,
+  useCrossfadeLayers,
+  useDrawIn,
+  useLayerOpacity,
+  useTheme,
+  withAlpha,
+  type DrawIn,
+  type Layer,
+} from '@/design';
 
-import { circlePath, decimate, domainOf, linePath, scaler, type XY } from './paths';
+import {
+  circlePath,
+  dataKey,
+  decimate,
+  domainOf,
+  linePath,
+  scaler,
+  type Box,
+  type Domain,
+  type XY,
+} from './paths';
 
 const PAD = 8;
 
@@ -49,6 +74,82 @@ export interface ChartSeries {
   width?: number;
 }
 
+interface LineData {
+  pts: XY[][];
+  d: Domain;
+  series: readonly ChartSeries[];
+}
+
+/** One version of the lines: draws in (first) or fades in, fades out when replaced. */
+function LineLayer({
+  layer,
+  box,
+  draw,
+  onExited,
+}: {
+  layer: Layer<LineData>;
+  box: Box;
+  draw: DrawIn;
+  onExited: (key: string) => void;
+}) {
+  const fade = useLayerOpacity(layer, onExited);
+  const first = layer.first;
+  const opacity = useDerivedValue(() => fade.get() * (first ? draw.opacity.get() : 1));
+  const { pts, d, series } = layer.item;
+  return (
+    <Group opacity={opacity}>
+      {pts.map((p, i) => (
+        <Path
+          key={i}
+          path={linePath(p, d, box)}
+          color={series[i]!.color}
+          style="stroke"
+          strokeWidth={series[i]!.width ?? 2}
+          strokeJoin="round"
+          strokeCap="round"
+          start={0}
+          end={first ? draw.end : 1}
+        />
+      ))}
+    </Group>
+  );
+}
+
+function LineCanvas({
+  data,
+  dataId,
+  w,
+  height,
+  zeroLine,
+}: {
+  data: LineData;
+  dataId: string;
+  w: number;
+  height: number;
+  zeroLine?: boolean;
+}) {
+  const theme = useTheme();
+  const draw = useDrawIn();
+  const { layers, remove } = useCrossfadeLayers(data, dataId);
+  const box = { w, h: height, pad: PAD };
+  const s = scaler(data.d, box);
+  return (
+    <Canvas style={{ width: w, height }}>
+      {zeroLine ? (
+        <Line
+          p1={vec(PAD, s.y(0))}
+          p2={vec(w - PAD, s.y(0))}
+          color={theme.colors.border}
+          strokeWidth={1}
+        />
+      ) : null}
+      {layers.map((l) => (
+        <LineLayer key={l.key} layer={l} box={box} draw={draw} onExited={remove} />
+      ))}
+    </Canvas>
+  );
+}
+
 /** Generic line chart; `zeroLine` draws y = 0 (delta charts). */
 export function LineChart({
   series,
@@ -69,9 +170,12 @@ export function LineChart({
   maxLabel?: (v: number) => string;
   testID?: string;
 }) {
-  const theme = useTheme();
   const pts = series.map((s) => decimate(s.points));
   const d = domainOf(pts, { yZero });
+  const dataId = dataKey(
+    pts,
+    series.map((s) => s.color),
+  );
   return (
     <Frame
       height={height}
@@ -90,34 +194,41 @@ export function LineChart({
         ) : null
       }
     >
-      {(w) => {
-        const box = { w, h: height, pad: PAD };
-        const s = scaler(d, box);
-        return (
-          <Canvas style={{ width: w, height }}>
-            {zeroLine ? (
-              <Line
-                p1={vec(PAD, s.y(0))}
-                p2={vec(w - PAD, s.y(0))}
-                color={theme.colors.border}
-                strokeWidth={1}
-              />
-            ) : null}
-            {pts.map((p, i) => (
-              <Path
-                key={i}
-                path={linePath(p, d, box)}
-                color={series[i]!.color}
-                style="stroke"
-                strokeWidth={series[i]!.width ?? 2}
-                strokeJoin="round"
-                strokeCap="round"
-              />
-            ))}
-          </Canvas>
-        );
-      }}
+      {(w) => (
+        <LineCanvas
+          data={{ pts, d, series }}
+          dataId={dataId}
+          w={w}
+          height={height}
+          zeroLine={zeroLine}
+        />
+      )}
     </Frame>
+  );
+}
+
+/** Dots of the friction circle; a new data set (lap switch) fades in. */
+function FrictionDots({
+  dots,
+  c,
+  k,
+  color,
+}: {
+  dots: readonly { latG: number; lonG: number }[];
+  c: number;
+  k: number;
+  color: string;
+}) {
+  const draw = useDrawIn();
+  const opacity = useDerivedValue(() => draw.end.get() * draw.opacity.get());
+  return (
+    <Group opacity={opacity}>
+      {dots.map((p, i) =>
+        Number.isFinite(p.latG) && Number.isFinite(p.lonG) ? (
+          <Circle key={i} cx={c + p.latG * k} cy={c - p.lonG * k} r={1.6} color={color} />
+        ) : null,
+      )}
+    </Group>
   );
 }
 
@@ -145,6 +256,7 @@ export function FrictionCircle({
   const rings: number[] = [];
   for (let g = 0.5; g <= rMax + 1e-9; g += 0.5) rings.push(g);
   const dots = decimate(points, 1500);
+  const dotsId = dataKey([dots.map((p) => ({ x: p.latG, y: p.lonG }))]);
   return (
     <View style={{ alignItems: 'center' }}>
       <View
@@ -166,23 +278,66 @@ export function FrictionCircle({
           ))}
           <Line p1={vec(PAD, c)} p2={vec(size - PAD, c)} color={theme.colors.border} />
           <Line p1={vec(c, PAD)} p2={vec(c, size - PAD)} color={theme.colors.border} />
-          {dots.map((p, i) =>
-            Number.isFinite(p.latG) && Number.isFinite(p.lonG) ? (
-              <Circle
-                key={i}
-                cx={c + p.latG * k}
-                cy={c - p.lonG * k}
-                r={1.6}
-                color={withAlpha(theme.colors.accent, 0.55)}
-              />
-            ) : null,
-          )}
+          <FrictionDots
+            key={dotsId}
+            dots={dots}
+            c={c}
+            k={k}
+            color={withAlpha(theme.colors.accent, 0.55)}
+          />
         </Canvas>
       </View>
       <Text variant="caption" color="textDim" tabular>
         {`${formatLocaleNumber(rMax, 1, i18n.language)} G`}
       </Text>
     </View>
+  );
+}
+
+function ProgressCanvas({
+  values,
+  w,
+  height,
+}: {
+  values: readonly number[];
+  w: number;
+  height: number;
+}) {
+  const theme = useTheme();
+  const draw = useDrawIn();
+  // dots appear once the line has reached them (last 40 % of the drawing)
+  const dotsOpacity = useDerivedValue(
+    () => interpolate(draw.end.get(), [0.6, 1], [0, 1], 'clamp') * draw.opacity.get(),
+  );
+  const pts = values.map((y, x) => ({ x, y }));
+  const d = domainOf([pts]);
+  const best = Math.min(...values);
+  const box = { w, h: height, pad: PAD * 2 };
+  const s = scaler(d, box);
+  return (
+    <Canvas style={{ width: w, height }}>
+      <Group opacity={draw.opacity}>
+        <Path
+          path={linePath(pts, d, box)}
+          color={theme.colors.accent}
+          style="stroke"
+          strokeWidth={2}
+          start={0}
+          end={draw.end}
+        />
+      </Group>
+      <Group opacity={dotsOpacity}>
+        {pts.map((p) => (
+          <Circle
+            key={p.x}
+            cx={s.x(p.x)}
+            cy={s.y(p.y)}
+            r={p.y === best ? 6 : 4}
+            color={p.y === best ? theme.colors.personalBest : theme.colors.accent}
+          />
+        ))}
+      </Group>
+    </Canvas>
   );
 }
 
@@ -198,35 +353,9 @@ export function ProgressChart({
   label: string;
   testID?: string;
 }) {
-  const theme = useTheme();
-  const pts = values.map((y, x) => ({ x, y }));
-  const d = domainOf([pts]);
-  const best = Math.min(...values);
   return (
     <Frame height={height} label={label} testID={testID}>
-      {(w) => {
-        const box = { w, h: height, pad: PAD * 2 };
-        const s = scaler(d, box);
-        return (
-          <Canvas style={{ width: w, height }}>
-            <Path
-              path={linePath(pts, d, box)}
-              color={theme.colors.accent}
-              style="stroke"
-              strokeWidth={2}
-            />
-            {pts.map((p) => (
-              <Circle
-                key={p.x}
-                cx={s.x(p.x)}
-                cy={s.y(p.y)}
-                r={p.y === best ? 6 : 4}
-                color={p.y === best ? theme.colors.personalBest : theme.colors.accent}
-              />
-            ))}
-          </Canvas>
-        );
-      }}
+      {(w) => <ProgressCanvas values={values} w={w} height={height} />}
     </Frame>
   );
 }

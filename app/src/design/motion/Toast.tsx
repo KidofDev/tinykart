@@ -112,17 +112,17 @@ function ToastView({
   const p = useSharedValue(0);
   const dx = useSharedValue(0);
   const dy = useSharedValue(0);
-  const leaving = useRef(false);
-  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const leaving = useSharedValue(false);
+  /** Auto close is paused while the finger holds the toast. */
+  const [held, setHeld] = useState(false);
 
   const gone = useCallback(() => onGone(id), [onGone, id]);
 
   /** Animates out (towards `towards`, or in place) then removes the toast. */
   const dismiss = useCallback(
     (towards?: { x: number; y: number }) => {
-      if (leaving.current) return;
-      leaving.current = true;
-      if (timer.current) clearTimeout(timer.current);
+      if (leaving.get()) return;
+      leaving.set(true);
       const out = { duration: motionDurations.fast, easing: motionCurves.accelerate };
       if (towards && !reduced) {
         dx.set(withTiming(towards.x, out));
@@ -135,15 +135,10 @@ function ToastView({
         }),
       );
     },
-    [reduced, dx, dy, p, gone],
+    [reduced, dx, dy, p, gone, leaving],
   );
 
-  const arm = useCallback(() => {
-    if (timer.current) clearTimeout(timer.current);
-    timer.current = setTimeout(() => dismiss(), durationMs);
-  }, [dismiss, durationMs]);
-
-  // enter, announce, light haptic, auto close — once per toast (keyed by id)
+  // enter, announce, light haptic — once per toast (keyed by id)
   useEffect(() => {
     p.set(
       reduced
@@ -153,12 +148,15 @@ function ToastView({
     haptic('tap');
     // Android reads the live region; iOS needs an explicit announcement
     if (Platform.OS === 'ios') AccessibilityInfo.announceForAccessibility(message);
-    arm();
-    return () => {
-      if (timer.current) clearTimeout(timer.current);
-    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // auto close (restarts after the toast is let go)
+  useEffect(() => {
+    if (held) return;
+    const timer = setTimeout(() => dismiss(), durationMs);
+    return () => clearTimeout(timer);
+  }, [held, durationMs, dismiss]);
 
   useEffect(() => {
     if (closing) dismiss();
@@ -168,13 +166,11 @@ function ToastView({
     const back = () => {
       dx.set(withSpring(0, motionSprings.snappy));
       dy.set(withSpring(0, motionSprings.snappy));
-      arm();
+      setHeld(false);
     };
     return PanResponder.create({
       onMoveShouldSetPanResponder: (_e, g) => Math.abs(g.dy) > 6 || Math.abs(g.dx) > 6,
-      onPanResponderGrant: () => {
-        if (timer.current) clearTimeout(timer.current);
-      },
+      onPanResponderGrant: () => setHeld(true),
       onPanResponderMove: (_e, g) => {
         dx.set(g.dx);
         dy.set(Math.max(0, g.dy));
@@ -187,7 +183,7 @@ function ToastView({
       },
       onPanResponderTerminate: back,
     });
-  }, [dx, dy, dismiss, arm]);
+  }, [dx, dy, dismiss]);
 
   const style = useAnimatedStyle(() => ({
     opacity: reduced ? p.get() : Math.min(1, p.get() * 1.5),

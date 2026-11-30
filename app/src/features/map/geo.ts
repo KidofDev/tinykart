@@ -128,3 +128,27 @@ export const MIN_GATE_M = 5;
 export function gateLength(a: LatLon, b: LatLon): number {
   return distanceM(a, b);
 }
+
+/** Length (px) of a projected polyline, for the draw-in dash of the SVG trace. */
+export function polylineLength(xy: readonly (readonly [number, number])[]): number {
+  let len = 0;
+  for (let i = 1; i < xy.length; i++) {
+    const [x0, y0] = xy[i - 1]!;
+    const [x1, y1] = xy[i]!;
+    len += Math.hypot(x1 - x0, y1 - y0);
+  }
+  return len;
+}
+
+/** Cheap identity of the drawn lines (see charts `dataKey`): same key = same drawing. */
+export function linesKey(lines: readonly MapLine[]): string {
+  return lines
+    .map((l) => {
+      const n = l.points.length;
+      if (n === 0) return `0:${l.color}`;
+      const a = l.points[0]!;
+      const z = l.points[n - 1]!;
+      return `${n}:${a.lat},${a.lon}:${z.lat},${z.lon}:${l.color}:${l.width ?? ''}`;
+    })
+    .join('|');
+}
