@@ -40,6 +40,9 @@ jobs:
       - name: Jest
         run: npm test
 
+      - name: Static checks (testIDs Maestro, i18n)
+        run: npm run test:static
+
       - name: Expo config
         working-directory: app
         run: npx expo config --type public > /dev/null
