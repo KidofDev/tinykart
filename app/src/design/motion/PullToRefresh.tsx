@@ -117,7 +117,10 @@ export function RefreshIndicator({
           justifyContent: 'center',
         }}
       >
-        <Animated.View style={[{ width: stroke, height: size - stroke * 2 }, hand]}>
+        <Animated.View
+          testID={`${testID}-hand`}
+          style={[{ width: stroke, height: size - stroke * 2 }, hand]}
+        >
           <View
             style={{
               width: stroke,
