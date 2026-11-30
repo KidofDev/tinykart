@@ -202,6 +202,18 @@
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
-    }
+    },
+    "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "supportsRTL": false,
+      "eas": {
+        "projectId": "d535c36d-50a9-4cc1-9db7-388e2c69cc3e"
+      }
+    },
+    "owner": "kidof"
   }
 }
