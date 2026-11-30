@@ -73,7 +73,9 @@
     "stop": "La session n'a pas pu être enregistrée.",
     "retry": "Réessayer",
     "quit": "Quitter sans enregistrer",
-    "back": "Retour"
+    "back": "Retour",
+    "quitConfirmTitle": "Quitter sans enregistrer ?",
+    "quitConfirmBody": "Tous les tours de cette session seront perdus."
   },
   "deltaRef": {
     "record": "vs record",

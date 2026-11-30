@@ -73,7 +73,9 @@
     "stop": "The session could not be saved.",
     "retry": "Try again",
     "quit": "Quit without saving",
-    "back": "Back"
+    "back": "Back",
+    "quitConfirmTitle": "Quit without saving?",
+    "quitConfirmBody": "All laps of this session will be lost."
   },
   "deltaRef": {
     "record": "vs record",

@@ -96,3 +96,6 @@ export function createRateMeter(windowMs = 2000) {
     },
   };
 }
+
+/** Status error (non-fatal) when « Continuer écran éteint » is on but background updates are not possible. */
+export const BACKGROUND_UNAVAILABLE = 'backgroundUnavailable';

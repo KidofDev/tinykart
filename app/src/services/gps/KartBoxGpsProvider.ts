@@ -15,7 +15,14 @@ import { createItowClock, type GpsFix, type ImuSample, type ItowClock } from '@c
 
 import type { GpsProvider, GpsSourceStatus, GpsStartOptions, Unsubscribe } from '../contracts';
 import { signalQuality } from './quality';
-import { createEmitter, createRateMeter, every, realTimers, type Timers } from './util';
+import {
+  BACKGROUND_UNAVAILABLE,
+  createEmitter,
+  createRateMeter,
+  every,
+  realTimers,
+  type Timers,
+} from './util';
 
 /** What the provider needs from the client (KartBoxClientImpl satisfies it). */
 export interface KartBoxFrameSource {
@@ -39,7 +46,7 @@ export interface KartBoxProviderOptions {
   keepAlive?: () => Promise<Unsubscribe | null>;
 }
 
-export const BACKGROUND_UNAVAILABLE = 'backgroundUnavailable';
+export { BACKGROUND_UNAVAILABLE } from './util';
 
 export function createKartBoxGpsProvider(
   source: KartBoxFrameSource,

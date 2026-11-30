@@ -122,6 +122,9 @@ const IDLE_STATUS: GpsSourceStatus = {
   lostFrames: 0,
 };
 
+/** Fixes kept before the record lap starts (ms), so the delta has a run-up. */
+const REFERENCE_RUN_UP_MS = 3000;
+
 /** Minimal speed (m/s) before laying the learning start line. */
 export const LEARN_MIN_SPEED = 5;
 
@@ -232,8 +235,21 @@ export function createLiveController(deps: LiveDeps): LiveController {
         deps.sessions.getFixes(rec.sessionId),
       ]);
       const lap = session?.laps.find((l) => l.n === rec.lapN);
-      if (!lap || lap.fixRange[1] >= fixes.length) return;
-      reference = { trackId, fixes, lap };
+      if (!session || !lap || lap.fixRange[1] >= fixes.length) return;
+      // a record timed before the track geometry last changed is not comparable
+      const track = snap.track?.id === trackId ? snap.track : await deps.tracks.get(trackId);
+      if (track && session.startedAt < track.updatedAt) return;
+      // keep only the lap (+ a short run-up) instead of the whole session
+      const [from, to] = lap.fixRange;
+      const runUpT = (fixes[from]?.t ?? 0) - REFERENCE_RUN_UP_MS;
+      let first = from;
+      while (first > 0 && (fixes[first - 1]?.t ?? -Infinity) >= runUpT) first--;
+      const last = Math.min(fixes.length - 1, to + 1);
+      reference = {
+        trackId,
+        fixes: fixes.slice(first, last + 1),
+        lap: { ...lap, fixRange: [from - first, to - first] },
+      };
       if (engine && snap.track?.id === trackId && !snap.learnt) {
         applyReference(engine, trackId);
         refreshFromEngine();
@@ -457,19 +473,25 @@ export function createLiveController(deps: LiveDeps): LiveController {
         fixCount: 0,
         error: null,
       };
-      await deps.sessions.create({
-        id: sessionId,
-        trackId: opts.track?.id ?? null,
-        startedAt,
-        endedAt: null,
-        source,
-        lapCount: 0,
-        bestLapMs: null,
-        theoreticalBestMs: null,
-        consistency: null,
-        setup,
-        name: null,
-      });
+      await deps.sessions
+        .create({
+          id: sessionId,
+          trackId: opts.track?.id ?? null,
+          startedAt,
+          endedAt: null,
+          source,
+          lapCount: 0,
+          bestLapMs: null,
+          theoreticalBestMs: null,
+          consistency: null,
+          setup,
+          name: null,
+        })
+        .catch((e: unknown) => {
+          // nothing was started: leave the controller idle so the screen can simply go back
+          snap = { ...snap, phase: 'idle', sessionId: null, error: String(e) };
+          throw e;
+        });
       if (opts.track) applyTrack(opts.track, false, []);
       else set({});
       subs.push(deps.hub.onFix(onFix));

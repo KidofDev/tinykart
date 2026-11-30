@@ -11,7 +11,14 @@ import type { GpsFix } from '@chrono/timing-core';
 
 import type { GpsProvider, GpsSourceStatus, GpsStartOptions, Unsubscribe } from '../contracts';
 import { signalQuality } from './quality';
-import { createEmitter, createRateMeter, every, realTimers, type Timers } from './util';
+import {
+  BACKGROUND_UNAVAILABLE,
+  createEmitter,
+  createRateMeter,
+  every,
+  realTimers,
+  type Timers,
+} from './util';
 
 /** Platform-neutral copy of expo-location's LocationObject. */
 export interface PhoneLocation {
@@ -98,6 +105,8 @@ export function createPhoneGpsProvider(opts: PhoneProviderOptions): GpsProvider 
   let lastT = -Infinity;
   let last: GpsFix | null = null;
   let error: string | undefined;
+  /** Non-fatal: background asked but not possible (state stays as computed). */
+  let warning: string | undefined;
   let status: GpsSourceStatus = {
     kind: 'phone',
     state: 'idle',
@@ -126,6 +135,7 @@ export function createPhoneGpsProvider(opts: PhoneProviderOptions): GpsProvider 
       lostFrames: 0,
     };
     if (error) s.error = error;
+    else if (warning) s.error = warning;
     return s;
   };
 
@@ -163,6 +173,7 @@ export function createPhoneGpsProvider(opts: PhoneProviderOptions): GpsProvider 
       running = true;
       const gen = ++generation;
       error = undefined;
+      warning = undefined;
       last = null;
       lastAt = -Infinity;
       lastT = -Infinity;
@@ -172,7 +183,8 @@ export function createPhoneGpsProvider(opts: PhoneProviderOptions): GpsProvider 
       stopTicker = every(timers, statusEveryMs, () => push());
       try {
         if (!(await api.requestForeground())) throw new Error('permissionDenied');
-        let bg = startOpts?.background === true && allowBackground && (await api.hasBackground());
+        const wantsBg = startOpts?.background === true && allowBackground;
+        let bg = wantsBg && (await api.hasBackground());
         let u: Unsubscribe | null = null;
         if (bg) {
           try {
@@ -193,6 +205,11 @@ export function createPhoneGpsProvider(opts: PhoneProviderOptions): GpsProvider 
         }
         unsub = u;
         mode = bg ? 'background' : 'foreground';
+        if (wantsBg && !bg) {
+          // same warning as the KartBox: timing stops when the screen is locked
+          warning = BACKGROUND_UNAVAILABLE;
+          push();
+        }
       } catch (e) {
         error = e instanceof Error ? e.message : 'unavailable';
         push();
@@ -208,6 +225,7 @@ export function createPhoneGpsProvider(opts: PhoneProviderOptions): GpsProvider 
       stopTicker?.();
       stopTicker = null;
       error = undefined;
+      warning = undefined;
       push(true);
     },
     onFix: (cb) => fixE.on(cb),

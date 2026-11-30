@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { BackHandler, Pressable, View } from 'react-native';
+import { Alert, BackHandler, Pressable, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useKeepAwake } from 'expo-keep-awake';
 import * as ScreenOrientation from 'expo-screen-orientation';
@@ -36,6 +36,9 @@ import { statusErrorKey } from './status';
 import { useRunningClock } from './useRunningClock';
 
 export const STOP_HOLD_MS = 1200;
+/** How long the "no background tracking" warning stays over the driving banners. */
+const BACKGROUND_WARNING_MS = 6000;
+const BACKGROUND_WARNING_KEY = 'kartbox:gps.backgroundUnavailable';
 /** Default fade of the lap flash; `flashHoldMs` (simulator deep link, store captures) holds it longer. */
 export const FLASH_FADE_MS = 700;
 
@@ -65,6 +68,14 @@ function LiveSession() {
   const flash = useSharedValue(0);
   const holdProgress = useSharedValue(0);
   const started = useRef(false);
+  const [showBgWarning, setShowBgWarning] = useState(true);
+  const bgWarned = snapshot?.status?.error === 'backgroundUnavailable';
+
+  useEffect(() => {
+    if (!bgWarned) return;
+    const id = setTimeout(() => setShowBgWarning(false), BACKGROUND_WARNING_MS);
+    return () => clearTimeout(id);
+  }, [bgWarned]);
 
   // landscape while driving
   useEffect(() => {
@@ -153,19 +164,41 @@ function LiveSession() {
     }
   };
 
-  /** Leave without saving (after a failed save, or when the session could not start). */
-  const quit = async () => {
-    await getLiveController()
-      .cancel()
-      .catch(() => {});
+  const leave = () => {
     if (router.canGoBack()) router.back();
     else router.replace('/');
+  };
+
+  /**
+   * After a failed start: just go back. The controller is not ours to cancel
+   * (the start may have failed because another session was already running).
+   */
+  const back = () => leave();
+
+  /** After a failed save: drop the session, once the driver confirms. */
+  const quit = () => {
+    Alert.alert(t('live:error.quitConfirmTitle'), t('live:error.quitConfirmBody'), [
+      { text: t('common:actions.cancel'), style: 'cancel' },
+      {
+        text: t('live:error.quit'),
+        style: 'destructive',
+        onPress: () => {
+          void getLiveController()
+            .cancel()
+            .catch(() => {})
+            .then(leave);
+        },
+      },
+    ]);
   };
 
   const st = snapshot?.state ?? null;
   const phase = snapshot?.phase ?? 'locating';
   const status = snapshot?.status;
-  const statusError = statusErrorKey(status);
+  const rawStatusError = statusErrorKey(status);
+  // the background warning is told briefly, then the driving banners take over
+  const statusError =
+    rawStatusError === BACKGROUND_WARNING_KEY && !showBgWarning ? null : rawStatusError;
   const warning =
     statusError != null ||
     (st?.running === true && (status?.quality === 'poor' || status?.quality === 'none'));
@@ -339,7 +372,7 @@ function LiveSession() {
             <Button
               label={error === 'stop' ? t('live:error.quit') : t('live:error.back')}
               variant={error === 'stop' ? 'danger' : 'primary'}
-              onPress={() => void quit()}
+              onPress={error === 'stop' ? quit : back}
               testID="live-error-quit"
             />
           </View>

@@ -154,7 +154,7 @@ afterEach(async () => {
   for (const c of live.splice(0)) await c.cancel();
 });
 
-async function setup() {
+async function setup(createEngine: () => TimingEngine = () => fakeEngine(5)) {
   const db = createMemoryDb();
   await migrate(db);
   const getDb = async () => db;
@@ -169,7 +169,7 @@ async function setup() {
     newId: () => `id${++id}`,
     now: () => 1_700_000_000_000,
     perfNow: () => 0,
-    createEngine: () => fakeEngine(5),
+    createEngine,
     flushEveryMs: 1_000_000,
   });
   live.push(c);
@@ -253,5 +253,63 @@ describe('live session controller', () => {
     await c.cancel();
     expect(c.getSnapshot().phase).toBe('idle');
     expect(await sessions.get(id)).toBeNull();
+  });
+
+  it('refuses to start over a running session and leaves it untouched', async () => {
+    const { c, hub, sessions } = await setup();
+    const id = await c.start({ track });
+    hub.emit(fix(1));
+    await expect(c.start({ track })).rejects.toThrow('already running');
+    expect(c.getSnapshot().sessionId).toBe(id);
+    expect(c.getSnapshot().phase).toBe('timing');
+    expect(await sessions.get(id)).not.toBeNull();
+  });
+
+  it('stays idle when the session row cannot be created', async () => {
+    const { c, sessions } = await setup();
+    jest.spyOn(sessions, 'create').mockRejectedValueOnce(new Error('disk full'));
+    await expect(c.start({ track })).rejects.toThrow('disk full');
+    expect(c.getSnapshot().phase).toBe('idle');
+    expect(c.getSnapshot().sessionId).toBeNull();
+  });
+
+  describe('delta against the personal record', () => {
+    async function recordThenRestart(trackUpdatedAt: number) {
+      const refs: { fixes: readonly GpsFix[]; lap: Lap }[] = [];
+      const { c, hub, sessions, tracks } = await setup(() => ({
+        ...fakeEngine(5),
+        setReferenceLap: jest.fn((r: { fixes: readonly GpsFix[]; lap: Lap } | null) => {
+          if (r) refs.push(r);
+        }),
+      }));
+      await tracks.upsert(track);
+      const first = await c.start({ track });
+      for (let i = 1; i <= 12; i++) hub.emit(fix(i));
+      await c.stop();
+      const saved = await sessions.get(first);
+      const t2 = { ...track, updatedAt: trackUpdatedAt };
+      await tracks.upsert(t2);
+      await c.start({ track: t2 });
+      for (let i = 0; i < 5 && refs.length === 0; i++) await tick();
+      return { refs, saved };
+    }
+
+    it('keeps only the record lap and a 3 s run-up', async () => {
+      const { refs, saved } = await recordThenRestart(1);
+      expect(refs).toHaveLength(1);
+      const { fixes, lap } = refs[0]!;
+      const orig = saved!.laps.find((l) => l.n === lap.n)!;
+      expect(fixes.length).toBeLessThan(12);
+      expect(fixes.length).toBeLessThanOrEqual(orig.fixRange[1] - orig.fixRange[0] + 1 + 3 + 1);
+      // same lap start fix after re-indexing
+      expect(fixes[lap.fixRange[0]]!.t).toBe((orig.fixRange[0] + 1) * 1000);
+      expect(fixes[0]!.t).toBeGreaterThanOrEqual(fixes[lap.fixRange[0]]!.t - 3000);
+      expect(lap.fixRange[1]).toBeLessThan(fixes.length);
+    });
+
+    it('ignores a record timed before the track line was moved', async () => {
+      const { refs } = await recordThenRestart(1_800_000_000_000);
+      expect(refs).toHaveLength(0);
+    });
   });
 });

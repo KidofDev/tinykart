@@ -73,11 +73,19 @@ describe('PhoneGpsProvider', () => {
     expect(api.backgroundStarts).toBe(0);
   });
 
-  it('stays in the foreground when background is asked but not permitted', async () => {
-    const { p } = make();
+  it('stays in the foreground when background is asked but not permitted, and warns', async () => {
+    const { p, fixes, statuses } = make();
     await p.start({ background: true });
     expect(api.mode).toBe('watch');
     expect(api.backgroundStarts).toBe(0);
+    expect(statuses.at(-1)?.error).toBe('backgroundUnavailable');
+    // a warning only: timing keeps going in the foreground
+    api.push({ timestamp: T0 });
+    expect(fixes).toHaveLength(1);
+    expect(statuses.at(-1)?.state).toBe('active');
+    expect(statuses.at(-1)?.error).toBe('backgroundUnavailable');
+    await p.stop();
+    expect(statuses.at(-1)?.error).toBeUndefined();
   });
 
   it('falls back to foreground watching when the OS refuses the background task', async () => {
@@ -91,6 +99,7 @@ describe('PhoneGpsProvider', () => {
     api.push({ timestamp: T0 });
     expect(fixes).toHaveLength(1);
     expect(statuses.at(-1)?.state).not.toBe('error');
+    expect(statuses.at(-1)?.error).toBe('backgroundUnavailable');
   });
 
   it('uses background updates (foreground service) when asked and permitted', async () => {
