@@ -52,3 +52,27 @@ Service `8f1e0001-6b5d-4c2e-9a1f-4b6172744278`, little-endian.
 | `app.json`/`app.config.ts`, `eas.json`, `.github/**`, `docs/**` (except QA.md), `README.md`, store assets `store/**` | release | |
 
 `app/package.json` / lockfile: anyone may add a dependency with `npx expo install <pkg>` (never `npm i` in app). Note it in DECISIONS.md. The lead resolves lockfile conflicts at merge by re-running `npm install`.
+
+## Mission « improve » — contrats ajoutés (2026-11-30)
+
+| Contrat | Fichier | Implémenté par |
+|---|---|---|
+| `AuthService`, `AuthState`, `AuthUser`, `AuthError`/`AuthErrorCode`, `PilotProfile` | `app/src/services/contracts.ts` | auth (`app/src/services/auth/`) |
+| `SyncService`, `SyncStatus`, `ImportProgress`, `SyncEntity` | `app/src/services/contracts.ts` | auth (`app/src/services/sync/`) |
+| `OnboardingState`, `OnboardingStep`, `ONBOARDING_STEPS` | `app/src/services/contracts.ts` | onboarding (`features/onboarding/machine.ts`) |
+| `AuthPanelProps` (`context`, `onDone('signedIn' \| 'skipped')`) | `app/src/features/auth/AuthPanel.tsx` | auth |
+| API motion : `useMotion`, `motionDurations`, `PressableScale`, `FadeInItem`, `AnimatedNumber`, `Skeleton`, `ToastProvider`/`useToast`/`ToastOptions` | `app/src/design/motion/index.tsx` (exporté par `@/design`) | motion |
+| Schéma cloud + RLS + `sync_upsert` + `delete_my_account` | `supabase/migrations/*.sql` | lead (v1), auth (migrations suivantes) |
+
+Accès aux services : `getAuthService()` / `useAuthState()` (`@/services/auth`), `getSyncService()` / `useSyncStatus()` (`@/services/sync`).
+
+### Périmètres « improve »
+
+| Chemin | Propriétaire |
+|---|---|
+| `app/src/features/{home,sessions,tracks,settings,share,simulator,common,permissions}/**`, routes correspondantes, `app/src/app/(tabs)/**`, i18n `live` (hors Live) `sessions` `analysis` `tracks` `settings` `share` `kartbox` `common` `tips` | ux |
+| `app/src/features/onboarding/**`, `app/src/app/onboarding*.tsx`, `app/src/app/onboarding/**`, i18n `onboarding` | onboarding |
+| `app/src/features/auth/**`, `app/src/services/{auth,sync}/**`, `app/src/app/account/**`, `app/src/data/**` (migration v2 et hooks de synchro), `supabase/**`, `docs/AUTH_SETUP.md`, `docs/delete-account/**`, i18n `auth` `sync` | auth |
+| `app/src/design/**` (dont `motion/`), `app/src/features/live/**`, `app/src/features/charts/**`, `app/src/features/map/**` | motion |
+| `app/.maestro/**`, tests ajoutés partout, `.team/PERF.md`, `docs/QA.md`, `supabase/tests/**` | qa |
+| `.team/**`, `contracts.ts`, `app/src/i18n/index.ts`, `stores/settings.ts`, `app.json`, `app.config.ts`, `package.json`, docs stores et confidentialité | lead |

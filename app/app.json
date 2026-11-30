@@ -155,7 +155,8 @@
           }
         }
       ],
-      "./plugins/withReleaseHardening"
+      "./plugins/withReleaseHardening",
+      "expo-secure-store"
     ],
     "experiments": {
       "typedRoutes": true,

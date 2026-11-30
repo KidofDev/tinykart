@@ -43,3 +43,6 @@ export * from './components/LiveDisplay';
 export * from './components/ShareCard';
 export * from './components/BrandMark';
 export { Gallery } from './Gallery';
+
+// motion system (owner: motion agent) — see ./motion/README.md
+export * from './motion';

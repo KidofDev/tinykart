@@ -2,7 +2,7 @@ import { create } from 'zustand';
 
 import type { GpsSourceKind } from '@chrono/timing-core';
 
-import type { SettingsRepo } from '@/services/contracts';
+import type { PilotProfile, SettingsRepo } from '@/services/contracts';
 
 export type ThemePref = 'system' | 'dark' | 'light';
 export type LanguagePref = 'system' | 'fr' | 'en';
@@ -38,6 +38,13 @@ export interface AppSettings {
   /** live delta reference: personal record on the track, or the session best lap */
   deltaAgainst: 'record' | 'session';
   kartbox: { rateHz: 10 | 25; gnssMask: number; imu: boolean };
+  /** pilot profile (onboarding step 3, editable in settings; synced when signed in) */
+  profile: PilotProfile;
+  /** contextual tips: false = never show any; `tipsSeen[id]` = already shown once */
+  tipsEnabled: boolean;
+  tipsSeen: Record<string, boolean>;
+  /** last "what's new" version shown to an existing user (null = never) */
+  whatsNewSeen: string | null;
 }
 
 export const SETTINGS_KEY = 'app.settings';
@@ -57,6 +64,10 @@ export const DEFAULT_SETTINGS: AppSettings = {
   mapTiles: true,
   deltaAgainst: 'record',
   kartbox: { rateHz: 25, gnssMask: 0x0f, imu: true },
+  profile: { firstName: '', level: null, kartType: null, category: '', updatedAt: 0 },
+  tipsEnabled: true,
+  tipsSeen: {},
+  whatsNewSeen: null,
 };
 
 /** Deep-merges stored values over defaults so new settings get sane values after updates. */
@@ -67,12 +78,15 @@ export function mergeSettings(stored: Partial<AppSettings> | null | undefined): 
     ...s,
     voice: { ...DEFAULT_SETTINGS.voice, ...(s.voice ?? {}) },
     kartbox: { ...DEFAULT_SETTINGS.kartbox, ...(s.kartbox ?? {}) },
+    profile: { ...DEFAULT_SETTINGS.profile, ...(s.profile ?? {}) },
+    tipsSeen: { ...(s.tipsSeen ?? {}) },
   };
 }
 
-export type SettingsPatch = Partial<Omit<AppSettings, 'voice' | 'kartbox'>> & {
+export type SettingsPatch = Partial<Omit<AppSettings, 'voice' | 'kartbox' | 'profile'>> & {
   voice?: Partial<VoiceSettings>;
   kartbox?: Partial<AppSettings['kartbox']>;
+  profile?: Partial<PilotProfile>;
 };
 
 interface SettingsState {
@@ -101,6 +115,7 @@ export const useSettingsStore = create<SettingsState>((set, get) => ({
       ...patch,
       voice: { ...cur.voice, ...(patch.voice ?? {}) },
       kartbox: { ...cur.kartbox, ...(patch.kartbox ?? {}) },
+      profile: { ...cur.profile, ...(patch.profile ?? {}) },
     });
     set({ settings: next });
     await repo.set(SETTINGS_KEY, next);

@@ -162,3 +162,176 @@ export interface Importer {
   /** Accepts the app's own JSON, GPX, CSV (own format) and VBO. Returns the new session id. */
   importFile(uri: string): Promise<string>;
 }
+
+// ================================================================ improve: accounts, sync, onboarding
+// Added 2026-11-30 (mission "improve"). Owner: lead. Implementations:
+//   - AuthService  → `auth` (app/src/features/auth/, app/src/services/auth/)
+//   - SyncService  → `auth` (app/src/services/sync/)
+//   - Onboarding machine (pure) → `onboarding` (app/src/features/onboarding/machine.ts)
+// The account is OPTIONAL: every screen must work with `AuthState.status === 'signedOut'`
+// and with `AuthService.configured === false` (no EXPO_PUBLIC_SUPABASE_* in the build).
+
+// ---------------------------------------------------------------- auth
+export type AuthProvider = 'email' | 'google' | 'apple';
+
+export interface AuthUser {
+  id: string;
+  email: string | null;
+  emailVerified: boolean;
+  providers: AuthProvider[];
+  /** epoch ms */
+  createdAt: number;
+}
+
+export type AuthState =
+  | { status: 'loading' }
+  | { status: 'signedOut' }
+  /** e-mail sign-up done, address not verified yet (no session) */
+  | { status: 'pendingVerification'; email: string }
+  | { status: 'signedIn'; user: AuthUser };
+
+/** Stable, user-facing error codes: the UI maps them to i18n `auth:errors.<code>` (cause + fix). */
+export type AuthErrorCode =
+  | 'invalidEmail'
+  | 'weakPassword'
+  | 'invalidCredentials'
+  | 'emailNotConfirmed'
+  | 'emailTaken'
+  | 'rateLimited'
+  | 'network'
+  | 'cancelled'
+  | 'playServices'
+  | 'notConfigured'
+  | 'unknown';
+
+export class AuthError extends Error {
+  constructor(
+    public readonly code: AuthErrorCode,
+    message?: string,
+  ) {
+    super(message ?? code);
+    this.name = 'AuthError';
+  }
+}
+
+export interface AuthService {
+  /** false when the build has no Supabase URL / publishable key: account UI is hidden, app works offline. */
+  readonly configured: boolean;
+  getState(): AuthState;
+  onChange(cb: (s: AuthState) => void): Unsubscribe;
+  /** Returns `needsVerification: true` when the project requires e-mail confirmation. */
+  signUpWithEmail(email: string, password: string): Promise<{ needsVerification: boolean }>;
+  signInWithEmail(email: string, password: string): Promise<AuthUser>;
+  /** Optional passwordless sign-in (deep link back to the app). */
+  sendMagicLink(email: string): Promise<void>;
+  resendVerification(email: string): Promise<void>;
+  sendPasswordReset(email: string): Promise<void>;
+  /** After a recovery deep link, or from the account screen. */
+  updatePassword(password: string): Promise<void>;
+  /** Native Google sheet → ID token → `signInWithIdToken`. No browser redirect. */
+  signInWithGoogle(): Promise<AuthUser>;
+  /** iOS only (App Store 4.8). Native sheet → ID token (+ nonce) → `signInWithIdToken`. */
+  signInWithApple(): Promise<AuthUser>;
+  isAppleAvailable(): Promise<boolean>;
+  /** Handles verification / magic-link / recovery deep links. Returns what it did. */
+  handleDeepLink(url: string): Promise<'signedIn' | 'recovery' | 'ignored'>;
+  /** Local sign-out (tokens wiped from SecureStore); local data is kept. */
+  signOut(): Promise<void>;
+  /** Deletes the account and ALL its cloud data server-side, then signs out. Irreversible. */
+  deleteAccount(): Promise<void>;
+}
+
+// ---------------------------------------------------------------- pilot profile (local first, synced when signed in)
+export type PilotLevel = 'beginner' | 'regular' | 'advanced' | 'competition';
+export type KartType = 'rental' | 'twoStroke' | 'fourStroke' | 'electric';
+
+export interface PilotProfile {
+  firstName: string;
+  level: PilotLevel | null;
+  kartType: KartType | null;
+  /** free text, e.g. "X30 Senior", "Rotax Max" */
+  category: string;
+  /** epoch ms, last local edit (LWW) */
+  updatedAt: number;
+}
+
+// ---------------------------------------------------------------- sync
+export type SyncEntity = 'profile' | 'track' | 'session' | 'kart';
+
+export interface SyncStatus {
+  state: 'disabled' | 'idle' | 'syncing' | 'offline' | 'error';
+  /** epoch ms of the last successful round trip */
+  lastSyncedAt: number | null;
+  /** changes waiting in the offline queue */
+  pending: number;
+  /** i18n key `sync:errors.*` when state === 'error' */
+  error?: string;
+}
+
+export interface ImportProgress {
+  done: number;
+  total: number;
+  /** what is being uploaded, for the progress animation */
+  current?: { entity: SyncEntity; label: string };
+}
+
+/**
+ * Background, offline-first sync. Conflict rule: last modified wins on the client `updated_at`
+ * (epoch ms), ties broken by the server; deletions are tombstones (`deleted_at`) so they win
+ * over older edits. Pulls use the server cursor `server_updated_at` (never the client clock).
+ * Raw GPS fixes are uploaded once per session, gzip + base64 (`fixes_gz`).
+ */
+export interface SyncService {
+  getStatus(): SyncStatus;
+  onStatus(cb: (s: SyncStatus) => void): Unsubscribe;
+  /** Called by the repos after each local write (enqueue only, never blocks the UI). */
+  markDirty(entity: SyncEntity, id: string, op: 'upsert' | 'delete'): void;
+  /** Push the queue then pull remote changes. Safe to call often; coalesced. */
+  syncNow(): Promise<void>;
+  /** Count of local items never uploaded (offer the import after sign-up). */
+  localOnlyCount(): Promise<{ sessions: number; tracks: number }>;
+  /** Uploads every local session / track / kart / profile; resumable. */
+  importLocal(
+    onProgress: (p: ImportProgress) => void,
+  ): Promise<{ sessions: number; tracks: number }>;
+  /** JSON file (local cache URI) with everything the account holds in the cloud. */
+  exportMyData(): Promise<string>;
+  /** Starts listening to auth / network / app state. Idempotent. */
+  start(): void;
+  stop(): void;
+}
+
+// ---------------------------------------------------------------- onboarding
+export type OnboardingStep =
+  'welcome' | 'account' | 'profile' | 'permissions' | 'hardware' | 'track' | 'trial' | 'done';
+
+export const ONBOARDING_STEPS: readonly OnboardingStep[] = [
+  'welcome',
+  'account',
+  'profile',
+  'permissions',
+  'hardware',
+  'track',
+  'trial',
+  'done',
+];
+
+/**
+ * Persisted after every transition (settings key `onboarding.state`) so a killed app resumes at
+ * `step`. `mode: 'whatsNew'` = existing user after the update: short "what's new" + account offer.
+ */
+export interface OnboardingState {
+  version: 1;
+  mode: 'full' | 'whatsNew';
+  step: OnboardingStep;
+  completed: OnboardingStep[];
+  skipped: OnboardingStep[];
+  /** answers kept between steps */
+  data: {
+    source?: 'kartbox' | 'phone';
+    trackId?: string | null;
+    trialDone?: boolean;
+  };
+  startedAt: number;
+  finishedAt: number | null;
+}

@@ -54,7 +54,11 @@
       "WebFetch(domain:maestro.dev)",
       "WebFetch(domain:docs.maestro.dev)",
       "WebFetch(domain:wiki.seeedstudio.com)",
-      "WebFetch(domain:content.u-blox.com)"
+      "WebFetch(domain:content.u-blox.com)",
+      "Bash(supabase:*)",
+      "Bash(npx supabase:*)",
+      "Bash(npx expo:*)",
+      "PowerShell(supabase *)"
     ],
     "deny": [
       "Bash(git push --force:*)",
@@ -80,7 +84,8 @@
       "Read(./android/android.keystore)",
       "Read(./android/keystore-password.txt)",
       "Read(**/*.keystore)",
-      "Read(**/keystore-password*)"
+      "Read(**/keystore-password*)",
+      "Bash(git push:*main*)"
     ]
   }
 }
