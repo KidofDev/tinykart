@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <title>Confirme ton adresse · Confirm your email</title>
+  </head>
+  <body
+    style="
+      margin: 0;
+      padding: 0;
+      background: #0b0d10;
+      font-family: -apple-system, 'Segoe UI', Roboto, Inter, Arial, sans-serif;
+    "
+  >
+    <!-- Chrono Karting — Supabase template "confirmation". Bilingual: French first, then English. -->
+    <table
+      role="presentation"
+      width="100%"
+      cellpadding="0"
+      cellspacing="0"
+      border="0"
+      style="background: #0b0d10"
+    >
+      <tr>
+        <td align="center" style="padding: 32px 16px">
+          <table
+            role="presentation"
+            width="100%"
+            cellpadding="0"
+            cellspacing="0"
+            border="0"
+            style="max-width: 520px; background: #14181e; border-radius: 20px"
+          >
+            <tr>
+              <td
+                style="
+                  padding: 28px 32px 8px 32px;
+                  font-size: 13px;
+                  letter-spacing: 2px;
+                  text-transform: uppercase;
+                  color: #3cc8f4;
+                  font-weight: 700;
+                "
+              >
+                Chrono Karting
+              </td>
+            </tr>
+            <tr>
+              <td style="padding: 8px 32px 0 32px" lang="fr">
+                <h1 style="margin: 0 0 12px 0; font-size: 22px; line-height: 28px; color: #ffffff">
+                  Bienvenue dans Chrono Karting !
+                </h1>
+                <p style="margin: 0 0 24px 0; font-size: 16px; line-height: 24px; color: #c9d1d9">
+                  Touche le bouton depuis ton téléphone pour confirmer ton adresse et activer ton
+                  compte.
+                </p>
+                <table role="presentation" cellpadding="0" cellspacing="0" border="0">
+                  <tr>
+                    <td style="border-radius: 12px; background: #3cc8f4">
+                      <a
+                        href="{{ .ConfirmationURL }}"
+                        style="
+                          display: inline-block;
+                          padding: 14px 28px;
+                          font-size: 16px;
+                          font-weight: 700;
+                          color: #0b0d10;
+                          text-decoration: none;
+                          border-radius: 12px;
+                        "
+                        >Confirmer mon adresse</a
+                      >
+                    </td>
+                  </tr>
+                </table>
+              </td>
+            </tr>
+            <tr>
+              <td
+                style="
+                  padding: 16px 32px 0 32px;
+                  font-size: 13px;
+                  line-height: 18px;
+                  color: #8b949e;
+                "
+                lang="fr"
+              >
+                Tu n’as pas créé de compte ? Ignore cet e-mail.
+              </td>
+            </tr>
+            <tr>
+              <td style="padding: 24px 32px 0 32px">
+                <hr style="border: 0; border-top: 1px solid #2a313a; margin: 0" />
+              </td>
+            </tr>
+            <tr>
+              <td style="padding: 8px 32px 0 32px" lang="en">
+                <h1 style="margin: 0 0 12px 0; font-size: 22px; line-height: 28px; color: #ffffff">
+                  Welcome to Chrono Karting!
+                </h1>
+                <p style="margin: 0 0 24px 0; font-size: 16px; line-height: 24px; color: #c9d1d9">
+                  Tap the button on your phone to confirm your address and activate your account.
+                </p>
+                <table role="presentation" cellpadding="0" cellspacing="0" border="0">
+                  <tr>
+                    <td style="border-radius: 12px; background: #3cc8f4">
+                      <a
+                        href="{{ .ConfirmationURL }}"
+                        style="
+                          display: inline-block;
+                          padding: 14px 28px;
+                          font-size: 16px;
+                          font-weight: 700;
+                          color: #0b0d10;
+                          text-decoration: none;
+                          border-radius: 12px;
+                        "
+                        >Confirm my email</a
+                      >
+                    </td>
+                  </tr>
+                </table>
+              </td>
+            </tr>
+            <tr>
+              <td
+                style="
+                  padding: 16px 32px 0 32px;
+                  font-size: 13px;
+                  line-height: 18px;
+                  color: #8b949e;
+                "
+                lang="en"
+              >
+                Didn’t sign up? Just ignore this email.
+              </td>
+            </tr>
+            <tr>
+              <td
+                style="
+                  padding: 24px 32px 28px 32px;
+                  font-size: 12px;
+                  line-height: 18px;
+                  color: #8b949e;
+                "
+              >
+                Le bouton ne marche pas ? Copie ce lien · Button not working? Copy this link:<br />
+                <a href="{{ .ConfirmationURL }}" style="color: #3cc8f4; word-break: break-all"
+                  >{{ .ConfirmationURL }}</a
+                >
+              </td>
+            </tr>
+          </table>
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>

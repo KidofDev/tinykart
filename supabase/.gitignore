@@ -1,0 +1,6 @@
+# secrets read by the Supabase CLI (env(...) in config.toml): never commit
+.env
+.env.*
+# local CLI state
+.branches
+.temp
