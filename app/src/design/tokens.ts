@@ -6,6 +6,7 @@
  * All text pairs are checked AA in `__tests__/tokens.test.ts` (see README for the table).
  */
 import type { ThemeColors } from './contract';
+import { motionDurations } from './motion/durations';
 
 /** Colours beyond the contract, used by design components. */
 export interface DesignColors extends ThemeColors {
@@ -107,6 +108,20 @@ export const liveColors = {
   accent: '#8FE3FF',
 } as const;
 
+/**
+ * Line-crossing flash (Live), drawn behind the white figures: faster than the reference,
+ * slower, new best lap, no reference yet. Each keeps white text ≥ 3:1 (large text) at full
+ * strength, and the flash peaks below full opacity over the dark background.
+ */
+export const liveFlashColors = {
+  faster: '#138A4E',
+  slower: '#C62A22',
+  best: '#7446D6',
+  neutral: '#1C7EA8',
+} as const;
+
+export type LiveFlashTone = keyof typeof liveFlashColors;
+
 /** 4-pt grid. `space(4)` = 16. */
 export const GRID = 4;
 export const space = (n: number): number => n * GRID;
@@ -116,11 +131,18 @@ export const radius = { sm: 6, md: 12, lg: 20, pill: 999 } as const;
 /** Minimum touch target (pt). */
 export const HIT = 44;
 
+/**
+ * Component durations (ms). `fast`, `base` and `slow` are the motion durations (150 / 250 /
+ * 400, see ./motion) under their historical names; `standard` and `emphasis` are aliases.
+ * Under Reduce Motion, movement becomes a fade or nothing (`useMotion().reduced`).
+ */
 export const durations = {
   instant: 0,
-  fast: 120,
-  base: 220,
-  slow: 360,
+  fast: motionDurations.fast,
+  base: motionDurations.standard,
+  standard: motionDurations.standard,
+  slow: motionDurations.emphasis,
+  emphasis: motionDurations.emphasis,
   /** Live background colour blend */
   live: 450,
 } as const;

@@ -10,7 +10,9 @@
  *   asserted, and completion callbacks fire synchronously with `finished = true`;
  * - shared values are stable across renders (one object per hook call site);
  * - `useFrameCallback` callbacks run once after each commit and on demand through
- *   `advanceFrames(ms)` (import it from this file) to simulate the UI-thread clock.
+ *   `advanceFrames(ms)` (import it from this file) to simulate the UI-thread clock;
+ * - `useReducedMotion()` returns what `setReducedMotion(v)` (import it from this file) set,
+ *   false by default.
  */
 /* eslint-disable react-hooks/refs, react-hooks/immutability -- synchronous mock: shared values are
    plain mutable boxes written during render, like the UI-thread values they stand for. */
@@ -195,8 +197,18 @@ export function useFrameCallback(callback: (frame: FrameInfo) => void, autostart
 
 // --- environment ----------------------------------------------------------------------------
 
+let reducedMotion = false;
+
+/**
+ * Test helper: simulates the system Reduce Motion setting read by `useReducedMotion` (set it
+ * before rendering, reset it in `afterEach`).
+ */
+export function setReducedMotion(value: boolean): void {
+  reducedMotion = value;
+}
+
 export function useReducedMotion(): boolean {
-  return false;
+  return reducedMotion;
 }
 
 export const ReduceMotion = { System: 'system', Always: 'always', Never: 'never' } as const;

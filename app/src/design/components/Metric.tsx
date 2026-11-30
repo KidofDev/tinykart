@@ -1,5 +1,6 @@
 import { View, type StyleProp, type ViewStyle } from 'react-native';
 
+import { AnimatedNumber } from '../motion/AnimatedNumber';
 import { useTheme } from '../theme';
 import type { NumericVariant } from '../tokens';
 import { DeltaBadge } from './DeltaBadge';
@@ -11,6 +12,11 @@ export interface MetricProps {
   /** Formatted value. */
   value: string;
   unit?: string;
+  /**
+   * Rolls the figure to `roll.value` (formatted by `roll.format`) instead of showing `value`
+   * as is. `value` stays the spoken text. Not for the Live screen.
+   */
+  roll?: { value: number | null; format: (n: number) => string };
   /** Optional delta (ms, negative = faster) shown under the value. */
   deltaMs?: number | null;
   size?: 'S' | 'M' | 'L';
@@ -31,6 +37,7 @@ export function Metric({
   label,
   value,
   unit,
+  roll,
   deltaMs,
   size = 'M',
   color = 'text',
@@ -51,7 +58,16 @@ export function Metric({
         {label}
       </Text>
       <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: space(1) }}>
-        <NumericText value={value} variant={VARIANT[size]} color={color} />
+        {roll ? (
+          <AnimatedNumber
+            value={roll.value}
+            format={roll.format}
+            variant={VARIANT[size]}
+            color={color}
+          />
+        ) : (
+          <NumericText value={value} variant={VARIANT[size]} color={color} />
+        )}
         {unit ? (
           <Text variant={size === 'S' ? 'caption' : 'bodyStrong'} color="textDim">
             {unit}

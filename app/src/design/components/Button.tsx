@@ -1,14 +1,8 @@
-import {
-  ActivityIndicator,
-  Pressable,
-  StyleSheet,
-  View,
-  type StyleProp,
-  type ViewStyle,
-} from 'react-native';
+import { ActivityIndicator, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 
-import { haptic, type HapticKind } from '../haptics';
+import type { HapticKind } from '../haptics';
 import type { IconName } from '../icons';
+import { PressableScale } from '../motion/PressableScale';
 import { useTheme } from '../theme';
 import { HIT } from '../tokens';
 import { Icon } from './Icon';
@@ -75,7 +69,7 @@ export function Button({
   const slop = Math.max(0, (HIT - height) / 2);
 
   return (
-    <Pressable
+    <PressableScale
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel ?? label}
       accessibilityHint={accessibilityHint}
@@ -83,11 +77,10 @@ export function Button({
       disabled={inactive}
       hitSlop={slop}
       testID={testID}
-      onPress={() => {
-        if (hapticKind) haptic(hapticKind);
-        onPress?.();
-      }}
-      style={({ pressed }) => [
+      haptic={hapticKind}
+      scaleTo={block || size === 'lg' ? 0.98 : 0.96}
+      onPress={() => onPress?.()}
+      style={[
         styles.base,
         {
           height,
@@ -99,7 +92,6 @@ export function Button({
           opacity: inactive ? 0.45 : 1,
         },
         block && styles.block,
-        pressed && { opacity: 0.8, transform: [{ scale: 0.98 }] },
         style,
       ]}
     >
@@ -117,7 +109,7 @@ export function Button({
           {label}
         </Text>
       </View>
-    </Pressable>
+    </PressableScale>
   );
 }
 
