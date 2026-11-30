@@ -13,7 +13,7 @@ tags:
     id: session-title
 - assertVisible:
     id: session-best-lap
-    text: ".*\\d{1,2}[.:]\\d{2}.*"
+    text: ".*\\d{1,2}[.,:]\\d{2}.*"
 - assertVisible:
     id: session-laps
 - scrollUntilVisible:
@@ -33,14 +33,14 @@ tags:
       id: session-map
     direction: DOWN
     timeout: 20000
-# back to the laps header, open the comparison (SectionHeader action has no testID, BUGS.md)
+# back to the laps header, open the comparison
 - scrollUntilVisible:
     element:
-      text: 'Comparer|Compare'
+      id: session-compare
     direction: UP
     timeout: 20000
 - tapOn:
-    text: 'Comparer|Compare'
+    id: session-compare
 - extendedWaitUntil:
     visible:
       id: compare-screen

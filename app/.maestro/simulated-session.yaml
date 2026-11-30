@@ -11,7 +11,7 @@ tags:
 # summary: best lap is a time (content description "Best lap, 51.23"), >= 3 laps
 - assertVisible:
     id: summary-best-lap
-    text: ".*\\d{1,2}[.:]\\d{2}.*"
+    text: ".*\\d{1,2}[.,:]\\d{2}.*"
 - assertVisible:
     id: summary-theoretical
 - assertVisible:
