@@ -58,7 +58,20 @@
       "Bash(supabase:*)",
       "Bash(npx supabase:*)",
       "Bash(npx expo:*)",
-      "PowerShell(supabase *)"
+      "PowerShell(supabase *)",
+      "Bash(wmux:*)",
+      "PowerShell(wmux *)",
+      "PowerShell(git worktree*)",
+      "PowerShell(git merge*)",
+      "PowerShell(git switch*)",
+      "PowerShell(git log*)",
+      "PowerShell(git branch*)",
+      "Bash(claude --help:*)",
+      "Bash(claude mcp list:*)",
+      "PowerShell(./scripts/team-up.ps1*)",
+      "PowerShell(./scripts/team-down.ps1*)",
+      "Bash(powershell -File scripts/team-up.ps1:*)",
+      "Bash(powershell -File scripts/team-down.ps1:*)"
     ],
     "deny": [
       "Bash(git push --force:*)",
@@ -85,7 +98,25 @@
       "Read(./android/keystore-password.txt)",
       "Read(**/*.keystore)",
       "Read(**/keystore-password*)",
-      "Bash(git push:*main*)"
+      "Bash(git push:*main*)",
+      "PowerShell(git push * main*)",
+      "Bash(git worktree remove --force ..:*)",
+      "PowerShell(Remove-Item -Recurse -Force ..*)"
+    ]
+  },
+  "env": {
+    "CLAUDE_CODE_SUBAGENT_MODEL": "haiku"
+  },
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "cat .team/PROGRESS.md .team/PANES.md 2>/dev/null; tail -n 15 .team/DECISIONS.md 2>/dev/null; true"
+          }
+        ]
+      }
     ]
   }
 }

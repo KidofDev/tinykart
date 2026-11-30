@@ -168,3 +168,15 @@
 - 2026-11-30 — [qa] Bugs démontrés par un test : `it.failing` / `test.failing` (Jest signale quand le bug est corrigé), plutôt que `skip` qui se ferait oublier.
 - 2026-11-30 — [qa] Mesures « avant » : sources `rebuild` remises temporairement dans le worktree qa (fichiers ajoutés par improve retirés, y compris les routes `account/*` que expo-router embarquerait), puis restauration par `git checkout HEAD -- app` ; même `node_modules`, même machine.
 - 2026-11-30 — [qa] Délai du fichier `design/motion/__tests__/motion.test.tsx` porté à 20 s (`jest.setTimeout`) : le premier rendu de Sheet a dépassé 5 s une fois sous la charge de la suite complète (CI rouge sans bug produit, exception « erreur triviale de test » du brief).
+
+## Mission « redesign » (refonte graphique)
+- 2026-11-30 — [lead] Branche d'intégration `redesign` depuis `improve` ; branches d'agents `team/<rôle>`, worktrees `../tinykart-<rôle>`. Ancien PROGRESS archivé dans `.team/archive/improve/`.
+- 2026-11-30 — [lead] `MISSION.md` = REDESIGN_PROMPT ; `TEAM_SETUP_PROMPT.md` copié à la racine ; reprise : `.team/RESUME_PROMPT.md`.
+- 2026-11-30 — [lead] Skills globaux installés : `~/.claude/skills/team-resume`, `~/.claude/skills/team-up` (visibles dans la liste des skills) ; hook SessionStart ajouté à `.claude/settings.json` (Git Bash, `; true` final : ne fait jamais échouer le démarrage).
+- 2026-11-30 — [lead] La session principale (lead) tourne en Opus : modèle fixé au lancement de cette session, non modifiable depuis l'intérieur. Les workers sont en Sonnet, les subagents en Haiku/Sonnet, Opus via `architect`.
+- 2026-11-30 — [lead] Pas de serveur MCP wmux dans les sessions (claude mcp list) → coordination par la CLI wmux 2.60 : `split`, `agent spawn --pane --replace-tab`, `send`/`send-key`, `read-screen`, `notify`. Pas de canaux → `.team/tasks/<rôle>.md` sert de fil d'équipe.
+- 2026-11-30 — [lead] Workers lancés en `--permission-mode bypassPermissions` (l'utilisateur travaille en bypass ; acceptEdits bloquerait chaque appel MCP Figma/Muzli et commande wmux) ; les règles `deny` de settings.json restent la barrière (push forcé, push main, submit stores).
+- 2026-11-30 — [lead] Mobbin : « requires a paid plan » → indisponible. Recherche faite avec Muzli + pages publiques (navigateur wmux), sources citées.
+- 2026-11-30 — [lead] Muzli Free : une session de design de 2 h par semaine → toutes les recherches Muzli en une seule séance par l'agent `research`.
+- 2026-11-30 — [lead] Figma plan Starter (siège Full) : 20 appels MCP de lecture/mois, écritures exemptes ; Code Connect indisponible (Organization/Enterprise). Stratégie : tokens dans le code = source de vérité, poussés dans Figma par `use_figma` ; budget de lectures tenu dans `.design/FIGMA.md` ; vérification visuelle par captures de la preview web plutôt que `get_screenshot`.
+- 2026-11-30 — [lead] Équipe : 4 workers Sonnet (`research`, `system`, `screens`, `dev`) lancés par phase (le script accepte `-Roles`), pas tous en même temps.

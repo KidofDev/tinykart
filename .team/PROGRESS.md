@@ -1,49 +1,29 @@
-# Avancement — mission « improve » (intuitivité, onboarding, comptes, animations)
+# Avancement — mission « redesign » (refonte graphique)
 
-Branche d'intégration : `improve` (depuis `rebuild`). Branches d'agents : `improve-<rôle>` (git interdit `improve/x` à côté de la branche `improve`).
-Mission précédente (« rebuild ») : terminée, voir `FINAL_REPORT.md`.
+Branche d'intégration : `redesign` (depuis `improve`). Mission : `MISSION.md`. Équipe : `docs/TEAM.md`, panes : `.team/PANES.md`.
+Mission précédente (« improve ») : terminée, voir `.team/archive/improve/PROGRESS.md` et `IMPROVE_REPORT.md`.
 
-## Lead
-- [x] Phase 0 — audit UX (`.team/UX_AUDIT.md`), captures « avant »
-- [x] Phase 1 — contrats `AuthService` / `SyncService` / `OnboardingState` / `PilotProfile` (`app/src/services/contracts.ts`), réglages `profile` / `tipsEnabled` / `tipsSeen` / `whatsNewSeen`
-- [x] Phase 1 — schéma Supabase + RLS + `sync_upsert` (LWW) + `delete_my_account` (`supabase/migrations/20261130000000_init.sql`)
-- [x] Phase 1 — dépendances installées (supabase-js, google-signin, apple-authentication, secure-store, intent-launcher, fflate), `app.config.ts`, `.env.example`
-- [x] Phase 1 — points de jonction : `services/auth`, `services/sync`, `features/auth/AuthPanel` + `AccountSection`, `design/motion` (API + Toast), namespaces i18n `auth` `sync` `tips`
-- [x] Phase 2 — briefs `.team/briefs/improve-*.md`, worktrees, lancement des 4 agents (vague 1)
-- [x] Intégration vague 1 (onboarding, ux, auth, motion) — `npm run ci` vert : 442 tests app + 34 protocole + 80 timing-core
-- [x] Worktrees et branches de la vague 1 supprimés
-- [x] Vague 2 : `qa` fusionné (RLS 41 tests, E2E écrits, perf, a11y, 16 mineurs dans BUGS.md)
-- [x] `IMPROVE_REPORT.md` (fin accélérée à la demande : les 16 mineurs restent ouverts)
+## Mise en place
+- [x] Skills globaux team-resume / team-up, hook SessionStart, ligne CLAUDE.md
+- [x] Subagents `.claude/agents/` (architect, scout, test-runner, reviewer, doc-writer, fixer), settings (env, allow/deny)
+- [x] `.team/` (PROTOCOL, PANES, USAGE, DECISIONS), scripts `team-up.ps1` / `team-down.ps1` (dry-run ok)
+- [ ] `docs/TEAM.md` (doc-writer)
 
-## Tâches priorisées (issues de l'audit)
-
-| # | Prio | Tâche | Agent |
-|---|---|---|---|
-| 1 | P0 | Onboarding 8 étapes, reprenable, passable, relançable, « Quoi de neuf » | onboarding |
-| 2 | P0 | Comptes e-mail / Google / Apple, mot de passe oublié, vérification, déconnexion | auth |
-| 3 | P0 | Synchro cloud RLS + file hors ligne + import des sessions locales animé | auth |
-| 4 | P0 | Suppression du compte dans l'app + page web de demande de suppression | auth |
-| 5 | P0 | Section Compte + « Revoir la présentation » dans Réglages | ux (placement) + auth (contenu) |
-| 6 | P1 | Accueil : action principale dans la zone du pouce, état GPS lisible, premier lancement guidé, ≤ 2 taps | ux |
-| 7 | P1 | Squelettes de chargement partout (Sessions, Détail, Résumé, Circuits) | ux (+ `Skeleton` de motion) |
-| 8 | P1 | Suppressions avec toast « Annuler » (session, circuit, kart) | ux |
-| 9 | P1 | Fin de session : réglages repliés, sortie évidente « Voir l'analyse », plus de débordement | ux |
-| 10 | P1 | Détail de session : actions en haut, glisser entre les tours | ux |
-| 11 | P1 | États vides avec action (Circuits, Sessions → simulateur) | ux |
-| 12 | P1 | Réglages : regroupement simple / avancé | ux |
-| 13 | P1 | Aides contextuelles une seule fois, désactivables (Démarrer, arrêt Live, choix du tour, éditeur) | ux |
-| 14 | P1 | Système de motion + composants + Reduce Motion | motion |
-| 15 | P1 | Live : flash vert/rouge selon le delta + haptique, célébration sobre du meilleur tour | motion |
-| 16 | P1 | Tracé qui se dessine, chiffres qui défilent, cascade des listes, boutons à l'appui | motion |
-| 17 | P1 | KartBox : appairage guidé animé (ondes radio) | onboarding (réutilisé par l'écran KartBox) |
-| 18 | P2 | Tirer pour rafraîchir personnalisé (Sessions) | ux + motion |
-| 19 | P2 | Jargon KartBox replié sous « Avancé » | ux |
+## Phases
+- [x] Phase 0 — inventaire MCP (`.design/TOOLS.md`), liste des écrans (`.design/SCREENS.md`)
+- [ ] Phase 0 — captures « avant » (dev, D0)
+- [ ] Phase 1 — recherche (research, R1)
+- [ ] Phase 2 — 3 directions (research, R2-R3) puis choix par architect
+- [ ] Phase 3 — design system Figma (system)
+- [ ] Phase 4 — maquettes (screens)
+- [ ] Phase 5 — revue des maquettes (reviewer, architect)
+- [ ] Phase 6 — implémentation (dev)
+- [ ] Phase 7 — vérification, captures après, doc, REPORT
 
 ## Agents
-| Agent | Branche | Worktree | État |
-|---|---|---|---|
-| ux | improve-ux | ../tinykart-ux | fusionné — Tip d’arrêt Live et `color` d’AnimatedNumber demandés à motion |
-| onboarding | improve-onboarding | ../tinykart-onboarding | fusionné (ec8e9d3) — flows Maestro onboarding à réécrire (qa) |
-| auth | improve-auth | — | fusionné |
-| motion | improve-motion | — | fusionné |
-| qa | improve-qa | — | fusionné |
+| Agent | Branche | État |
+|---|---|---|
+| research | team/research | lancé (R1-R3) |
+| dev | team/dev | lancé (D0) |
+| system | team/system | après le choix de la direction |
+| screens | team/screens | après le design system |

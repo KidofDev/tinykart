@@ -49,3 +49,6 @@ Chrono GPS de karting à bas coût, **alternative à la RaceBox** (Mini ~199 $, 
 
 ## Préférences
 - Réponses et interface en français.
+
+## Équipe d'agents
+Au démarrage, si `.team/PROGRESS.md` montre une mission non terminée, applique le skill `team-resume` sans rien demander.
