@@ -114,7 +114,7 @@ jest.mock('@/services/registry', () => ({ getServices: () => mockServices }));
 /** Host node of the RNTL 14 tree (test-renderer), structurally. */
 interface Node {
   type: unknown;
-  props: Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
+  props: Record<string, any>;
   children: (Node | string)[];
 }
 const asNode = (x: unknown) => x as Node;
