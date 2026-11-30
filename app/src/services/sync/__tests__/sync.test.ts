@@ -220,7 +220,7 @@ function makeEngine(db: SqlDb, server: FakeServer, user = 'u1'): Harness {
   };
   const host = {
     live: false,
-    profile: { profile, units: 'kmh' as const },
+    profile: { profile, units: 'kmh' } as ProfileSnapshot,
     applied: [] as ProfileSnapshot[],
     isLiveActive: () => host.live,
     getProfile: () => host.profile,
