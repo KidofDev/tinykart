@@ -17,6 +17,8 @@ export interface AdvertisedDevice {
 export interface BleAdapter {
   /** Runtime permissions (Android 12+: BLUETOOTH_SCAN / CONNECT; older: fine location). */
   requestPermissions(): Promise<boolean>;
+  /** Same permissions, checked only: never shows a system prompt. */
+  hasPermissions(): Promise<boolean>;
   state(): Promise<BluetoothState>;
   onStateChange(cb: (s: BluetoothState) => void): Unsubscribe;
   /** Scans for devices advertising one of `serviceUuids`. Errors end the scan. */

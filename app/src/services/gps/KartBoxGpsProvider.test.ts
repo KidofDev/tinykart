@@ -131,6 +131,70 @@ describe('KartBoxGpsProvider', () => {
     expect(statuses.at(-1)?.state).toBe('idle');
   });
 
+  describe('screen-locked keep-alive (Android foreground service)', () => {
+    function withKeepAlive(result: 'ok' | 'null' | 'throw' | 'pending') {
+      const released = { n: 0 };
+      let resolvePending: (u: () => void) => void = () => undefined;
+      const keepAlive = jest.fn(async () => {
+        if (result === 'null') return null;
+        if (result === 'throw') throw new Error('refused');
+        if (result === 'pending') {
+          return new Promise<() => void>((r) => {
+            resolvePending = r;
+          });
+        }
+        return () => {
+          released.n++;
+        };
+      });
+      const p = createKartBoxGpsProvider(client, { timers, keepAlive });
+      const statuses: GpsSourceStatus[] = [];
+      p.onStatus((s) => statuses.push(s));
+      return { p, keepAlive, released, statuses, resolve: (u: () => void) => resolvePending(u) };
+    }
+
+    it('holds the keep-alive for the whole session when background is on', async () => {
+      const { p, keepAlive, released, statuses } = withKeepAlive('ok');
+      await p.start({ background: true });
+      expect(keepAlive).toHaveBeenCalledTimes(1);
+      expect(statuses.at(-1)?.error).toBeUndefined();
+      await p.stop();
+      expect(released.n).toBe(1);
+    });
+
+    it('never asks for it without background', async () => {
+      const { p, keepAlive } = withKeepAlive('ok');
+      await p.start();
+      await p.stop();
+      await p.start({ background: false });
+      expect(keepAlive).not.toHaveBeenCalled();
+    });
+
+    it.each(['null', 'throw'] as const)(
+      'reports backgroundUnavailable when refused (%s) and keeps working',
+      async (r) => {
+        const { p, statuses } = withKeepAlive(r);
+        await p.start({ background: true });
+        expect(statuses.at(-1)?.error).toBe('backgroundUnavailable');
+        ble.notifyPosition('A', posFrame(1000, 0));
+        expect(statuses.at(-1)?.state).toBe('active');
+        await p.stop();
+        expect(statuses.at(-1)?.error).toBeUndefined();
+      },
+    );
+
+    it('releases a keep-alive obtained after stop()', async () => {
+      const { p, released, resolve } = withKeepAlive('pending');
+      const starting = p.start({ background: true });
+      await p.stop();
+      resolve(() => {
+        released.n++;
+      });
+      await starting;
+      expect(released.n).toBe(1);
+    });
+  });
+
   it('is exposed by the client as asGpsProvider()', () => {
     const p = client.asGpsProvider();
     expect(p.kind).toBe('kartbox');

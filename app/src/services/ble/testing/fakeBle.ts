@@ -74,6 +74,8 @@ export interface FakeBle extends BleAdapter {
   connectCalls: { id: string; mtu: number }[];
   highPriorityCalls: string[];
   permission: boolean;
+  /** number of system permission prompts shown (requestPermissions calls) */
+  prompts: number;
   btState: BluetoothState;
   scanning: boolean;
   scanFilter: string[];
@@ -115,6 +117,7 @@ export function createFakeBle(boxes: FakeBox[] = []): FakeBle {
     connectCalls: [],
     highPriorityCalls: [],
     permission: true,
+    prompts: 0,
     btState: 'on',
     scanning: false,
     scanFilter: [],
@@ -122,6 +125,10 @@ export function createFakeBle(boxes: FakeBox[] = []): FakeBle {
     commands: () => fake.writes.map((w) => decodeCommand(new Uint8Array(w.data))),
 
     async requestPermissions() {
+      fake.prompts++;
+      return fake.permission;
+    },
+    async hasPermissions() {
       return fake.permission;
     },
     async state() {

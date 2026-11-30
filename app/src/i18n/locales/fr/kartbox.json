@@ -84,7 +84,8 @@
     "sats": "{{count}} satellites",
     "lostFrames": "{{count}} trames perdues",
     "permissionDenied": "Autorise la localisation pour chronométrer avec le GPS du téléphone.",
-    "unavailable": "Localisation indisponible : active-la dans les réglages."
+    "unavailable": "Localisation indisponible : active-la dans les réglages.",
+    "backgroundUnavailable": "Le chrono écran éteint n'est pas garanti : autorise la localisation « Toujours » pour que le boîtier continue quand le téléphone est verrouillé."
   },
   "dfu": {
     "title": "Mise à jour du boîtier",

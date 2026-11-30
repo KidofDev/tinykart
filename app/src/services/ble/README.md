@@ -17,6 +17,8 @@ Relie l'appli au boîtier KartBox (protocole : `packages/kartbox-protocol/README
 
 ## Comportement du client
 
+- `ensureReady({ request: false })` vérifie seulement, sans jamais afficher de demande système (utilisé
+  par `useKartBoxAutoConnect` au démarrage ; la demande ne se fait que depuis l'écran KartBox).
 - `ensureReady()` : permissions (Android 12+ : `BLUETOOTH_SCAN` + `BLUETOOTH_CONNECT` ; Android ≤ 11 :
   localisation fine ; iOS : invite système à la création du `BleManager`), puis état du Bluetooth
   (attend jusqu'à 2 s qu'iOS sorte de l'état `unknown`).

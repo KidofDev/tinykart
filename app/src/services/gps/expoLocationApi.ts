@@ -5,12 +5,22 @@
  *
  * Foreground: watchPositionAsync, BestForNavigation, timeInterval 0 (as fast as the chip
  * reports, typically 1 Hz, some phones 5–10 Hz), distanceInterval 0.
- * Background (session in progress, background permission already granted): a task with an
- * Android foreground service killed with the app, iOS AutomotiveNavigation without pauses.
+ * Background — only when the session was started with `background: true` (user setting) and
+ * the background permission is already granted: one task (./backgroundLocation.ts) with an
+ * Android foreground service killed with the app.
+ *  - 'tracking' profile (phone GPS): full accuracy, iOS AutomotiveNavigation without pauses;
+ *  - 'keepAlive' profile (KartBox source, Android only): lowest accuracy, one update per
+ *    minute, just to carry the foreground service that keeps BLE alive screen-locked.
  */
+import { Platform } from 'react-native';
 import * as Location from 'expo-location';
 
 import type { Unsubscribe } from '../contracts';
+import {
+  createBackgroundLocationController,
+  type BackgroundLocationController,
+  type BackgroundProfile,
+} from './backgroundLocation';
 import { BACKGROUND_LOCATION_TASK, setBackgroundLocationListener } from './backgroundTask';
 import type { LocationApi, PhoneLocation } from './PhoneGpsProvider';
 
@@ -37,7 +47,63 @@ const watchOptions = (): Location.LocationOptions => ({
   mayShowUserSettingsDialog: true,
 });
 
+function taskOptions(
+  profile: BackgroundProfile,
+  notification: { title: string; body: string },
+): Location.LocationTaskOptions {
+  const foregroundService = {
+    notificationTitle: notification.title,
+    notificationBody: notification.body,
+    killServiceOnDestroy: true,
+  };
+  if (profile === 'keepAlive') {
+    return {
+      accuracy: Location.Accuracy.Lowest,
+      timeInterval: 60_000,
+      distanceInterval: 0,
+      mayShowUserSettingsDialog: false,
+      deferredUpdatesInterval: 60_000,
+      foregroundService,
+    };
+  }
+  return {
+    ...watchOptions(),
+    activityType: Location.ActivityType.AutomotiveNavigation,
+    pausesUpdatesAutomatically: false,
+    showsBackgroundLocationIndicator: true,
+    deferredUpdatesInterval: 0,
+    deferredUpdatesDistance: 0,
+    foregroundService,
+  };
+}
+
 export function createExpoLocationApi(opts: ExpoLocationApiOptions): LocationApi {
+  const background: BackgroundLocationController = createBackgroundLocationController({
+    async start(profile) {
+      await Location.startLocationUpdatesAsync(
+        BACKGROUND_LOCATION_TASK,
+        taskOptions(profile, opts.notification()),
+      );
+    },
+    async stop() {
+      if (await Location.hasStartedLocationUpdatesAsync(BACKGROUND_LOCATION_TASK)) {
+        await Location.stopLocationUpdatesAsync(BACKGROUND_LOCATION_TASK);
+      }
+    },
+    setListener(l) {
+      setBackgroundLocationListener(l ? (locs) => l(locs.map(toPhoneLocation)) : null);
+    },
+  });
+
+  const hasBackground = async () => {
+    try {
+      if (!(await Location.isBackgroundLocationAvailableAsync())) return false;
+      return (await Location.getBackgroundPermissionsAsync()).granted;
+    } catch {
+      return false;
+    }
+  };
+
   return {
     async requestForeground() {
       const cur = await Location.getForegroundPermissionsAsync();
@@ -46,14 +112,7 @@ export function createExpoLocationApi(opts: ExpoLocationApiOptions): LocationApi
       return (await Location.requestForegroundPermissionsAsync()).granted;
     },
 
-    async hasBackground() {
-      try {
-        if (!(await Location.isBackgroundLocationAvailableAsync())) return false;
-        return (await Location.getBackgroundPermissionsAsync()).granted;
-      } catch {
-        return false;
-      }
-    },
+    hasBackground,
 
     async watch(cb, onError) {
       const sub = await Location.watchPositionAsync(
@@ -64,32 +123,16 @@ export function createExpoLocationApi(opts: ExpoLocationApiOptions): LocationApi
       return () => sub.remove();
     },
 
-    async startBackground(cb): Promise<Unsubscribe> {
-      setBackgroundLocationListener((locs) => {
-        for (const l of locs) cb(toPhoneLocation(l));
-      });
-      const { title, body } = opts.notification();
-      await Location.startLocationUpdatesAsync(BACKGROUND_LOCATION_TASK, {
-        ...watchOptions(),
-        activityType: Location.ActivityType.AutomotiveNavigation,
-        pausesUpdatesAutomatically: false,
-        showsBackgroundLocationIndicator: true,
-        deferredUpdatesInterval: 0,
-        deferredUpdatesDistance: 0,
-        foregroundService: {
-          notificationTitle: title,
-          notificationBody: body,
-          killServiceOnDestroy: true,
-        },
-      });
-      return () => {
-        setBackgroundLocationListener(null);
-        Location.hasStartedLocationUpdatesAsync(BACKGROUND_LOCATION_TASK)
-          .then((started) =>
-            started ? Location.stopLocationUpdatesAsync(BACKGROUND_LOCATION_TASK) : undefined,
-          )
-          .catch(() => undefined);
-      };
+    /** Rejects (listener removed) when the OS refuses the task / foreground service. */
+    startBackground(cb): Promise<Unsubscribe> {
+      return background.acquireTracking(cb);
+    },
+
+    async keepAlive(): Promise<Unsubscribe | null> {
+      // iOS: the `bluetooth-central` background mode delivers BLE notifications already
+      if (Platform.OS !== 'android') return () => undefined;
+      if (!(await hasBackground())) return null;
+      return background.acquireKeepAlive();
     },
   };
 }

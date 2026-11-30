@@ -36,10 +36,20 @@ export interface GpsSourceStatus {
   error?: string;
 }
 
+/** Options given to a source when a session starts. */
+export interface GpsStartOptions {
+  /**
+   * Keep timing with the screen locked / app in the background (user setting
+   * `backgroundTracking`). Default false: foreground only — no background location
+   * updates and no Android foreground service.
+   */
+  background?: boolean;
+}
+
 /** One concrete source (KartBox BLE, phone GPS, replay file). */
 export interface GpsProvider {
   readonly kind: GpsSourceKind;
-  start(): Promise<void>;
+  start(opts?: GpsStartOptions): Promise<void>;
   stop(): Promise<void>;
   onFix(cb: (fix: GpsFix) => void): Unsubscribe;
   onImu?(cb: (s: ImuSample) => void): Unsubscribe;
@@ -53,7 +63,9 @@ export interface GpsProvider {
  * Fixes from both sources are put on one monotonic session clock.
  */
 export interface LocationHub {
-  start(opts?: { preferred?: GpsSourceKind; replay?: ReplaySource }): Promise<void>;
+  start(
+    opts?: { preferred?: GpsSourceKind; replay?: ReplaySource } & GpsStartOptions,
+  ): Promise<void>;
   stop(): Promise<void>;
   onFix(cb: (fix: GpsFix) => void): Unsubscribe;
   onImu(cb: (s: ImuSample) => void): Unsubscribe;

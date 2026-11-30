@@ -37,6 +37,17 @@ describe('ensureReady', () => {
     expect(client.getSnapshot().error).toBeNull();
   });
 
+  it('{ request: false } only checks permissions, never prompts', async () => {
+    expect(await client.ensureReady({ request: false })).toBe(true);
+    expect(ble.prompts).toBe(0);
+    ble.permission = false;
+    expect(await client.ensureReady({ request: false })).toBe(false);
+    expect(ble.prompts).toBe(0);
+    expect(client.getSnapshot().error).toBe('permissionDenied');
+    await client.ensureReady();
+    expect(ble.prompts).toBe(1);
+  });
+
   it('reports a refused permission', async () => {
     ble.permission = false;
     expect(await client.ensureReady()).toBe(false);

@@ -55,6 +55,24 @@ describe('useKartBoxScan', () => {
     await unmount();
   });
 
+  it('does not start the scan if unmounted while checking permissions', async () => {
+    const { ble, client } = setup();
+    let grant: (v: boolean) => void = () => undefined;
+    ble.requestPermissions = () =>
+      new Promise<boolean>((r) => {
+        grant = r;
+      });
+    const { result, unmount } = await renderHook(() => useKartBoxScan(client));
+    let starting: Promise<void> = Promise.resolve();
+    await act(async () => {
+      starting = result.current.start();
+    });
+    await unmount();
+    grant(true);
+    await starting;
+    expect(ble.scanning).toBe(false);
+  });
+
   it('reports Bluetooth problems instead of scanning', async () => {
     const { ble, client } = setup();
     ble.btState = 'off';
@@ -75,6 +93,18 @@ describe('useKartBoxAutoConnect', () => {
       for (let i = 0; i < 10; i++) await Promise.resolve();
     });
     expect(ble.isLinked('B')).toBe(true);
+    expect(ble.prompts).toBe(0); // check only, never a system prompt at start-up
+  });
+
+  it('does nothing (and never prompts) when the permission was revoked', async () => {
+    const { ble, client } = setup('B');
+    ble.permission = false;
+    await renderHook(() => useKartBoxAutoConnect(client));
+    await act(async () => {
+      for (let i = 0; i < 10; i++) await Promise.resolve();
+    });
+    expect(ble.prompts).toBe(0);
+    expect(ble.connectCalls).toHaveLength(0);
   });
 });
 

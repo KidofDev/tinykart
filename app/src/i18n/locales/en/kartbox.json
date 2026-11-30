@@ -84,7 +84,8 @@
     "sats": "{{count}} satellites",
     "lostFrames": "{{count}} frames lost",
     "permissionDenied": "Allow location access to time laps with the phone GPS.",
-    "unavailable": "Location unavailable: turn it on in the settings."
+    "unavailable": "Location unavailable: turn it on in the settings.",
+    "backgroundUnavailable": "Screen-locked timing is not guaranteed: allow location “Always” so the box keeps working while the phone is locked."
   },
   "dfu": {
     "title": "Box update",

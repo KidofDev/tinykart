@@ -55,13 +55,41 @@ Pourquoi ces seuils : à 25 Hz et 100 km/h, un fix tombe tous les 1,1 m ; avec h
 passage de ligne reste sous ~0,05 s. Un téléphone à 1 Hz (28 m entre deux fixes à 100 km/h) ne peut pas
 viser mieux que « good » à 5 m.
 
-## Arrière-plan
+## Arrière-plan (« Continuer écran éteint »)
 
-Le GPS du téléphone utilise les mises à jour d'arrière-plan (service de premier plan Android avec
-notification `kartbox:gps.notification*`, `killServiceOnDestroy: true` ; iOS `AutomotiveNavigation` sans
-pause automatique) **seulement** quand le fournisseur tourne, c'est-à-dire pendant une session, et
-seulement si la permission d'arrière-plan est déjà accordée. Le fournisseur ne la demande jamais :
-l'écran d'onboarding (agent `app`) décide quand la demander.
+Rien ne tourne en arrière-plan sans `hub.start({ background: true })`. L'appli passe le réglage
+utilisateur `settings.backgroundTracking`, lu au démarrage de chaque session. Avec
+`background: false` (défaut), il n'y a ni `startLocationUpdatesAsync`, ni service de premier plan, même
+si l'OS a accordé la permission « Toujours ». Le hub transmet `{ background }` à chaque source
+(`GpsProvider.start(opts)`).
+
+Avec `background: true` **et** la permission d'arrière-plan déjà accordée (les fournisseurs ne la
+demandent jamais, c'est le rôle de l'onboarding) :
+
+- **GPS du téléphone** : tâche de localisation pleine précision avec service de premier plan Android
+  (notification `kartbox:gps.notification*`, `killServiceOnDestroy: true`) ; iOS `AutomotiveNavigation`
+  sans pause automatique. Si l'OS refuse le service, le fournisseur se replie sur la surveillance au
+  premier plan.
+- **KartBox, Android** : le flux BLE ne crée pas de service à lui seul. Le fournisseur prend donc un
+  *keep-alive* : la même tâche de localisation, au profil le plus économe (précision minimale, une mise à
+  jour par minute), qui ne sert qu'à porter le service de premier plan pendant toute la session. Le
+  processus reste ainsi vivant et continue de recevoir les notifications BLE en Doze, écran verrouillé.
+  Les deux usages partagent une seule tâche (`backgroundLocation.ts`) : pendant un repli sur le téléphone,
+  la tâche passe en pleine précision, puis redescend en *keep-alive* au retour du boîtier. Elle ne
+  s'arrête qu'en fin de session.
+- Sans permission d'arrière-plan, ou si le service est refusé, le statut KartBox porte
+  `error: 'backgroundUnavailable'` (texte `kartbox:gps.backgroundUnavailable`). Le chrono continue tant
+  que l'écran reste allumé.
+- Pourquoi pas un service de type `connectedDevice` : aucun paquet installé n'en fournit un, et une
+  nouvelle dépendance native est exclue. Le service `location` d'expo-location est déjà déclaré
+  (`isAndroidForegroundServiceEnabled`).
+
+**Limite iOS** : il n'y a pas de service de premier plan sous iOS. Avec le KartBox, l'appli s'appuie sur
+le mode d'arrière-plan `bluetooth-central` (déjà dans `UIBackgroundModes`) : iOS réveille l'appli à chaque
+notification BLE écran verrouillé, mais peut la terminer sous pression mémoire. La restauration d'état
+CoreBluetooth (`restoreStateIdentifier` de ble-plx) n'est pas configurée : si iOS tue l'appli, la session
+s'arrête jusqu'à sa réouverture. Avec `background: true` et le GPS du téléphone, la tâche de
+localisation iOS garde l'appli active (indicateur bleu dans la barre d'état).
 
 ## Utilisation
 

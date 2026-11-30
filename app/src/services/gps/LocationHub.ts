@@ -10,6 +10,9 @@
  *    standby for `phoneHoldMs` (30 s) of uninterrupted KartBox fixes, then is stopped to
  *    save battery.
  *  - `preferred: 'phone'` uses the phone only; `replay` uses the replay only.
+ *  - `background: true` (user setting « Continuer écran éteint ») is passed to every source:
+ *    phone background updates / KartBox keep-alive foreground service. Without it nothing
+ *    runs in the background.
  *
  * Session clock: every source keeps its own time base (KartBox: ItowClock, phone: epoch ms,
  * replay: recorded t). The first source of the session is used as is (offset 0). On every
@@ -95,6 +98,7 @@ export function createLocationHub(opts: LocationHubOptions = {}): LocationHubImp
   const slots = new Map<GpsSourceKind, Slot>();
   let running = false;
   let mode: 'auto' | 'phone' | 'replay' = 'auto';
+  let background = false;
   let active: GpsSourceKind | null = null;
   let fallbackCount = 0;
   let startedAt = 0;
@@ -212,7 +216,7 @@ export function createLocationHub(opts: LocationHubOptions = {}): LocationHubImp
     slot.subs = [slot.provider.onFix(onFix(kind)), slot.provider.onStatus(onSourceStatus(kind))];
     if (slot.provider.onImu) slot.subs.push(slot.provider.onImu(onImu(kind)));
     try {
-      await slot.provider.start();
+      await slot.provider.start({ background });
     } catch (e) {
       slot.status = {
         ...idleStatus(kind),
@@ -270,6 +274,7 @@ export function createLocationHub(opts: LocationHubOptions = {}): LocationHubImp
       if (running) await hub.stop();
       slots.clear();
       mode = o.replay ? 'replay' : o.preferred === 'phone' ? 'phone' : 'auto';
+      background = o.background === true && mode !== 'replay';
       if (mode === 'replay' && o.replay) {
         if (!opts.replay) throw new Error('replayUnavailable');
         add('replay', opts.replay(o.replay));
