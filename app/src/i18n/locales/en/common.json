@@ -91,6 +91,16 @@
     "topSpeed": "Top speed",
     "consistency": "Consistency",
     "kmh": "km/h",
-    "pct": "%"
+    "pct": "%",
+    "textField": "Track name",
+    "textFieldHint": "Shown on the share card",
+    "numberField": "Front pressure"
+  },
+  "field": {
+    "range": "Between {{min}} and {{max}}",
+    "min": "At least {{min}}",
+    "max": "At most {{max}}",
+    "decrease": "Decrease {{label}}",
+    "increase": "Increase {{label}}"
   }
 }

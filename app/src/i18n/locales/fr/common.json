@@ -91,6 +91,16 @@
     "topSpeed": "V. max",
     "consistency": "Régularité",
     "kmh": "km/h",
-    "pct": "%"
+    "pct": "%",
+    "textField": "Nom du circuit",
+    "textFieldHint": "Affiché sur la carte de partage",
+    "numberField": "Pression avant"
+  },
+  "field": {
+    "range": "Entre {{min}} et {{max}}",
+    "min": "Au moins {{min}}",
+    "max": "Au plus {{max}}",
+    "decrease": "Diminuer {{label}}",
+    "increase": "Augmenter {{label}}"
   }
 }

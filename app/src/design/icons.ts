@@ -138,6 +138,7 @@ export const icons = {
   pause: { fill: ['M6 4h4v16H6z', 'M14 4h4v16h-4z'] },
   stop: { fill: ['M7 5h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z'] },
   plus: { stroke: ['M12 5v14', 'M5 12h14'] },
+  minus: { stroke: ['M5 12h14'] },
   chevronLeft: { stroke: ['M15 6l-6 6 6 6'] },
   chevronRight: { stroke: ['M9 6l6 6-6 6'] },
   chevronUp: { stroke: ['M6 15l6-6 6 6'] },

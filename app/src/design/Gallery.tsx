@@ -23,6 +23,8 @@ import { ShareCard } from './components/ShareCard';
 import { Sheet } from './components/Sheet';
 import { SignalIndicator } from './components/SignalIndicator';
 import { Text, type TextColor } from './components/Text';
+import { NumberField } from './components/NumberField';
+import { TextField } from './components/TextField';
 import { Toggle } from './components/Toggle';
 import { formatDeltaMs, formatTime } from './format';
 import { iconNames } from './icons';
@@ -65,6 +67,8 @@ export function Gallery() {
   const [pref, setPref] = useThemePreference();
   const { width } = useWindowDimensions();
   const [toggle, setToggle] = useState(true);
+  const [fieldText, setFieldText] = useState('');
+  const [pressure, setPressure] = useState<number | null>(0.8);
   const [chip, setChip] = useState<'dry' | 'wet'>('dry');
   const [sheet, setSheet] = useState(false);
   const [delta, setDelta] = useState(-420);
@@ -150,6 +154,22 @@ export function Gallery() {
       <SectionHeader title={t('gallery.controls')} style={{ paddingHorizontal: 0 }} />
       <View style={{ gap: space(3) }}>
         <Toggle label={t('gallery.toggle')} value={toggle} onValueChange={setToggle} />
+        <TextField
+          label={t('gallery.textField')}
+          value={fieldText}
+          onChangeText={setFieldText}
+          placeholder={t('gallery.sampleTrack')}
+          hint={t('gallery.textFieldHint')}
+        />
+        <NumberField
+          label={t('gallery.numberField')}
+          unit="bar"
+          value={pressure}
+          onChangeValue={setPressure}
+          min={0.3}
+          max={2}
+          step={0.05}
+        />
         <View style={{ flexDirection: 'row', gap: space(2) }}>
           <Chip
             label={t('gallery.chipDry')}

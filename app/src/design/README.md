@@ -85,33 +85,35 @@ Dark is the default and the fallback when the OS has no preference. `forceScheme
 
 ## Components
 
-| Component          | Key props                                                                                                                                                                        | Notes                                                                            |
-| ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
-| `Screen`           | `scroll`, `edges`, `padding`, `footer`, `refreshControl`                                                                                                                         | Safe area + status bar matching the theme                                        |
-| `Text`             | `variant`, `color`, `align`, `tabular`                                                                                                                                           | Applies the variant's font-scale cap                                             |
-| `NumericText`      | `value` (pre-formatted), `variant`, `color` / `rawColor`, `monospaceDigits`, `fontSize`                                                                                          | Tabular; spoken label with `-` instead of U+2212                                 |
-| `Button`           | `label`, `variant` (`primary` · `secondary` · `ghost` · `danger`), `size` (`sm` · `md` · `lg`), `icon`, `loading`, `block`, `haptic`                                             | `busy` / `disabled` states, hit slop to 44 pt                                    |
-| `IconButton`       | `icon`, `accessibilityLabel` (required), `variant` (`plain` · `tonal` · `filled`), `selected`                                                                                    | Always ≥ 44 pt                                                                   |
-| `Card`             | `variant` (`surface` · `outline` · `sunken`), `elevation`, `onPress`                                                                                                             | Becomes a button when pressable                                                  |
-| `ActivityCard`     | `title`, `date`, `subtitle`, `trace`, `metrics` (exactly 3), `personalBest`, `onPress`                                                                                           | Feed card: trace + title + date + 3 figures                                      |
-| `Metric`           | `label`, `value`, `unit`, `deltaMs`, `size` (`S` · `M` · `L`)                                                                                                                    | Read as one sentence                                                             |
-| `DeltaBadge`       | `deltaMs`, `digits`, `size`, `personalBest`                                                                                                                                      | Sign + arrow + colour, "0.42 s faster"                                           |
-| `ListItem`         | `title`, `subtitle`, `icon`, `value`, `right`, `chevron`, `destructive`, `onPress`                                                                                               | ≥ 56 pt row                                                                      |
-| `SectionHeader`    | `title`, `action`                                                                                                                                                                | Header role                                                                      |
-| `Segmented`        | `options`, `value`, `onChange`                                                                                                                                                   | Radio group, selected state, haptic                                              |
-| `Toggle`           | `value`, `onValueChange`, `label`                                                                                                                                                | Switch role + checked state                                                      |
-| `Chip`             | `label`, `selected`, `icon`, `onPress`                                                                                                                                           | Filters / tags                                                                   |
-| `Sheet`            | `visible`, `onClose`, `title`                                                                                                                                                    | Bottom sheet (Reanimated), scrim closes it                                       |
-| `EmptyState`       | `icon`, `title`, `message`, `action`                                                                                                                                             |                                                                                  |
-| `SignalIndicator`  | `quality` (`none` · `poor` · `fair` · `good`), `hz`, `onDark`                                                                                                                    | Bars count + colour + label                                                      |
-| `BatteryIndicator` | `pct`, `charging`, `showPercent`                                                                                                                                                 | Warning < 30 %, danger < 15 %                                                    |
-| `Divider`          | `inset`, `vertical`                                                                                                                                                              | Hairline                                                                         |
-| `Icon`             | `name`, `size`, `color` / `rawColor`, `strokeWidth`                                                                                                                              | 37 home-made SVG pictograms (`iconNames`) on a 24 grid, 2 pt strokes, round caps |
-| `TraceThumbnail`   | `points`, `width`, `height`, `colorBySpeed`, `closed`, `showStart`                                                                                                               | Projected, simplified SVG trace                                                  |
-| `LiveDisplay`      | `lapTimeMs` / `lapTimeValue` (SharedValue), `deltaMs`, `lastLapMs`, `bestLapMs`, `predictedMs`, `lapN`, `sector`, `sectorCount`, `signal`, `signalHz`, `orientation`, `viewport` | Presentation only (see below)                                                    |
-| `ShareCard`        | `trackName`, `date`, `bestLapMs`, `stats` (3), `trace`, `kicker`, `width`, `ref`                                                                                                 | 4:5 share image (see below)                                                      |
-| `BrandMark`        | `size`, `tile`                                                                                                                                                                   | Stopwatch mark, used discreetly                                                  |
-| `Gallery`          | —                                                                                                                                                                                | Internal demo screen of every component (mount it in a developer menu)           |
+| Component          | Key props                                                                                                                                                                        | Notes                                                                                |
+| ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| `Screen`           | `scroll`, `edges`, `padding`, `footer`, `refreshControl`                                                                                                                         | Safe area + status bar matching the theme                                            |
+| `Text`             | `variant`, `color`, `align`, `tabular`                                                                                                                                           | Applies the variant's font-scale cap                                                 |
+| `NumericText`      | `value` (pre-formatted), `variant`, `color` / `rawColor`, `monospaceDigits`, `fontSize`                                                                                          | Tabular; spoken label with `-` instead of U+2212                                     |
+| `Button`           | `label`, `variant` (`primary` · `secondary` · `ghost` · `danger`), `size` (`sm` · `md` · `lg`), `icon`, `loading`, `block`, `haptic`                                             | `busy` / `disabled` states, hit slop to 44 pt                                        |
+| `IconButton`       | `icon`, `accessibilityLabel` (required), `variant` (`plain` · `tonal` · `filled`), `selected`                                                                                    | Always ≥ 44 pt                                                                       |
+| `Card`             | `variant` (`surface` · `outline` · `sunken`), `elevation`, `onPress`                                                                                                             | Becomes a button when pressable                                                      |
+| `ActivityCard`     | `title`, `date`, `subtitle`, `trace`, `metrics` (exactly 3), `personalBest`, `onPress`                                                                                           | Feed card: trace + title + date + 3 figures                                          |
+| `Metric`           | `label`, `value`, `unit`, `deltaMs`, `size` (`S` · `M` · `L`)                                                                                                                    | Read as one sentence                                                                 |
+| `DeltaBadge`       | `deltaMs`, `digits`, `size`, `personalBest`                                                                                                                                      | Sign + arrow + colour, "0.42 s faster"                                               |
+| `ListItem`         | `title`, `subtitle`, `icon`, `value`, `right`, `chevron`, `destructive`, `onPress`                                                                                               | ≥ 56 pt row                                                                          |
+| `SectionHeader`    | `title`, `action`                                                                                                                                                                | Header role                                                                          |
+| `Segmented`        | `options`, `value`, `onChange`                                                                                                                                                   | Radio group, selected state, haptic                                                  |
+| `Toggle`           | `value`, `onValueChange`, `label`                                                                                                                                                | Switch role + checked state                                                          |
+| `TextField`        | `label`, `value`, `onChangeText`, `placeholder`, `keyboardType`, `multiline`, `unit`, `hint`, `error`, `disabled`, `trailing`, `style`                                           | Same props as the former `features/common/Field`; 44 pt, focus ring, error announced |
+| `NumberField`      | `value: number \| null`, `onChangeValue`, `min`, `max`, `step`, `decimals`, `integer`, `stepper`, `unit`, `locale`                                                               | Decimal pad, `,` or `.` accepted, clamps on blur, − / + buttons (44 pt)              |
+| `Chip`             | `label`, `selected`, `icon`, `onPress`                                                                                                                                           | Filters / tags                                                                       |
+| `Sheet`            | `visible`, `onClose`, `title`                                                                                                                                                    | Bottom sheet (Reanimated), scrim closes it                                           |
+| `EmptyState`       | `icon`, `title`, `message`, `action`                                                                                                                                             |                                                                                      |
+| `SignalIndicator`  | `quality` (`none` · `poor` · `fair` · `good`), `hz`, `onDark`                                                                                                                    | Bars count + colour + label                                                          |
+| `BatteryIndicator` | `pct`, `charging`, `showPercent`                                                                                                                                                 | Warning < 30 %, danger < 15 %                                                        |
+| `Divider`          | `inset`, `vertical`                                                                                                                                                              | Hairline                                                                             |
+| `Icon`             | `name`, `size`, `color` / `rawColor`, `strokeWidth`                                                                                                                              | 38 home-made SVG pictograms (`iconNames`) on a 24 grid, 2 pt strokes, round caps     |
+| `TraceThumbnail`   | `points`, `width`, `height`, `colorBySpeed`, `closed`, `showStart`                                                                                                               | Projected, simplified SVG trace                                                      |
+| `LiveDisplay`      | `lapTimeMs` / `lapTimeValue` (SharedValue), `deltaMs`, `lastLapMs`, `bestLapMs`, `predictedMs`, `lapN`, `sector`, `sectorCount`, `signal`, `signalHz`, `orientation`, `viewport` | Presentation only (see below)                                                        |
+| `ShareCard`        | `trackName`, `date`, `bestLapMs`, `stats` (3), `trace`, `kicker`, `width`, `ref`                                                                                                 | 4:5 share image (see below)                                                          |
+| `BrandMark`        | `size`, `tile`                                                                                                                                                                   | Stopwatch mark, used discreetly                                                      |
+| `Gallery`          | —                                                                                                                                                                                | Internal demo screen of every component (mount it in a developer menu)               |
 
 Helpers: `formatTime`, `formatDeltaMs`, `deltaTone` (worklets), `haptic(kind)`, `contrastRatio`,
 `mix`, `withAlpha`, `simulateColorVision`, `projectTrace` / `simplify` / `toPathD` / `speedRuns`.
@@ -136,6 +138,32 @@ Helpers: `formatTime`, `formatDeltaMs`, `deltaTone` (worklets), `haptic(kind)`, 
 <Metric label={t('best')} value="1:00.87" deltaMs={-420} size="L" />
 <Button label={t('start')} icon="play" size="lg" block haptic="success" onPress={start} />
 ```
+
+### Text input (`TextField`, `NumberField`)
+
+```tsx
+<TextField label={t('karts.name')} value={name} onChangeText={setName} testID="karts-name" />
+<TextField label={t('setup.notes')} value={notes} onChangeText={setNotes} multiline />
+<TextField label={t('rename.label')} value={name} onChangeText={setName} error={err} />
+
+<View style={{ flexDirection: 'row', gap: theme.space(3) }}>
+  <NumberField label={t('setup.pressureFront')} unit="bar" value={front} onChangeValue={setFront}
+    min={0.3} max={2} step={0.05} style={{ flex: 1 }} testID="setup-pressure-front" />
+  <NumberField label={t('setup.sprocketRear')} value={sprR} onChangeValue={setSprR}
+    integer min={50} max={99} style={{ flex: 1 }} />
+</View>
+```
+
+- The visible label is also the input's accessibility label; `hint` and `error` are read as the
+  accessibility hint, the error is a polite live region, shown in `danger` with a warning icon
+  and a 2 pt border (never colour alone).
+- Box ≥ 44 pt (88 pt multiline), body type with the variant's font-scale cap, tabular figures for
+  numeric keyboards, disabled = not editable + dimmed + `accessibilityState.disabled`.
+- The field does not stretch by itself: give `style={{ flex: 1 }}` to fields sharing a row.
+- `NumberField` keeps the typed text (so `1,` stays while typing), emits `parseLocaleNumber(text)`
+  on each edit (null when empty), shows "Between … and …" while out of range and clamps / rounds
+  to `decimals` (default: decimals of `step`) on blur. Helpers: `parseLocaleNumber`,
+  `formatLocaleNumber`, `decimalSeparator`, `stepDecimals`.
 
 ### LiveDisplay
 
@@ -212,11 +240,23 @@ It uses CanvasKit (`canvaskit-wasm`, already installed with Skia) and writes `ic
 
 ## Tests
 
-`__tests__/tokens.test.ts` (contrast, colour vision, formatters, theme resolution) and
+`__tests__/tokens.test.ts` (contrast, colour vision, formatters, theme resolution),
 `__tests__/components.test.tsx` (rendering, accessibility labels and states, NumericText,
-DeltaBadge, LiveDisplay colour by delta sign, ShareCard). Reanimated 4.7's official mock crashes
-under jest-expo, so tests use `__tests__/mocks/reanimated.tsx`:
+DeltaBadge, LiveDisplay colour by delta sign, ShareCard), `__tests__/fields.test.tsx` (TextField,
+NumberField, number parsing) and `__tests__/reanimatedMock.test.tsx` (the mock itself, and the
+Live screen rendered with it). Reanimated 4.7's official mock crashes under jest-expo, so
+`app/package.json` maps `react-native-reanimated` to `__tests__/mocks/reanimated.tsx` for every
+test of the app. It covers what app/src uses: shared values (stable, `.value` / `get` / `set`,
+a write outside render re-renders the owner), `useAnimatedStyle` / `Props`, `useDerivedValue`,
+`useAnimatedReaction`, `useFrameCallback`, `withTiming` / `Spring` / `Delay` / `Repeat` /
+`Sequence` / `Decay` / `Clamp` (instant, callbacks fire with `finished = true`), `cancelAnimation`,
+`runOnJS` / `runOnUI`, `interpolate` (with extrapolation), `interpolateColor`, the full `Easing`
+set, layout animation builders (no-op), `Animated.View/Text/Image/ScrollView/FlatList`.
+Frame callbacks run once per commit; drive the clock with the helpers:
 
 ```ts
-jest.mock('react-native-reanimated', () => jest.requireActual('./mocks/reanimated'));
+import { advanceFrames, resetFrameClock } from '@/design/__tests__/mocks/reanimated';
+await act(async () => advanceFrames(500)); // 500 ms of 16 ms frames
 ```
+
+`react-native-worklets` is still mocked per test file (`scheduleOnRN`, `scheduleOnUI`).
