@@ -12,6 +12,7 @@ Shown on the listing: "No data collected" · "No data shared with third parties"
 
 - Positions, sessions, tracks, settings: processed **on the device only** (Google defines collection as transmitting data off the device).
 - Sharing and export: initiated by the user towards the app of their choice (excluded from Google's definition of sharing).
+- Background location ("Keep timing with screen off" option, active session only), including the low-accuracy request that keeps the KartBox link alive: processed on the device, not stored, never transmitted.
 - Map tiles: a request to the map provider to display an area; the app sends neither a live position nor any identifier.
 - No analytics, ads or crash-reporting SDK; `AD_ID` permission blocked; Android cloud backup disabled (`allowBackup: false`).
 

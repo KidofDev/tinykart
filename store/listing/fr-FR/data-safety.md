@@ -12,6 +12,7 @@ Résultat sur la fiche : « Aucune donnée collectée » · « Aucune donnée pa
 
 - Positions, sessions, circuits, réglages : traités **uniquement sur l'appareil** (pour Google, collecter = transmettre hors de l'appareil).
 - Partage et export : déclenchés par l'utilisateur vers l'appli de son choix (exclus de la notion de partage par Google).
+- Localisation en arrière-plan (option « Continuer écran éteint », session active seulement), y compris la localisation basse précision qui maintient la liaison avec le boîtier KartBox : traitée sur l'appareil, non enregistrée, jamais transmise.
 - Tuiles de carte : requête au fournisseur de cartes pour afficher une zone ; l'appli n'envoie ni position en direct, ni identifiant.
 - Aucun SDK d'analytics, de publicité ou de rapport de plantage ; permission `AD_ID` bloquée ; sauvegarde cloud Android désactivée (`allowBackup: false`).
 
