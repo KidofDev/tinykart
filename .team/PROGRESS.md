@@ -41,7 +41,7 @@ Mission précédente (« rebuild ») : terminée, voir `FINAL_REPORT.md`.
 | Agent | Branche | Worktree | État |
 |---|---|---|---|
 | ux | improve-ux | ../tinykart-ux | lancé |
-| onboarding | improve-onboarding | ../tinykart-onboarding | lancé |
+| onboarding | improve-onboarding | ../tinykart-onboarding | fusionné (ec8e9d3) — flows Maestro onboarding à réécrire (qa) |
 | auth | improve-auth | ../tinykart-auth | lancé |
 | motion | improve-motion | ../tinykart-motion | lancé |
 | qa | improve-qa | ../tinykart-qa | vague 2 (après intégration) |
