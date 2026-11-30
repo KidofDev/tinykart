@@ -3,7 +3,14 @@ import { describe, expect, test } from '@jest/globals';
 import { contrastRatio, luminance, mix, simulateColorVision, type ColorVision } from '../color';
 import { formatDeltaMs, formatTime, deltaTone } from '../format';
 import { resolveScheme } from '../theme';
-import { darkColors, lightColors, liveColors, space, type DesignColors } from '../tokens';
+import {
+  darkColors,
+  lightColors,
+  liveColors,
+  liveFlashColors,
+  space,
+  type DesignColors,
+} from '../tokens';
 
 const AA = 4.5;
 const AA_LARGE = 3;
@@ -134,5 +141,36 @@ describe('formatters', () => {
     expect(deltaTone(-1)).toBe('faster');
     expect(deltaTone(1)).toBe('slower');
     expect(deltaTone(0)).toBe('neutral');
+  });
+});
+
+// ---------------------------------------------------------------- qa (mission improve)
+describe('Live lap flash (peak 0.9 over every Live background): figures stay readable', () => {
+  const PEAK = 0.9; // features/live/LapFlash.tsx FLASH_PEAK
+  const bases = ['neutral', 'faster', 'slower'] as const;
+  const composites = Object.entries(liveFlashColors).flatMap(([tone, flash]) =>
+    bases.map((b) => [`${tone} flash on ${b}`, mix(liveColors[b], flash, PEAK)] as const),
+  );
+
+  test.each(composites)('%s: white figures and labels ≥ 3:1', (_name, bg) => {
+    expect(contrastRatio(liveColors.text, bg)).toBeGreaterThanOrEqual(AA_LARGE);
+    expect(contrastRatio(liveColors.textDim, bg)).toBeGreaterThanOrEqual(AA_LARGE);
+    expect(contrastRatio(liveColors.accent, bg)).toBeGreaterThanOrEqual(AA_LARGE);
+  });
+
+  // BUGS.md (qa, vague 2): the best-lap figure (personalBest violet) drops to 2.8:1 under the
+  // green / cyan flash when the background is already tinted "faster".
+  test.failing('the best-lap figure (personalBest) ≥ 3:1 under every flash', () => {
+    for (const [, bg] of composites)
+      expect(contrastRatio(liveColors.personalBest, bg)).toBeGreaterThanOrEqual(AA_LARGE);
+  });
+});
+
+describe('mission improve surfaces', () => {
+  test.each(schemes)('%s: toast (inverted) text and Tip (onAccent on accent) are AA', (_n, c) => {
+    expect(contrastRatio(c.bg, c.text)).toBeGreaterThanOrEqual(AA);
+    expect(contrastRatio(c.onAccent, c.accent)).toBeGreaterThanOrEqual(AA);
+    // refusal note of the onboarding: warning text in an outlined card
+    expect(contrastRatio(c.warning, c.surface)).toBeGreaterThanOrEqual(AA);
   });
 });

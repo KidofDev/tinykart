@@ -1,0 +1,61 @@
+# Body of account-delete.yaml (backend configured).
+appId: io.github.kidofdev.chronokart
+---
+- tapOn:
+    id: account-sign-in
+- extendedWaitUntil:
+    visible:
+      id: account-auth-panel
+    timeout: 10000
+- runFlow: sign-up-email.yaml
+# import offered (a local session exists): later
+- extendedWaitUntil:
+    visible:
+      id: import-later
+    timeout: 30000
+- tapOn:
+    id: import-later
+- extendedWaitUntil:
+    visible:
+      id: settings-screen
+    timeout: 10000
+- scrollUntilVisible:
+    element:
+      id: account-delete
+    direction: DOWN
+    timeout: 20000
+- tapOn:
+    id: account-delete
+- extendedWaitUntil:
+    visible:
+      id: account-delete-sheet
+    timeout: 10000
+# wrong word: the button stays disabled
+- tapOn:
+    id: account-delete-input
+- inputText: NOPE
+- assertVisible:
+    id: account-delete-confirm
+    enabled: false
+- eraseText: 10
+- inputText: delete
+- hideKeyboard
+- assertVisible:
+    id: account-delete-confirm
+    enabled: true
+- tapOn:
+    id: account-delete-confirm
+# signed out, the section offers to create an account again
+- extendedWaitUntil:
+    visible:
+      id: account-sign-in
+    timeout: 30000
+- assertNotVisible:
+    id: account-email
+# local data kept
+- tapOn:
+    id: tab-track
+- extendedWaitUntil:
+    visible:
+      id: home-last-session
+    timeout: 10000

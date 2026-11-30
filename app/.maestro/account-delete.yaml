@@ -1,0 +1,32 @@
+# Account deletion in the app: explicit confirmation (type DELETE), the account is gone (signed
+# out, Account section back to "Create an account"), local sessions stay on the phone. LOCAL
+# backend only (tag `backend`, see account-email.yaml).
+appId: io.github.kidofdev.chronokart
+tags:
+  - backend
+  - account
+---
+- launchApp:
+    clearState: true
+- runFlow: subflows/finish-onboarding.yaml
+- runFlow: subflows/run-simulation.yaml
+- tapOn:
+    id: summary-done
+- extendedWaitUntil:
+    visible:
+      id: home-last-session
+    timeout: 15000
+- tapOn:
+    id: tab-settings
+- extendedWaitUntil:
+    visible:
+      id: settings-screen
+    timeout: 10000
+# English UI so the confirmation word is DELETE
+- tapOn:
+    id: settings-language-en
+- runFlow:
+    when:
+      visible:
+        id: account-section
+    file: subflows/account-delete-body.yaml

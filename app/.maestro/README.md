@@ -4,14 +4,21 @@
 
 | Flow | Ce qu'il vérifie | Durée (émulateur) |
 |---|---|---|
-| `onboarding.yaml` | présentation, choix de source, écran d'explication avant la demande système, **refus**, puis **acceptation** depuis l'accueil (explication + demande) → Live → appui long sans données → retour accueil | ~1 min |
+| `onboarding.yaml` | premier lancement **complet sans compte** : 3 diapositives, profil (prénom, niveau, kart), localisation **acceptée** (explication avant la demande système), source téléphone + conseils de fixation, « je ferai un tour », **tour d'essai** guidé dans Live (visite, ≥ 1 tour, résumé), récap avec les réponses, accueil « Alex », relance sans onboarding | ~2 min |
+| `onboarding-permission-denied.yaml` | localisation **refusée** pendant l'onboarding : note (cause + « Ouvrir les réglages ») une seule fois sur l'écran suivant, étape Circuit qui explique pourquoi, puis acceptation plus tard depuis l'accueil (Démarrer → feuille d'explication → demande système → Live) | ~1 min 30 |
+| `onboarding-resume.yaml` | onboarding **interrompu** (`stopApp` sur l'étape Permissions) puis `launchApp` sans `clearState` : même étape, même progression, prénom conservé, retour arrière, fin ; un parcours fini n'est pas repris | ~1 min |
+| `start-two-taps.yaml` | **Démarrer en 2 taps max** depuis l'ouverture : permission déjà accordée = 1 tap ; jamais demandée = Démarrer + « Autoriser » (la boîte système ne compte pas) | ~1 min 30 |
+| `reduce-motion.yaml` (tag `a11y`) | parcours complet avec **Réduire les animations** réglé AVANT par adb (voir l'en-tête du fichier et docs/QA.md) : onboarding, simulation, résumé, analyse | ~3 min |
+| `account-email.yaml` (tag `backend`) | onboarding **avec compte e-mail** sur Supabase local : inscription, « vérifie ta boîte », lien de l'e-mail lu dans Mailpit (`scripts/mail-link.js`) → connecté, l'onboarding continue, récap et Réglages montrent l'adresse | ~1 min 30 |
+| `account-import.yaml` (tag `backend`) | session locale, **création du compte** depuis Réglages, lien → **import** proposé, progression, terminé, plus d'offre d'import | ~3 min |
+| `account-delete.yaml` (tag `backend`) | **suppression du compte** : mot faux = bouton désactivé, DELETE → déconnecté, section Compte revenue à « Créer un compte », sessions locales gardées | ~3 min |
 | `track-create.yaml` | Circuits → Créer : nom, ligne d'arrivée (2 appuis), 2 secteurs (2 appuis chacun), enregistrement, détail, retour à la liste | ~40 s |
 | `simulated-session.yaml` | lien profond simulateur ×4, ≥ 3 tours, delta signé, théorique, fin par appui long, résumé (meilleur tour, régularité, nb de tours, record) | ~2 min |
 | `analysis.yaml` | détail de session, choix d'un tour, graphe vitesse, carte, comparaison de deux tours (delta, courbes, carte) | ~2 min 30 |
 | `export.yaml` | export CSV puis GPX jusqu'à la feuille de partage système (nom du fichier visible), aucune alerte d'erreur | ~2 min 30 |
 | `screenshots.yaml` (tag `screenshots`) | captures des stores du plan `store/screenshots/README.md` | ~3 min |
 
-`subflows/` : briques appelées par `runFlow` (fin d'onboarding rapide, session simulée complète, ouverture du détail, fermeture de la feuille de partage). `config.yaml` ne lance que les flows racine et exclut le tag `screenshots`.
+`subflows/` : briques appelées par `runFlow` (fin d'onboarding rapide = « Commencer » + « Passer » ×5 + « Aller à l'accueil », écrans d'explication facultatifs, demandes système accepter / refuser, inscription e-mail locale, session simulée complète, ouverture du détail, fermeture de la feuille de partage). `scripts/` : JavaScript Maestro (`runScript`) pour l'adresse jetable et le lien de confirmation. `config.yaml` ne lance que les flows racine et exclut les tags `screenshots` et `backend`.
 
 Chaque flow repart d'une appli vide (`clearState: true`) et fabrique ses propres données : on peut lancer n'importe quel flow seul.
 
@@ -40,6 +47,23 @@ node scripts/check-i18n.mjs           # clés FR = EN, variables {{x}}, clés ut
 ```
 
 Les deux sortent en code 1 en cas d'erreur. À lancer après tout renommage de `testID` (prévenir `qa`, cf. TEST_IDS.md).
+
+## Flows avec backend local (tag `backend`)
+
+Sans `app/.env`, l'app n'a pas de comptes : ces flows le constatent et s'arrêtent (ils passent sans rien tester). Pour les jouer :
+
+```bash
+supabase start                       # Docker requis ; API 54321, Mailpit 54324 (supabase/config.toml)
+# L'app n'accepte qu'une URL https (services/auth/client.ts, isBackendConfigured) : exposer l'API
+# locale en https, par ex. `cloudflared tunnel --url http://localhost:54321` (outil installé sur le poste)
+# app/.env : EXPO_PUBLIC_SUPABASE_URL=https://<tunnel>  (voir BUGS.md : exception http pour les builds de dev demandée)
+#            EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY=<clé publishable/anon affichée par `supabase start`>
+# rebuild de l'app (les variables EXPO_PUBLIC_ sont figées au build), puis :
+maestro test app/.maestro --include-tags backend
+# iOS : maestro test app/.maestro --include-tags backend -e MAIL_API=http://127.0.0.1:54324
+```
+
+Le lien de confirmation n'est pas ouvert dans un navigateur : `scripts/mail-link.js` lit l'e-mail dans Mailpit et ouvre directement `chronokart://account/callback?token_hash=…&type=signup`, la route que l'e-mail atteint au bout de sa redirection.
 
 ## En CI
 

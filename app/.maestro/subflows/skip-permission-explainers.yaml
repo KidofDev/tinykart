@@ -1,0 +1,23 @@
+# Inside the Permissions step, after the location screen: passes the optional explanation
+# screens (Bluetooth when a KartBox is known, notifications on Android 13+) with "Later", until
+# the "keep timing with the screen off" screen.
+appId: io.github.kidofdev.chronokart
+---
+- runFlow:
+    when:
+      visible:
+        id: onboarding-bluetooth
+    commands:
+      - tapOn:
+          id: onboarding-bluetooth-skip
+- runFlow:
+    when:
+      visible:
+        id: onboarding-notifications
+    commands:
+      - tapOn:
+          id: onboarding-notifications-skip
+- extendedWaitUntil:
+    visible:
+      id: onboarding-screen-off
+    timeout: 10000

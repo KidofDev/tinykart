@@ -1,0 +1,117 @@
+# Location refused during the onboarding: the refusal is explained ONCE on the next screen (cause
+# + "Open settings"), the onboarding goes on and the app stays usable. Later, Start on Home asks
+# again (explanation sheet = 2nd tap, then the system prompt) and Live opens.
+appId: io.github.kidofdev.chronokart
+tags:
+  - e2e
+  - onboarding
+  - permissions
+---
+- launchApp:
+    clearState: true
+    permissions:
+      all: deny
+- extendedWaitUntil:
+    visible:
+      id: onboarding-skip-intro
+    timeout: 30000
+- tapOn:
+    id: onboarding-skip-intro
+- runFlow:
+    when:
+      visible:
+        id: auth-skip
+    commands:
+      - tapOn:
+          id: auth-skip
+- extendedWaitUntil:
+    visible:
+      id: onboarding-profile
+    timeout: 10000
+- tapOn:
+    id: onboarding-skip
+# explanation screen BEFORE the system prompt
+- extendedWaitUntil:
+    visible:
+      id: onboarding-location
+    timeout: 10000
+- tapOn:
+    id: onboarding-location-allow
+- runFlow: subflows/deny-location-prompt.yaml
+# refusal explained on the next screen, with the way to fix it
+- extendedWaitUntil:
+    visible:
+      id: onboarding-note
+    timeout: 10000
+- assertVisible:
+    id: onboarding-open-settings
+# phone source not chosen yet: no Bluetooth screen
+- assertNotVisible:
+    id: onboarding-bluetooth
+- runFlow: subflows/skip-permission-explainers.yaml
+# the note does not follow the pilot to every screen (shown once)
+- runFlow:
+    when:
+      notVisible:
+        id: onboarding-note
+    commands:
+      - assertVisible:
+          id: onboarding-screen-off
+- tapOn:
+    id: onboarding-permissions-next
+- extendedWaitUntil:
+    visible:
+      id: onboarding-hardware
+    timeout: 10000
+- assertNotVisible:
+    id: onboarding-note
+# Track step without permission: says why, offers the library / creation
+- tapOn:
+    id: onboarding-skip
+- extendedWaitUntil:
+    visible:
+      id: onboarding-track-why
+    timeout: 15000
+- tapOn:
+    id: onboarding-skip
+- extendedWaitUntil:
+    visible:
+      id: onboarding-trial
+    timeout: 10000
+- tapOn:
+    id: onboarding-skip
+- extendedWaitUntil:
+    visible:
+      id: onboarding-finish
+    timeout: 10000
+- tapOn:
+    id: onboarding-finish
+- extendedWaitUntil:
+    visible:
+      id: home-screen
+    timeout: 15000
+# acceptance later: tap 1 = Start, tap 2 = Allow in the explanation sheet, then the system prompt
+- tapOn:
+    id: home-start
+- extendedWaitUntil:
+    visible:
+      id: start-location
+    timeout: 10000
+- tapOn:
+    id: start-location-allow
+- runFlow: subflows/allow-location-prompt.yaml
+- extendedWaitUntil:
+    visible:
+      id: live-screen
+    timeout: 20000
+- assertVisible:
+    id: live-banner
+# no fix in the emulator: ending saves nothing and goes back Home
+- longPressOn:
+    id: live-stop
+- extendedWaitUntil:
+    visible:
+      id: home-screen
+    timeout: 20000
+- assertNotVisible:
+    id: home-last-session

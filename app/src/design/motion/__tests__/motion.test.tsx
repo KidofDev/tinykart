@@ -107,6 +107,10 @@ describe('tokens', () => {
   });
 });
 
+// qa: the first Sheet render loads Modal + PanResponder cold; under the full parallel run (35
+// suites) it went past the 5 s default once (CI red, not a product bug). 20 s for this file.
+jest.setTimeout(20_000);
+
 describe('Reduce Motion: fades replace movement', () => {
   test('FadeIn rises then settles; under Reduce Motion it only fades', async () => {
     await renderWithTheme(

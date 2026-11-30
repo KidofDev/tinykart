@@ -1,0 +1,41 @@
+# Account created AFTER using the app: a local session exists, the account is created from
+# Settings, the import of the local sessions is offered right after the confirmation link, runs
+# with its progress, and ends on "done"; the import row disappears. LOCAL backend only (tag
+# `backend`, see account-email.yaml); without backend the Account section is absent and the flow
+# stops there.
+appId: io.github.kidofdev.chronokart
+tags:
+  - backend
+  - account
+---
+- launchApp:
+    clearState: true
+- runFlow: subflows/finish-onboarding.yaml
+- runFlow: subflows/run-simulation.yaml
+- tapOn:
+    id: summary-done
+- extendedWaitUntil:
+    visible:
+      id: home-last-session
+    timeout: 15000
+- tapOn:
+    id: tab-settings
+- extendedWaitUntil:
+    visible:
+      id: settings-screen
+    timeout: 10000
+- runFlow:
+    when:
+      notVisible:
+        id: account-section
+    commands:
+      - scrollUntilVisible:
+          element:
+            id: settings-about
+          direction: DOWN
+          timeout: 20000
+- runFlow:
+    when:
+      visible:
+        id: account-section
+    file: subflows/account-import-body.yaml

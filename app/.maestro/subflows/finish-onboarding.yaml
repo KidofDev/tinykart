@@ -1,16 +1,68 @@
-# Fastest path through the first launch: skip intro, no GPS source, land on Home.
+# Fastest path through the first launch (no backend: no account step). Order of the full run:
+# Welcome -> Profile -> Permissions -> Hardware -> Track -> Trial -> Recap.
+# "Start" skips the 3 slides, the header "Skip" passes each of the 5 next steps, then "Go to
+# home" on the recap. Each step is awaited by its container id (no fixed delay, no double tap).
 appId: io.github.kidofdev.chronokart
 ---
 - extendedWaitUntil:
     visible:
       id: onboarding-screen
     timeout: 30000
+- extendedWaitUntil:
+    visible:
+      id: onboarding-skip-intro
+    timeout: 15000
 - tapOn:
     id: onboarding-skip-intro
+# a build WITH a backend shows the account step first: continue without an account
+- runFlow:
+    when:
+      visible:
+        id: auth-skip
+    commands:
+      - tapOn:
+          id: auth-skip
+- extendedWaitUntil:
+    visible:
+      id: onboarding-profile
+    timeout: 10000
 - tapOn:
-    id: onboarding-source-skip
+    id: onboarding-skip
+- extendedWaitUntil:
+    visible:
+      id: onboarding-permissions-location
+    timeout: 10000
 - tapOn:
-    id: onboarding-source-next
+    id: onboarding-skip
+- extendedWaitUntil:
+    visible:
+      id: onboarding-hardware
+    timeout: 10000
+- tapOn:
+    id: onboarding-skip
+- extendedWaitUntil:
+    visible:
+      id: onboarding-track
+    timeout: 10000
+- tapOn:
+    id: onboarding-skip
+- extendedWaitUntil:
+    visible:
+      id: onboarding-trial
+    timeout: 10000
+- tapOn:
+    id: onboarding-skip
+- extendedWaitUntil:
+    visible:
+      id: onboarding-done
+    timeout: 10000
+- scrollUntilVisible:
+    element:
+      id: onboarding-finish
+    direction: DOWN
+    timeout: 10000
+- tapOn:
+    id: onboarding-finish
 - extendedWaitUntil:
     visible:
       id: home-screen

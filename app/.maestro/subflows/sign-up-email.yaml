@@ -1,0 +1,33 @@
+# From any AuthPanel showing `auth-email` (onboarding account step or Settings > Account): creates
+# an e-mail account on the LOCAL Supabase, confirms it with the link of the e-mail (read from
+# Mailpit by scripts/mail-link.js) and comes back signed in. Sets output.email.
+appId: io.github.kidofdev.chronokart
+---
+- runScript: ../scripts/new-email.js
+- tapOn:
+    id: auth-email
+- extendedWaitUntil:
+    visible:
+      id: auth-email-form
+    timeout: 10000
+- tapOn:
+    id: auth-email-input
+- inputText: ${output.email}
+- tapOn:
+    id: auth-password-input
+- inputText: ${output.password}
+- hideKeyboard
+- tapOn:
+    id: auth-email-submit
+# confirmation required: "check your inbox"
+- extendedWaitUntil:
+    visible:
+      id: auth-inbox
+    timeout: 20000
+- assertVisible:
+    id: auth-inbox-resend
+- runScript:
+    file: ../scripts/mail-link.js
+    env:
+      EMAIL: ${output.email}
+- openLink: ${output.link}

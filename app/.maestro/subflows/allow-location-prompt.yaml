@@ -1,0 +1,19 @@
+# Accepts the system location prompt ("While using the app"), Android or iOS.
+appId: io.github.kidofdev.chronokart
+---
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - extendedWaitUntil:
+          visible:
+            id: com.android.permissioncontroller:id/permission_allow_foreground_only_button
+          timeout: 10000
+      - tapOn:
+          id: com.android.permissioncontroller:id/permission_allow_foreground_only_button
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - tapOn:
+          text: 'Allow While Using App|Autoriser pendant l.utilisation de l.app'

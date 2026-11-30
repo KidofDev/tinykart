@@ -1,0 +1,66 @@
+# "Start a session in 2 taps at most from opening the app" (mission rule), counted in app taps
+# (the system permission dialog is the OS, not the app):
+#  A. location already granted: 1 tap (Start) -> Live;
+#  B. location never asked: tap 1 Start -> tap 2 "Allow" in the explanation sheet -> Live.
+appId: io.github.kidofdev.chronokart
+tags:
+  - e2e
+  - live
+---
+# A. permission granted at install
+- launchApp:
+    clearState: true
+    permissions:
+      all: allow
+- runFlow: subflows/finish-onboarding.yaml
+- stopApp
+- launchApp
+- extendedWaitUntil:
+    visible:
+      id: home-start
+    timeout: 30000
+- tapOn:
+    id: home-start
+- extendedWaitUntil:
+    visible:
+      id: live-screen
+    timeout: 15000
+- assertNotVisible:
+    id: start-location
+- longPressOn:
+    id: live-stop
+- extendedWaitUntil:
+    visible:
+      id: home-screen
+    timeout: 20000
+# B. permission never asked (reset to "ask")
+- launchApp:
+    clearState: true
+    permissions:
+      all: unset
+- runFlow: subflows/finish-onboarding.yaml
+- stopApp
+- launchApp
+- extendedWaitUntil:
+    visible:
+      id: home-start
+    timeout: 30000
+- tapOn:
+    id: home-start
+- extendedWaitUntil:
+    visible:
+      id: start-location
+    timeout: 10000
+- tapOn:
+    id: start-location-allow
+- runFlow: subflows/allow-location-prompt.yaml
+- extendedWaitUntil:
+    visible:
+      id: live-screen
+    timeout: 15000
+- longPressOn:
+    id: live-stop
+- extendedWaitUntil:
+    visible:
+      id: home-screen
+    timeout: 20000

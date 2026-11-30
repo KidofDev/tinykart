@@ -1,0 +1,96 @@
+# "Reduce motion" (system accessibility setting): the whole path still works, nothing waits on an
+# animation. Maestro's runScript runs JavaScript inside Maestro and cannot call adb, so the setting
+# is set BEFORE the run (see docs/QA.md):
+#   adb shell settings put global animator_duration_scale 0
+#   adb shell settings put global transition_animation_scale 0
+#   adb shell settings put global window_animation_scale 0
+#   maestro test app/.maestro/reduce-motion.yaml
+#   adb shell settings put global animator_duration_scale 1   # (and the two others) afterwards
+# iOS simulator: Settings > Accessibility > Motion > Reduce Motion, by hand.
+# Without the setting the flow still passes (it then only checks the normal path).
+appId: io.github.kidofdev.chronokart
+tags:
+  - e2e
+  - a11y
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible:
+      id: onboarding-screen
+    timeout: 30000
+# slides: fade instead of parallax; buttons still move between slides
+- tapOn:
+    id: onboarding-next
+- tapOn:
+    id: onboarding-next
+- tapOn:
+    id: onboarding-next
+- runFlow:
+    when:
+      visible:
+        id: auth-skip
+    commands:
+      - tapOn:
+          id: auth-skip
+# steps: fade instead of slide, the next step is usable at once
+- extendedWaitUntil:
+    visible:
+      id: onboarding-profile
+    timeout: 5000
+- tapOn:
+    id: onboarding-skip
+- extendedWaitUntil:
+    visible:
+      id: onboarding-permissions-location
+    timeout: 5000
+- tapOn:
+    id: onboarding-skip
+- extendedWaitUntil:
+    visible:
+      id: onboarding-hardware
+    timeout: 5000
+- tapOn:
+    id: onboarding-skip
+- extendedWaitUntil:
+    visible:
+      id: onboarding-track
+    timeout: 5000
+- tapOn:
+    id: onboarding-skip
+- extendedWaitUntil:
+    visible:
+      id: onboarding-trial
+    timeout: 5000
+- tapOn:
+    id: onboarding-skip
+- extendedWaitUntil:
+    visible:
+      id: onboarding-finish
+    timeout: 5000
+- tapOn:
+    id: onboarding-finish
+- extendedWaitUntil:
+    visible:
+      id: home-screen
+    timeout: 10000
+# Live: lap flash without pulse, delta bar without slide, timing unchanged
+- runFlow: subflows/run-simulation.yaml
+- assertVisible:
+    id: summary-best-lap
+# end-of-session numbers are shown at their final value (no counting animation needed)
+- assertVisible:
+    id: summary-laps
+    text: '.*\d+/([3-9]|[1-9][0-9]).*'
+- runFlow: subflows/open-session-detail.yaml
+# charts and map appear without the draw-in animation
+- scrollUntilVisible:
+    element:
+      id: session-speed-chart
+    direction: DOWN
+    timeout: 20000
+- scrollUntilVisible:
+    element:
+      id: session-map
+    direction: DOWN
+    timeout: 20000
