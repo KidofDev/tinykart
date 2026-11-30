@@ -276,7 +276,7 @@ describe('LiveDisplay', () => {
     expect(screen.getByLabelText('Last 1:01.23')).toBeTruthy();
     expect(screen.getByText('Lap 5')).toBeTruthy();
     expect(screen.getByText('S2')).toBeTruthy();
-    expect(screen.getByTestId('live-clock').props.defaultValue).toBe('42.3');
+    expect(screen.getByTestId('live-clock-text').props.defaultValue).toBe('42.3');
   });
 
   test('portrait fallback and waiting state', async () => {
@@ -292,7 +292,7 @@ describe('LiveDisplay', () => {
     );
     expect(screen.getByText('Waiting for the line')).toBeTruthy();
     expect(screen.queryByText('S2')).toBeNull();
-    expect(screen.getByTestId('live-clock').props.defaultValue).toBe('—');
+    expect(screen.getByTestId('live-clock-text').props.defaultValue).toBe('—');
   });
 });
 

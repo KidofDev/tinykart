@@ -19,6 +19,7 @@ export interface SegmentedProps<T extends string> {
   accessibilityLabel?: string;
   haptics?: boolean;
   style?: StyleProp<ViewStyle>;
+  /** Group id; each option gets `${testID}-${option.value}`. */
   testID?: string;
 }
 
@@ -57,6 +58,7 @@ export function Segmented<T extends string>({
             accessibilityRole="radio"
             accessibilityLabel={o.accessibilityLabel ?? o.label}
             accessibilityState={{ checked: selected, selected }}
+            testID={testID ? `${testID}-${o.value}` : undefined}
             onPress={() => {
               if (selected) return;
               if (haptics) haptic('select');
@@ -64,7 +66,7 @@ export function Segmented<T extends string>({
             }}
             style={{
               flex: 1,
-              minHeight: HIT - 4,
+              minHeight: HIT,
               alignItems: 'center',
               justifyContent: 'center',
               paddingHorizontal: space(2),

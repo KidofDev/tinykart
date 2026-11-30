@@ -174,6 +174,7 @@ export function LiveDisplay({
       style={styles.center}
       accessible
       accessibilityLabel={`${t('live.delta')} ${spokenNumber(deltaText)}`}
+      testID="live-delta"
     >
       {label(t('live.delta'))}
       <NumericText
@@ -183,7 +184,7 @@ export function LiveDisplay({
         fontSize={deltaSize}
         monospaceDigits
         align="center"
-        testID="live-delta"
+        testID="live-delta-text"
       />
     </View>
   );
@@ -192,11 +193,12 @@ export function LiveDisplay({
     <View
       style={styles.center}
       accessible
-      accessibilityLabel={`${t('live.lapTime')} ${initialClock}`}
+      accessibilityLabel={`${t('live.lapTime')} ${spokenNumber(initialClock)}`}
+      testID="live-clock"
     >
       {label(t('live.lapTime'))}
       <AnimatedTextInput
-        testID="live-clock"
+        testID="live-clock-text"
         editable={false}
         pointerEvents="none"
         underlineColorAndroid="transparent"
@@ -218,11 +220,17 @@ export function LiveDisplay({
     </View>
   );
 
-  const stat = (name: string, value: number | null, color: string = liveColors.text) => (
+  const stat = (
+    id: string,
+    name: string,
+    value: number | null,
+    color: string = liveColors.text,
+  ) => (
     <View
       style={styles.center}
       accessible
       accessibilityLabel={`${name} ${spokenNumber(formatTime(value, 2))}`}
+      testID={id}
     >
       {label(name)}
       <NumericText
@@ -287,9 +295,14 @@ export function LiveDisplay({
       )}
 
       <View style={[styles.bottom, { gap: space(2) }]}>
-        {stat(t('live.last'), lastLapMs, lastLapIsBest ? liveColors.personalBest : liveColors.text)}
-        {stat(t('live.best'), bestLapMs, liveColors.personalBest)}
-        {stat(t('live.predicted'), predictedMs)}
+        {stat(
+          'live-last',
+          t('live.last'),
+          lastLapMs,
+          lastLapIsBest ? liveColors.personalBest : liveColors.text,
+        )}
+        {stat('live-best', t('live.best'), bestLapMs, liveColors.personalBest)}
+        {stat('live-predicted', t('live.predicted'), predictedMs)}
       </View>
     </Animated.View>
   );
