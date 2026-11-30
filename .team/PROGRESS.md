@@ -10,7 +10,9 @@ Mission précédente (« rebuild ») : terminée, voir `FINAL_REPORT.md`.
 - [x] Phase 1 — dépendances installées (supabase-js, google-signin, apple-authentication, secure-store, intent-launcher, fflate), `app.config.ts`, `.env.example`
 - [x] Phase 1 — points de jonction : `services/auth`, `services/sync`, `features/auth/AuthPanel` + `AccountSection`, `design/motion` (API + Toast), namespaces i18n `auth` `sync` `tips`
 - [x] Phase 2 — briefs `.team/briefs/improve-*.md`, worktrees, lancement des 4 agents (vague 1)
-- [ ] Intégration vague 1, puis vague 2 : `qa` (E2E, RLS, perf, a11y)
+- [x] Intégration vague 1 (onboarding, ux, auth, motion) — `npm run ci` vert : 442 tests app + 34 protocole + 80 timing-core
+- [x] Worktrees et branches de la vague 1 supprimés
+- [ ] Vague 2 : `qa` (E2E, RLS, perf, a11y, revue)
 - [ ] Corrections, puis `IMPROVE_REPORT.md`
 
 ## Tâches priorisées (issues de l'audit)
@@ -42,6 +44,6 @@ Mission précédente (« rebuild ») : terminée, voir `FINAL_REPORT.md`.
 |---|---|---|---|
 | ux | improve-ux | ../tinykart-ux | fusionné — Tip d’arrêt Live et `color` d’AnimatedNumber demandés à motion |
 | onboarding | improve-onboarding | ../tinykart-onboarding | fusionné (ec8e9d3) — flows Maestro onboarding à réécrire (qa) |
-| auth | improve-auth | ../tinykart-auth | lancé |
-| motion | improve-motion | ../tinykart-motion | lancé |
-| qa | improve-qa | ../tinykart-qa | vague 2 (après intégration) |
+| auth | improve-auth | — | fusionné |
+| motion | improve-motion | — | fusionné |
+| qa | improve-qa | ../tinykart-qa | lancé (vague 2) |
