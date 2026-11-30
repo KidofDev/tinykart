@@ -1,21 +1,99 @@
 {
   "next": "Next",
-  "start": "Let's go",
-  "skipIntro": "Skip intro",
+  "start": "Get started",
   "later": "Later",
-  "finish": "Finish",
-  "progress": "Screen {{n}} of {{total}}",
-  "slide1": {
-    "title": "Your karting stopwatch",
-    "body": "Lap times, a live green or red gap, best and theoretical laps, without touching the phone while driving."
+  "skip": "Skip",
+  "skipHint": "Skips this step, you can come back to it later",
+  "back": "Previous step",
+  "progress": "Step {{n}} of {{total}}",
+  "slideProgress": "Screen {{n}} of {{total}}",
+  "openSettings": "Open settings",
+  "welcome": {
+    "slide1": {
+      "title": "Timing to the hundredth",
+      "body": "Lap times, a live green or red gap, best and predicted laps, without touching the phone while driving."
+    },
+    "slide2": {
+      "title": "Understand every lap",
+      "body": "Sectors, speed, lap comparison: see where you gain and where you lose time."
+    },
+    "slide3": {
+      "title": "Improve session after session",
+      "body": "Records per track, consistency, kart setup notes: every outing makes you faster."
+    }
   },
-  "slide2": {
-    "title": "KartBox or phone",
-    "body": "With the KartBox unit (25 Hz GPS) the line is timed to the hundredth. Without it, the phone GPS is enough to get started."
+  "account": {
+    "title": "Back up your sessions",
+    "body": "An account keeps your sessions and tracks safe and brings them to another phone. It is optional: the app fully works without one."
   },
-  "slide3": {
-    "title": "Improve session after session",
-    "body": "Sectors, lap comparison, speed, records. Everything stays on your phone: no account."
+  "profile": {
+    "title": "Your driver profile",
+    "body": "To tailor tips and display. Everything is optional.",
+    "firstName": "First name",
+    "firstNamePlaceholder": "Your first name",
+    "level": "Level",
+    "levels": {
+      "beginner": "Beginner",
+      "regular": "Regular",
+      "advanced": "Advanced",
+      "competition": "Racing"
+    },
+    "kartType": "Kart type",
+    "kartTypes": {
+      "rental": "Rental",
+      "twoStroke": "2-stroke",
+      "fourStroke": "4-stroke",
+      "electric": "Electric"
+    },
+    "category": "Class",
+    "categoryPlaceholder": "E.g. X30 Senior, Rotax Max",
+    "categoryHint": "Free text, leave empty if unsure.",
+    "units": "Speed unit",
+    "later": "You can change all of this in settings."
+  },
+  "location": {
+    "title": "Access to your location",
+    "why": "Your GPS position is used to detect line and sector crossings and to draw your trace.",
+    "when": "It is only used during a session, while the app is open.",
+    "whenKartbox": "It is a fallback when the KartBox goes silent, and only during a session.",
+    "local": "Your positions stay on this phone. They are only backed up online if you create an account.",
+    "allow": "Continue",
+    "denied": "Without location, only the KartBox or the simulator can time laps. You can allow it in the phone settings."
+  },
+  "bluetooth": {
+    "title": "Bluetooth for the KartBox",
+    "why": "Bluetooth links the phone to the KartBox, which sends 25 positions per second.",
+    "when": "The app only looks for KartBox units, and only when you ask or to reconnect to yours.",
+    "local": "Bluetooth is not used to locate you and no data leaves the phone.",
+    "allow": "Continue",
+    "denied": "Bluetooth not allowed or off: turn it on in the phone settings, then pair the box from Settings, KartBox."
+  },
+  "notifications": {
+    "title": "Session notification",
+    "why": "During a session, a “timing in progress” notification keeps the stopwatch running even if you switch apps.",
+    "when": "It only shows during a session, never ads or reminders.",
+    "local": "It goes away as soon as you end the session.",
+    "allow": "Continue",
+    "denied": "Notifications refused: timing still works, but Android may stop it if you leave the app. You can allow them in the phone settings."
+  },
+  "screenOff": {
+    "title": "Screen off?",
+    "body": "By default the screen stays on during a session and timing stops if you lock the phone. You can keep timing with the screen off to save battery.",
+    "toggle": "Keep timing with the screen off",
+    "hint": "Optional. Requires background location access, explained on the next screen. Can be changed in settings."
+  },
+  "background": {
+    "title": "Screen off",
+    "heading": "Timing with the screen off",
+    "why": "To keep timing while the screen is locked, the app needs your location in the background.",
+    "when": "Only during a session you started. A “session running” notification stays visible while timing; nothing runs outside sessions.",
+    "local": "Positions stay on this phone, never shared.",
+    "how": "On the next screen, choose “Allow all the time” (Android: “Allow all the time” in location settings).",
+    "allow": "Allow",
+    "later": "Not now",
+    "deniedTitle": "Access denied",
+    "denied": "Timing will stop when the screen is locked. You can allow “Always” in the phone settings.",
+    "openSettings": "Open settings"
   },
   "source": {
     "title": "What will you drive with?",
@@ -32,40 +110,128 @@
       "body": "Explore the app and the simulator, you can choose in settings."
     }
   },
-  "location": {
-    "title": "Access to your location",
-    "why": "Your GPS position is used to detect line and sector crossings and to draw your trace.",
-    "when": "It is only used during a session, while the app is open.",
-    "whenKartbox": "It is a fallback when the KartBox goes silent, and only during a session.",
-    "local": "Your positions stay on this phone: nothing is uploaded, no account.",
-    "allow": "Continue",
-    "denied": "Without location, only the KartBox or the simulator can time laps. You can allow it later in the phone settings."
+  "mount": {
+    "title": "Mount your phone securely",
+    "tip1": "Use a sturdy mount on the steering wheel or chassis, screen facing you, in landscape.",
+    "tip2": "Keep the top of the phone clear: GPS works better with no metal or bodywork above it.",
+    "tip3": "Start the session before you leave and keep your hands on the wheel: timing runs by itself."
   },
-  "bluetooth": {
-    "title": "Bluetooth for the KartBox",
-    "why": "Bluetooth links the phone to the KartBox, which sends 25 positions per second.",
-    "when": "The app only looks for KartBox units, and only when you ask or to reconnect to yours.",
-    "local": "Bluetooth is not used to locate you and no data leaves the phone.",
-    "allow": "Continue",
-    "denied": "Bluetooth not allowed or off: you can pair the box later in Settings."
+  "pairing": {
+    "introTitle": "Switch on your KartBox",
+    "introBody": "Press the button on the box until the light blinks, then bring it within one metre of the phone.",
+    "deniedTitle": "Bluetooth unavailable",
+    "deniedBody": "Bluetooth is off or not allowed. Turn it on in the phone settings, then search again.",
+    "scanningTitle": "Looking for your box…",
+    "scanningBody": "Keep the box on and close to the phone.",
+    "notFoundTitle": "No box found",
+    "notFoundBody": "Check that the box is on and charged and not already linked to another phone, then try again up close.",
+    "foundTitle": "Box detected",
+    "tapToConnect": "Tap to connect",
+    "connectingTitle": "Connecting…",
+    "failedTitle": "Could not connect",
+    "failedBody": "The box does not answer. Switch it off and on again, bring it closer to the phone and retry.",
+    "connectedTitle": "KartBox connected",
+    "milestone": {
+      "powerOn": "Switch the box on",
+      "approach": "Bring it close to the phone",
+      "detected": "Box detected",
+      "connected": "Connected",
+      "battery": "Battery read"
+    },
+    "done": "done",
+    "search": "Find my box",
+    "retry": "Try again",
+    "later": "I'll pair it later",
+    "battery": "Battery: {{pct}}%",
+    "batteryWaiting": "Reading the battery…"
   },
-  "screenOff": {
-    "title": "Screen off?",
-    "body": "By default the screen stays on during a session and timing stops if you lock the phone. You can keep timing with the screen off to save battery.",
-    "toggle": "Keep timing with the screen off",
-    "hint": "Optional. Requires background location access, explained on the next screen. Can be changed in settings."
+  "track": {
+    "title": "Your track",
+    "body": "Timing needs the start line. Pick your track, or let the app learn it on the first lap.",
+    "locating": "Looking for tracks around you…",
+    "detected": "Track detected near you",
+    "confirm": "That's my track",
+    "other": "Pick another track",
+    "noPermission": "Without access to your location, pick your track from the list.",
+    "noFix": "No position for now: pick your track from the list.",
+    "noneNearby": "No known track near you.",
+    "emptyTitle": "No saved track",
+    "emptyBody": "Create it now, or drive one lap: the app will create it by itself.",
+    "search": "Search",
+    "searchPlaceholder": "Track name",
+    "noMatch": "No track matches.",
+    "create": "Create a track",
+    "learn": "I'll drive one lap to create it"
   },
-  "background": {
-    "title": "Screen off",
-    "heading": "Timing with the screen off",
-    "why": "To keep timing while the screen is locked, the app needs your location in the background.",
-    "when": "Only during a session you started. A “session running” notification stays visible while timing; nothing runs outside sessions.",
-    "local": "Positions stay on this phone, never uploaded or shared.",
-    "how": "On the next screen, choose “Allow all the time” (Android: “Allow all the time” in location settings).",
-    "allow": "Allow",
-    "later": "Not now",
-    "deniedTitle": "Access denied",
-    "denied": "Timing will stop when the screen is locked. You can allow “Always” in the phone settings.",
-    "openSettings": "Open settings"
+  "trial": {
+    "title": "Guided trial lap",
+    "body": "Watch a demo session drive by itself, with bubbles explaining every number.",
+    "point1": "The demo runs fast-forward, nothing to do.",
+    "point2": "Bubbles explain the gap, best lap, predicted time and sectors.",
+    "point3": "Hold the stop button to see the session summary.",
+    "returnHint": "After the summary, tap “Done” to come back here.",
+    "done": "Trial lap done. You know the essentials!",
+    "start": "Start the trial lap",
+    "again": "Watch the trial lap again"
+  },
+  "tour": {
+    "count": "{{n}} of {{total}}",
+    "gotIt": "Got it",
+    "delta": {
+      "title": "The gap",
+      "body": "Green: you are faster than your reference. Red: slower. It updates live during the lap."
+    },
+    "best": {
+      "title": "Best lap",
+      "body": "Your best time of the session. It turns purple when you beat it."
+    },
+    "predicted": {
+      "title": "Predicted",
+      "body": "The time you will set if you keep this pace to the line."
+    },
+    "sectors": {
+      "title": "Sectors",
+      "body": "The lap is split into parts: see which one you are in and where you gain time."
+    },
+    "stop": {
+      "title": "Stop the session",
+      "body": "Hold this button for a second to stop. A simple tap does nothing: no stopping by mistake."
+    }
+  },
+  "done": {
+    "title": "All set!",
+    "titleNamed": "All set, {{name}}!",
+    "body": "Here is what you chose. Tap a line to change it.",
+    "account": "Account",
+    "accountUnavailable": "No account",
+    "accountSignedIn": "Signed in",
+    "accountNone": "No account, you can create one in settings",
+    "profile": "Profile",
+    "profileEmpty": "Not filled in",
+    "hardware": "Hardware",
+    "hardwareLater": "To choose later",
+    "track": "Track",
+    "trackLearn": "Learnt on the first lap",
+    "trackLater": "Detected at the start",
+    "editLater": "You can replay this introduction from settings.",
+    "launch": "Start my first real session",
+    "home": "Go to home"
+  },
+  "whatsNew": {
+    "title": "What's new",
+    "account": {
+      "title": "Accounts and backup",
+      "body": "Create an account to back up your sessions and find them on another phone. Optional."
+    },
+    "tour": {
+      "title": "Guided introduction",
+      "body": "Driver profile, step-by-step KartBox pairing and a commented trial lap, available again from settings."
+    },
+    "motion": {
+      "title": "Smoother",
+      "body": "Animations, rolling numbers and one-tap undo."
+    },
+    "createAccount": "Create an account and import my sessions",
+    "close": "Got it"
   }
 }

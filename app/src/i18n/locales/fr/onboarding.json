@@ -1,21 +1,99 @@
 {
   "next": "Suivant",
-  "start": "C'est parti",
-  "skipIntro": "Passer la présentation",
+  "start": "Commencer",
   "later": "Plus tard",
-  "finish": "Terminer",
-  "progress": "Écran {{n}} sur {{total}}",
-  "slide1": {
-    "title": "Ton chrono de karting",
-    "body": "Temps au tour, écart en direct vert ou rouge, meilleur tour et tour théorique, sans toucher au téléphone en roulant."
+  "skip": "Passer",
+  "skipHint": "Passe cette étape, tu pourras y revenir plus tard",
+  "back": "Étape précédente",
+  "progress": "Étape {{n}} sur {{total}}",
+  "slideProgress": "Écran {{n}} sur {{total}}",
+  "openSettings": "Ouvrir les réglages",
+  "welcome": {
+    "slide1": {
+      "title": "Un chrono au centième",
+      "body": "Temps au tour, écart en direct vert ou rouge, meilleur tour et tour prédit, sans toucher au téléphone en roulant."
+    },
+    "slide2": {
+      "title": "Comprends chaque tour",
+      "body": "Secteurs, vitesse, comparaison de tours : vois où tu gagnes et où tu perds du temps."
+    },
+    "slide3": {
+      "title": "Progresse session après session",
+      "body": "Records par circuit, régularité, réglages du kart notés : chaque sortie te rend plus rapide."
+    }
   },
-  "slide2": {
-    "title": "KartBox ou téléphone",
-    "body": "Avec le boîtier KartBox (GPS 25 Hz), la ligne est chronométrée au centième. Sans boîtier, le GPS du téléphone suffit pour commencer."
+  "account": {
+    "title": "Sauvegarde tes sessions",
+    "body": "Un compte garde tes sessions et circuits en sécurité et les retrouve sur un autre téléphone. C'est optionnel : l'appli marche entièrement sans."
   },
-  "slide3": {
-    "title": "Progresse session après session",
-    "body": "Secteurs, comparaison de tours, vitesse, records. Tout reste sur ton téléphone : pas de compte."
+  "profile": {
+    "title": "Ton profil de pilote",
+    "body": "Pour adapter les conseils et l'affichage. Tout est optionnel.",
+    "firstName": "Prénom",
+    "firstNamePlaceholder": "Ton prénom",
+    "level": "Niveau",
+    "levels": {
+      "beginner": "Débutant",
+      "regular": "Régulier",
+      "advanced": "Confirmé",
+      "competition": "Compétition"
+    },
+    "kartType": "Type de kart",
+    "kartTypes": {
+      "rental": "Location",
+      "twoStroke": "2 temps",
+      "fourStroke": "4 temps",
+      "electric": "Électrique"
+    },
+    "category": "Catégorie",
+    "categoryPlaceholder": "Ex. X30 Senior, Rotax Max",
+    "categoryHint": "Texte libre, laisse vide si tu ne sais pas.",
+    "units": "Unité de vitesse",
+    "later": "Tout reste modifiable dans les réglages."
+  },
+  "location": {
+    "title": "Accès à ta position",
+    "why": "Ta position GPS sert à détecter le passage de la ligne et des secteurs, et à dessiner ton tracé.",
+    "when": "Elle n'est utilisée que pendant une session, quand l'appli est ouverte.",
+    "whenKartbox": "Elle sert de secours si le boîtier KartBox se tait, et uniquement pendant une session.",
+    "local": "Tes positions restent sur ce téléphone. Elles ne sont sauvegardées en ligne que si tu crées un compte.",
+    "allow": "Continuer",
+    "denied": "Sans la localisation, seul le boîtier KartBox ou le simulateur pourront chronométrer. Tu peux l'autoriser dans les réglages du téléphone."
+  },
+  "bluetooth": {
+    "title": "Bluetooth pour le KartBox",
+    "why": "Le Bluetooth relie le téléphone au boîtier KartBox, qui envoie 25 positions par seconde.",
+    "when": "L'appli ne cherche que les boîtiers KartBox, et seulement quand tu le demandes ou pour se reconnecter au tien.",
+    "local": "Le Bluetooth ne sert pas à te localiser et aucune donnée ne quitte le téléphone.",
+    "allow": "Continuer",
+    "denied": "Bluetooth non autorisé ou désactivé : active-le dans les réglages du téléphone, puis appaire le boîtier depuis Réglages, KartBox."
+  },
+  "notifications": {
+    "title": "Notification de session",
+    "why": "Pendant une session, une notification « chrono en cours » permet au chrono de tourner même si tu changes d'appli.",
+    "when": "Elle n'apparaît que pendant une session, jamais de publicité ni de rappel.",
+    "local": "Tu peux l'arrêter à tout moment en terminant la session.",
+    "allow": "Continuer",
+    "denied": "Notifications refusées : le chrono marche quand même, mais Android peut l'arrêter si tu quittes l'appli. Tu peux les autoriser dans les réglages du téléphone."
+  },
+  "screenOff": {
+    "title": "Écran éteint ?",
+    "body": "Par défaut, l'écran reste allumé pendant une session et le chrono s'arrête si tu verrouilles le téléphone. Tu peux continuer à chronométrer écran éteint, pour économiser la batterie.",
+    "toggle": "Continuer écran éteint",
+    "hint": "Optionnel. Demande l'accès à la position en arrière-plan, expliqué à l'écran suivant. Modifiable dans les réglages."
+  },
+  "background": {
+    "title": "Écran éteint",
+    "heading": "Chronométrer écran éteint",
+    "why": "Pour continuer à chronométrer quand l'écran est verrouillé, l'appli doit accéder à ta position en arrière-plan.",
+    "when": "Uniquement pendant une session que tu as démarrée. Une notification « session en cours » reste affichée tant que le chrono tourne ; rien ne tourne en dehors des sessions.",
+    "local": "Les positions restent sur ce téléphone, jamais partagées.",
+    "how": "À l'écran suivant, choisis « Toujours autoriser » (Android : « Toujours autoriser » dans les réglages de localisation).",
+    "allow": "Autoriser",
+    "later": "Pas maintenant",
+    "deniedTitle": "Accès refusé",
+    "denied": "Le chrono s'arrêtera quand l'écran est verrouillé. Tu peux autoriser « Toujours » dans les réglages du téléphone.",
+    "openSettings": "Ouvrir les réglages"
   },
   "source": {
     "title": "Avec quoi vas-tu rouler ?",
@@ -32,40 +110,128 @@
       "body": "Explore l'appli et le simulateur, tu pourras choisir dans les réglages."
     }
   },
-  "location": {
-    "title": "Accès à ta position",
-    "why": "Ta position GPS sert à détecter le passage de la ligne et des secteurs, et à dessiner ton tracé.",
-    "when": "Elle n'est utilisée que pendant une session, quand l'appli est ouverte.",
-    "whenKartbox": "Elle sert de secours si le boîtier KartBox se tait, et uniquement pendant une session.",
-    "local": "Tes positions restent sur ce téléphone : rien n'est envoyé, aucun compte.",
-    "allow": "Continuer",
-    "denied": "Sans la localisation, seul le boîtier KartBox ou le simulateur pourront chronométrer. Tu peux l'autoriser plus tard dans les réglages du téléphone."
+  "mount": {
+    "title": "Fixe bien ton téléphone",
+    "tip1": "Utilise un support solide sur le volant ou le châssis, écran tourné vers toi, en paysage.",
+    "tip2": "Laisse le haut du téléphone dégagé : le GPS capte mieux sans métal ni carrosserie au-dessus.",
+    "tip3": "Lance la session avant de partir et range les mains : le chrono se gère tout seul."
   },
-  "bluetooth": {
-    "title": "Bluetooth pour le KartBox",
-    "why": "Le Bluetooth relie le téléphone au boîtier KartBox, qui envoie 25 positions par seconde.",
-    "when": "L'appli ne cherche que les boîtiers KartBox, et seulement quand tu le demandes ou pour se reconnecter au tien.",
-    "local": "Le Bluetooth ne sert pas à te localiser et aucune donnée ne quitte le téléphone.",
-    "allow": "Continuer",
-    "denied": "Bluetooth non autorisé ou désactivé : tu pourras appairer le boîtier plus tard dans Réglages."
+  "pairing": {
+    "introTitle": "Allume ton KartBox",
+    "introBody": "Appuie sur le bouton du boîtier jusqu'à ce que la lumière clignote, puis approche-le à moins d'un mètre du téléphone.",
+    "deniedTitle": "Bluetooth indisponible",
+    "deniedBody": "Le Bluetooth est désactivé ou non autorisé. Active-le dans les réglages du téléphone, puis relance la recherche.",
+    "scanningTitle": "Recherche du boîtier…",
+    "scanningBody": "Garde le boîtier allumé et proche du téléphone.",
+    "notFoundTitle": "Aucun boîtier trouvé",
+    "notFoundBody": "Vérifie que le boîtier est allumé et chargé, qu'il n'est pas déjà relié à un autre téléphone, puis réessaie tout près.",
+    "foundTitle": "Boîtier détecté",
+    "tapToConnect": "Touche pour connecter",
+    "connectingTitle": "Connexion…",
+    "failedTitle": "Connexion impossible",
+    "failedBody": "Le boîtier ne répond pas. Éteins-le puis rallume-le, rapproche-le du téléphone et réessaie.",
+    "connectedTitle": "KartBox connecté",
+    "milestone": {
+      "powerOn": "Allume le boîtier",
+      "approach": "Approche-le du téléphone",
+      "detected": "Boîtier détecté",
+      "connected": "Connecté",
+      "battery": "Batterie lue"
+    },
+    "done": "fait",
+    "search": "Rechercher mon boîtier",
+    "retry": "Réessayer",
+    "later": "Je l'appairerai plus tard",
+    "battery": "Batterie : {{pct}} %",
+    "batteryWaiting": "Lecture de la batterie…"
   },
-  "screenOff": {
-    "title": "Écran éteint ?",
-    "body": "Par défaut, l'écran reste allumé pendant une session et le chrono s'arrête si tu verrouilles le téléphone. Tu peux continuer à chronométrer écran éteint, pour économiser la batterie.",
-    "toggle": "Continuer écran éteint",
-    "hint": "Optionnel. Demande l'accès à la position en arrière-plan, expliqué à l'écran suivant. Modifiable dans les réglages."
+  "track": {
+    "title": "Ton circuit",
+    "body": "Le chrono a besoin de la ligne de départ. Choisis ton circuit ou laisse l'appli l'apprendre au premier tour.",
+    "locating": "Recherche des circuits autour de toi…",
+    "detected": "Circuit détecté près de toi",
+    "confirm": "C'est mon circuit",
+    "other": "Choisir un autre circuit",
+    "noPermission": "Sans accès à ta position, choisis ton circuit dans la liste.",
+    "noFix": "Position introuvable pour l'instant : choisis ton circuit dans la liste.",
+    "noneNearby": "Aucun circuit connu près de toi.",
+    "emptyTitle": "Aucun circuit enregistré",
+    "emptyBody": "Crée-le maintenant, ou roule un tour : l'appli le créera toute seule.",
+    "search": "Rechercher",
+    "searchPlaceholder": "Nom du circuit",
+    "noMatch": "Aucun circuit ne correspond.",
+    "create": "Créer un circuit",
+    "learn": "Je roulerai un tour pour le créer"
   },
-  "background": {
-    "title": "Écran éteint",
-    "heading": "Chronométrer écran éteint",
-    "why": "Pour continuer à chronométrer quand l'écran est verrouillé, l'appli doit accéder à ta position en arrière-plan.",
-    "when": "Uniquement pendant une session que tu as démarrée. Une notification « session en cours » reste affichée tant que le chrono tourne ; rien ne tourne en dehors des sessions.",
-    "local": "Les positions restent sur ce téléphone, jamais envoyées ni partagées.",
-    "how": "À l'écran suivant, choisis « Toujours autoriser » (Android : « Toujours autoriser » dans les réglages de localisation).",
-    "allow": "Autoriser",
-    "later": "Pas maintenant",
-    "deniedTitle": "Accès refusé",
-    "denied": "Le chrono s'arrêtera quand l'écran est verrouillé. Tu peux autoriser « Toujours » dans les réglages du téléphone.",
-    "openSettings": "Ouvrir les réglages"
+  "trial": {
+    "title": "Tour d'essai guidé",
+    "body": "Regarde une session de démonstration rouler toute seule, avec des bulles qui expliquent chaque chiffre.",
+    "point1": "La démo tourne en accéléré, rien à faire.",
+    "point2": "Les bulles expliquent l'écart, le meilleur tour, le prédit et les secteurs.",
+    "point3": "Maintiens le bouton d'arrêt pour voir le résumé de la session.",
+    "returnHint": "Après le résumé, touche « Terminer » pour revenir ici.",
+    "done": "Tour d'essai terminé. Tu connais l'essentiel !",
+    "start": "Lancer le tour d'essai",
+    "again": "Revoir le tour d'essai"
+  },
+  "tour": {
+    "count": "{{n}} sur {{total}}",
+    "gotIt": "Compris",
+    "delta": {
+      "title": "L'écart",
+      "body": "Vert : tu es plus rapide que ta référence. Rouge : plus lent. Il change en direct pendant le tour."
+    },
+    "best": {
+      "title": "Meilleur tour",
+      "body": "Ton meilleur temps de la session. Il passe en violet quand tu le bats."
+    },
+    "predicted": {
+      "title": "Le prédit",
+      "body": "Le temps que tu feras si tu gardes ce rythme jusqu'à la ligne."
+    },
+    "sectors": {
+      "title": "Les secteurs",
+      "body": "Le tour est découpé en portions : tu vois dans laquelle tu es et où tu gagnes du temps."
+    },
+    "stop": {
+      "title": "Arrêter la session",
+      "body": "Maintiens ce bouton une seconde pour arrêter. Un simple appui ne fait rien : pas d'arrêt par erreur."
+    }
+  },
+  "done": {
+    "title": "Tout est prêt !",
+    "titleNamed": "Tout est prêt, {{name}} !",
+    "body": "Voici ce que tu as choisi. Touche une ligne pour la modifier.",
+    "account": "Compte",
+    "accountUnavailable": "Sans compte",
+    "accountSignedIn": "Connecté",
+    "accountNone": "Sans compte, tu pourras en créer un dans les réglages",
+    "profile": "Profil",
+    "profileEmpty": "Non renseigné",
+    "hardware": "Matériel",
+    "hardwareLater": "À choisir plus tard",
+    "track": "Circuit",
+    "trackLearn": "Appris au premier tour",
+    "trackLater": "Détecté au départ",
+    "editLater": "Tu pourras revoir cette présentation depuis les réglages.",
+    "launch": "Lancer ma première vraie session",
+    "home": "Aller à l'accueil"
+  },
+  "whatsNew": {
+    "title": "Quoi de neuf",
+    "account": {
+      "title": "Comptes et sauvegarde",
+      "body": "Crée un compte pour sauvegarder tes sessions et les retrouver sur un autre téléphone. Optionnel."
+    },
+    "tour": {
+      "title": "Présentation guidée",
+      "body": "Profil pilote, appairage du KartBox pas à pas et tour d'essai commenté, à revoir depuis les réglages."
+    },
+    "motion": {
+      "title": "Plus fluide",
+      "body": "Animations, chiffres qui défilent et annulation en un geste."
+    },
+    "createAccount": "Créer un compte et importer mes sessions",
+    "close": "C'est noté"
   }
 }

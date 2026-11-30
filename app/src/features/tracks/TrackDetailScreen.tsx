@@ -1,5 +1,5 @@
 /** Track detail: map with lines, record, progression over time, sessions. */
-import { Alert, View } from 'react-native';
+import { View } from 'react-native';
 import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 
@@ -17,6 +17,9 @@ import {
 import { ProgressChart } from '@/features/charts/Charts';
 import { distance, lap, shortDate } from '@/features/common/format';
 import { useFocusData, useServices, useSettings } from '@/features/common/hooks';
+import { LoadError } from '@/features/common/LoadError';
+import { useHidden, useUndoableDelete } from '@/features/common/pendingDeletes';
+import { DetailSkeleton } from '@/features/common/Skeletons';
 import { gateLine } from '@/features/map/geo';
 import { TrackMap } from '@/features/map/TrackMap';
 
@@ -25,7 +28,9 @@ export function TrackDetailScreen({ id }: { id: string }) {
   const theme = useTheme();
   const s = useServices();
   const [settings] = useSettings();
-  const { data, loading } = useFocusData(async () => {
+  const undoableDelete = useUndoableDelete();
+  const sessionHidden = useHidden('session');
+  const { data, loading, error, reload } = useFocusData(async () => {
     const [track, sessions] = await Promise.all([
       s.repos.tracks.get(id),
       s.repos.sessions.list({ trackId: id }),
@@ -35,9 +40,18 @@ export function TrackDetailScreen({ id }: { id: string }) {
 
   const track = data?.track ?? null;
   if (!track) {
-    return <Screen>{loading ? null : <EmptyState icon="warning" title={t('notFound')} />}</Screen>;
+    if (loading) return <DetailSkeleton testID="track-detail-skeleton" />;
+    return (
+      <Screen>
+        {error ? (
+          <LoadError onRetry={reload} />
+        ) : (
+          <EmptyState icon="warning" title={t('notFound')} />
+        )}
+      </Screen>
+    );
   }
-  const sessions = data?.sessions ?? [];
+  const sessions = (data?.sessions ?? []).filter((x) => !sessionHidden(x.id));
   const timed = sessions
     .filter((x) => x.bestLapMs != null)
     .sort((a, b) => a.startedAt - b.startedAt);
@@ -46,18 +60,19 @@ export function TrackDetailScreen({ id }: { id: string }) {
     null,
   );
 
-  const remove = () =>
-    Alert.alert(t('delete.title'), t('delete.message'), [
-      { text: t('delete.cancel'), style: 'cancel' },
-      {
-        text: t('delete.confirm'),
-        style: 'destructive',
-        onPress: () => void s.repos.tracks.remove(id).then(() => router.back()),
-      },
-    ]);
+  /** No confirmation: the track disappears, a toast offers "Undo" for 5 s. */
+  const remove = () => {
+    undoableDelete({
+      kind: 'track',
+      id,
+      message: t('delete.done', { name: track.name }),
+      commit: () => s.repos.tracks.remove(id),
+    });
+    router.back();
+  };
 
   return (
-    <Screen scroll testID="track-detail-screen">
+    <Screen scroll contentStyle={{ gap: theme.space(4) }} testID="track-detail-screen">
       <Text variant="title" accessibilityRole="header">
         {track.name}
       </Text>

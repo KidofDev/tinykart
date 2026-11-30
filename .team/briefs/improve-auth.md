@@ -1,6 +1,6 @@
 # Brief — agent `auth` (comptes, synchro, suppression de compte)
 
-Worktree `C:\Users\Quentin\Downloads\kartbox\kartbox\tinykart-auth`, branche `improve/auth`.
+Worktree `C:\Users\Quentin\Downloads\kartbox\kartbox\tinykart-auth`, branche `improve-auth`.
 Lis d'abord `improve-common.md` puis `_common.md`.
 
 ## Périmètre

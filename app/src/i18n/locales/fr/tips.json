@@ -1,1 +1,9 @@
-{}
+{
+  "close": "Fermer l'aide",
+  "a11y": "Astuce : {{text}}",
+  "homeStart": "Touche Démarrer : le circuit est reconnu tout seul et le chrono part à la ligne.",
+  "sessionLap": "Glisse à gauche ou à droite sur le graphique pour passer d'un tour à l'autre.",
+  "editorLine": "Touche un bord de la piste, puis l'autre : la ligne se pose entre les deux.",
+  "sessionsFilters": "Touche un circuit pour ne voir que ses sessions.",
+  "liveStop": "Pour arrêter, garde le doigt appuyé sur Stop une seconde."
+}

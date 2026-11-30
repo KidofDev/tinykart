@@ -3,6 +3,6 @@
   "share": "Partager",
   "dialogTitle": "Partager ma session",
   "errorTitle": "Partage impossible",
-  "error": "L'image n'a pas pu être créée ou partagée.",
+  "error": "L'image n'a pas pu être créée ou partagée. Réessaie ; si ça bloque, vérifie l'espace libre du téléphone.",
   "record": "Record personnel"
 }

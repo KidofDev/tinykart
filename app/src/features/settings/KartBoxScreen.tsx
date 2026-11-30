@@ -1,7 +1,8 @@
 /**
- * KartBox pairing & settings: guided scan, connection, battery, firmware, rate 10/25 Hz,
- * constellations, IMU, guided firmware update (DFU), forget. Texts of the box itself come from
- * the `kartbox` namespace (hardware); screen texts from `settings`.
+ * KartBox pairing & settings. Simple first: state, battery, guided pairing, disconnect / forget.
+ * Technical settings (GPS rate, satellites, motion sensor, firmware update, versions, factory
+ * reset) are folded under "Advanced". Texts of the box itself come from the `kartbox` namespace
+ * (hardware); screen texts from `settings`.
  */
 import { useState } from 'react';
 import { Alert, View } from 'react-native';
@@ -40,6 +41,7 @@ export function KartBoxScreen() {
   const scan = useKartBoxScan();
   const [settings, update] = useSettings();
   const [busy, setBusy] = useState<string | null>(null);
+  const [advanced, setAdvanced] = useState(false);
 
   const run = async (key: string, fn: () => Promise<unknown>) => {
     setBusy(key);
@@ -123,33 +125,15 @@ export function KartBoxScreen() {
           <Text color="warning">{t('kartbox:battery.low', { pct: box.status.batteryPct })}</Text>
         ) : null}
         {box.error ? <Text color="danger">{t(`kartbox:errors.${box.error}`)}</Text> : null}
-        {box.connected ? (
-          <View style={{ gap: theme.space(1) }}>
-            {box.info ? (
-              <>
-                <Text color="textDim">
-                  {t('kartbox:info.firmware', {
-                    version: `${box.info.firmware.major}.${box.info.firmware.minor}.${box.info.firmware.patch}`,
-                  })}
-                  {' · '}
-                  {t('kartbox:info.hardware', { rev: box.info.hardwareRev })}
-                </Text>
-                <Text color="textDim">
-                  {t('kartbox:info.protocol', { version: box.info.protocolVersion })}
-                </Text>
-              </>
-            ) : (
-              <Text color="textDim">{t('kartbox:info.legacy')}</Text>
-            )}
-            {box.status ? (
-              <Text color="textDim">
-                {t('kartbox:battery.voltage', {
-                  volts: formatLocaleNumber(box.status.batteryMv / 1000, 2, i18n.language),
-                })}
-                {box.status.charging ? ` · ${t('kartbox:battery.charging')}` : ''}
-              </Text>
-            ) : null}
-          </View>
+        {box.connected && fw.path !== 'upToDate' ? (
+          <Button
+            label={t('settings:kartbox.updateAvailable', { latest: fw.latest })}
+            variant="ghost"
+            size="sm"
+            icon="arrowUp"
+            onPress={() => setAdvanced(true)}
+            testID="kartbox-update-hint"
+          />
         ) : null}
       </Card>
 
@@ -204,85 +188,6 @@ export function KartBoxScreen() {
         </>
       ) : (
         <>
-          <SectionHeader title={t('settings:kartbox.gps')} />
-          <Card>
-            <Text variant="label" color="textDim">
-              {t('settings:kartbox.rate')}
-            </Text>
-            <Segmented<'10' | '25'>
-              value={String(settings.kartbox.rateHz) as '10' | '25'}
-              onChange={(v) => void applyRate(v === '10' ? 10 : 25)}
-              accessibilityLabel={t('settings:kartbox.rate')}
-              options={[
-                { value: '10', label: t('kartbox:info.rate', { hz: 10 }) },
-                { value: '25', label: t('kartbox:info.rate', { hz: 25 }) },
-              ]}
-              testID="kartbox-rate"
-            />
-            <Text variant="caption" color="textDim">
-              {t('settings:kartbox.rateHint')}
-            </Text>
-            <Text variant="label" color="textDim">
-              {t('kartbox:info.constellations')}
-            </Text>
-            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: theme.space(2) }}>
-              {CONSTELLATIONS.map((c) => (
-                <Chip
-                  key={c.key}
-                  label={t(`kartbox:info.${c.key}`)}
-                  selected={(settings.kartbox.gnssMask & c.bit) !== 0}
-                  onPress={() => toggleConstellation(c.bit)}
-                  testID={`kartbox-gnss-${c.key}`}
-                />
-              ))}
-            </View>
-            {box.info?.features.imu ? (
-              <Toggle
-                label={t('kartbox:info.imu')}
-                value={settings.kartbox.imu}
-                onValueChange={(v) =>
-                  void run('imu', async () => {
-                    await update({ kartbox: { imu: v } });
-                    await box.client.setImu(v);
-                  })
-                }
-                testID="kartbox-imu"
-              />
-            ) : null}
-          </Card>
-
-          <SectionHeader title={t('kartbox:dfu.title')} />
-          <Card testID="kartbox-firmware">
-            {fw.path === 'upToDate' ? (
-              <Text>{t('kartbox:dfu.upToDate', { version: fw.current ?? fw.latest })}</Text>
-            ) : (
-              <>
-                <Text>
-                  {fw.current
-                    ? t('kartbox:dfu.available', { latest: fw.latest, current: fw.current })
-                    : t('kartbox:dfu.availableLegacy', { latest: fw.latest })}
-                </Text>
-                {fw.steps.map((k, i) => (
-                  <Text key={k} color="textDim">{`${i + 1}. ${t(`kartbox:${k}`)}`}</Text>
-                ))}
-                {fw.path === 'ota' ? (
-                  <Button
-                    label={t('kartbox:dfu.enter')}
-                    variant="secondary"
-                    loading={busy === 'dfu'}
-                    onPress={() =>
-                      void run('dfu', async () => {
-                        await box.client.enterDfu();
-                        Alert.alert(t('kartbox:dfu.title'), t('kartbox:dfu.entered'));
-                      })
-                    }
-                    testID="kartbox-dfu"
-                  />
-                ) : null}
-              </>
-            )}
-          </Card>
-
           <View style={{ gap: theme.space(1) }}>
             <ListItem
               title={t('kartbox:pairing.disconnect')}
@@ -290,15 +195,132 @@ export function KartBoxScreen() {
               onPress={() => void run('disconnect', () => box.client.disconnect())}
               testID="kartbox-disconnect"
             />
-            {v1 ? (
-              <ListItem
-                title={t('kartbox:info.factoryReset')}
-                icon="warning"
-                onPress={factoryReset}
-                testID="kartbox-factory-reset"
-              />
-            ) : null}
           </View>
+          <Card padding={0}>
+            <ListItem
+              title={t('settings:kartbox.advanced')}
+              subtitle={t('settings:kartbox.advancedHint')}
+              icon={advanced ? 'chevronUp' : 'gear'}
+              onPress={() => setAdvanced((a) => !a)}
+              testID="kartbox-advanced"
+            />
+          </Card>
+          {advanced ? (
+            <View style={{ gap: theme.space(4) }} testID="kartbox-advanced-panel">
+              <SectionHeader title={t('settings:kartbox.gps')} />
+              <Card>
+                <Text variant="label" color="textDim">
+                  {t('settings:kartbox.rate')}
+                </Text>
+                <Segmented<'10' | '25'>
+                  value={String(settings.kartbox.rateHz) as '10' | '25'}
+                  onChange={(v) => void applyRate(v === '10' ? 10 : 25)}
+                  accessibilityLabel={t('settings:kartbox.rate')}
+                  options={[
+                    { value: '10', label: t('kartbox:info.rate', { hz: 10 }) },
+                    { value: '25', label: t('kartbox:info.rate', { hz: 25 }) },
+                  ]}
+                  testID="kartbox-rate"
+                />
+                <Text variant="caption" color="textDim">
+                  {t('settings:kartbox.rateHint')}
+                </Text>
+                <Text variant="label" color="textDim">
+                  {t('kartbox:info.constellations')}
+                </Text>
+                <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: theme.space(2) }}>
+                  {CONSTELLATIONS.map((c) => (
+                    <Chip
+                      key={c.key}
+                      label={t(`kartbox:info.${c.key}`)}
+                      selected={(settings.kartbox.gnssMask & c.bit) !== 0}
+                      onPress={() => toggleConstellation(c.bit)}
+                      testID={`kartbox-gnss-${c.key}`}
+                    />
+                  ))}
+                </View>
+                {box.info?.features.imu ? (
+                  <Toggle
+                    label={t('kartbox:info.imu')}
+                    value={settings.kartbox.imu}
+                    onValueChange={(v) =>
+                      void run('imu', async () => {
+                        await update({ kartbox: { imu: v } });
+                        await box.client.setImu(v);
+                      })
+                    }
+                    testID="kartbox-imu"
+                  />
+                ) : null}
+              </Card>
+
+              <SectionHeader title={t('kartbox:dfu.title')} />
+              <Card testID="kartbox-firmware">
+                {fw.path === 'upToDate' ? (
+                  <Text>{t('kartbox:dfu.upToDate', { version: fw.current ?? fw.latest })}</Text>
+                ) : (
+                  <>
+                    <Text>
+                      {fw.current
+                        ? t('kartbox:dfu.available', { latest: fw.latest, current: fw.current })
+                        : t('kartbox:dfu.availableLegacy', { latest: fw.latest })}
+                    </Text>
+                    {fw.steps.map((k, i) => (
+                      <Text key={k} color="textDim">{`${i + 1}. ${t(`kartbox:${k}`)}`}</Text>
+                    ))}
+                    {fw.path === 'ota' ? (
+                      <Button
+                        label={t('kartbox:dfu.enter')}
+                        variant="secondary"
+                        loading={busy === 'dfu'}
+                        onPress={() =>
+                          void run('dfu', async () => {
+                            await box.client.enterDfu();
+                            Alert.alert(t('kartbox:dfu.title'), t('kartbox:dfu.entered'));
+                          })
+                        }
+                        testID="kartbox-dfu"
+                      />
+                    ) : null}
+                  </>
+                )}
+              </Card>
+              <Card style={{ gap: theme.space(1) }} testID="kartbox-versions">
+                {box.info ? (
+                  <>
+                    <Text color="textDim">
+                      {t('kartbox:info.firmware', {
+                        version: `${box.info.firmware.major}.${box.info.firmware.minor}.${box.info.firmware.patch}`,
+                      })}
+                      {' · '}
+                      {t('kartbox:info.hardware', { rev: box.info.hardwareRev })}
+                    </Text>
+                    <Text color="textDim">
+                      {t('kartbox:info.protocol', { version: box.info.protocolVersion })}
+                    </Text>
+                  </>
+                ) : (
+                  <Text color="textDim">{t('kartbox:info.legacy')}</Text>
+                )}
+                {box.status ? (
+                  <Text color="textDim">
+                    {t('kartbox:battery.voltage', {
+                      volts: formatLocaleNumber(box.status.batteryMv / 1000, 2, i18n.language),
+                    })}
+                    {box.status.charging ? ` · ${t('kartbox:battery.charging')}` : ''}
+                  </Text>
+                ) : null}
+              </Card>
+              {v1 ? (
+                <ListItem
+                  title={t('kartbox:info.factoryReset')}
+                  icon="warning"
+                  onPress={factoryReset}
+                  testID="kartbox-factory-reset"
+                />
+              ) : null}
+            </View>
+          ) : null}
         </>
       )}
       {box.deviceId ? (

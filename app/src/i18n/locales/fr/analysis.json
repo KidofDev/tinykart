@@ -13,8 +13,8 @@
     "title": "Cercle d'adhérence",
     "a11y": "Accélérations latérales et longitudinales du tour, en G",
     "none": "Pas assez de données pour les accélérations.",
-    "sourceImu": "Source : centrale inertielle du KartBox",
-    "sourceGps": "Source : calculé depuis le GPS"
+    "sourceImu": "Source : capteur de mouvement du KartBox",
+    "sourceGps": "Source : calculé à partir du GPS"
   },
   "delta": {
     "title": "Écart cumulé",

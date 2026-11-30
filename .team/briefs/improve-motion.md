@@ -1,6 +1,6 @@
 # Brief — agent `motion` (système d'animations et micro-interactions)
 
-Worktree `C:\Users\Quentin\Downloads\kartbox\kartbox\tinykart-motion`, branche `improve/motion`.
+Worktree `C:\Users\Quentin\Downloads\kartbox\kartbox\tinykart-motion`, branche `improve-motion`.
 Lis d'abord `improve-common.md` puis `_common.md`.
 
 ## Périmètre

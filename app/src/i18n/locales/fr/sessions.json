@@ -23,8 +23,12 @@
   },
   "empty": {
     "title": "Aucune session",
-    "message": "Tes sessions apparaîtront ici après ton premier roulage.",
-    "action": "Démarrer"
+    "message": "Démarre une session : tes tours, ton meilleur temps et l'analyse arrivent ici.",
+    "action": "Lancer ma première session",
+    "simulator": "Essayer le simulateur",
+    "filteredTitle": "Aucune session sur ce circuit",
+    "filteredMessage": "Roule sur ce circuit ou affiche toutes tes sessions.",
+    "showAll": "Voir toutes les sessions"
   },
   "import": {
     "title": "Importer un fichier",
@@ -48,8 +52,15 @@
     "coach": "Où gagner du temps",
     "worstSector": "C'est dans le secteur {{n}} que tu perds le plus : {{loss}} s par tour en moyenne par rapport à ton meilleur secteur.",
     "noCoach": "Pas assez de tours complets pour analyser les secteurs.",
-    "saveAndOpen": "Enregistrer et voir le détail",
-    "done": "Terminer"
+    "done": "Terminé",
+    "openAnalysis": "Voir l'analyse",
+    "addSetup": "Ajouter des réglages",
+    "setupTitle": "Réglages de la session",
+    "setupHint": "Pressions, pignon, météo, notes… enregistrés tout seuls",
+    "setupSaving": "Enregistrement…",
+    "setupSaved": "Enregistré",
+    "setupExpand": "Affiche le formulaire des réglages",
+    "setupCollapse": "Replie le formulaire des réglages"
   },
   "setup": {
     "title": "Réglages de la session",
@@ -84,7 +95,11 @@
     "a11y": "Tour {{n}}, {{time}} {{status}}",
     "best": "meilleur tour",
     "invalid": "tour non valide",
-    "invalidShort": "invalide"
+    "invalidShort": "invalide",
+    "lapN": "Tour {{n}}",
+    "previous": "Tour précédent",
+    "next": "Tour suivant",
+    "noTrace": "Pas de trace GPS pour ce tour."
   },
   "compare": {
     "title": "Comparer deux tours",
@@ -102,22 +117,20 @@
     "rename": "Renommer",
     "delete": "Supprimer la session",
     "openTrack": "Voir le circuit",
-    "createTrack": "Créer un circuit depuis cette trace"
+    "createTrack": "Créer un circuit depuis cette trace",
+    "shareShort": "Partager"
   },
   "rename": {
     "label": "Nom de la session",
     "save": "Enregistrer"
   },
   "delete": {
-    "title": "Supprimer la session ?",
-    "message": "Les tours et la trace GPS seront effacés de ce téléphone.",
-    "cancel": "Annuler",
-    "confirm": "Supprimer"
+    "done": "« {{name}} » supprimée"
   },
   "export": {
     "dialogTitle": "Exporter la session",
     "errorTitle": "Export impossible",
-    "error": "Le fichier n'a pas pu être créé ou partagé.",
+    "error": "Le fichier n'a pas pu être créé ou partagé. Réessaie ; si ça bloque, vérifie l'espace libre du téléphone.",
     "csv": "CSV",
     "csvHint": "Un point par ligne, avec tour et secteur (tableur)",
     "gpx": "GPX 1.1",

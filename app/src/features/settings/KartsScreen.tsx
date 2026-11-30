@@ -1,6 +1,6 @@
 /** Karts CRUD (chassis, engine, notes) + the active kart used for new sessions. */
 import { useState } from 'react';
-import { Alert, View } from 'react-native';
+import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import type { Kart } from '@chrono/timing-core';
@@ -17,13 +17,17 @@ import {
   useTheme,
 } from '@/design';
 import { useFocusData, useServices, useSettings } from '@/features/common/hooks';
+import { useHidden, useUndoableDelete } from '@/features/common/pendingDeletes';
+import { ListSkeleton } from '@/features/common/Skeletons';
 
 export function KartsScreen() {
   const { t } = useTranslation('settings');
   const theme = useTheme();
   const s = useServices();
   const [settings, update] = useSettings();
-  const { data, reload } = useFocusData(() => s.repos.karts.list());
+  const { data, loading, reload } = useFocusData(() => s.repos.karts.list());
+  const undoableDelete = useUndoableDelete();
+  const kartHidden = useHidden('kart');
   const [editing, setEditing] = useState<Kart | null>(null);
   const [name, setName] = useState('');
   const [chassis, setChassis] = useState('');
@@ -61,27 +65,27 @@ export function KartsScreen() {
     reload();
   };
 
-  const remove = (k: Kart) =>
-    Alert.alert(t('karts.deleteTitle', { name: k.name }), t('karts.deleteMessage'), [
-      { text: t('karts.cancel'), style: 'cancel' },
-      {
-        text: t('karts.delete'),
-        style: 'destructive',
-        onPress: () => {
-          void (async () => {
-            await s.repos.karts.remove(k.id);
-            if (settings.activeKartId === k.id) await update({ activeKartId: null });
-            reload();
-          })();
-        },
-      },
-    ]);
+  /** No confirmation: the kart disappears, a toast offers "Undo" for 5 s. */
+  const remove = (k: Kart) => {
+    const wasActive = settings.activeKartId === k.id;
+    if (wasActive) void update({ activeKartId: null });
+    undoableDelete({
+      kind: 'kart',
+      id: k.id,
+      message: t('karts.deleted', { name: k.name }),
+      commit: () => s.repos.karts.remove(k.id),
+      onUndo: wasActive ? () => void update({ activeKartId: k.id }) : undefined,
+    });
+  };
 
-  const karts = data ?? [];
+  const karts = (data ?? []).filter((k) => !kartHidden(k.id));
   return (
-    <Screen scroll testID="karts-screen">
+    <Screen scroll contentStyle={{ gap: theme.space(4) }} testID="karts-screen">
       <Text color="textDim">{t('karts.hint')}</Text>
-      {karts.length === 0 ? <EmptyState icon="kart" title={t('karts.empty')} /> : null}
+      {!data && loading ? <ListSkeleton count={2} height={56} testID="karts-skeleton" /> : null}
+      {data && karts.length === 0 ? (
+        <EmptyState icon="kart" title={t('karts.empty')} message={t('karts.emptyMessage')} />
+      ) : null}
       <View style={{ gap: theme.space(1) }}>
         {karts.map((k) => (
           <ListItem

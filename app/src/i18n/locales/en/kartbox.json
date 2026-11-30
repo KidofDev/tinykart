@@ -21,7 +21,7 @@
   },
   "pairing": {
     "title": "Pair a box",
-    "hint": "Turn the box on (blinking blue LED) and keep it close to the phone.",
+    "hint": "Switch the box on (blinking blue LED), put it next to the phone, then tap “Search”.",
     "scan": "Search",
     "stop": "Stop",
     "searching": "Looking for nearby boxes…",
@@ -41,17 +41,17 @@
     "low": "Box battery low ({{pct}}%): charge it before the next session."
   },
   "info": {
-    "firmware": "Firmware {{version}}",
+    "firmware": "Software {{version}}",
     "hardware": "Hardware rev. {{rev}}",
     "protocol": "Protocol v{{version}}",
-    "legacy": "Old firmware (protocol v0)",
+    "legacy": "Old box software (protocol v0)",
     "rate": "{{hz}} Hz",
-    "constellations": "Constellations",
+    "constellations": "Satellites used",
     "gps": "GPS",
     "galileo": "Galileo",
     "beidou": "BeiDou",
     "glonass": "GLONASS",
-    "imu": "Inertial sensor",
+    "imu": "Motion sensor (corners and braking)",
     "imuOn": "Accelerometer on",
     "factoryReset": "Factory settings",
     "factoryResetConfirm": "Reset the box to 25 Hz, all constellations, inertial sensor off?"
