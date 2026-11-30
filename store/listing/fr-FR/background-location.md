@@ -20,4 +20,14 @@ Les positions sont enregistrées uniquement sur l'appareil, dans la session. Ell
 
 ## Vidéo (à tourner)
 
-30 s au plus, en mode simulateur : écran d'explication → demande système « Toujours autoriser » → session en cours → verrouillage de l'écran avec la notification visible → déverrouillage, tours comptés → fin de session, notification disparue.
+**Pas en mode simulateur** : le simulateur rejoue une trace enregistrée, sans demande de localisation, sans service de premier plan et sans notification ; il ne montrerait pas l'usage déclaré. Tourne-la avec le **GPS du téléphone**, sur un vrai appareil Android avec un build `preview` ou `production`, dehors (parking ou grand espace dégagé, à pied ou à vélo). 30 s au plus, sans montage trompeur, idéalement filmée par un second téléphone ou par l'enregistreur d'écran du système.
+
+1. Préparation (hors vidéo) : désinstaller/réinstaller l'appli pour repartir des permissions par défaut ; source GPS = téléphone (pas de KartBox) ; créer à la main un petit circuit sur le parking (Circuits → nouveau → ligne d'arrivée posée sur la carte, ou « rouler un tour » en marchant une boucle).
+2. Réglages → activer **« Continuer écran éteint »** : l'**écran d'explication** de l'appli s'affiche (pourquoi, seulement pendant une session, rien ne quitte le téléphone).
+3. Demande système → **« Toujours autoriser »** (Android 11+ : l'appli renvoie vers la page des réglages de localisation, montrer le choix).
+4. Accueil → **Démarrer** une session sur ce circuit : le chrono tourne.
+5. **Verrouiller l'écran** et ouvrir le volet : la **notification du service de premier plan** de Chrono Karting est visible.
+6. Marcher un tour pour franchir la ligne écran verrouillé, puis **revenir dans l'appli** : le tour fait écran éteint est compté.
+7. **Arrêter** la session (appui long) : la notification disparaît.
+
+Mettre la vidéo sur YouTube en « non répertoriée » et coller le lien dans le formulaire.

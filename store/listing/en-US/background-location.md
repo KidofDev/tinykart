@@ -20,4 +20,14 @@ Positions are stored only on the device, in the session. They are not transmitte
 
 ## Video (to record)
 
-30 s max, in simulator mode: explanation screen → "Allow all the time" system prompt → running session → screen locked with the notification visible → unlock, laps counted → session ended, notification gone.
+**Not in simulator mode**: the simulator replays a recorded trace, with no location prompt, no foreground service and no notification, so it would not show the declared use. Record it with the **phone's GPS**, on a real Android device running a `preview` or `production` build, outdoors (car park or large open area, on foot or by bike). 30 s max, no misleading edits, ideally filmed with a second phone or the system screen recorder.
+
+1. Setup (off camera): reinstall the app to reset permissions; GPS source = phone (no KartBox); create a small track by hand in the car park (Tracks → new → finish line placed on the map, or "drive a lap" by walking a loop).
+2. Settings → turn on **"Keep timing with screen off"**: the app's **explanation screen** appears (why, only during a session, nothing leaves the phone).
+3. System prompt → **"Allow all the time"** (Android 11+: the app opens the location settings page, show the choice).
+4. Home → **Start** a session on that track: the timer runs.
+5. **Lock the screen** and pull down the shade: Chrono Karting's **foreground service notification** is visible.
+6. Walk a lap to cross the line with the screen locked, then **return to the app**: the lap done with the screen off is counted.
+7. **Stop** the session (long press): the notification disappears.
+
+Upload the video to YouTube as "unlisted" and paste the link in the form.

@@ -32,6 +32,12 @@ jobs:
       - name: Build and run host tests
         shell: bash
         run: |
+          # Official runner shipped by the hardware role (firmware/test/test_ubx.cpp, -Werror).
+          if [ -f firmware/test/run.sh ]; then
+            CXX=g++ sh firmware/test/run.sh
+            exit 0
+          fi
+          # Fallback: any other host test.
           shopt -s nullglob globstar
           tests=(firmware/**/test*/*.cpp firmware/**/*_test.cpp)
           if [ ${#tests[@]} -eq 0 ]; then

@@ -8,7 +8,7 @@ Chronomètre GPS de karting pour Android et iPhone, avec ou sans le boîtier **K
 - Hors ligne, sans compte, sans publicité, sans traceur. Tout reste sur le téléphone ([confidentialité](docs/privacy.md)).
 - Interface en français et en anglais, thème sombre et clair.
 
-> Captures d'écran : à venir (générées depuis le mode simulateur, voir [store/screenshots](store/screenshots/README.md)).
+> Captures d'écran : à venir (générées par `npm run screenshots` depuis le mode simulateur, voir [store/screenshots](store/screenshots/README.md)).
 
 ## Le boîtier KartBox
 
@@ -69,10 +69,18 @@ npm run format:check   # Prettier
 npm run typecheck      # TypeScript (appli + paquets)
 npm run lint           # ESLint, zéro avertissement
 npm test               # Jest (appli + paquets)
+npm run test:static    # testIDs Maestro présents dans le code, clés i18n FR/EN complètes
 npm run ci             # tout d'un coup, comme la CI
 ```
 
-Tests de bout en bout : flows [Maestro](https://maestro.mobile.dev) dans `app/.maestro/` (lancés chaque nuit sur émulateur Android par la CI).
+Tests de bout en bout : flows [Maestro](https://maestro.mobile.dev) dans `app/.maestro/` (lancés chaque nuit sur émulateur Android par la CI). En local, appli installée sur un émulateur ou un téléphone :
+
+```bash
+npm run test:e2e                                          # tous les flows (hors captures)
+npm run screenshots -- -e LANG=fr-FR -e PLATFORM=android  # captures des stores → store/screenshots/fr-FR/android/
+```
+
+Les captures se lancent depuis la racine du dépôt, `LANG` (`fr-FR`/`en-US`) et `PLATFORM` (`android`/`ios`) sont obligatoires ; la capture 08 (appairage KartBox) se fait à la main. Détails : [store/screenshots/README.md](store/screenshots/README.md).
 
 ### Firmware
 
