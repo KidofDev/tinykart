@@ -4,7 +4,7 @@
  * turns on "keep timing with the screen off"). Language = system (changeable in settings).
  */
 import { useState } from 'react';
-import { View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 
@@ -115,24 +115,39 @@ export function OnboardingScreen() {
       </View>
     );
   } else if (step === 'source') {
-    const opt = (value: Source, icon: IconName) => (
-      <Card
-        onPress={() => setSource(value)}
-        accessibilityLabel={t(`source.${value}.title`)}
-        variant={source === value ? 'surface' : 'outline'}
-        style={source === value ? { borderWidth: 2, borderColor: theme.colors.accent } : undefined}
-        testID={`onboarding-source-${value}`}
-      >
-        <View style={{ flexDirection: 'row', gap: theme.space(3), alignItems: 'center' }}>
-          <Icon name={icon} size={28} color={source === value ? 'accent' : 'textDim'} />
-          <View style={{ flex: 1 }}>
-            <Text variant="headline">{t(`source.${value}.title`)}</Text>
-            <Text color="textDim">{t(`source.${value}.body`)}</Text>
+    const opt = (value: Source, icon: IconName) => {
+      const checked = source === value;
+      return (
+        <Pressable
+          onPress={() => setSource(value)}
+          accessibilityRole="radio"
+          accessibilityState={{ checked }}
+          accessibilityLabel={`${t(`source.${value}.title`)}. ${t(`source.${value}.body`)}`}
+          testID={`onboarding-source-${value}`}
+          style={({ pressed }) => ({
+            minHeight: theme.hitSlop,
+            padding: theme.space(4),
+            borderRadius: theme.radius.lg,
+            borderWidth: checked ? 2 : 1,
+            borderColor: checked ? theme.colors.accent : theme.colors.border,
+            backgroundColor: pressed
+              ? theme.colors.pressed
+              : checked
+                ? theme.colors.surface
+                : theme.colors.bg,
+          })}
+        >
+          <View style={{ flexDirection: 'row', gap: theme.space(3), alignItems: 'center' }}>
+            <Icon name={icon} size={28} color={checked ? 'accent' : 'textDim'} />
+            <View style={{ flex: 1 }}>
+              <Text variant="headline">{t(`source.${value}.title`)}</Text>
+              <Text color="textDim">{t(`source.${value}.body`)}</Text>
+            </View>
+            {checked ? <Icon name="check" color="accent" /> : null}
           </View>
-          {source === value ? <Icon name="check" color="accent" /> : null}
-        </View>
-      </Card>
-    );
+        </Pressable>
+      );
+    };
     body = (
       <View style={{ gap: theme.space(4) }}>
         <Text variant="title" accessibilityRole="header">

@@ -35,6 +35,8 @@ export interface AppSettings {
   activeKartId: string | null;
   /** load online map tiles (OpenFreeMap); off = offline SVG trace only */
   mapTiles: boolean;
+  /** live delta reference: personal record on the track, or the session best lap */
+  deltaAgainst: 'record' | 'session';
   kartbox: { rateHz: 10 | 25; gnssMask: number; imu: boolean };
 }
 
@@ -53,6 +55,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   preferredSource: 'kartbox',
   activeKartId: null,
   mapTiles: true,
+  deltaAgainst: 'record',
   kartbox: { rateHz: 25, gnssMask: 0x0f, imu: true },
 };
 

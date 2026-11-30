@@ -4,96 +4,121 @@ Convention : `<écran>-<élément>`, kebab-case. `{id}` = identifiant de base (U
 Ne pas renommer sans prévenir `qa`. Les chiffres clés ont un testID pour être lus par les flux.
 
 Lien profond pour les tests : `chronokart://simulator?autostart=1&speed=4` (démarre une simulation ×4 sur
-le circuit de démonstration, ouvre directement l'écran Live).
+le circuit de démonstration, ouvre directement l'écran Live). Paramètre réservé aux captures des stores :
+`&flashHoldMs=2500` garde le flash de tour visible 2,5 s (capture 02 « flash meilleur tour »).
+
+**Options des `Segmented`** : chaque option a l'id `${testID}-${value}` (design), par ex. `settings-theme-dark`,
+`settings-units-mph`, `simulator-speed-4`. Groupes utilisés : `settings-theme` (system/dark/light),
+`settings-language` (system/fr/en), `settings-units` (kmh/mph), `settings-min-lap` (10000/15000/20000/30000),
+`settings-max-acc` (10/15/25/50), `settings-delta-against` (record/session), `settings-source` (kartbox/phone),
+`setup-weather` (none/dry/damp/wet), `editor-mode` (start/split), `editor-direction` (auto/pos/neg),
+`kartbox-rate` (10/25), `simulator-speed` (1/2/4).
+
+**Champs** (`TextField` / `NumberField` du design) : l'id est sur la saisie ; `NumberField` ajoute
+`${testID}-inc` / `${testID}-dec` (boutons ±) quand il a un pas, et `${testID}-error` (hors bornes).
 
 ## Onglets
-| testID | Élément |
-|---|---|
+
+| testID                                                       | Élément           |
+| ------------------------------------------------------------ | ----------------- |
 | `tab-track` / `tab-sessions` / `tab-tracks` / `tab-settings` | Boutons d'onglets |
 
 ## Onboarding (`onboarding-screen`)
-| testID | Élément |
-|---|---|
-| `onboarding-next` | Suivant / C'est parti (présentation) |
-| `onboarding-skip-intro` | Passer la présentation |
-| `onboarding-source-kartbox` / `-phone` / `-skip` | Choix de la source |
-| `onboarding-source-next` | Valider la source |
-| `onboarding-location` (`-allow`, `-skip`) | Explication localisation + boutons |
-| `onboarding-bluetooth` (`-allow`, `-skip`) | Explication Bluetooth + boutons |
-| `onboarding-screen-off` | Interrupteur « Continuer écran éteint » |
-| `onboarding-finish` | Terminer / Suivant |
-| `onboarding-background` (`-allow`, `-skip`) | Explication localisation arrière-plan |
-| `onboarding-note` | Message (permission refusée) |
+
+| testID                                           | Élément                                 |
+| ------------------------------------------------ | --------------------------------------- |
+| `onboarding-next`                                | Suivant / C'est parti (présentation)    |
+| `onboarding-skip-intro`                          | Passer la présentation                  |
+| `onboarding-source-kartbox` / `-phone` / `-skip` | Choix de la source                      |
+| `onboarding-source-next`                         | Valider la source                       |
+| `onboarding-location` (`-allow`, `-skip`)        | Explication localisation + boutons      |
+| `onboarding-bluetooth` (`-allow`, `-skip`)       | Explication Bluetooth + boutons         |
+| `onboarding-screen-off`                          | Interrupteur « Continuer écran éteint » |
+| `onboarding-finish`                              | Terminer / Suivant                      |
+| `onboarding-background` (`-allow`, `-skip`)      | Explication localisation arrière-plan   |
+| `onboarding-note`                                | Message (permission refusée)            |
 
 ## Piste (accueil, `home-screen`)
-| testID | Élément |
-|---|---|
-| `home-start` | **Démarrer** |
-| `home-track-auto`, `home-track-{id}` | Choix du circuit |
+
+| testID                                                                | Élément                              |
+| --------------------------------------------------------------------- | ------------------------------------ |
+| `home-start`                                                          | **Démarrer**                         |
+| `home-track-auto`, `home-track-{id}`                                  | Choix du circuit                     |
 | `home-source-card`, `home-signal`, `home-battery`, `home-low-battery` | Source GPS, signal, batterie KartBox |
-| `home-pair-box` | Appairer un KartBox |
-| `home-last-session` | Carte de la dernière session |
-| `home-simulator` | Ouvrir le simulateur |
+| `home-pair-box`                                                       | Appairer un KartBox                  |
+| `home-last-session`                                                   | Carte de la dernière session         |
+| `home-simulator`                                                      | Ouvrir le simulateur                 |
 
 ## Live (`live-screen`)
-| testID | Élément |
-|---|---|
-| `live-display` | Composant LiveDisplay (design) ; dedans : `live-clock`, `live-delta` |
-| `live-theoretical`, `live-speed` | Tour théorique, vitesse |
-| `live-banner` | Bandeau d'état (recherche, « roule un tour », passe la ligne, signal faible) |
-| `live-stop` | **Appui long 1,2 s** pour terminer (`longPressOn` dans Maestro) |
-| `live-stop-hint` | Rappel « maintiens pour terminer » |
-| `live-flash` | Flash plein écran à chaque tour |
+
+| testID                           | Élément                                                                      |
+| -------------------------------- | ---------------------------------------------------------------------------- |
+| `live-display` | Composant LiveDisplay (design) ; dedans : `live-clock`, `live-delta`, `live-last`, `live-best`, `live-predicted` |
+| `live-delta-reference` | Référence du delta (« vs record » / « vs meilleur tour ») |
+| `live-error`, `live-error-retry`, `live-error-quit` | Échec d'enregistrement (réessayer / quitter sans enregistrer) ou de démarrage (retour) |
+| `live-theoretical`, `live-speed` | Tour théorique, vitesse                                                      |
+| `live-banner`                    | Bandeau d'état (recherche, « roule un tour », passe la ligne, signal faible) |
+| `live-stop`                      | **Appui long 1,2 s** pour terminer (`longPressOn` dans Maestro)              |
+| `live-stop-hint`                 | Rappel « maintiens pour terminer »                                           |
+| `live-flash`                     | Flash plein écran à chaque tour                                              |
 
 ## Fin de session (`summary-screen`)
-| testID | Élément |
-|---|---|
-| `summary-best-lap`, `summary-theoretical`, `summary-consistency`, `summary-laps` | Chiffres clés |
-| `summary-record`, `summary-progression`, `summary-coach` | Record, progression, secteur où l'on perd |
-| `summary-done` | Terminer sans noter |
+
+| testID                                                                           | Élément                                   |
+| -------------------------------------------------------------------------------- | ----------------------------------------- |
+| `summary-best-lap`, `summary-theoretical`, `summary-consistency`, `summary-laps` | Chiffres clés                             |
+| `summary-record`, `summary-progression`, `summary-coach`                         | Record, progression, secteur où l'on perd |
+| `summary-done`                                                                   | Terminer sans noter                       |
 
 ### Formulaire de réglages (`setup-form`, aussi dans le détail de session)
+
 `setup-kart-none`, `setup-kart-{id}`, `setup-pressure-front`, `setup-pressure-rear`, `setup-compound`,
 `setup-sprocket-front`, `setup-sprocket-rear`, `setup-weather`, `setup-air-temp`, `setup-track-temp`,
 `setup-notes`, `setup-save`
 
 ## Sessions (`sessions-screen`)
-| testID | Élément |
-|---|---|
-| `sessions-record-{trackId}` | Carte record |
-| `sessions-filter-all`, `sessions-filter-{trackId}` | Filtres |
-| `sessions-card-{id}` | Carte de session |
-| `sessions-import` | Importer un fichier |
+
+| testID                                             | Élément             |
+| -------------------------------------------------- | ------------------- |
+| `sessions-record-{trackId}`                        | Carte record        |
+| `sessions-filter-all`, `sessions-filter-{trackId}` | Filtres             |
+| `sessions-card-{id}`                               | Carte de session    |
+| `sessions-import`                                  | Importer un fichier |
 
 ## Détail de session (`session-detail-screen`)
-| testID | Élément |
-|---|---|
-| `session-title` | Titre |
-| `session-best-lap`, `session-theoretical`, `session-consistency`, `session-laps` | Chiffres clés |
-| `session-lap-{n}` | Ligne de tour (sélectionne le tour) |
-| `session-speed-chart`, `session-map`, `session-friction-circle` | Graphe vitesse, carte, cercle d'adhérence |
-| `session-setup` | Résumé des réglages |
-| `session-share`, `session-export`, `session-rename`, `session-delete` | Actions |
-| `session-open-track`, `session-create-track` | Circuit |
-| `session-export-csv` / `-gpx` / `-vbo` / `-json` | Formats d'export (feuille) |
-| `session-rename-input`, `session-rename-save` | Renommer (feuille) |
-| `share-sheet`, `share-card`, `share-image` | Image de partage |
+
+| testID                                                                           | Élément                                   |
+| -------------------------------------------------------------------------------- | ----------------------------------------- |
+| `session-title`                                                                  | Titre                                     |
+| `session-best-lap`, `session-theoretical`, `session-consistency`, `session-laps` | Chiffres clés                             |
+| `session-lap-{n}`                                                                | Ligne de tour (sélectionne le tour)       |
+| `session-compare` | Comparer deux tours (action de l'en-tête « Tours », ≥ 2 tours) |
+| `session-speed-chart`, `session-map`, `session-friction-circle`                  | Graphe vitesse, carte, cercle d'adhérence |
+| `session-setup`                                                                  | Résumé des réglages                       |
+| `session-share`, `session-export`, `session-rename`, `session-delete`            | Actions                                   |
+| `session-open-track`, `session-create-track`                                     | Circuit                                   |
+| `session-export-csv` / `-gpx` / `-vbo` / `-json`                                 | Formats d'export (feuille)                |
+| `session-rename-input`, `session-rename-save`                                    | Renommer (feuille)                        |
+| `share-sheet`, `share-card`, `share-image`                                       | Image de partage                          |
 
 ## Comparaison (`compare-screen`)
+
 `compare-ref-{n}`, `compare-cmp-{n}` (choix des tours), `compare-final-delta`, `compare-delta-chart`,
 `compare-speed-chart`, `compare-map`
 
 ## Circuits (`tracks-screen`, `track-detail-screen`, `track-editor-screen`)
-| testID | Élément |
-|---|---|
-| `tracks-create`, `tracks-item-{id}` | Créer, ouvrir |
-| `track-map`, `track-record`, `track-progress-chart`, `track-session-{id}`, `track-edit`, `track-delete` | Détail |
-| `editor-name`, `editor-mode`, `editor-instruction`, `editor-map`, `editor-undo`, `editor-clear-splits`, `editor-direction`, `editor-save` | Éditeur |
+
+| testID                                                                                                                                    | Élément       |
+| ----------------------------------------------------------------------------------------------------------------------------------------- | ------------- |
+| `tracks-create`, `tracks-item-{id}`                                                                                                       | Créer, ouvrir |
+| `track-map`, `track-record`, `track-progress-chart`, `track-session-{id}`, `track-edit`, `track-delete`                                   | Détail        |
+| `editor-name`, `editor-mode`, `editor-instruction`, `editor-map`, `editor-undo`, `editor-clear-splits`, `editor-direction`, `editor-save` | Éditeur       |
 
 ## Réglages (`settings-screen`)
+
 `settings-theme`, `settings-language`, `settings-units`, `settings-voice-enabled`, `settings-voice-lap`,
 `settings-voice-delta`, `settings-voice-best`, `settings-voice-sectors`, `settings-voice-test`,
-`settings-haptics`, `settings-min-lap`, `settings-max-acc`, `settings-source`, `settings-background`,
+`settings-haptics`, `settings-min-lap`, `settings-max-acc`, `settings-delta-against`, `settings-source`, `settings-background`,
 `settings-map-tiles`, `settings-kartbox`, `settings-karts`, `settings-backup`, `settings-import`,
 `settings-erase`, `settings-about`
 
@@ -101,9 +126,10 @@ le circuit de démonstration, ouvre directement l'écran Live).
 - Karts (`karts-screen`) : `karts-add`, `karts-item-{id}`, `karts-edit-{id}`, `karts-delete-{id}`, `karts-name`,
   `karts-chassis`, `karts-engine`, `karts-notes`, `karts-save`
 - KartBox (`kartbox-screen`) : `kartbox-status`, `kartbox-state`, `kartbox-battery`, `kartbox-scan`,
-  `kartbox-device-{id}`, `kartbox-rate`, `kartbox-gnss-gps|galileo|beidou|glonass`, `kartbox-imu`,
+  `kartbox-device-{id}` (bouton « Connecter »), `kartbox-rate`, `kartbox-gnss-gps|galileo|beidou|glonass`, `kartbox-imu`,
   `kartbox-firmware`, `kartbox-dfu`, `kartbox-disconnect`, `kartbox-factory-reset`, `kartbox-forget`
 - À propos (`about-screen`) : `about-version`, `about-privacy`, `about-source`, `about-gallery` (dev)
 
 ## Simulateur (`simulator-screen`)
+
 `simulator-trace-name`, `simulator-load`, `simulator-speed`, `simulator-start`

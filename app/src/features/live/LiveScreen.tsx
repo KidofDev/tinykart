@@ -6,6 +6,7 @@ import * as ScreenOrientation from 'expo-screen-orientation';
 import Animated, {
   useAnimatedStyle,
   useSharedValue,
+  withDelay,
   withSequence,
   withTiming,
 } from 'react-native-reanimated';
@@ -13,16 +14,30 @@ import { useTranslation } from 'react-i18next';
 
 import type { TimingEvent } from '@chrono/timing-core';
 
-import { Icon, LiveDisplay, Metric, Text, ThemeProvider, liveColors, useTheme } from '@/design';
+import {
+  Button,
+  haptic,
+  Icon,
+  LiveDisplay,
+  Metric,
+  mix,
+  Text,
+  ThemeProvider,
+  liveColors,
+  useTheme,
+} from '@/design';
 import { dateTime, lap, speed } from '@/features/common/format';
 import { useServices, useSettings } from '@/features/common/hooks';
 import { getLiveController, takePendingReplay, useLiveStore } from '@/stores/live';
 import { useSettingsStore } from '@/stores/settings';
 
 import { createFeedback } from './announcer';
+import { statusErrorKey } from './status';
 import { useRunningClock } from './useRunningClock';
 
 export const STOP_HOLD_MS = 1200;
+/** Default fade of the lap flash; `flashHoldMs` (simulator deep link, store captures) holds it longer. */
+export const FLASH_FADE_MS = 700;
 
 /** Live is always dark (read in sunlight, delta tints designed for dark). */
 export function LiveScreen() {
@@ -39,13 +54,16 @@ function LiveSession() {
   const theme = useTheme();
   const s = useServices();
   const [settings] = useSettings();
-  const params = useLocalSearchParams<{ trackId?: string }>();
+  const params = useLocalSearchParams<{ trackId?: string; flashHoldMs?: string }>();
+  const flashHoldMs = Math.min(10_000, Math.max(0, Number(params.flashHoldMs) || 0));
   const snapshot = useLiveStore((x) => x.snapshot);
   const { lapMs, publish } = useRunningClock();
   const [flashColor, setFlashColor] = useState<string>(theme.colors.accent);
   const [stopHint, setStopHint] = useState(false);
   const [stopping, setStopping] = useState(false);
+  const [error, setError] = useState<'start' | 'stop' | null>(null);
   const flash = useSharedValue(0);
+  const holdProgress = useSharedValue(0);
   const started = useRef(false);
 
   // landscape while driving
@@ -80,11 +98,13 @@ function LiveSession() {
         preferred: st.preferredSource,
         engine: { minLapMs: st.minLapMs, maxHAccM: st.maxHAccM },
         setup: { kartId: st.activeKartId },
+        background: st.backgroundTracking,
+        deltaAgainst: st.deltaAgainst,
         learntTrackName: t('live:learn.trackName', {
           date: dateTime(Date.now(), i18n.language),
         }),
       });
-    })().catch(() => {});
+    })().catch(() => setError('start'));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -101,7 +121,10 @@ function LiveSession() {
       if (e.type === 'lap') {
         setFlashColor(e.isBest ? theme.colors.personalBest : theme.colors.accent);
         flash.set(
-          withSequence(withTiming(0.85, { duration: 80 }), withTiming(0, { duration: 700 })),
+          withSequence(
+            withTiming(0.85, { duration: 80 }),
+            withDelay(flashHoldMs, withTiming(0, { duration: FLASH_FADE_MS })),
+          ),
         );
       }
     });
@@ -109,24 +132,46 @@ function LiveSession() {
       u1();
       u2();
     };
-  }, [publish, flash, theme, t, i18n.language]);
+  }, [publish, flash, flashHoldMs, theme, t, i18n.language]);
 
   const flashStyle = useAnimatedStyle(() => ({ opacity: flash.get() }));
+  const holdStyle = useAnimatedStyle(() => ({ width: `${holdProgress.get() * 100}%` }));
 
   const stop = async () => {
     if (stopping) return;
     setStopping(true);
-    const res = await getLiveController().stop();
-    if (res) router.replace(`/summary/${res.sessionId}`);
-    else router.back();
+    setError(null);
+    try {
+      const res = await getLiveController().stop();
+      if (res) router.replace(`/summary/${res.sessionId}`);
+      else router.back();
+    } catch {
+      setError('stop');
+    } finally {
+      setStopping(false);
+      holdProgress.set(0);
+    }
+  };
+
+  /** Leave without saving (after a failed save, or when the session could not start). */
+  const quit = async () => {
+    await getLiveController()
+      .cancel()
+      .catch(() => {});
+    if (router.canGoBack()) router.back();
+    else router.replace('/');
   };
 
   const st = snapshot?.state ?? null;
   const phase = snapshot?.phase ?? 'locating';
   const status = snapshot?.status;
+  const statusError = statusErrorKey(status);
+  const warning =
+    statusError != null ||
+    (st?.running === true && (status?.quality === 'poor' || status?.quality === 'none'));
   const banner =
-    status?.state === 'error'
-      ? t('kartbox:gps.permissionDenied')
+    statusError != null
+      ? t(statusError)
       : phase === 'locating'
         ? t('live:banner.locating')
         : phase === 'learning'
@@ -163,11 +208,18 @@ function LiveSession() {
           flexDirection: 'row',
           alignItems: 'center',
           justifyContent: 'space-between',
-          paddingHorizontal: 12,
-          paddingBottom: 8,
-          gap: 12,
+          paddingHorizontal: theme.space(3),
+          paddingBottom: theme.space(2),
+          gap: theme.space(3),
         }}
       >
+        {st?.deltaReference ? (
+          <Text variant="caption" color="textDim" testID="live-delta-reference">
+            {st.deltaReference === 'reference'
+              ? t('live:deltaRef.record')
+              : t('live:deltaRef.session')}
+          </Text>
+        ) : null}
         <Metric
           label={t('live:labels.theoretical')}
           value={lap(st?.theoreticalBestMs ?? null)}
@@ -182,18 +234,40 @@ function LiveSession() {
         />
         <View style={{ flex: 1 }}>
           {banner ? (
-            <Text variant="label" testID="live-banner" accessibilityLiveRegion="polite">
+            <Text
+              variant={warning ? 'bodyStrong' : 'headline'}
+              testID="live-banner"
+              accessibilityLiveRegion="polite"
+              style={
+                warning
+                  ? {
+                      backgroundColor: theme.colors.warning,
+                      color: theme.colors.bg,
+                      paddingHorizontal: theme.space(2),
+                      borderRadius: theme.radius.sm,
+                      alignSelf: 'flex-start',
+                    }
+                  : undefined
+              }
+            >
               {banner}
             </Text>
           ) : null}
           {stopHint ? (
-            <Text variant="caption" color="textDim" testID="live-stop-hint">
+            <Text variant="body" testID="live-stop-hint">
               {t('live:stop.hint')}
             </Text>
           ) : null}
         </View>
         <Pressable
           onPress={() => setStopHint(true)}
+          onPressIn={() => {
+            haptic('tap');
+            holdProgress.set(withTiming(1, { duration: STOP_HOLD_MS }));
+          }}
+          onPressOut={() => {
+            if (!stopping) holdProgress.set(withTiming(0, { duration: 150 }));
+          }}
           onLongPress={() => void stop()}
           delayLongPress={STOP_HOLD_MS}
           disabled={stopping}
@@ -211,15 +285,66 @@ function LiveSession() {
             justifyContent: 'center',
             flexDirection: 'row',
             gap: theme.space(2),
-            backgroundColor: pressed ? theme.colors.slower : theme.colors.danger,
+            overflow: 'hidden',
+            backgroundColor: pressed
+              ? mix(theme.colors.danger, theme.colors.bg, 0.3)
+              : theme.colors.danger,
           })}
         >
+          <Animated.View
+            pointerEvents="none"
+            style={[
+              {
+                position: 'absolute',
+                left: 0,
+                top: 0,
+                bottom: 0,
+                backgroundColor: theme.colors.danger,
+              },
+              holdStyle,
+            ]}
+          />
           <Icon name="stop" rawColor={theme.colors.bg} size={18} />
           <Text variant="bodyStrong" style={{ color: theme.colors.bg }}>
             {stopping ? t('live:stop.saving') : t('live:stop.hold')}
           </Text>
         </Pressable>
       </View>
+      {error ? (
+        <View
+          testID="live-error"
+          style={{
+            position: 'absolute',
+            left: theme.space(8),
+            right: theme.space(8),
+            top: theme.space(8),
+            padding: theme.space(4),
+            gap: theme.space(3),
+            borderRadius: theme.radius.lg,
+            backgroundColor: theme.colors.surface,
+          }}
+        >
+          <Text variant="headline" accessibilityLiveRegion="assertive">
+            {error === 'stop' ? t('live:error.stop') : t('live:error.start')}
+          </Text>
+          <View style={{ flexDirection: 'row', gap: theme.space(3) }}>
+            {error === 'stop' ? (
+              <Button
+                label={t('live:error.retry')}
+                onPress={() => void stop()}
+                loading={stopping}
+                testID="live-error-retry"
+              />
+            ) : null}
+            <Button
+              label={error === 'stop' ? t('live:error.quit') : t('live:error.back')}
+              variant={error === 'stop' ? 'danger' : 'primary'}
+              onPress={() => void quit()}
+              testID="live-error-quit"
+            />
+          </View>
+        </View>
+      ) : null}
       <Animated.View
         pointerEvents="none"
         style={[

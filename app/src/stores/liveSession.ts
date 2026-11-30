@@ -84,6 +84,13 @@ export interface LiveStartOptions {
   setup?: SetupNotes;
   /** name given to a learnt track */
   learntTrackName?: string;
+  /** keep timing with the screen off (user setting, read at each session start) */
+  background?: boolean;
+  /**
+   * Live delta reference: 'record' = personal best lap on the track (from earlier sessions)
+   * until the session best is faster; 'session' = session best lap only.
+   */
+  deltaAgainst?: 'record' | 'session';
 }
 
 export interface LiveDeps {
@@ -166,7 +173,11 @@ export function createLiveController(deps: LiveDeps): LiveController {
   let source: GpsSourceKind = 'phone';
   let setup: SetupNotes = {};
   let learnName = 'Circuit';
+  let deltaAgainst: 'record' | 'session' = 'record';
+  /** personal record lap on the current track (earlier sessions) */
+  let reference: { trackId: string; fixes: readonly GpsFix[]; lap: Lap } | null = null;
   let detecting = false;
+  let lastFlush: Promise<void> = Promise.resolve();
 
   const set = (patch: Partial<LiveSnapshot>) => {
     snap = { ...snap, ...patch };
@@ -189,13 +200,47 @@ export function createLiveController(deps: LiveDeps): LiveController {
     set({ state, laps: engine.getLaps(), fixCount: engine.getFixes().length });
   }
 
+  function applyReference(e: TimingEngine, trackId: string) {
+    if (!e.setReferenceLap) return;
+    if (deltaAgainst === 'record' && reference && reference.trackId === trackId) {
+      e.setReferenceLap({ fixes: reference.fixes, lap: reference.lap }, 'best-of-both');
+    } else {
+      e.setReferenceLap(null);
+    }
+  }
+
   function applyTrack(track: Track, learnt: boolean, replayFixes: readonly GpsFix[]) {
     const e = makeEngine(engineOpts);
     e.setTrack(track);
+    if (!learnt) applyReference(e, track.id);
     for (const f of replayFixes) e.push(f);
     engine = e;
     set({ track, learnt, phase: 'timing' });
     refreshFromEngine();
+    if (!learnt && deltaAgainst === 'record' && reference?.trackId !== track.id) {
+      void loadReference(track.id);
+    }
+  }
+
+  /** Loads the personal record of the track (best lap of an earlier session). */
+  async function loadReference(trackId: string) {
+    try {
+      const rec = (await deps.sessions.records()).find((r) => r.trackId === trackId);
+      if (!rec || rec.sessionId === snap.sessionId) return;
+      const [session, fixes] = await Promise.all([
+        deps.sessions.get(rec.sessionId),
+        deps.sessions.getFixes(rec.sessionId),
+      ]);
+      const lap = session?.laps.find((l) => l.n === rec.lapN);
+      if (!lap || lap.fixRange[1] >= fixes.length) return;
+      reference = { trackId, fixes, lap };
+      if (engine && snap.track?.id === trackId && !snap.learnt) {
+        applyReference(engine, trackId);
+        refreshFromEngine();
+      }
+    } catch {
+      // no reference: the delta falls back to the session best lap
+    }
   }
 
   async function resolveTrack(fix: GpsFix) {
@@ -293,23 +338,86 @@ export function createLiveController(deps: LiveDeps): LiveController {
   function flush(): Promise<void> {
     const id = snap.sessionId;
     if (!id) return writing;
-    writing = writing.then(async () => {
+    const run = writing.then(async () => {
       if (engine) {
         const fixes = engine.getFixes();
         if (fixes.length > written) {
-          const batch = fixes.slice(written);
+          const from = written;
+          const batch = fixes.slice(from);
           written = fixes.length;
-          await deps.sessions.appendFixes(id, batch);
+          try {
+            await deps.sessions.appendFixes(id, batch);
+          } catch (e) {
+            written = from; // retried by the next flush
+            throw e;
+          }
         }
       }
       if (imuPending.length) {
         const batch = imuPending;
         imuPending = [];
-        await deps.sessions.appendImu(id, batch);
+        try {
+          await deps.sessions.appendImu(id, batch);
+        } catch (e) {
+          imuPending = [...batch, ...imuPending];
+          throw e;
+        }
       }
     });
-    writing = writing.catch(() => {});
+    writing = run.catch(() => {});
+    lastFlush = run;
     return writing;
+  }
+
+  async function finishSession(id: string): Promise<LiveResult | null> {
+    teardown();
+    await deps.hub.stop().catch(() => {});
+    await flush();
+    await lastFlush; // rejects when the last batch could not be written
+
+    const laps = engine?.getLaps() ?? [];
+    const track = snap.track;
+    if (!engine || engine.getFixes().length === 0) {
+      await deps.sessions.remove(id).catch(() => {});
+      set({ phase: 'finished' });
+      return null;
+    }
+    if (track && track.direction === 0 && engine.getDirection() !== 0) {
+      const updated: Track = { ...track, direction: engine.getDirection(), updatedAt: now() };
+      await deps.tracks.upsert(updated).catch(() => {});
+    }
+    const base = {
+      id,
+      trackId: track && (!snap.learnt || track.splits.length > 0) ? track.id : null,
+      startedAt,
+      endedAt: now(),
+      source,
+      setup,
+      name: null,
+      laps,
+    };
+    let summary: SessionSummary;
+    try {
+      summary = summarizeSession(base);
+    } catch {
+      const valid = laps.filter((l) => l.valid);
+      summary = {
+        id,
+        trackId: base.trackId,
+        startedAt,
+        endedAt: base.endedAt,
+        source,
+        setup,
+        name: null,
+        lapCount: laps.length,
+        bestLapMs: valid.length ? Math.min(...valid.map((l) => l.timeMs)) : null,
+        theoreticalBestMs: snap.state?.theoreticalBestMs ?? null,
+        consistency: null,
+      };
+    }
+    await deps.sessions.finish(id, laps, summary);
+    set({ phase: 'finished', laps });
+    return { sessionId: id, summary, laps };
   }
 
   function teardown() {
@@ -326,6 +434,8 @@ export function createLiveController(deps: LiveDeps): LiveController {
       }
       engine = null;
       engineOpts = opts.engine;
+      deltaAgainst = opts.deltaAgainst ?? 'record';
+      reference = null;
       pending = [];
       imuPending = [];
       written = 0;
@@ -377,7 +487,11 @@ export function createLiveController(deps: LiveDeps): LiveController {
       timer = setInterval(() => void flush(), flushEvery);
       (timer as { unref?: () => void }).unref?.();
       try {
-        await deps.hub.start({ preferred: opts.preferred, replay: opts.replay });
+        await deps.hub.start({
+          preferred: opts.preferred,
+          replay: opts.replay,
+          background: opts.background === true,
+        });
       } catch (e) {
         set({ error: String(e) });
       }
@@ -388,52 +502,13 @@ export function createLiveController(deps: LiveDeps): LiveController {
       const id = snap.sessionId;
       if (!id || snap.phase === 'finishing' || snap.phase === 'finished') return null;
       set({ phase: 'finishing' });
-      teardown();
-      await deps.hub.stop().catch(() => {});
-      await flush();
-      const laps = engine?.getLaps() ?? [];
-      const track = snap.track;
-      if (!engine || engine.getFixes().length === 0) {
-        await deps.sessions.remove(id).catch(() => {});
-        set({ phase: 'finished' });
-        return null;
-      }
-      if (track && track.direction === 0 && engine.getDirection() !== 0) {
-        const updated: Track = { ...track, direction: engine.getDirection(), updatedAt: now() };
-        await deps.tracks.upsert(updated).catch(() => {});
-      }
-      const base = {
-        id,
-        trackId: track && (!snap.learnt || track.splits.length > 0) ? track.id : null,
-        startedAt,
-        endedAt: now(),
-        source,
-        setup,
-        name: null,
-        laps,
-      };
-      let summary: SessionSummary;
       try {
-        summary = summarizeSession(base);
-      } catch {
-        const valid = laps.filter((l) => l.valid);
-        summary = {
-          id,
-          trackId: base.trackId,
-          startedAt,
-          endedAt: base.endedAt,
-          source,
-          setup,
-          name: null,
-          lapCount: laps.length,
-          bestLapMs: valid.length ? Math.min(...valid.map((l) => l.timeMs)) : null,
-          theoreticalBestMs: snap.state?.theoreticalBestMs ?? null,
-          consistency: null,
-        };
+        return await finishSession(id);
+      } catch (e) {
+        // keep everything in memory: the UI offers to retry (stop again) or to quit (cancel)
+        set({ phase: 'error', error: String(e) });
+        throw e;
       }
-      await deps.sessions.finish(id, laps, summary);
-      set({ phase: 'finished', laps });
-      return { sessionId: id, summary, laps };
     },
 
     async cancel() {

@@ -16,7 +16,7 @@ import {
   Text,
   useTheme,
 } from '@/design';
-import { lap } from '@/features/common/format';
+import { lap, score } from '@/features/common/format';
 import { useFocusData, useServices } from '@/features/common/hooks';
 
 import { useImportFile } from './useImportFile';
@@ -134,7 +134,7 @@ export function SessionsScreen() {
               { label: t('metrics.laps'), value: String(se.lapCount) },
               {
                 label: t('metrics.consistency'),
-                value: se.consistency == null ? '--' : String(Math.round(se.consistency)),
+                value: score(se.consistency),
               },
             ]}
             onPress={() => router.push(`/session/${se.id}`)}

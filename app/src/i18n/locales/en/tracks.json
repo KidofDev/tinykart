@@ -28,7 +28,8 @@
     "confirm": "Delete"
   },
   "map": {
-    "offline": "Offline view (trace without map background)"
+    "offline": "Offline view (trace without map background)",
+    "noExtent": "Offline map without background: allow location or start from a session to place lines."
   },
   "editor": {
     "title": "Track editor",
@@ -54,6 +55,8 @@
     "summary_other": "{{count}} sectors",
     "save": "Save track",
     "errorTitle": "Could not save",
-    "error": "The track could not be saved."
+    "error": "The track could not be saved.",
+    "tooShortTitle": "Line too short",
+    "tooShort": "A line must be at least {{m}} m long: tap both edges of the track."
   }
 }

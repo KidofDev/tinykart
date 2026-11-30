@@ -86,7 +86,7 @@ export function TrackDetailScreen({ id }: { id: string }) {
           <Metric label={t('sessionsCount')} value={String(sessions.length)} size="M" />
           <Metric
             label={t('length')}
-            value={track.lengthM ? distance(track.lengthM, settings.units) : '--'}
+            value={distance(track.lengthM, settings.units, i18n.language)}
             size="M"
           />
           <Metric label={t('sectorsLabel')} value={String(track.splits.length + 1)} size="M" />

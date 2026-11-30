@@ -17,6 +17,7 @@ import {
   SectionHeader,
   SignalIndicator,
   Text,
+  useTheme,
 } from '@/design';
 import { lap } from '@/features/common/format';
 import { useFocusData, useServices, useSettings } from '@/features/common/hooks';
@@ -27,6 +28,7 @@ import { useGpsStatus } from '@/services/gps/hooks';
 export function HomeScreen() {
   const { t } = useTranslation(['live', 'common']);
   const s = useServices();
+  const theme = useTheme();
   const [settings] = useSettings();
   const [trackId, setTrackId] = useState<string | null>(null);
   const box = useKartBox();
@@ -80,7 +82,7 @@ ${t('onboarding:location.local')}`,
         <View
           style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}
         >
-          <View style={{ flex: 1, gap: 4 }}>
+          <View style={{ flex: 1, gap: theme.space(1) }}>
             <Text variant="label">
               {usePhone ? t('live:home.sourcePhone') : t('live:home.sourceKartbox')}
             </Text>
@@ -119,7 +121,7 @@ ${t('onboarding:location.local')}`,
       <ScrollView
         horizontal
         showsHorizontalScrollIndicator={false}
-        contentContainerStyle={{ gap: 8 }}
+        contentContainerStyle={{ gap: theme.space(2) }}
       >
         <Chip
           label={t('live:home.autoDetect')}

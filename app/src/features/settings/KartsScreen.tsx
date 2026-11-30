@@ -5,8 +5,17 @@ import { useTranslation } from 'react-i18next';
 
 import type { Kart } from '@chrono/timing-core';
 
-import { Button, EmptyState, IconButton, ListItem, Screen, Sheet, Text, useTheme } from '@/design';
-import { Field } from '@/features/common/Field';
+import {
+  Button,
+  EmptyState,
+  IconButton,
+  ListItem,
+  Screen,
+  Sheet,
+  Text,
+  TextField,
+  useTheme,
+} from '@/design';
 import { useFocusData, useServices, useSettings } from '@/features/common/hooks';
 
 export function KartsScreen() {
@@ -114,20 +123,25 @@ export function KartsScreen() {
 
       <Sheet visible={editing != null} onClose={() => setEditing(null)} title={t('karts.form')}>
         <View style={{ gap: theme.space(3) }}>
-          <Field label={t('karts.name')} value={name} onChangeText={setName} testID="karts-name" />
-          <Field
+          <TextField
+            label={t('karts.name')}
+            value={name}
+            onChangeText={setName}
+            testID="karts-name"
+          />
+          <TextField
             label={t('karts.chassis')}
             value={chassis}
             onChangeText={setChassis}
             testID="karts-chassis"
           />
-          <Field
+          <TextField
             label={t('karts.engine')}
             value={engine}
             onChangeText={setEngine}
             testID="karts-engine"
           />
-          <Field
+          <TextField
             label={t('karts.notes')}
             value={notes}
             onChangeText={setNotes}

@@ -15,14 +15,14 @@ import {
   Text,
   useTheme,
 } from '@/design';
-import { lap } from '@/features/common/format';
+import { formatLocaleNumber, lap, score } from '@/features/common/format';
 import { useFocusData, useServices } from '@/features/common/hooks';
 
 import { computeInsights } from './analysis';
 import { SetupForm } from './SetupForm';
 
 export function SummaryScreen({ id }: { id: string }) {
-  const { t } = useTranslation('sessions');
+  const { t, i18n } = useTranslation('sessions');
   const theme = useTheme();
   const s = useServices();
   const [saving, setSaving] = useState(false);
@@ -75,7 +75,7 @@ export function SummaryScreen({ id }: { id: string }) {
           />
           <Metric
             label={t('metrics.consistency')}
-            value={insights.consistency == null ? '--' : String(Math.round(insights.consistency))}
+            value={score(insights.consistency)}
             unit="/100"
             size="M"
             testID="summary-consistency"
@@ -118,7 +118,7 @@ export function SummaryScreen({ id }: { id: string }) {
           {insights.worstSector
             ? t('summary.worstSector', {
                 n: insights.worstSector.sectorIndex + 1,
-                loss: (insights.worstSector.avgLossMs / 1000).toFixed(2),
+                loss: formatLocaleNumber(insights.worstSector.avgLossMs / 1000, 2, i18n.language),
               })
             : t('summary.noCoach')}
         </Text>

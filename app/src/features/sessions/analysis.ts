@@ -77,3 +77,16 @@ export function sectorTone(ms: number | null, bestMs: number | null): SectorTone
   if (bestMs == null || ms <= bestMs) return 'best';
   return ms - bestMs <= Math.max(100, bestMs * 0.01) ? 'good' : 'slow';
 }
+
+/** Laps proposed when opening the comparison: best valid lap vs the selected / next valid lap. */
+export function defaultComparePair(
+  laps: readonly Lap[],
+  best: Lap | null,
+  selected: Lap | null,
+): [number, number] {
+  const valid = laps.filter((l) => l.valid);
+  const pool = valid.length >= 2 ? valid : laps;
+  const a = best?.n ?? pool[0]!.n;
+  const b = selected && selected.n !== a ? selected.n : (pool.find((l) => l.n !== a) ?? pool[1]!).n;
+  return [a, b];
+}

@@ -5,12 +5,18 @@ import { useTranslation } from 'react-i18next';
 
 import type { Kart, SetupNotes } from '@chrono/timing-core';
 
-import { Button, Chip, Segmented, Text, useTheme } from '@/design';
-import { Field, parseDecimal } from '@/features/common/Field';
+import { Button, Chip, NumberField, Segmented, Text, TextField, useTheme } from '@/design';
 
 type Weather = NonNullable<SetupNotes['weather']>;
 
-const str = (v: number | string | null | undefined) => (v == null ? '' : String(v));
+export const SETUP_RANGES = {
+  pressure: { min: 0.3, max: 2, step: 0.05 },
+  sprocket: { min: 1, max: 120 },
+  temp: { min: -20, max: 70 },
+} as const;
+
+const clampOrNull = (v: number | null, min: number, max: number) =>
+  v == null || !Number.isFinite(v) ? null : Math.min(max, Math.max(min, v));
 
 export function SetupForm({
   initial,
@@ -28,31 +34,34 @@ export function SetupForm({
   const { t } = useTranslation('sessions');
   const theme = useTheme();
   const [kartId, setKartId] = useState<string | null>(initial.kartId ?? null);
-  const [front, setFront] = useState(str(initial.tyrePressureFrontBar));
-  const [rear, setRear] = useState(str(initial.tyrePressureRearBar));
-  const [compound, setCompound] = useState(str(initial.tyreCompound));
-  const [sprF, setSprF] = useState(str(initial.sprocketFront));
-  const [sprR, setSprR] = useState(str(initial.sprocketRear));
+  const [front, setFront] = useState<number | null>(initial.tyrePressureFrontBar ?? null);
+  const [rear, setRear] = useState<number | null>(initial.tyrePressureRearBar ?? null);
+  const [compound, setCompound] = useState(initial.tyreCompound ?? '');
+  const [sprF, setSprF] = useState<number | null>(initial.sprocketFront ?? null);
+  const [sprR, setSprR] = useState<number | null>(initial.sprocketRear ?? null);
   const [weather, setWeather] = useState<Weather | 'none'>(initial.weather ?? 'none');
-  const [air, setAir] = useState(str(initial.airTempC));
-  const [trackT, setTrackT] = useState(str(initial.trackTempC));
-  const [notes, setNotes] = useState(str(initial.notes));
+  const [air, setAir] = useState<number | null>(initial.airTempC ?? null);
+  const [trackT, setTrackT] = useState<number | null>(initial.trackTempC ?? null);
+  const [notes, setNotes] = useState(initial.notes ?? '');
 
+  const { pressure, sprocket, temp } = SETUP_RANGES;
   const save = () =>
     onSave({
       kartId,
-      tyrePressureFrontBar: parseDecimal(front),
-      tyrePressureRearBar: parseDecimal(rear),
+      tyrePressureFrontBar: clampOrNull(front, pressure.min, pressure.max),
+      tyrePressureRearBar: clampOrNull(rear, pressure.min, pressure.max),
       tyreCompound: compound.trim() || null,
-      sprocketFront: parseDecimal(sprF),
-      sprocketRear: parseDecimal(sprR),
+      sprocketFront: clampOrNull(sprF, sprocket.min, sprocket.max),
+      sprocketRear: clampOrNull(sprR, sprocket.min, sprocket.max),
       weather: weather === 'none' ? null : weather,
-      airTempC: parseDecimal(air),
-      trackTempC: parseDecimal(trackT),
+      airTempC: clampOrNull(air, temp.min, temp.max),
+      trackTempC: clampOrNull(trackT, temp.min, temp.max),
       notes: notes.trim() || null,
     });
 
   const row = { flexDirection: 'row', flexWrap: 'wrap', gap: theme.space(3) } as const;
+  /** only fields laid out side by side grow / wrap */
+  const inRow = { flexGrow: 1, flexBasis: 140 } as const;
 
   return (
     <View style={{ gap: theme.space(4) }} testID="setup-form">
@@ -82,42 +91,48 @@ export function SetupForm({
         </View>
       ) : null}
       <View style={row}>
-        <Field
+        <NumberField
           label={t('setup.pressureFront')}
           value={front}
-          onChangeText={setFront}
-          keyboardType="decimal-pad"
+          onChangeValue={setFront}
+          {...pressure}
           unit="bar"
+          style={inRow}
           testID="setup-pressure-front"
         />
-        <Field
+        <NumberField
           label={t('setup.pressureRear')}
           value={rear}
-          onChangeText={setRear}
-          keyboardType="decimal-pad"
+          onChangeValue={setRear}
+          {...pressure}
           unit="bar"
+          style={inRow}
           testID="setup-pressure-rear"
         />
       </View>
-      <Field
+      <TextField
         label={t('setup.compound')}
         value={compound}
         onChangeText={setCompound}
         testID="setup-compound"
       />
       <View style={row}>
-        <Field
+        <NumberField
           label={t('setup.sprocketFront')}
           value={sprF}
-          onChangeText={setSprF}
-          keyboardType="number-pad"
+          onChangeValue={setSprF}
+          integer
+          {...sprocket}
+          style={inRow}
           testID="setup-sprocket-front"
         />
-        <Field
+        <NumberField
           label={t('setup.sprocketRear')}
           value={sprR}
-          onChangeText={setSprR}
-          keyboardType="number-pad"
+          onChangeValue={setSprR}
+          integer
+          {...sprocket}
+          style={inRow}
           testID="setup-sprocket-rear"
         />
       </View>
@@ -139,24 +154,28 @@ export function SetupForm({
         />
       </View>
       <View style={row}>
-        <Field
+        <NumberField
           label={t('setup.airTemp')}
           value={air}
-          onChangeText={setAir}
-          keyboardType="numeric"
+          onChangeValue={setAir}
+          integer
+          {...temp}
           unit="°C"
+          style={inRow}
           testID="setup-air-temp"
         />
-        <Field
+        <NumberField
           label={t('setup.trackTemp')}
           value={trackT}
-          onChangeText={setTrackT}
-          keyboardType="numeric"
+          onChangeValue={setTrackT}
+          integer
+          {...temp}
           unit="°C"
+          style={inRow}
           testID="setup-track-temp"
         />
       </View>
-      <Field
+      <TextField
         label={t('setup.notes')}
         value={notes}
         onChangeText={setNotes}

@@ -122,8 +122,8 @@ export function SettingsScreen() {
           onChange={(v) => void update({ units: v })}
           accessibilityLabel={t('settings:appearance.units')}
           options={[
-            { value: 'kmh', label: 'km/h' },
-            { value: 'mph', label: 'mph' },
+            { value: 'kmh', label: t('live:labels.speedKmh') },
+            { value: 'mph', label: t('live:labels.speedMph') },
           ]}
           testID="settings-units"
         />
@@ -212,6 +212,19 @@ export function SettingsScreen() {
         <Text variant="caption" color="textDim">
           {t('settings:timing.hint')}
         </Text>
+        <Text variant="label" color="textDim">
+          {t('settings:timing.deltaAgainst')}
+        </Text>
+        <Segmented<'record' | 'session'>
+          value={settings.deltaAgainst}
+          onChange={(v) => void update({ deltaAgainst: v })}
+          accessibilityLabel={t('settings:timing.deltaAgainst')}
+          options={[
+            { value: 'record', label: t('settings:timing.deltaRecord') },
+            { value: 'session', label: t('settings:timing.deltaSession') },
+          ]}
+          testID="settings-delta-against"
+        />
         <Text variant="label" color="textDim">
           {t('settings:timing.source')}
         </Text>

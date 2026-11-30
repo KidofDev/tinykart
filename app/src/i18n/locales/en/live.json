@@ -67,5 +67,16 @@
     "loadError": "Invalid file: expected a JSON {track, fixes}",
     "start": "Start simulation",
     "laps": "{{count}} simulated laps"
+  },
+  "error": {
+    "start": "Could not start the session (one may already be running).",
+    "stop": "The session could not be saved.",
+    "retry": "Try again",
+    "quit": "Quit without saving",
+    "back": "Back"
+  },
+  "deltaRef": {
+    "record": "vs record",
+    "session": "vs best lap"
   }
 }

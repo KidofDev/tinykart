@@ -19,7 +19,8 @@
   "delta": {
     "title": "Écart cumulé",
     "a11y": "Écart cumulé le long du tour, final {{value}} secondes",
-    "hint": "Sous zéro : le tour comparé est en avance sur la référence."
+    "hint": "Sous zéro : le tour comparé est en avance sur la référence.",
+    "seconds": "{{value}} s"
   },
   "speedCompare": {
     "title": "Vitesses superposées",

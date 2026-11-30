@@ -7,7 +7,7 @@ import { compareTraces } from '@chrono/timing-core';
 
 import { Chip, DeltaBadge, EmptyState, Screen, SectionHeader, Text, useTheme } from '@/design';
 import { LineChart } from '@/features/charts/Charts';
-import { delta, lap, speedValue } from '@/features/common/format';
+import { delta, formatDeltaMsSafe, lap, speedUnitKey, speedValue } from '@/features/common/format';
 import { useSettings } from '@/features/common/hooks';
 import { TrackMap } from '@/features/map/TrackMap';
 
@@ -43,7 +43,7 @@ export function CompareScreen({ id, a, b }: { id: string; a?: string; b?: string
 
   const refColor = theme.colors.textDim;
   const cmpColor = theme.colors.accent;
-  const unit = settings.units === 'kmh' ? 'km/h' : 'mph';
+  const unit = t(speedUnitKey(settings.units));
   const finalDelta = cmpLap.timeMs - refLap.timeMs;
 
   const picker = (value: number, onChange: (n: number) => void, prefix: string) => (
@@ -90,8 +90,8 @@ export function CompareScreen({ id, a, b }: { id: string; a?: string; b?: string
         zeroLine
         yZero
         label={t('analysis:delta.a11y', { value: delta(finalDelta) })}
-        minLabel={(v) => `${v.toFixed(2)} s`}
-        maxLabel={(v) => `+${v.toFixed(2)} s`}
+        minLabel={(v) => t('analysis:delta.seconds', { value: formatDeltaMsSafe(v * 1000) })}
+        maxLabel={(v) => t('analysis:delta.seconds', { value: formatDeltaMsSafe(v * 1000) })}
         testID="compare-delta-chart"
       />
       <Text variant="caption" color="textDim">

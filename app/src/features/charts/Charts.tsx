@@ -6,7 +6,9 @@ import { useState, type ReactNode } from 'react';
 import { View, type LayoutChangeEvent } from 'react-native';
 import { Canvas, Circle, Line, Path, vec } from '@shopify/react-native-skia';
 
-import { Text, useTheme, withAlpha } from '@/design';
+import { useTranslation } from 'react-i18next';
+
+import { formatLocaleNumber, Text, useTheme, withAlpha } from '@/design';
 
 import { circlePath, decimate, domainOf, linePath, scaler, type XY } from './paths';
 
@@ -78,10 +80,10 @@ export function LineChart({
       footer={
         minLabel || maxLabel ? (
           <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-            <Text variant="caption" color="textDim">
+            <Text variant="caption" color="textDim" tabular>
               {minLabel ? minLabel(d.y0) : ''}
             </Text>
-            <Text variant="caption" color="textDim">
+            <Text variant="caption" color="textDim" tabular>
               {maxLabel ? maxLabel(d.y1) : ''}
             </Text>
           </View>
@@ -131,6 +133,7 @@ export function FrictionCircle({
   label: string;
   testID?: string;
 }) {
+  const { i18n } = useTranslation();
   const theme = useTheme();
   const maxG = Math.max(
     1,
@@ -176,8 +179,8 @@ export function FrictionCircle({
           )}
         </Canvas>
       </View>
-      <Text variant="caption" color="textDim">
-        {`${rMax.toFixed(1)} G`}
+      <Text variant="caption" color="textDim" tabular>
+        {`${formatLocaleNumber(rMax, 1, i18n.language)} G`}
       </Text>
     </View>
   );

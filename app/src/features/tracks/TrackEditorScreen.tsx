@@ -11,11 +11,10 @@ import { useTranslation } from 'react-i18next';
 
 import { distanceM, type Gate, type LatLon, type Track } from '@chrono/timing-core';
 
-import { Button, Card, Segmented, Screen, Text, useTheme } from '@/design';
+import { Button, Card, Segmented, Screen, Text, TextField, useTheme } from '@/design';
 import { decimate } from '@/features/charts/paths';
-import { Field } from '@/features/common/Field';
-import { useData, useServices } from '@/features/common/hooks';
-import { gateLine, type MapLine } from '@/features/map/geo';
+import { useData, useServices, useSettings } from '@/features/common/hooks';
+import { gateLength, gateLine, MIN_GATE_M, type MapLine } from '@/features/map/geo';
 import { TrackMap } from '@/features/map/TrackMap';
 
 import { retimeSession } from './retime';
@@ -33,6 +32,7 @@ export function TrackEditorScreen({ id, sessionId }: { id?: string; sessionId?: 
   const { t } = useTranslation('tracks');
   const theme = useTheme();
   const s = useServices();
+  const [settings] = useSettings();
   const [name, setName] = useState('');
   const [start, setStart] = useState<LatLon[]>([]);
   const [splits, setSplits] = useState<Gate[]>([]);
@@ -78,10 +78,15 @@ export function TrackEditorScreen({ id, sessionId }: { id?: string; sessionId?: 
     [data, existing],
   );
 
+  const tooShort = () =>
+    Alert.alert(t('editor.tooShortTitle'), t('editor.tooShort', { m: MIN_GATE_M }));
+
   const onTap = (p: LatLon) => {
     if (mode === 'start') {
+      if (start.length === 1 && gateLength(start[0]!, p) < MIN_GATE_M) return tooShort();
       setStart((cur) => (cur.length >= 2 ? [p] : [...cur, p]));
     } else if (pending) {
+      if (gateLength(pending, p) < MIN_GATE_M) return tooShort();
       setSplits((cur) => [...cur, { a: pending, b: p }]);
       setPending(null);
     } else {
@@ -117,11 +122,14 @@ export function TrackEditorScreen({ id, sessionId }: { id?: string; sessionId?: 
             { lat: here.lat - 0.003, lon: here.lon - 0.004 },
             { lat: here.lat + 0.003, lon: here.lon + 0.004 },
           ]
-        : start.length
-          ? start
-          : undefined;
+        : undefined;
+  // Without a background the offline (SVG) map has no fixed extent: taps would be meaningless
+  // (the projection would follow the placed points) — they are disabled until there is one.
+  const offline = !settings.mapTiles;
+  const canTap = fit != null || !offline;
 
-  const canSave = name.trim().length > 0 && start.length === 2;
+  const startOk = start.length === 2 && gateLength(start[0]!, start[1]!) >= MIN_GATE_M;
+  const canSave = name.trim().length > 0 && startOk;
 
   const save = async () => {
     if (!canSave) return;
@@ -166,7 +174,12 @@ export function TrackEditorScreen({ id, sessionId }: { id?: string; sessionId?: 
 
   return (
     <Screen scroll testID="track-editor-screen">
-      <Field label={t('editor.name')} value={name} onChangeText={setName} testID="editor-name" />
+      <TextField
+        label={t('editor.name')}
+        value={name}
+        onChangeText={setName}
+        testID="editor-name"
+      />
       <Segmented<Mode>
         value={mode}
         onChange={(m) => {
@@ -188,11 +201,11 @@ export function TrackEditorScreen({ id, sessionId }: { id?: string; sessionId?: 
         dots={dots}
         fitPoints={fit}
         height={340}
-        onPress={onTap}
+        onPress={canTap ? onTap : undefined}
         label={t('editor.mapA11y')}
         testID="editor-map"
       />
-      {background.length === 0 && !here ? (
+      {!canTap ? (
         <Text variant="caption" color="textDim">
           {t('editor.noBackground')}
         </Text>

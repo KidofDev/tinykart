@@ -22,6 +22,7 @@ import {
   Toggle,
   useTheme,
 } from '@/design';
+import { formatLocaleNumber } from '@/features/common/format';
 import { useSettings } from '@/features/common/hooks';
 import { useKartBox, useKartBoxScan } from '@/services/ble/hooks';
 
@@ -33,7 +34,7 @@ const CONSTELLATIONS = [
 ] as const;
 
 export function KartBoxScreen() {
-  const { t } = useTranslation(['settings', 'kartbox']);
+  const { t, i18n } = useTranslation(['settings', 'kartbox']);
   const theme = useTheme();
   const box = useKartBox();
   const scan = useKartBoxScan();
@@ -142,7 +143,9 @@ export function KartBoxScreen() {
             )}
             {box.status ? (
               <Text color="textDim">
-                {t('kartbox:battery.voltage', { volts: (box.status.batteryMv / 1000).toFixed(2) })}
+                {t('kartbox:battery.voltage', {
+                  volts: formatLocaleNumber(box.status.batteryMv / 1000, 2, i18n.language),
+                })}
                 {box.status.charging ? ` · ${t('kartbox:battery.charging')}` : ''}
               </Text>
             ) : null}
@@ -177,17 +180,24 @@ export function KartBoxScreen() {
                   d.rssi != null ? t('kartbox:pairing.signal', { rssi: d.rssi }) : undefined
                 }
                 icon="box"
-                value={busy === d.id ? t('kartbox:state.connecting') : t('kartbox:pairing.connect')}
-                disabled={busy != null}
-                onPress={() =>
-                  void run(d.id, async () => {
-                    scan.stop();
-                    await box.client.connect(d.id);
-                    const k = settings.kartbox;
-                    await box.client.setRate(k.rateHz, k.gnssMask).catch(() => {});
-                  })
+                right={
+                  <Button
+                    label={t('kartbox:pairing.connect')}
+                    size="sm"
+                    loading={busy === d.id}
+                    disabled={busy != null && busy !== d.id}
+                    accessibilityLabel={`${t('kartbox:pairing.connect')} ${d.name}`}
+                    onPress={() =>
+                      void run(d.id, async () => {
+                        scan.stop();
+                        await box.client.connect(d.id);
+                        const k = settings.kartbox;
+                        await box.client.setRate(k.rateHz, k.gnssMask).catch(() => {});
+                      })
+                    }
+                    testID={`kartbox-device-${d.id}`}
+                  />
                 }
-                testID={`kartbox-device-${d.id}`}
               />
             ))}
           </View>

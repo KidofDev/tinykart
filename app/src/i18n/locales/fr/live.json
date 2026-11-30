@@ -67,5 +67,16 @@
     "loadError": "Fichier invalide : attendu un JSON {track, fixes}",
     "start": "Lancer la simulation",
     "laps": "{{count}} tours simulés"
+  },
+  "error": {
+    "start": "Impossible de démarrer la session (une session est peut-être déjà en cours).",
+    "stop": "La session n'a pas pu être enregistrée.",
+    "retry": "Réessayer",
+    "quit": "Quitter sans enregistrer",
+    "back": "Retour"
+  },
+  "deltaRef": {
+    "record": "vs record",
+    "session": "vs meilleur tour"
   }
 }
