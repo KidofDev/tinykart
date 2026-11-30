@@ -1,1 +1,21 @@
-{}
+{
+  "state": {
+    "disabled": "Sync off",
+    "idle": "Up to date",
+    "syncing": "Syncing…",
+    "offline": "Offline: will upload when back online",
+    "error": "Sync failed"
+  },
+  "lastSynced": "Last sync: {{when}}",
+  "never": "Never synced",
+  "justNow": "just now",
+  "minutesAgo": "{{count}} min ago",
+  "hoursAgo": "{{count}} h ago",
+  "pending_one": "{{count}} change waiting",
+  "pending_other": "{{count}} changes waiting",
+  "errors": {
+    "network": "No connection. Sync will resume by itself.",
+    "auth": "Your sign-in has expired. Sign out, then sign in again.",
+    "server": "The server did not answer correctly. Try again later."
+  }
+}

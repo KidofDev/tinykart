@@ -1,1 +1,21 @@
-{}
+{
+  "state": {
+    "disabled": "Synchronisation désactivée",
+    "idle": "À jour",
+    "syncing": "Synchronisation…",
+    "offline": "Hors ligne : envoi dès le retour du réseau",
+    "error": "Synchronisation en échec"
+  },
+  "lastSynced": "Dernière synchro : {{when}}",
+  "never": "Jamais synchronisé",
+  "justNow": "à l'instant",
+  "minutesAgo": "il y a {{count}} min",
+  "hoursAgo": "il y a {{count}} h",
+  "pending_one": "{{count}} modification en attente",
+  "pending_other": "{{count}} modifications en attente",
+  "errors": {
+    "network": "Pas de connexion. La synchro reprendra toute seule.",
+    "auth": "Ta connexion a expiré. Déconnecte-toi puis reconnecte-toi.",
+    "server": "Le serveur n'a pas répondu correctement. Réessaie plus tard."
+  }
+}
