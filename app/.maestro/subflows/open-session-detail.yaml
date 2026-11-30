@@ -1,13 +1,12 @@
-# From the end-of-session summary: "save and open" goes to the session detail.
+# From the end-of-session summary: "See the analysis" (pinned at the bottom) opens the session detail.
 appId: io.github.kidofdev.chronokart
 ---
-- scrollUntilVisible:
-    element:
-      id: setup-save
-    direction: DOWN
+- extendedWaitUntil:
+    visible:
+      id: summary-open-analysis
     timeout: 20000
 - tapOn:
-    id: setup-save
+    id: summary-open-analysis
 - extendedWaitUntil:
     visible:
       id: session-detail-screen

@@ -21,7 +21,7 @@
   },
   "pairing": {
     "title": "Associer un boîtier",
-    "hint": "Allume le boîtier (LED bleue clignotante) et garde-le près du téléphone.",
+    "hint": "Allume le boîtier (LED bleue qui clignote), pose-le à côté du téléphone, puis touche « Rechercher ».",
     "scan": "Rechercher",
     "stop": "Arrêter",
     "searching": "Recherche des boîtiers à proximité…",
@@ -41,17 +41,17 @@
     "low": "Batterie du boîtier faible ({{pct}} %) : recharge-le avant la prochaine session."
   },
   "info": {
-    "firmware": "Firmware {{version}}",
+    "firmware": "Logiciel {{version}}",
     "hardware": "Matériel rév. {{rev}}",
     "protocol": "Protocole v{{version}}",
-    "legacy": "Ancien firmware (protocole v0)",
+    "legacy": "Ancien logiciel du boîtier (protocole v0)",
     "rate": "{{hz}} Hz",
-    "constellations": "Constellations",
+    "constellations": "Satellites utilisés",
     "gps": "GPS",
     "galileo": "Galileo",
     "beidou": "BeiDou",
     "glonass": "GLONASS",
-    "imu": "Centrale inertielle",
+    "imu": "Capteur de mouvement (virages et freinages)",
     "imuOn": "Accéléromètre activé",
     "factoryReset": "Réglages d'usine",
     "factoryResetConfirm": "Remettre le boîtier à 25 Hz, toutes constellations, centrale inertielle coupée ?"

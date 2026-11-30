@@ -14,6 +14,7 @@ import {
   Card,
   EmptyState,
   Icon,
+  IconButton,
   ListItem,
   Metric,
   Screen,
@@ -34,6 +35,10 @@ import {
   speedValue,
 } from '@/features/common/format';
 import { useServices, useSettings } from '@/features/common/hooks';
+import { LoadError } from '@/features/common/LoadError';
+import { useUndoableDelete } from '@/features/common/pendingDeletes';
+import { DetailSkeleton } from '@/features/common/Skeletons';
+import { Tip, TIP_IDS } from '@/features/common/Tip';
 import { gateLine, speedRuns } from '@/features/map/geo';
 import { TrackMap } from '@/features/map/TrackMap';
 import { exportAndShare } from '@/features/share/actions';
@@ -47,17 +52,19 @@ import {
   sectorTone,
   type SectorTone,
 } from './analysis';
+import { LapSwipe, stepLap } from './LapSwipe';
 import { SetupForm } from './SetupForm';
 import { lapAccelerations, useLapTrace, useSessionData } from './useSessionData';
 
 const FORMATS: ExportFormat[] = ['csv', 'gpx', 'vbo', 'json'];
 
 export function SessionDetailScreen({ id }: { id: string }) {
-  const { t, i18n } = useTranslation(['sessions', 'analysis']);
+  const { t, i18n } = useTranslation(['sessions', 'analysis', 'tips']);
   const theme = useTheme();
   const s = useServices();
   const [settings] = useSettings();
-  const { data, loading, reload } = useSessionData(id);
+  const { data, loading, error, reload } = useSessionData(id);
+  const undoableDelete = useUndoableDelete();
   const [selectedN, setSelectedN] = useState<number | null>(null);
   const [sheet, setSheet] = useState<null | 'rename' | 'export' | 'share' | 'setup'>(null);
   const [name, setName] = useState('');
@@ -71,7 +78,16 @@ export function SessionDetailScreen({ id }: { id: string }) {
   const insights = useMemo(() => (session ? computeInsights(session, []) : null), [session]);
 
   if (!data || !session || !insights) {
-    return <Screen>{loading ? null : <EmptyState icon="warning" title={t('notFound')} />}</Screen>;
+    if (loading) return <DetailSkeleton testID="session-detail-skeleton" />;
+    return (
+      <Screen>
+        {error ? (
+          <LoadError onRetry={reload} />
+        ) : (
+          <EmptyState icon="warning" title={t('notFound')} />
+        )}
+      </Screen>
+    );
   }
   const track = data.track;
   const title = session.name ?? track?.name ?? t('noTrack');
@@ -88,17 +104,18 @@ export function SessionDetailScreen({ id }: { id: string }) {
   const runs = speedRuns(trace, theme.colors.speedScale);
   const gates = track ? [track.start, ...track.splits] : [];
 
-  const remove = () =>
-    Alert.alert(t('delete.title'), t('delete.message'), [
-      { text: t('delete.cancel'), style: 'cancel' },
-      {
-        text: t('delete.confirm'),
-        style: 'destructive',
-        onPress: () => {
-          void s.repos.sessions.remove(id).then(() => router.back());
-        },
-      },
-    ]);
+  /** No confirmation: the session disappears, a toast offers "Undo" for 5 s. */
+  const remove = () => {
+    undoableDelete({
+      kind: 'session',
+      id,
+      message: t('delete.done', { name: title }),
+      commit: () => s.repos.sessions.remove(id),
+    });
+    router.back();
+  };
+  const step = (dir: -1 | 1) => setSelectedN(stepLap(laps, selected?.n ?? null, dir));
+  const selIndex = selected ? laps.findIndex((l) => l.n === selected.n) : -1;
 
   const doExport = async (f: ExportFormat) => {
     setSheet(null);
@@ -107,7 +124,7 @@ export function SessionDetailScreen({ id }: { id: string }) {
   };
 
   return (
-    <Screen scroll testID="session-detail-screen">
+    <Screen scroll contentStyle={{ gap: theme.space(4) }} testID="session-detail-screen">
       <View style={{ gap: theme.space(1) }}>
         <Text variant="title" accessibilityRole="header" testID="session-title">
           {title}
@@ -115,6 +132,39 @@ export function SessionDetailScreen({ id }: { id: string }) {
         <Text color="textDim">
           {dateTime(session.startedAt, i18n.language)} · {t(`source.${session.source}`)}
         </Text>
+      </View>
+      <View style={{ flexDirection: 'row', gap: theme.space(2) }} testID="session-actions">
+        <Button
+          label={t('actions.shareShort')}
+          icon="share"
+          size="sm"
+          variant="secondary"
+          accessibilityLabel={t('actions.share')}
+          onPress={() => setSheet('share')}
+          style={{ flex: 1 }}
+          testID="session-share"
+        />
+        <Button
+          label={t('actions.export')}
+          icon="export"
+          size="sm"
+          variant="secondary"
+          onPress={() => setSheet('export')}
+          style={{ flex: 1 }}
+          testID="session-export"
+        />
+        <Button
+          label={t('actions.rename')}
+          icon="edit"
+          size="sm"
+          variant="secondary"
+          onPress={() => {
+            setName(session.name ?? '');
+            setSheet('rename');
+          }}
+          style={{ flex: 1 }}
+          testID="session-rename"
+        />
       </View>
 
       <Card>
@@ -234,47 +284,90 @@ export function SessionDetailScreen({ id }: { id: string }) {
         })}
       </View>
 
-      {selected && trace.length > 1 ? (
-        <>
-          <SectionHeader title={t('analysis:speed.title', { n: selected.n })} />
-          <LineChart
-            series={[{ points: speedSeries, color: theme.colors.accent }]}
-            label={t('analysis:speed.a11y', { n: selected.n })}
-            minLabel={(v) => `${Math.round(v)} ${unitLabel}`}
-            maxLabel={(v) => `${Math.round(v)} ${unitLabel}`}
-            testID="session-speed-chart"
-          />
-          <SectionHeader title={t('analysis:map.title')} />
-          <TrackMap
-            lines={[
-              ...runs.map((r) => ({ points: r.points, color: r.color })),
-              ...gates.map((g, i) =>
-                gateLine(
-                  g,
-                  i === 0
-                    ? theme.colors.text
-                    : theme.colors.sectors[i % theme.colors.sectors.length]!,
-                ),
-              ),
-            ]}
-            fitPoints={trace}
-            label={t('analysis:map.a11y')}
-            testID="session-map"
-          />
-          <SectionHeader title={t('analysis:grip.title')} />
-          {accel.length > 0 ? (
-            <FrictionCircle
-              points={accel}
-              label={t('analysis:grip.a11y')}
-              testID="session-friction-circle"
-            />
-          ) : (
-            <Text color="textDim">{t('analysis:grip.none')}</Text>
-          )}
-          <Text variant="caption" color="textDim">
-            {data.imu.length ? t('analysis:grip.sourceImu') : t('analysis:grip.sourceGps')}
-          </Text>
-        </>
+      {selected ? (
+        <LapSwipe onStep={step}>
+          <View style={{ gap: theme.space(4) }} testID="session-analysis">
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: theme.space(2) }}>
+              <IconButton
+                icon="chevronLeft"
+                variant="tonal"
+                accessibilityLabel={t('laps.previous')}
+                disabled={selIndex <= 0}
+                onPress={() => step(-1)}
+                testID="session-lap-prev"
+              />
+              <View
+                style={{ flex: 1, alignItems: 'center' }}
+                accessibilityLiveRegion="polite"
+                testID="session-lap-current"
+              >
+                <Text variant="headline">{t('laps.lapN', { n: selected.n })}</Text>
+                <Text
+                  variant="numericS"
+                  tabular
+                  color={best?.n === selected.n ? 'personalBest' : 'textDim'}
+                >
+                  {lap(selected.timeMs, 3)}
+                </Text>
+              </View>
+              <IconButton
+                icon="chevronRight"
+                variant="tonal"
+                accessibilityLabel={t('laps.next')}
+                disabled={selIndex >= laps.length - 1}
+                onPress={() => step(1)}
+                testID="session-lap-next"
+              />
+            </View>
+            {laps.length > 1 ? (
+              <Tip id={TIP_IDS.sessionLap} text={t('tips:sessionLap')} placement="below" />
+            ) : null}
+            {trace.length > 1 ? (
+              <>
+                <SectionHeader title={t('analysis:speed.title', { n: selected.n })} />
+                <LineChart
+                  series={[{ points: speedSeries, color: theme.colors.accent }]}
+                  label={t('analysis:speed.a11y', { n: selected.n })}
+                  minLabel={(v) => `${Math.round(v)} ${unitLabel}`}
+                  maxLabel={(v) => `${Math.round(v)} ${unitLabel}`}
+                  testID="session-speed-chart"
+                />
+                <SectionHeader title={t('analysis:map.title')} />
+                <TrackMap
+                  lines={[
+                    ...runs.map((r) => ({ points: r.points, color: r.color })),
+                    ...gates.map((g, i) =>
+                      gateLine(
+                        g,
+                        i === 0
+                          ? theme.colors.text
+                          : theme.colors.sectors[i % theme.colors.sectors.length]!,
+                      ),
+                    ),
+                  ]}
+                  fitPoints={trace}
+                  label={t('analysis:map.a11y')}
+                  testID="session-map"
+                />
+                <SectionHeader title={t('analysis:grip.title')} />
+                {accel.length > 0 ? (
+                  <FrictionCircle
+                    points={accel}
+                    label={t('analysis:grip.a11y')}
+                    testID="session-friction-circle"
+                  />
+                ) : (
+                  <Text color="textDim">{t('analysis:grip.none')}</Text>
+                )}
+                <Text variant="caption" color="textDim">
+                  {data.imu.length ? t('analysis:grip.sourceImu') : t('analysis:grip.sourceGps')}
+                </Text>
+              </>
+            ) : (
+              <Text color="textDim">{t('laps.noTrace')}</Text>
+            )}
+          </View>
+        </LapSwipe>
       ) : null}
 
       <SectionHeader
@@ -284,30 +377,6 @@ export function SessionDetailScreen({ id }: { id: string }) {
       <SetupSummary session={session} karts={data.karts} />
 
       <SectionHeader title={t('actions.title')} />
-      <ListItem
-        title={t('actions.share')}
-        icon="share"
-        chevron
-        onPress={() => setSheet('share')}
-        testID="session-share"
-      />
-      <ListItem
-        title={t('actions.export')}
-        icon="export"
-        chevron
-        onPress={() => setSheet('export')}
-        testID="session-export"
-      />
-      <ListItem
-        title={t('actions.rename')}
-        icon="edit"
-        chevron
-        onPress={() => {
-          setName(session.name ?? '');
-          setSheet('rename');
-        }}
-        testID="session-rename"
-      />
       {track ? (
         <ListItem
           title={t('actions.openTrack')}

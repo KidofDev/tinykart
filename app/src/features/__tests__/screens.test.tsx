@@ -110,13 +110,18 @@ describe('SummaryScreen', () => {
     // coach: sector 2 loses the most
     expect(screen.getByText(/secteur 2/)).toBeTruthy();
 
+    // setup notes are folded, then saved automatically
+    expect(screen.queryByTestId('setup-form')).toBeNull();
+    await fireEvent.press(screen.getByTestId('summary-setup-toggle'));
     await fireEvent.changeText(screen.getByTestId('setup-pressure-front'), '0,62');
     await fireEvent.changeText(screen.getByTestId('setup-notes'), 'Pneus neufs');
-    await fireEvent.press(screen.getByTestId('setup-save'));
-    await waitFor(() => expect(updateSetup).toHaveBeenCalled());
+    await waitFor(() => expect(updateSetup).toHaveBeenCalled(), { timeout: 3000 });
     const calls = updateSetup.mock.calls as unknown as [string, Record<string, unknown>][];
-    expect(calls[0]![0]).toBe('s1');
-    expect(calls[0]![1]).toMatchObject({ tyrePressureFrontBar: 0.62, notes: 'Pneus neufs' });
+    const lastCall = calls[calls.length - 1]!;
+    expect(lastCall[0]).toBe('s1');
+    expect(lastCall[1]).toMatchObject({ tyrePressureFrontBar: 0.62, notes: 'Pneus neufs' });
+    // main exit: the analysis
+    await fireEvent.press(screen.getByTestId('summary-open-analysis'));
     await waitFor(() => expect(mockReplace).toHaveBeenCalledWith('/session/s1'));
   });
 

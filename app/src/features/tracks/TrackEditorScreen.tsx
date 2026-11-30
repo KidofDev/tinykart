@@ -13,6 +13,7 @@ import { distanceM, type Gate, type LatLon, type Track } from '@chrono/timing-co
 
 import { Button, Card, Segmented, Screen, Text, TextField, useTheme } from '@/design';
 import { decimate } from '@/features/charts/paths';
+import { Tip, TIP_IDS } from '@/features/common/Tip';
 import { useData, useServices, useSettings } from '@/features/common/hooks';
 import { gateLength, gateLine, MIN_GATE_M, type MapLine } from '@/features/map/geo';
 import { TrackMap } from '@/features/map/TrackMap';
@@ -29,7 +30,7 @@ export function outlineLength(points: readonly LatLon[]): number {
 }
 
 export function TrackEditorScreen({ id, sessionId }: { id?: string; sessionId?: string }) {
-  const { t } = useTranslation('tracks');
+  const { t } = useTranslation(['tracks', 'tips']);
   const theme = useTheme();
   const s = useServices();
   const [settings] = useSettings();
@@ -173,7 +174,7 @@ export function TrackEditorScreen({ id, sessionId }: { id?: string; sessionId?: 
         : t('editor.tapSplitA', { n: splits.length + 1 });
 
   return (
-    <Screen scroll testID="track-editor-screen">
+    <Screen scroll contentStyle={{ gap: theme.space(4) }} testID="track-editor-screen">
       <TextField
         label={t('editor.name')}
         value={name}
@@ -193,6 +194,7 @@ export function TrackEditorScreen({ id, sessionId }: { id?: string; sessionId?: 
         ]}
         testID="editor-mode"
       />
+      <Tip id={TIP_IDS.editorLine} text={t('tips:editorLine')} placement="below" />
       <Text accessibilityLiveRegion="polite" testID="editor-instruction">
         {instruction}
       </Text>

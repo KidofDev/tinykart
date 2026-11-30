@@ -30,3 +30,5 @@
 | [onboarding] Récapitulatif final dont chaque ligne rouvre l'étape correspondante (modifier sans tout refaire) | faite | `features/onboarding/steps/DoneStep.tsx` |
 | [onboarding] Appairage KartBox en 5 jalons cochés (allumer, approcher, détecté, connecté, batterie), boîtiers triés par signal, cause + solution à chaque échec | faite | `KartBoxPairingGuide.tsx`, `pairing.ts` (réducteur pur) |
 | [onboarding] Recherche de circuit insensible aux accents et à la casse dans l'étape Circuit | faite | `trackDetect.ts` |
+| [ux] Accueil : record du circuit choisi dans la ligne « Circuit », carte « Ton record à X » qui ouvre la session record | faite | motive sans ajouter d'écran |
+| [ux] Sessions : état vide filtré (« Aucune session sur ce circuit » + « Voir toutes les sessions ») | faite | évite le message de premier lancement quand un filtre est actif |

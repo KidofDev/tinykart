@@ -1,5 +1,5 @@
 /** Quick setup notes form (pressures, sprockets, weather, temperatures, kart, notes). */
-import { useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { ScrollView, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
@@ -24,12 +24,16 @@ export function SetupForm({
   onSave,
   saving,
   saveLabel,
+  onChange,
 }: {
   initial: SetupNotes;
   karts: readonly Kart[];
-  onSave: (s: SetupNotes) => void;
+  /** explicit save button; omit it (and pass `onChange`) for an auto-saved form */
+  onSave?: (s: SetupNotes) => void;
   saving?: boolean;
   saveLabel?: string;
+  /** called after each edit with the cleaned notes (auto-save) */
+  onChange?: (s: SetupNotes) => void;
 }) {
   const { t } = useTranslation('sessions');
   const theme = useTheme();
@@ -45,8 +49,8 @@ export function SetupForm({
   const [notes, setNotes] = useState(initial.notes ?? '');
 
   const { pressure, sprocket, temp } = SETUP_RANGES;
-  const save = () =>
-    onSave({
+  const current = useMemo<SetupNotes>(
+    () => ({
       kartId,
       tyrePressureFrontBar: clampOrNull(front, pressure.min, pressure.max),
       tyrePressureRearBar: clampOrNull(rear, pressure.min, pressure.max),
@@ -57,7 +61,38 @@ export function SetupForm({
       airTempC: clampOrNull(air, temp.min, temp.max),
       trackTempC: clampOrNull(trackT, temp.min, temp.max),
       notes: notes.trim() || null,
-    });
+    }),
+    [
+      kartId,
+      front,
+      rear,
+      compound,
+      sprF,
+      sprR,
+      weather,
+      air,
+      trackT,
+      notes,
+      pressure,
+      sprocket,
+      temp,
+    ],
+  );
+  const save = () => onSave?.(current);
+
+  // auto-save: report every edit (not the initial values)
+  const onChangeRef = useRef(onChange);
+  useEffect(() => {
+    onChangeRef.current = onChange;
+  });
+  const first = useRef(true);
+  useEffect(() => {
+    if (first.current) {
+      first.current = false;
+      return;
+    }
+    onChangeRef.current?.(current);
+  }, [current]);
 
   const row = { flexDirection: 'row', flexWrap: 'wrap', gap: theme.space(3) } as const;
   /** only fields laid out side by side grow / wrap */
@@ -182,14 +217,16 @@ export function SetupForm({
         multiline
         testID="setup-notes"
       />
-      <Button
-        label={saveLabel ?? t('setup.save')}
-        onPress={save}
-        loading={saving}
-        block
-        haptic="success"
-        testID="setup-save"
-      />
+      {onSave ? (
+        <Button
+          label={saveLabel ?? t('setup.save')}
+          onPress={save}
+          loading={saving}
+          block
+          haptic="success"
+          testID="setup-save"
+        />
+      ) : null}
     </View>
   );
 }
