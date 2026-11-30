@@ -2,11 +2,11 @@
 
 | Idée | Statut | Note |
 |---|---|---|
-| Annonces vocales des temps au tour (oreillette) | à faire | existait dans la PWA, à porter |
-| Mode coach : secteur où l'on perd le plus | à faire | |
-| Résumé de fin de session automatique | à faire | |
-| Widgets écran d'accueil | à évaluer | |
-| Compatibilité RaceChrono DIY BLE | à évaluer | mentionné dans CLAUDE.md |
+| Annonces vocales des temps au tour (oreillette) | faite | `features/live/announcer.ts`, réglage Voix |
+| Mode coach : secteur où l'on perd le plus | faite | voir `sectorLosses` + écran de résumé |
+| Résumé de fin de session automatique | faite | `features/sessions/SummaryScreen.tsx`, ouvert à l'arrêt du Live |
+| Widgets écran d'accueil | rejetée (v1) | extensions natives (WidgetKit / Glance) hors Expo géré, gain faible pour un usage en piste ; à reconsidérer en v1.x |
+| Compatibilité RaceChrono DIY BLE | reportée | demande un second service GATT dans le firmware, sans test matériel possible ici ; voir l'idée [hardware] ci-dessous |
 | Captures des stores générées par Maestro depuis le mode simulateur (FR/EN, barre d'état en mode démo) | faite (plan + procédure, flow à écrire par qa) | captures reproductibles à chaque version, sans donnée réelle |
 | Script de vérification des longueurs des fiches stores | faite | `store/listing/make-short-fields.py` : évite un refus de Play Console/App Store Connect pour un champ trop long |
 | Mode coach : secteur où l'on perd le plus (`sectorLosses`) | faite (moteur) | perte moyenne vs meilleur secteur sur les tours représentatifs ; UI côté app |
@@ -26,4 +26,4 @@
 | [app] Flash violet plein écran + vibration « succès » au meilleur tour, annonce vocale « meilleur tour » pour l'oreillette | faite | `features/live/` |
 | [app] Bandeau Live « signal GPS faible » quand la qualité tombe à poor/none (temps possiblement imprécis) | faite | `LiveScreen` |
 | [app] Annonce vocale de l'écart à chaque secteur (désactivée par défaut, trop bavarde pour la plupart) | faite | réglage Voix → secteurs |
-| [app] Mode « tour fantôme » en direct (delta vs un tour d'une session précédente choisie) | à étudier | demande que le moteur accepte une trace de référence externe |
+| [app] Mode « tour fantôme » en direct (delta vs un tour d'une session précédente choisie) | faite en partie | le moteur accepte une référence externe (`setReferenceLap`) : delta Live contre le record personnel (réglage `deltaAgainst`) ; choix d'un tour arbitraire reporté |

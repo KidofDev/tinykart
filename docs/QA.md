@@ -69,7 +69,7 @@ Résultats : appli 260 tests (24 suites) verts, timing-core 80 (+2 ignorés), ka
 
 ### Revue finale (2026-11-30, commit 6fca343)
 
-**Verdict : 0 bloquant, 1 majeur, 5 mineurs ouverts.** Les 27 bugs de la première revue sont corrigés ; chaque correctif a été relu (et testé quand c'était possible : ré-import GPX resserré à 2 ms, flows Maestro passés sur les nouveaux testID). Détail dans `.team/BUGS.md`, section « Revue finale ».
+**Verdict : 0 bloquant, 1 majeur, 5 mineurs relevés — tous corrigés depuis (release : déclaration Play ; lead : Live, GPS téléphone, record de référence ; commits 6c47a5b, 38ab92b, 98f5f08). Aucun point ouvert.** Les 27 bugs de la première revue sont corrigés ; chaque correctif a été relu (et testé quand c'était possible : ré-import GPX resserré à 2 ms, flows Maestro passés sur les nouveaux testID). Détail dans `.team/BUGS.md`, section « Revue finale ».
 
 - Majeur restant (release) : la déclaration Play « localisation en arrière-plan » ne mentionne pas le keep-alive du KartBox sur Android (localisation basse précision lancée pour porter le service de premier plan). À déclarer avant l'envoi, ou passer à un service `connectedDevice`. Pas bloquant pour le code, mais à régler avant de soumettre la fiche Android.
 - Mineurs : priorité du bandeau « arrière-plan indisponible », « Retour » après échec de démarrage qui peut annuler une session en cours (cas du lien profond), « Quitter sans enregistrer » sans confirmation, absence d'avertissement côté GPS téléphone quand la permission « Toujours » manque, référence « record » chargée en entier et possiblement d'une ancienne géométrie de circuit.
