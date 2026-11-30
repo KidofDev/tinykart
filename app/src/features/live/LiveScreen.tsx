@@ -30,6 +30,7 @@ import { dateTime, lap, speed } from '@/features/common/format';
 import { useServices, useSettings } from '@/features/common/hooks';
 import { getLiveController, takePendingReplay, useLiveStore } from '@/stores/live';
 import { useSettingsStore } from '@/stores/settings';
+import { LiveTour } from '@/features/onboarding/LiveTour';
 
 import { createFeedback } from './announcer';
 import { statusErrorKey } from './status';
@@ -393,6 +394,7 @@ function LiveSession() {
         ]}
         testID="live-flash"
       />
+      <LiveTour />
     </View>
   );
 }
