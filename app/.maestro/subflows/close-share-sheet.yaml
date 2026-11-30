@@ -1,0 +1,19 @@
+# Dismisses the system share sheet (Android chooser / iOS activity view) and comes back.
+appId: io.github.kidofdev.chronokart
+---
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - back
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - tapOn:
+          text: 'Close|Fermer'
+          optional: true
+- extendedWaitUntil:
+    visible:
+      id: session-detail-screen
+    timeout: 10000

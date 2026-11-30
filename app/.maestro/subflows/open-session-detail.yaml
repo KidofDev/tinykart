@@ -1,0 +1,14 @@
+# From the end-of-session summary: "save and open" goes to the session detail.
+appId: io.github.kidofdev.chronokart
+---
+- scrollUntilVisible:
+    element:
+      id: setup-save
+    direction: DOWN
+    timeout: 20000
+- tapOn:
+    id: setup-save
+- extendedWaitUntil:
+    visible:
+      id: session-detail-screen
+    timeout: 15000

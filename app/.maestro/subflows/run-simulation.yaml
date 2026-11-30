@@ -1,0 +1,34 @@
+# Simulated session x4 on the demo track (deep link), >= 3 complete laps, delta and best lap
+# shown, ended by a long press (Maestro holds 3 s >= the 1.2 s required). Ends on the summary.
+# Demo lap ~51 s real time, ~13 s at x4: "Lap 4" is reached after ~1 min.
+appId: io.github.kidofdev.chronokart
+---
+- openLink: chronokart://simulator?autostart=1&speed=4
+- extendedWaitUntil:
+    visible:
+      id: live-screen
+    timeout: 30000
+- assertVisible:
+    id: live-stop
+# lap counter "Tour N" / "Lap N" (N = lap in progress): N >= 4 means 3 laps completed
+- extendedWaitUntil:
+    visible:
+      text: '(Tour|Lap) ([4-9]|[1-9][0-9])'
+    timeout: 240000
+# predictive delta: a signed value once a best lap exists (iOS: inside an accessible block,
+# so only checked on Android, see BUGS.md)
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - assertVisible:
+          id: live-delta
+          text: '[+\-−]\d+[.,]\d{2}'
+- assertVisible:
+    id: live-theoretical
+- longPressOn:
+    id: live-stop
+- extendedWaitUntil:
+    visible:
+      id: summary-screen
+    timeout: 30000

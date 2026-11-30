@@ -1,0 +1,41 @@
+# Simulator x4: >= 3 laps, live delta, best lap, end by long press, summary figures.
+appId: io.github.kidofdev.chronokart
+tags:
+  - e2e
+  - live
+---
+- launchApp:
+    clearState: true
+- runFlow: subflows/finish-onboarding.yaml
+- runFlow: subflows/run-simulation.yaml
+# summary: best lap is a time (content description "Best lap, 51.23"), >= 3 laps
+- assertVisible:
+    id: summary-best-lap
+    text: ".*\\d{1,2}[.:]\\d{2}.*"
+- assertVisible:
+    id: summary-theoretical
+- assertVisible:
+    id: summary-consistency
+- assertVisible:
+    id: summary-laps
+    text: ".*\\d+/([3-9]|[1-9][0-9]).*"
+- assertVisible:
+    id: summary-progression
+- assertVisible:
+    id: summary-coach
+# first session on this track: it is the record
+- assertVisible:
+    id: summary-record
+- scrollUntilVisible:
+    element:
+      id: summary-done
+    direction: DOWN
+    timeout: 20000
+- tapOn:
+    id: summary-done
+- extendedWaitUntil:
+    visible:
+      id: home-screen
+    timeout: 15000
+- assertVisible:
+    id: home-last-session

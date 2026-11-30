@@ -1,0 +1,119 @@
+# First launch: intro, source choice, explanation before the location prompt, refusal, then
+# acceptance later from Home (explanation again, then the system prompt). Language-agnostic.
+appId: io.github.kidofdev.chronokart
+tags:
+  - e2e
+  - onboarding
+---
+- launchApp:
+    clearState: true
+    permissions:
+      all: deny
+- extendedWaitUntil:
+    visible:
+      id: onboarding-screen
+    timeout: 30000
+# 3 intro slides: Next, Next, Let's go
+- tapOn:
+    id: onboarding-next
+- assertVisible:
+    id: onboarding-skip-intro
+- tapOn:
+    id: onboarding-next
+- tapOn:
+    id: onboarding-next
+# source: phone GPS
+- extendedWaitUntil:
+    visible:
+      id: onboarding-source-phone
+    timeout: 5000
+- tapOn:
+    id: onboarding-source-phone
+- tapOn:
+    id: onboarding-source-next
+# explanation screen BEFORE the system prompt
+- extendedWaitUntil:
+    visible:
+      id: onboarding-location
+    timeout: 5000
+- assertVisible:
+    id: onboarding-location-skip
+- tapOn:
+    id: onboarding-location-allow
+# system prompt: refuse
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - extendedWaitUntil:
+          visible:
+            id: com.android.permissioncontroller:id/permission_deny_button
+          timeout: 10000
+      - tapOn:
+          id: com.android.permissioncontroller:id/permission_deny_button
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - tapOn:
+          text: 'Don.t Allow|Refuser|Ne pas autoriser'
+# refusal explained, onboarding goes on (phone source: no Bluetooth step)
+- extendedWaitUntil:
+    visible:
+      id: onboarding-note
+    timeout: 10000
+- assertVisible:
+    id: onboarding-screen-off
+- assertNotVisible:
+    id: onboarding-bluetooth
+- tapOn:
+    id: onboarding-finish
+- extendedWaitUntil:
+    visible:
+      id: home-screen
+    timeout: 15000
+- assertVisible:
+    id: tab-track
+# acceptance: Start -> explanation dialog -> system prompt -> allow -> Live
+- tapOn:
+    id: home-start
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      # RN Alert: the last button ("Continue") is the positive one
+      - extendedWaitUntil:
+          visible:
+            id: android:id/button1
+          timeout: 10000
+      - tapOn:
+          id: android:id/button1
+      - extendedWaitUntil:
+          visible:
+            id: com.android.permissioncontroller:id/permission_allow_foreground_only_button
+          timeout: 10000
+      - tapOn:
+          id: com.android.permissioncontroller:id/permission_allow_foreground_only_button
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - tapOn:
+          text: 'Continuer|Continue'
+      - tapOn:
+          text: 'Allow While Using App|Autoriser pendant l.utilisation de l.app'
+- extendedWaitUntil:
+    visible:
+      id: live-screen
+    timeout: 20000
+- assertVisible:
+    id: live-banner
+# no fix in the emulator: ending saves nothing and goes back Home
+- longPressOn:
+    id: live-stop
+- extendedWaitUntil:
+    visible:
+      id: home-screen
+    timeout: 20000
+- assertNotVisible:
+    id: home-last-session

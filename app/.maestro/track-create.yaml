@@ -1,0 +1,76 @@
+# Create a track on the map: finish line (2 taps) + 2 sector lines (2 taps each), save.
+# Taps are relative to the map element (points inside `editor-map`).
+appId: io.github.kidofdev.chronokart
+tags:
+  - e2e
+  - tracks
+---
+- launchApp:
+    clearState: true
+- runFlow: subflows/finish-onboarding.yaml
+- tapOn:
+    id: tab-tracks
+- extendedWaitUntil:
+    visible:
+      id: tracks-screen
+    timeout: 10000
+- tapOn:
+    id: tracks-create
+- extendedWaitUntil:
+    visible:
+      id: track-editor-screen
+    timeout: 10000
+- tapOn:
+    id: editor-name
+- inputText: E2E Circuit
+- hideKeyboard
+# finish line
+- tapOn:
+    id: editor-map
+    point: '20%,50%'
+- tapOn:
+    id: editor-map
+    point: '35%,50%'
+# sectors mode (Segmented options carry no testID: the label is tapped, see BUGS.md)
+- tapOn:
+    text: 'Secteurs|Sectors'
+- tapOn:
+    id: editor-map
+    point: '50%,20%'
+- tapOn:
+    id: editor-map
+    point: '50%,40%'
+- tapOn:
+    id: editor-map
+    point: '75%,60%'
+- tapOn:
+    id: editor-map
+    point: '75%,80%'
+- assertVisible:
+    id: editor-clear-splits
+    enabled: true
+- scrollUntilVisible:
+    element:
+      id: editor-save
+    direction: DOWN
+    timeout: 10000
+- assertVisible:
+    id: editor-save
+    enabled: true
+- tapOn:
+    id: editor-save
+- extendedWaitUntil:
+    visible:
+      id: track-detail-screen
+    timeout: 15000
+- assertVisible:
+    text: 'E2E Circuit'
+- assertVisible:
+    id: track-edit
+- back
+- extendedWaitUntil:
+    visible:
+      id: tracks-screen
+    timeout: 10000
+- assertVisible:
+    id: 'tracks-item-.*'
