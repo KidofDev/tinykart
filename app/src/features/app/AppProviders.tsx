@@ -4,6 +4,7 @@
  */
 import { useCallback, useEffect, type ReactNode } from 'react';
 import { SplashScreen } from 'expo-router';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import i18n, { deviceLanguage } from '@/i18n';
 import { ThemeProvider, ToastProvider, useDesignFonts, type ThemePreference } from '@/design';
@@ -43,8 +44,10 @@ export function AppProviders({ children }: { children: ReactNode }) {
 
   if (!ready) return null;
   return (
-    <ThemeProvider preference={theme} onPreferenceChange={onPreferenceChange}>
-      <ToastProvider>{children}</ToastProvider>
-    </ThemeProvider>
+    <GestureHandlerRootView style={{ flex: 1 }}>
+      <ThemeProvider preference={theme} onPreferenceChange={onPreferenceChange}>
+        <ToastProvider>{children}</ToastProvider>
+      </ThemeProvider>
+    </GestureHandlerRootView>
   );
 }

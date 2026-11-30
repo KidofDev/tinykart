@@ -40,7 +40,7 @@ Mission précédente (« rebuild ») : terminée, voir `FINAL_REPORT.md`.
 ## Agents
 | Agent | Branche | Worktree | État |
 |---|---|---|---|
-| ux | improve-ux | ../tinykart-ux | lancé |
+| ux | improve-ux | ../tinykart-ux | fusionné — Tip d’arrêt Live et `color` d’AnimatedNumber demandés à motion |
 | onboarding | improve-onboarding | ../tinykart-onboarding | fusionné (ec8e9d3) — flows Maestro onboarding à réécrire (qa) |
 | auth | improve-auth | ../tinykart-auth | lancé |
 | motion | improve-motion | ../tinykart-motion | lancé |
