@@ -12,10 +12,11 @@
     "test": "npm run test --workspaces --if-present",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "ci": "npm run format:check && npm run typecheck && npm run lint && npm run test && npm run test:static",
+    "ci": "npm run format:check && npm run typecheck && npm run lint && npm run test && npm run test:static && npm run test:rls",
     "test:static": "node app/.maestro/check-testids.mjs && node scripts/check-i18n.mjs",
     "test:e2e": "maestro test app/.maestro",
-    "screenshots": "maestro test app/.maestro/screenshots.yaml"
+    "screenshots": "maestro test app/.maestro/screenshots.yaml",
+    "test:rls": "node --test supabase/tests/rls.test.mjs"
   },
   "engines": {
     "node": ">=20"

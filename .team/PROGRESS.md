@@ -12,8 +12,8 @@ Mission précédente (« rebuild ») : terminée, voir `FINAL_REPORT.md`.
 - [x] Phase 2 — briefs `.team/briefs/improve-*.md`, worktrees, lancement des 4 agents (vague 1)
 - [x] Intégration vague 1 (onboarding, ux, auth, motion) — `npm run ci` vert : 442 tests app + 34 protocole + 80 timing-core
 - [x] Worktrees et branches de la vague 1 supprimés
-- [ ] Vague 2 : `qa` (E2E, RLS, perf, a11y, revue)
-- [ ] Corrections, puis `IMPROVE_REPORT.md`
+- [x] Vague 2 : `qa` fusionné (RLS 41 tests, E2E écrits, perf, a11y, 16 mineurs dans BUGS.md)
+- [x] `IMPROVE_REPORT.md` (fin accélérée à la demande : les 16 mineurs restent ouverts)
 
 ## Tâches priorisées (issues de l'audit)
 
@@ -46,4 +46,4 @@ Mission précédente (« rebuild ») : terminée, voir `FINAL_REPORT.md`.
 | onboarding | improve-onboarding | ../tinykart-onboarding | fusionné (ec8e9d3) — flows Maestro onboarding à réécrire (qa) |
 | auth | improve-auth | — | fusionné |
 | motion | improve-motion | — | fusionné |
-| qa | improve-qa | ../tinykart-qa | lancé (vague 2) |
+| qa | improve-qa | — | fusionné |
