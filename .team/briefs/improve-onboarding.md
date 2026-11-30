@@ -1,6 +1,6 @@
 # Brief — agent `onboarding` (parcours de premier lancement)
 
-Worktree `C:\Users\Quentin\Downloads\kartbox\kartbox\tinykart-onboarding`, branche `improve/onboarding`.
+Worktree `C:\Users\Quentin\Downloads\kartbox\kartbox\tinykart-onboarding`, branche `improve-onboarding`.
 Lis d'abord `improve-common.md` puis `_common.md`.
 
 ## Périmètre

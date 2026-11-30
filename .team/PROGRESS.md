@@ -1,6 +1,6 @@
 # Avancement — mission « improve » (intuitivité, onboarding, comptes, animations)
 
-Branche d'intégration : `improve` (depuis `rebuild`). Branches d'agents : `improve/<rôle>`.
+Branche d'intégration : `improve` (depuis `rebuild`). Branches d'agents : `improve-<rôle>` (git interdit `improve/x` à côté de la branche `improve`).
 Mission précédente (« rebuild ») : terminée, voir `FINAL_REPORT.md`.
 
 ## Lead
@@ -40,8 +40,8 @@ Mission précédente (« rebuild ») : terminée, voir `FINAL_REPORT.md`.
 ## Agents
 | Agent | Branche | Worktree | État |
 |---|---|---|---|
-| ux | improve/ux | ../tinykart-ux | lancé |
-| onboarding | improve/onboarding | ../tinykart-onboarding | lancé |
-| auth | improve/auth | ../tinykart-auth | lancé |
-| motion | improve/motion | ../tinykart-motion | lancé |
-| qa | improve/qa | ../tinykart-qa | vague 2 (après intégration) |
+| ux | improve-ux | ../tinykart-ux | lancé |
+| onboarding | improve-onboarding | ../tinykart-onboarding | lancé |
+| auth | improve-auth | ../tinykart-auth | lancé |
+| motion | improve-motion | ../tinykart-motion | lancé |
+| qa | improve-qa | ../tinykart-qa | vague 2 (après intégration) |

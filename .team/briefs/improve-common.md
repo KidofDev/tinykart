@@ -13,7 +13,7 @@ export) et en restant prête à publier.
 - `app/src/design/README.md` (design system) et `app/src/design/motion/index.tsx` (API motion, déjà utilisable).
 
 ## Différences avec `_common.md`
-- Ta branche est `improve/<rôle>`, ton worktree `C:\Users\Quentin\Downloads\kartbox\kartbox\tinykart-<rôle>`.
+- Ta branche est `improve-<rôle>` (git interdit `improve/x` à côté de la branche `improve`), ton worktree `C:\Users\Quentin\Downloads\kartbox\kartbox\tinykart-<rôle>`.
 - `node_modules` du worktree est relié par jonctions au dépôt principal. **Ne fais jamais `rm -rf` dessus**
   et n'installe rien. Toutes les dépendances de la mission sont déjà là : supabase-js,
   google-signin 17, expo-apple-authentication, expo-secure-store, expo-intent-launcher, fflate,

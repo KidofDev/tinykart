@@ -1,6 +1,6 @@
 # Brief — agent `ux` (intuitivité de toute l'app, hors onboarding)
 
-Worktree `C:\Users\Quentin\Downloads\kartbox\kartbox\tinykart-ux`, branche `improve/ux`.
+Worktree `C:\Users\Quentin\Downloads\kartbox\kartbox\tinykart-ux`, branche `improve-ux`.
 Lis d'abord `improve-common.md`, `_common.md` et surtout `.team/UX_AUDIT.md`.
 
 ## Périmètre
