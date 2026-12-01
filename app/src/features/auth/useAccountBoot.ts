@@ -4,9 +4,12 @@
  * when the backend is not configured (no listener, no network).
  */
 import { useEffect } from 'react';
-import { Linking } from 'react-native';
+import { Alert, Linking } from 'react-native';
+
+import i18n from '@/i18n';
 
 import { getAuthService, toAuthError } from '@/services/auth';
+import type { SupabaseAuthService } from '@/services/auth/supabase';
 import { getSyncService, setLiveActiveProbe } from '@/services/sync';
 import { useLiveStore } from '@/stores/live';
 
@@ -19,6 +22,35 @@ export function isLiveRunning(): boolean {
   return phase != null && LIVE_PHASES.has(phase);
 }
 
+/** Another account is open and a link arrived that this phone did not ask for: ask first. */
+function askToSwitch(auth: ReturnType<typeof getAuthService>) {
+  const svc = auth as Partial<SupabaseAuthService>;
+  const s = auth.getState();
+  const current = s.status === 'signedIn' ? (s.user.email ?? '') : '';
+  Alert.alert(
+    i18n.t('auth:link.confirmTitle'),
+    i18n.t('auth:link.confirmMessage', { email: current }),
+    [
+      {
+        text: i18n.t('auth:link.cancel'),
+        style: 'cancel',
+        onPress: () => svc.dismissPendingLink?.(),
+      },
+      {
+        text: i18n.t('auth:link.continue'),
+        style: 'destructive',
+        onPress: () => {
+          setLinkStatus({ state: 'working' });
+          svc.confirmPendingLink?.().then(
+            (r) => setLinkStatus(r === 'ignored' ? { state: 'idle' } : { state: r }),
+            (e: unknown) => setLinkStatus({ state: 'error', error: toAuthError(e).code }),
+          );
+        },
+      },
+    ],
+  );
+}
+
 export async function handleAuthLink(url: string | null | undefined): Promise<void> {
   if (!url || !/^chronokart:\/\/\/?account\//i.test(url)) return;
   const auth = getAuthService();
@@ -26,7 +58,10 @@ export async function handleAuthLink(url: string | null | undefined): Promise<vo
   try {
     const r = await auth.handleDeepLink(url);
     if (r === 'ignored') setLinkStatus({ state: 'idle' });
-    else setLinkStatus({ state: r });
+    else if (r === 'confirm') {
+      setLinkStatus({ state: 'idle' });
+      askToSwitch(auth);
+    } else setLinkStatus({ state: r });
   } catch (e) {
     setLinkStatus({ state: 'error', error: toAuthError(e).code });
   }

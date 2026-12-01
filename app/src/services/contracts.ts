@@ -238,6 +238,7 @@ export type AuthErrorCode =
   | 'playServices'
   | 'notConfigured'
   | 'invalidCode'
+  | 'linkInvalid'
   | 'reauthRequired'
   | 'unknown';
 
@@ -275,8 +276,12 @@ export interface AuthService {
   /** iOS only (App Store 4.8). Native sheet → ID token (+ nonce) → `signInWithIdToken`. */
   signInWithApple(): Promise<AuthUser>;
   isAppleAvailable(): Promise<boolean>;
-  /** Handles verification / magic-link / recovery deep links. Returns what it did. */
-  handleDeepLink(url: string): Promise<'signedIn' | 'recovery' | 'ignored'>;
+  /**
+   * Handles verification / magic-link / recovery deep links (PKCE `code` only: tokens in a link are
+   * never accepted). Returns what it did; `confirm` = an account is already signed in and this device
+   * did not ask for a link: nothing happened yet, the user must confirm (`confirmPendingLink`).
+   */
+  handleDeepLink(url: string): Promise<'signedIn' | 'recovery' | 'ignored' | 'confirm'>;
   /** Local sign-out (tokens wiped from SecureStore); local data is kept. */
   signOut(): Promise<void>;
   /** Deletes the account and ALL its cloud data server-side, then signs out. Irreversible. */

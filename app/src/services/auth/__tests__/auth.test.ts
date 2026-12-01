@@ -207,11 +207,10 @@ describe('Supabase AuthService', () => {
       options: { emailRedirectTo: 'chronokart://account/callback' },
     });
 
-    const res = await svc.handleDeepLink(
-      'chronokart://account/callback#access_token=at&refresh_token=rt&type=signup',
-    );
+    // the confirmation link brings a PKCE code, exchanged with the verifier stored on this phone
+    const res = await svc.handleDeepLink('chronokart://account/callback?code=pkce1');
     expect(res).toBe('signedIn');
-    expect(auth.setSession).toHaveBeenCalledWith({ access_token: 'at', refresh_token: 'rt' });
+    expect(auth.exchangeCodeForSession).toHaveBeenCalledWith('pkce1');
     expect(svc.getState()).toMatchObject({ status: 'signedIn', user: { emailVerified: true } });
   });
 
@@ -288,10 +287,8 @@ describe('Supabase AuthService', () => {
     expect(auth.resetPasswordForEmail).toHaveBeenCalledWith('pilote@exemple.fr', {
       redirectTo: 'chronokart://account/reset',
     });
-    expect(await svc.handleDeepLink('chronokart://account/reset?token_hash=th&type=recovery')).toBe(
-      'recovery',
-    );
-    expect(auth.verifyOtp).toHaveBeenCalledWith({ token_hash: 'th', type: 'recovery' });
+    expect(await svc.handleDeepLink('chronokart://account/reset?code=rc1')).toBe('recovery');
+    expect(auth.exchangeCodeForSession).toHaveBeenCalledWith('rc1');
     expect(svc.inRecovery()).toBe(true);
     await svc.updatePassword('newpass123');
     expect(auth.updateUser).toHaveBeenCalledWith({ password: 'newpass123' });
@@ -344,7 +341,68 @@ describe('Supabase AuthService', () => {
       svc.handleDeepLink(
         'chronokart://account/callback#error=access_denied&error_code=otp_expired&error_description=Email+link+is+invalid',
       ),
-    ).rejects.toMatchObject({ code: 'invalidCredentials' });
+    ).rejects.toMatchObject({ code: 'linkInvalid' });
+  });
+
+  // ---- SECURITY.md A1: a booby-trapped link must never sign the victim into another account
+  it('A1: tokens in a link are never accepted (no setSession, no verifyOtp)', async () => {
+    const { svc, auth } = setup();
+    for (const url of [
+      'chronokart://account/callback#access_token=evil&refresh_token=evil&type=signup',
+      'chronokart://account/callback?access_token=evil&refresh_token=evil',
+      'chronokart://account/reset?token_hash=th&type=recovery',
+    ]) {
+      expect(await svc.handleDeepLink(url)).toBe('ignored');
+    }
+    expect(auth.setSession).not.toHaveBeenCalled();
+    expect(auth.verifyOtp).not.toHaveBeenCalled();
+    expect(auth.exchangeCodeForSession).not.toHaveBeenCalled();
+    expect(svc.getState().status).not.toBe('signedIn');
+  });
+
+  it('A1: a code that this phone never asked for fails (no stored verifier) and signs nobody in', async () => {
+    const { svc, auth } = setup();
+    auth.exchangeCodeForSession.mockReturnValueOnce(
+      Promise.resolve({
+        data: { user: null, session: null },
+        error: {
+          name: 'AuthPKCECodeVerifierMissingError',
+          message: 'PKCE code verifier not found in storage.',
+        },
+      }) as never,
+    );
+    await expect(
+      svc.handleDeepLink('chronokart://account/callback?code=evil'),
+    ).rejects.toMatchObject({
+      code: 'linkInvalid',
+    });
+    expect(svc.getState().status).not.toBe('signedIn');
+  });
+
+  it('A1: with another account open, a link this phone did not ask for waits for confirmation', async () => {
+    const { svc, auth } = setup();
+    await svc.signInWithEmail('pilote@exemple.fr', 'abc12345');
+    expect(await svc.handleDeepLink('chronokart://account/callback?code=c1')).toBe('confirm');
+    expect(auth.exchangeCodeForSession).not.toHaveBeenCalled();
+    expect(svc.hasPendingLink()).toBe(true);
+    svc.dismissPendingLink();
+    expect(svc.hasPendingLink()).toBe(false);
+    expect(await svc.confirmPendingLink()).toBe('ignored');
+    expect(auth.exchangeCodeForSession).not.toHaveBeenCalled();
+
+    expect(await svc.handleDeepLink('chronokart://account/callback?code=c2')).toBe('confirm');
+    expect(await svc.confirmPendingLink()).toBe('signedIn');
+    expect(auth.exchangeCodeForSession).toHaveBeenCalledWith('c2');
+  });
+
+  it('A1: no confirmation when this phone itself asked for the link while signed in', async () => {
+    const { svc, auth } = setup();
+    await svc.signInWithEmail('pilote@exemple.fr', 'abc12345');
+    await svc.sendPasswordReset('pilote@exemple.fr');
+    expect(await svc.handleDeepLink('chronokart://account/reset?code=r1')).toBe('recovery');
+    expect(auth.exchangeCodeForSession).toHaveBeenCalledWith('r1');
+    // the request is used up: the next unsolicited link asks again
+    expect(await svc.handleDeepLink('chronokart://account/callback?code=r2')).toBe('confirm');
   });
 
   it('magic link asks Supabase to come back to the app', async () => {

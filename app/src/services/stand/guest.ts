@@ -40,6 +40,11 @@ export interface GuestView {
   laps: LapMsg[];
   commands: SentCommand[];
   ended: boolean;
+  /**
+   * More than one device claims to be the pilot. Broadcast does not say who sent a message, so a
+   * guest could send fake `state` / `lap` to the others: the display is then flagged (SECURITY A2).
+   */
+  unverified: boolean;
 }
 
 export interface StandGuest {
@@ -82,6 +87,7 @@ export function createStandGuest(deps: GuestDeps): StandGuest {
     laps: [],
     commands: [],
     ended: false,
+    unverified: false,
   };
   let lastCommandAt: number | null = null;
   let timer: unknown = null;
@@ -124,6 +130,10 @@ export function createStandGuest(deps: GuestDeps): StandGuest {
       channel.track({ role: 'stand' });
       offs.push(
         channel.onMessage(onMessage),
+        channel.onPresence(() => {
+          const drivers = channel.roles().filter((r) => r === 'driver').length;
+          if (drivers > 1 !== view.unverified) set({ unverified: drivers > 1 });
+        }),
         channel.onStatus((s) => {
           set({ connection: s });
           if (s === 'connected') {

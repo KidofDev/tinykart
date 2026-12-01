@@ -92,7 +92,8 @@
     "errors": {
       "full": "Ce stand est complet.",
       "rate_limited": "Trop d'essais. Réessaie plus tard."
-    }
+    },
+    "unverified": "Non vérifié : plusieurs appareils se disent pilote. Vérifie les temps avec lui."
   },
   "leaderboard": {
     "title": "Classement",

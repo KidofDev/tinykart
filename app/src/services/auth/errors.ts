@@ -33,9 +33,10 @@ const BY_SUPABASE_CODE: Record<string, AuthErrorCode> = {
   signup_disabled: 'notConfigured',
   provider_disabled: 'notConfigured',
   email_provider_disabled: 'notConfigured',
-  otp_expired: 'invalidCredentials',
-  flow_state_expired: 'invalidCredentials',
-  flow_state_not_found: 'invalidCredentials',
+  otp_expired: 'linkInvalid',
+  flow_state_expired: 'linkInvalid',
+  flow_state_not_found: 'linkInvalid',
+  bad_code_verifier: 'linkInvalid',
   bad_jwt: 'invalidCredentials',
   session_not_found: 'invalidCredentials',
   session_expired: 'invalidCredentials',
@@ -62,6 +63,9 @@ export function toAuthError(e: unknown): AuthError {
   if (code === 'PLAY_SERVICES_NOT_AVAILABLE') return new AuthError('playServices', msg);
   const mapped = BY_SUPABASE_CODE[code];
   if (mapped) return new AuthError(mapped, msg);
+  if (err.name === 'AuthPKCECodeVerifierMissingError' || /code verifier/i.test(msg)) {
+    return new AuthError('linkInvalid', msg); // the link was not requested on this phone
+  }
   if (err.name === 'AuthWeakPasswordError') return new AuthError('weakPassword', msg);
   if (err.name === 'AuthRetryableFetchError' || err.name === 'FunctionsFetchError') {
     return new AuthError('network', msg);

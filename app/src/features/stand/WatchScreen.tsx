@@ -122,6 +122,9 @@ export function WatchScreen({ code }: { code: string }) {
         <Text variant="caption" color="textDim">
           {[joined?.ownerUsername, joined?.trackName].filter(Boolean).join(' · ')}
         </Text>
+        {view.unverified ? (
+          <Badge label={t('stand.unverified')} tone="danger" testID="stand-unverified" />
+        ) : null}
         {view.ended ? (
           <Badge label={t('stand.ended')} tone="warning" testID="stand-ended" />
         ) : stale ? (
