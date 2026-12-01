@@ -4,6 +4,7 @@
   "main": "expo-router/entry",
   "dependencies": {
     "@chrono/kartbox-protocol": "*",
+    "@chrono/stand-protocol": "*",
     "@chrono/timing-core": "*",
     "@chrono/trace-format": "*",
     "@expo-google-fonts/barlow-condensed": "^0.4.1",

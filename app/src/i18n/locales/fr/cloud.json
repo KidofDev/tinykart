@@ -26,5 +26,126 @@
     "publicHint": "Seuls ton pseudo et tes temps sont visibles. Jamais ton prénom ni ton e-mail.",
     "needUsername": "Choisis un pseudo pour apparaître dans les classements.",
     "loadFailed": "Profil public indisponible pour le moment."
+  },
+  "community": {
+    "title": "Communauté",
+    "friends": "Amis",
+    "friendsHint": "Compare tes temps avec tes amis",
+    "stand": "Stand",
+    "standHint": "Un proche suit tes tours et t'envoie des signaux"
+  },
+  "stand": {
+    "title": "Stand",
+    "watchTitle": "Suivi d'un pilote",
+    "shareTitle": "Partager ma session",
+    "shareHint": "Un proche au stand suit tes tours en direct et peut t'envoyer de courts signaux. Le chrono ne dépend jamais du réseau.",
+    "start": "Commencer le partage",
+    "stop": "Arrêter le partage",
+    "code": "Code",
+    "codeHint": "Valable 12 h, 5 invités maximum.",
+    "share": "Envoyer l'invitation",
+    "shareMessage": "Suis mes tours en direct dans Chrono Karting. Code : {{code}}\nLien : {{link}}",
+    "connection": {
+      "idle": "Non connecté",
+      "connecting": "Connexion…",
+      "connected": "Connecté",
+      "down": "Connexion perdue, nouvel essai…",
+      "denied": "Session terminée ou accès retiré"
+    },
+    "joinTitle": "Rejoindre un stand",
+    "joinHint": "Saisis le code à 6 caractères affiché par le pilote.",
+    "codeLabel": "Code",
+    "join": "Suivre",
+    "invalidCode": "Code inconnu, expiré ou terminé. Vérifie-le avec le pilote.",
+    "live": "En direct",
+    "stale": "Connexion perdue : les valeurs peuvent être périmées",
+    "waiting": "En attente du pilote…",
+    "lap": "Tour {{n}}",
+    "last": "Dernier",
+    "best": "Meilleur",
+    "onTrack": "En piste",
+    "stopped": "À l'arrêt",
+    "ended": "Le pilote a terminé la session.",
+    "laps": "Tours",
+    "newBest": "Meilleur tour",
+    "send": "Envoyer un signal",
+    "textLabel": "Message court",
+    "sendText": "Envoyer",
+    "wait": "Patiente un instant…",
+    "leave": "Quitter",
+    "status": {
+      "sending": "Envoi…",
+      "acked": "Reçu",
+      "failed": "Non reçu"
+    },
+    "commands": {
+      "BOX": "Rentre",
+      "PLUS2": "+2 tours",
+      "PUSH": "Pousse",
+      "SLOW": "Ralentis",
+      "OK": "Tout va bien",
+      "LAST": "Dernier tour",
+      "TXT": "Message"
+    },
+    "fromStand": "Du stand",
+    "dismiss": "OK",
+    "errors": {
+      "full": "Ce stand est complet.",
+      "rate_limited": "Trop d'essais. Réessaie plus tard."
+    }
+  },
+  "leaderboard": {
+    "title": "Classement",
+    "publish": "Ajouter au catalogue public",
+    "publishHint": "Nécessaire pour apparaître dans les classements. Le circuit devient visible de tous.",
+    "published": "Circuit ajouté au catalogue",
+    "duplicate": "Ce circuit existe déjà dans le catalogue : lié.",
+    "scope": {
+      "all": "Tout le monde",
+      "friends": "Amis"
+    },
+    "period": {
+      "all": "Toujours",
+      "month": "Ce mois-ci"
+    },
+    "empty": "Aucun temps pour l'instant. Roule un tour et rends ton profil public.",
+    "emptyFriends": "Aucun temps d'ami pour l'instant.",
+    "me": "Toi",
+    "rental": "Karts de location",
+    "drivers": "{{count}} pilotes",
+    "median": "Médiane des meilleurs tours",
+    "best": "Meilleur",
+    "rentalEmpty": "Pas assez de données : un kart apparaît quand 3 pilotes différents l'ont conduit.",
+    "rentalTitle": "Karts de location",
+    "needPublic": "Ajoute le circuit au catalogue pour voir les classements.",
+    "needUsername": "Choisis un pseudo et rends ton profil public pour apparaître ici."
+  },
+  "friends": {
+    "title": "Amis",
+    "add": "Ajouter par pseudo",
+    "addPlaceholder": "Pseudo",
+    "addButton": "Envoyer la demande",
+    "sent": "Demande envoyée",
+    "nowFriends": "Vous êtes maintenant amis",
+    "incoming": "Demandes reçues",
+    "outgoing": "Demandes envoyées",
+    "accepted": "Amis",
+    "blocked": "Bloqués",
+    "accept": "Accepter",
+    "decline": "Refuser",
+    "remove": "Retirer",
+    "block": "Bloquer",
+    "unblock": "Débloquer",
+    "cancel": "Annuler la demande",
+    "empty": "Pas encore d'amis. Ajoute quelqu'un par son pseudo : son profil doit être public.",
+    "needUsername": "Choisis d'abord un pseudo (Réglages → Compte)."
+  },
+  "rentalKart": {
+    "kind": "Kart de location",
+    "number": "Numéro du kart",
+    "numberHint": "Comme peint sur le kart, ex. 12 ou A3",
+    "centre": "Centre de karting",
+    "centreNone": "Aucun",
+    "centreHint": "Seulement les circuits ajoutés au catalogue public."
   }
 }
