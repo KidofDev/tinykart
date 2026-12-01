@@ -141,3 +141,6 @@ NOTE:
 - BACKEND_SETUP : `delete … where false` (jamais de DELETE sans WHERE), `drop table if exists zz_test`, et paragraphe sur la garantie de lecture seule = absence de droits d'écriture (`\dp public.*` : seulement `r` pour `backup_ro`), `default_transaction_read_only` n'étant qu'un défaut ; la case à cocher passe à 5 commandes + `\dp`.
 - lint-sql.mjs : `r.error.message` annoncé et exit 1 ; titre avec `:` → `%3A` et `,` → `%2C` ; troncature avant l'échappement ; sortie brute entre `::stop-commands::<jeton>` et `::<jeton>::` ; dossier temporaire = `os.tmpdir()` hors CI.
 - smoke-functions.sh : journal `serve` affiché sous `::stop-commands::`, `\r` retiré et lignes tronquées à 400 caractères avant les annotations.
+
+## O15 — lint SQL limité à nos schémas (lead, 2026-12-01)
+- [ ] Le lint remonte des erreurs dans le code tiers de PostGIS (`extensions.addauth`, `lockrow`, `postgis_full_version`, `populate_geometry_columns`…). Limite `supabase db lint` à nos schémas (`--schema public,private` — vérifie le flag avec `--help`) dans `lint-sql.mjs`/`backend.yml`. À faire avec O14.
