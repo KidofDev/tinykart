@@ -8,3 +8,4 @@
 | 2026-11-30 | docs/TEAM.md | doc-writer | haiku | non |
 | 2026-12-01 | Choix de la direction | architect | opus / high | non |
 | 2026-12-01 | Y1-Y5 design system Figma | system | sonnet / medium | non |
+| 2026-12-01 | C1-C5 maquettes HTML | screens | sonnet / medium | non |
