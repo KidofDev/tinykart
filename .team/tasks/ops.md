@@ -132,3 +132,6 @@ NOTE:
 ## O14 — suites de la revue d'O13 (lead, 2026-12-01)
 - [ ] `docs/BACKEND_SETUP.md:375` : `delete from public.sessions where false;` (jamais de DELETE sans WHERE sur la prod, même pour un test de droits) + `drop table if exists zz_test;` ; préciser que la garantie de lecture seule vient de l'absence de droits d'écriture (`\dp` : aucun INSERT/UPDATE/DELETE pour `backup_ro`), `default_transaction_read_only` n'étant qu'un défaut.
 - [ ] Mineurs : `lint-sql.mjs` (afficher `r.error?.message` ; échapper `:` et `,` dans le titre ; tronquer avant d'échapper ; protéger l'affichage brut par `::stop-commands::<jeton>`), `smoke-functions.sh` (même protection pour `cat "$log"`, retirer `\r`, tronquer à 400 car.).
+
+## O15 — lint SQL limité à nos schémas (lead, 2026-12-01)
+- [ ] Le lint remonte des erreurs dans le code tiers de PostGIS (`extensions.addauth`, `lockrow`, `postgis_full_version`, `populate_geometry_columns`…). Limite `supabase db lint` à nos schémas (`--schema public,private` — vérifie le flag avec `--help`) dans `lint-sql.mjs`/`backend.yml`. À faire avec O14.

@@ -100,3 +100,6 @@ STATUS: DONE
 CHANGED: supabase/functions/_shared/account-data.ts (+ public_tracks), export-data/handler.test.ts, delete-account/handler.test.ts, supabase/tests/e2e/flow.test.mjs (miroir USER_TABLES)
 TESTS: deno 70 ok, lint/check propres, prettier ok ; e2e non exécuté (Docker).
 NOTE: `public_tracks` (created_by = utilisateur) est exporté avec colonnes explicites (sans géométries PostGIS : l'objet `track` JSON porte déjà les portes). Effet de bord voulu : `delete-account` vérifie maintenant que `created_by` est bien repassé à NULL (la ligne du catalogue reste, anonymisée). Le test de schéma valide les colonnes contre db-types.
+
+## A13 — lint SQL en CI (lead, 2026-12-01) — run 46753148938
+- [ ] `supabase db lint` (plpgsql_check) échoue sur `private.purge_tombstones` : il évalue mal le `execute format(... public.%I ...)` dans la boucle (« relation public."{tracks,karts,…}" does not exist »). Nouvelle migration (horodatage unique, postérieur aux existants) qui redéfinit la fonction avec **des `delete` statiques** par table (même comportement, même rapport jsonb, même garde `p_days >= 7`), + test pgTAP inchangé qui passe. Cherche aussi d'autres `execute format` dans nos fonctions (`public`, `private`) qui risquent la même erreur et traite-les pareil si c'est simple.
