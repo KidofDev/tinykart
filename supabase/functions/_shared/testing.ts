@@ -51,3 +51,133 @@ export function jsonRequest(
     body: body === undefined ? undefined : JSON.stringify(body),
   });
 }
+
+// ---------------------------------------------------------------- faux backend en mémoire
+
+export interface FakeBackendOptions {
+  tables?: Record<string, Record<string, unknown>[]>;
+  /** Tables qui répondent « inconnue » (PGRST205), comme avant la migration correspondante. */
+  missingTables?: string[];
+  files?: Record<string, string[]>;
+  userExists?: boolean;
+  /** Fait échouer une opération : `list:traces`, `remove:traces`, `deleteUser`, `select:sessions`. */
+  failures?: string[];
+}
+
+/** Backend Supabase minimal : tables filtrables, Storage, suppression d'utilisateur. */
+export function fakeBackend(opts: FakeBackendOptions = {}) {
+  const tables = structuredClone(opts.tables ?? {});
+  const files = structuredClone(opts.files ?? {}) as Record<string, string[]>;
+  const state = { userExists: opts.userExists ?? true, calls: [] as string[] };
+  const fails = new Set(opts.failures ?? []);
+  const missing = new Set(opts.missingTables ?? []);
+
+  const matches = (row: Record<string, unknown>, or: string) =>
+    or.split(',').some((part) => {
+      const [col, op, ...rest] = part.split('.');
+      return op === 'eq' && String(row[col as string]) === rest.join('.');
+    });
+
+  function query(table: string) {
+    let orFilter = '';
+    let order: string[] = [];
+    let range: [number, number] | null = null;
+    let head = false;
+    const run = () => {
+      state.calls.push(`select:${table}`);
+      if (missing.has(table)) {
+        return { data: null, count: null, error: { code: 'PGRST205', message: 'no table' } };
+      }
+      if (fails.has(`select:${table}`)) {
+        return { data: null, count: null, error: { code: 'XX000', message: 'boom' } };
+      }
+      let rows = (tables[table] ?? []).filter((r) => !orFilter || matches(r, orFilter));
+      const count = rows.length;
+      for (const key of [...order].reverse()) {
+        rows = [...rows].sort((a, b) => String(a[key]).localeCompare(String(b[key])));
+      }
+      if (range) rows = rows.slice(range[0], range[1] + 1);
+      return { data: head ? null : rows, count, error: null };
+    };
+    const q = {
+      select: (_cols?: string, o?: { head?: boolean }) => {
+        head = o?.head ?? false;
+        return q;
+      },
+      or: (f: string) => {
+        orFilter = f;
+        return q;
+      },
+      order: (col: string) => {
+        order = [...order, col];
+        return q;
+      },
+      range: (from: number, to: number) => {
+        range = [from, to];
+        return q;
+      },
+      // deno-lint-ignore no-explicit-any
+      then: (res: (v: any) => unknown, rej?: (e: unknown) => unknown) =>
+        Promise.resolve(run()).then(res, rej),
+    };
+    return q;
+  }
+
+  const admin = asClient({
+    from: (table: string) => query(table),
+    rpc: () => Promise.resolve({ data: true, error: null }),
+    storage: {
+      from: (bucket: string) => ({
+        list: (prefix: string, o: { limit?: number } = {}) => {
+          state.calls.push(`list:${bucket}`);
+          if (fails.has(`list:${bucket}`)) {
+            return Promise.resolve({ data: null, error: { message: 'boom' } });
+          }
+          const names = (files[bucket] ?? [])
+            .filter((p) => p.startsWith(`${prefix}/`))
+            .map((p) => p.slice(prefix.length + 1))
+            .slice(0, o.limit ?? 100);
+          return Promise.resolve({
+            data: names.map((name) => ({ id: `id-${name}`, name })),
+            error: null,
+          });
+        },
+        remove: (paths: string[]) => {
+          state.calls.push(`remove:${bucket}`);
+          if (fails.has(`remove:${bucket}`)) {
+            return Promise.resolve({ data: null, error: { message: 'boom' } });
+          }
+          files[bucket] = (files[bucket] ?? []).filter((p) => !paths.includes(p));
+          return Promise.resolve({ data: paths.map((name) => ({ name })), error: null });
+        },
+        createSignedUrl: (path: string, ttl: number) =>
+          Promise.resolve({
+            data: { signedUrl: `https://signed.example/${bucket}/${path}?ttl=${ttl}` },
+            error: null,
+          }),
+      }),
+    },
+    auth: {
+      admin: {
+        deleteUser: (id: string) => {
+          state.calls.push(`deleteUser:${id}`);
+          if (fails.has('deleteUser')) {
+            return Promise.resolve({ data: null, error: { status: 500, message: 'boom' } });
+          }
+          if (!state.userExists) {
+            return Promise.resolve({
+              data: null,
+              error: { status: 404, code: 'user_not_found', message: 'User not found' },
+            });
+          }
+          state.userExists = false;
+          for (const [name, rows] of Object.entries(tables)) {
+            tables[name] = rows.filter((r) => !Object.values(r).includes(id));
+          }
+          return Promise.resolve({ data: { user: null }, error: null });
+        },
+      },
+    },
+  });
+  return { admin, tables, files, state };
+}

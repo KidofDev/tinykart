@@ -117,3 +117,10 @@ skip_nonce_check = true
 enabled = true
 client_id = "env(SUPABASE_AUTH_EXTERNAL_APPLE_CLIENT_ID)"
 secret = "env(SUPABASE_AUTH_EXTERNAL_APPLE_SECRET)"
+
+# --- Edge Functions (section propriété de `api`) ----------------------------------------------
+# verify_jwt = false : la vérification du jeton est faite dans le code (`auth: 'user'` de
+# @supabase/server, voir supabase/functions/_shared/runtime.ts). Ainsi le preflight CORS (sans
+# en-tête Authorization) passe et les erreurs gardent le format JSON commun.
+[functions.delete-account]
+verify_jwt = false
