@@ -19,3 +19,9 @@ Compte : @kidof, plan Starter (siège Full). 20 appels MCP de lecture par mois ;
 Autres collections (1 mode) : `Live` 1:71, `Espacements` 1:87, `Rayons` 1:100, `Mouvement` 1:106, `Typo` 1:114 (taille / interligne / approche par variante), `Ombres` 1:151. 150 variables, toutes avec portées explicites.
 Ids couleurs, sombre : `color/bg` 1:4 … `color/scrim` 1:23 dans l'ordre bg, surface, surfaceAlt, border, text, textDim, textFaint, accent, onAccent, accentSoft, faster, slower, personalBest, warning, danger, signalGood/Fair/Poor, pressed, scrim ; speedScale/1-7 = 1:24-1:30 ; sectors/1-6 = 1:31-1:36. Clair : même ordre, +34 (bg 1:38 … sectors/6 1:70).
 Lecture en code : `figma.variables.getLocalVariablesAsync()` via `use_figma` (exempt).
+
+## Avancement fichier « Chrono Karting — Design system » (system, 2026-12-01)
+**Limite atteinte : le plafond d'appels MCP du plan Starter a coupé `use_figma` (écritures comprises) pendant Y4/Y5.** Les écritures ne sont donc PAS exemptes en pratique.
+Fait dans Figma : 8 collections / 150 variables (Y1) ; 12 styles de texte `type/*` ; pages « Design system », « Icônes », « Guide » ; page Design system : `Bouton` (set 1:208, 15 variantes Style × État), `Badge` (1:217, 4), `Jauge segmentée` (1:355, 10) ; page Icônes : 38 composants `icon/*` (ids 2:5 … 2:189), trait lié à `color/text`.
+Pas fait dans Figma : autres composants (champs, onglets, barre de navigation, carte de session, tuile de stat, barre de delta, liste de tours, carte de circuit, graphes, feuille, toast, état vide, squelette), frames d'icône d'app / splash, contenu de la page Guide.
+Styles de texte : display S:6d368f4a…, bodyStrong S:2ffeba2c…, label S:cb16ec5c… (liste complète via `getLocalTextStyles()`).
