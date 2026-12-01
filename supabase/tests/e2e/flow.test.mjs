@@ -362,6 +362,68 @@ describe(
       assert.equal(back.fixes.length, fixes.length);
     });
 
+    /**
+     * Storage croisé : le compte B (`c`) ne peut ni lire, ni écraser, ni supprimer la trace et l'avatar
+     * de A, ni écrire dans son dossier ; les objets de A restent intacts (contrôle en admin).
+     */
+    async function storageIsolation(c) {
+      const tracePath = `${uid}/${sessionId}.ckt`;
+      // A dépose un avatar (petit PNG) dans son dossier
+      const png = Buffer.from(
+        'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==',
+        'base64',
+      );
+      const avatarPath = `${uid}/${newId()}.png`;
+      const upA = await a.storage
+        .from('avatars')
+        .upload(avatarPath, png, { contentType: 'image/png' });
+      assert.equal(upA.error, null, `avatar de A : ${upA.error?.message}`);
+
+      // --- traces (bucket privé) : lecture, liste, écrasement, suppression, nouvel envoi
+      const list = await c.storage.from('traces').list(uid);
+      assert.ok(list.error || list.data.length === 0, 'B ne doit pas lister le dossier de A');
+      const over = await c.storage.from('traces').upload(tracePath, Buffer.from('piraté'), {
+        contentType: 'application/octet-stream',
+        upsert: true,
+      });
+      assert.notEqual(over.error, null, 'B ne doit pas écraser la trace de A');
+      const rm = await c.storage.from('traces').remove([tracePath]);
+      assert.ok(rm.error || rm.data.length === 0, 'B ne doit pas supprimer la trace de A');
+      const fresh = await c.storage
+        .from('traces')
+        .upload(`${uid}/${newId()}.ckt`, traceFile, { contentType: 'application/octet-stream' });
+      assert.notEqual(fresh.error, null, 'B ne doit pas écrire dans le dossier traces/<uid de A>/');
+
+      // --- avatars (bucket public en lecture par URL, mais écriture et liste réservées au propriétaire)
+      const aList = await c.storage.from('avatars').list(uid);
+      assert.ok(aList.error || aList.data.length === 0, 'B ne doit pas lister les avatars de A');
+      const aOver = await c.storage.from('avatars').upload(avatarPath, png, {
+        contentType: 'image/png',
+        upsert: true,
+      });
+      assert.notEqual(aOver.error, null, 'B ne doit pas écraser l avatar de A');
+      const aRm = await c.storage.from('avatars').remove([avatarPath]);
+      assert.ok(aRm.error || aRm.data.length === 0, 'B ne doit pas supprimer l avatar de A');
+      const aNew = await c.storage
+        .from('avatars')
+        .upload(`${uid}/${newId()}.png`, png, { contentType: 'image/png' });
+      assert.notEqual(aNew.error, null, 'B ne doit pas écrire dans le dossier avatars/<uid de A>/');
+
+      // --- les objets de A sont intacts (lecture en admin) : trace identique, avatar présent
+      const t = await admin.storage.from('traces').download(tracePath);
+      assert.equal(t.error, null, `trace de A disparue : ${t.error?.message}`);
+      assert.equal(await sha256Hex(new Uint8Array(await t.data.arrayBuffer())), traceSha);
+      const av = await admin.storage.from('avatars').list(uid);
+      assert.equal(av.error, null);
+      assert.deepEqual(
+        av.data.map((o) => `${uid}/${o.name}`),
+        [avatarPath],
+      );
+      // et A les relit toujours
+      const own = await a.storage.from('traces').download(tracePath);
+      assert.equal(own.error, null, 'A doit toujours lire sa trace');
+    }
+
     test('isolation : un autre compte ne voit rien de ces données', async () => {
       const otherEmail = `e2e-other-${Date.now()}-${hex(3)}@chrono.local`;
       const created = ok(
@@ -375,6 +437,7 @@ describe(
         assert.equal(s.length, 0);
         const dl = await c.storage.from('traces').download(`${uid}/${sessionId}.ckt`);
         assert.notEqual(dl.error, null);
+        await storageIsolation(c);
         // le catalogue public, lui, est lisible (colonnes nommées)
         const pt = ok(
           await c.from('public_tracks').select('id,name').eq('id', publicId),
@@ -486,6 +549,7 @@ describe(
           r.text,
         );
         assert.ok(r.json.storage.traces.removed >= 1, r.text);
+        assert.ok(r.json.storage.avatars.removed >= 1, r.text);
       } else {
         // repli sans Edge Functions : la RPC v1 supprime l'utilisateur ; les fichiers sont mis en file
         ok(await a.rpc('delete_my_account'), 'delete_my_account');
