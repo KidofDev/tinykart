@@ -103,3 +103,11 @@ NOTE:
 
 ## B9 — e2e Storage croisé (lead, 2026-12-01)
 - [ ] Dans `supabase/tests/e2e/flow.test.mjs` : un 2e compte B ne peut ni lire, ni écraser, ni supprimer la trace ni l'avatar de A via l'API Storage (attendus : erreurs / objets intacts) ; vérifie aussi qu'un chemin `traces/<uid de A>/...` refusé à l'upload pour B. Exécution réelle en CI.
+
+---
+## Compte-rendu — B9 (e2e Storage croisé) : écrit, NON exécuté contre une vraie pile
+STATUS: DONE (écriture) — exécution réelle en CI (job `e2e`), pas de Docker sur ce poste
+TASK: B9
+CHANGED: supabase/tests/e2e/flow.test.mjs (étape « isolation » : nouvelle fonction `storageIsolation`, + `avatars.removed >= 1` à la suppression du compte)
+TESTS: syntaxe + prettier ok, fichier toujours ignoré sans `SUPABASE_URL` ; test:db 13 fichiers / 579 tests verts après fusion de backend.
+NOTE: A dépose un petit PNG dans `avatars/<uid>/<uuidv7>.png`. Le 2e compte B : ne liste pas `traces/<uid de A>` ni `avatars/<uid de A>` ; ne peut ni écraser (upsert) ni supprimer la trace et l'avatar de A (erreur, ou `remove` renvoyant 0 objet) ; ne peut pas déposer de nouveau fichier dans `traces/<uid de A>/` ni `avatars/<uid de A>/`. Ensuite, en admin : la trace de A est identique (SHA-256), l'avatar est présent, et A relit toujours sa trace. Hypothèse non vérifiée ici : la forme exacte des retours de `remove`/`list` refusés par la RLS Storage (le test accepte erreur OU liste/suppression vide) ; si un `assert` bute en CI, c'est le premier endroit à regarder.

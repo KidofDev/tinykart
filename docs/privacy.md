@@ -1,13 +1,15 @@
 # Politique de confidentialité — Chrono Karting
 
-_Dernière mise à jour : 30 novembre 2026 · [English version below](#privacy-policy--chrono-karting)_
+_Dernière mise à jour : 1er décembre 2026 · [English version below](#privacy-policy--chrono-karting)_
 
 ## En bref
 
 Sans compte, Chrono Karting ne collecte **aucune donnée personnelle** : tout reste sur ton téléphone.
-Le **compte est optionnel**. Si tu en crées un, tes sessions, circuits, réglages et ton profil pilote
-sont sauvegardés sur notre serveur pour que tu les retrouves sur tes autres appareils. Rien d'autre :
-pas de publicité, pas de mesure d'audience, pas de traceur, aucune revente ni aucun partage.
+Le **compte est optionnel**. Si tu en crées un, tes sessions, circuits, réglages, ton profil pilote et tes
+boîtiers sont sauvegardés sur notre serveur, hébergé dans l'Union européenne, pour que tu les retrouves sur
+tes autres appareils. Si tu le choisis, tu peux aussi afficher ton pseudo et tes meilleurs tours dans les
+classements, ajouter des amis et ouvrir une session en direct avec un stand. Rien d'autre : pas de
+publicité, pas de mesure d'audience, pas de traceur, aucune revente ni aucun partage.
 
 ## Ce que l'appli utilise, et pourquoi
 
@@ -34,34 +36,94 @@ sauvegarde cloud automatique d'Android.
 
 ## Avec un compte (optionnel)
 
+Les données de cette partie ne quittent ton téléphone que si tu crées un compte et que tu utilises la
+synchronisation ou une fonction en ligne. Elles restent aussi sur ton téléphone.
+
+### Quelles données
+
 | Donnée | Pourquoi |
 | --- | --- |
 | **Adresse e-mail** | Te connecter, vérifier ton adresse, réinitialiser ton mot de passe. |
-| **Identifiant de compte** | Relier tes données à ton compte. Si tu te connectes avec Google ou Apple, nous recevons l'identifiant et l'e-mail que ce service nous transmet (avec Apple, tu peux masquer ton adresse). |
-| **Profil pilote** : prénom, niveau, type de kart, catégorie, unités | L'afficher dans l'appli et sur tes autres appareils. |
-| **Sessions** : traces GPS (positions, vitesses, horodatage), tours, secteurs, résumés | Sauvegarde et synchronisation entre tes appareils. |
-| **Circuits, karts, notes de réglages** | Sauvegarde et synchronisation. |
+| **Identifiant de compte** | Relier tes données à ton compte. |
+| **Nom et photo transmis par Google ou Apple** | Si tu te connectes avec Google ou Apple, ce service nous transmet le nom (et, pour Google, la photo) associés à ton compte. Nous ne les utilisons ni pour t'identifier ni dans les classements. Avec Apple, tu peux masquer ton adresse e-mail. |
+| **Dates de connexion, adresse IP et type de navigateur ou d'appareil** | Sécurité du compte : repérer une connexion inhabituelle, limiter les abus. Journaux techniques de l'hébergeur. |
+| **Profil pilote** : prénom, niveau, type de kart, catégorie, unités, langue | L'afficher dans l'appli et sur tes autres appareils. |
+| **Pseudo, profil public (oui/non), photo de profil** (tous optionnels) | Te faire trouver par tes amis, apparaître dans les classements si tu le choisis. |
+| **Amitiés et blocages** | Gérer tes demandes d'amis, et les blocages que tu poses ou subis. |
+| **Sessions** : date et heure, temps, tours, secteurs, résumé, réglages, notes libres, météo | Sauvegarde et synchronisation entre tes appareils. |
+| **Traces de session** : positions GPS (position, vitesse, cap, précision, horodatage) et, si ton boîtier KartBox les envoie, mesures du capteur de mouvement (accélération, rotation) | Retrouver le tracé de la session et l'analyser sur tes autres appareils. Un seul fichier compressé par session. |
+| **Circuits personnels, karts, préréglages** : nom, ville, pays, ligne d'arrivée, numéro et centre des karts de location | Sauvegarde et synchronisation. |
+| **Boîtiers KartBox** : numéro de série (ou identifiant technique dérivé de l'identifiant Bluetooth, jamais l'adresse Bluetooth en clair), nom donné, version du firmware, dernière connexion | Afficher tes boîtiers et leur état. |
+| **Tours vérifiés** (si tu les envoies au classement) : temps, date, type de kart, numéro de kart de location | Classements. |
+| **Sessions en direct** (mode stand) : code d'invitation, nom du circuit, dates, personnes invitées | Permettre à un proche de suivre tes tours depuis le stand. |
+
+Pendant une session en direct, seuls les temps de tour et les consignes échangés entre ton téléphone et
+le stand transitent. Ils ne sont **pas** enregistrés, et aucune position n'est envoyée.
 
 - **Mot de passe** : jamais stocké en clair, géré par notre fournisseur d'authentification.
-- **Hébergement** : [Supabase](https://supabase.com) (base de données et authentification), région
-  Union européenne. Supabase agit comme sous-traitant et n'utilise pas tes données pour son propre compte.
-- **Sécurité** : connexions chiffrées (HTTPS/TLS). Chaque compte n'a accès qu'à ses propres
-  données (règles d'accès appliquées par la base, ligne par ligne). Sur le téléphone, la session de
-  connexion est conservée dans le stockage sécurisé du système (Keychain ou Keystore).
-- **Utilisation** : uniquement pour faire fonctionner l'appli (sauvegarde, synchronisation, connexion).
-  Aucune publicité, aucun profilage, aucune vente, aucun partage avec des tiers.
-- **Durée** : tant que ton compte existe. À la suppression du compte, tout est effacé de nos serveurs
-  immédiatement (les sauvegardes techniques du fournisseur expirent sous 7 jours au plus).
-- **Base légale (RGPD)** : exécution du service que tu demandes en créant un compte (art. 6.1.b).
+- **Hébergement** : [Supabase](https://supabase.com) (base de données, authentification, fichiers,
+  temps réel), région **Union européenne (Paris)**. Supabase agit comme sous-traitant et n'utilise pas
+  tes données pour son propre compte.
+- **Sauvegardes** : copies chiffrées de la base, conservées 30 jours chez GitHub, qui héberge notre
+  dépôt et agit comme sous-traitant. Les fichiers de traces n'y figurent pas.
+- **Sécurité** : connexions chiffrées (HTTPS/TLS). Chaque compte n'a accès qu'à ses propres données
+  (règles appliquées par la base, ligne par ligne). Les autres pilotes ne voient que les informations
+  publiques décrites ci-dessous. Sur le téléphone, la session de connexion est conservée dans le
+  stockage sécurisé du système (Keychain ou Keystore).
+- **Utilisation** : uniquement pour faire fonctionner l'appli (sauvegarde, synchronisation, connexion,
+  classements, amis, mode stand). Aucune publicité, aucun profilage, aucune vente, aucun partage avec
+  des tiers pour leur propre usage.
+
+### Ce qui est public
+
+Rien n'est public par défaut. Si tu actives ton **profil public** :
+
+- ton **pseudo**, ta **photo de profil** (si tu en as mis une) et tes **meilleurs tours vérifiés**
+  (temps, date, type de kart) apparaissent dans les classements, visibles des personnes connectées à l'appli ;
+- les **amis acceptés** voient tes tours vérifiés et ton pseudo, même si ton profil n'est pas public
+  (l'amitié est un accord mutuel).
+
+Les autres pilotes ne voient jamais ton prénom, ton niveau, tes sessions, tes traces ni ton adresse e-mail.
+Un circuit que tu publies ne montre pas ton nom. Les statistiques des karts de location sont agrégées : un
+numéro de kart n'apparaît que s'il a été conduit par au moins trois pilotes différents, et jamais avec un pseudo.
+
+### Base légale (RGPD)
+
+| Finalité | Base légale |
+| --- | --- |
+| Créer et gérer ton compte, sauvegarder et synchroniser tes données, amis, mode stand | Exécution du service que tu demandes (art. 6.1.b). |
+| Afficher ton pseudo, ta photo et tes tours dans les classements, publier un circuit | Ton consentement (art. 6.1.a), donné en activant le profil public ou en envoyant un tour. Tu peux le retirer à tout moment. |
+| Statistiques anonymes des karts de location | Ton envoi volontaire du tour (art. 6.1.a). Une fois agrégées, les données ne permettent plus de t'identifier. |
+| Sécurité du compte, prévention des abus, journaux | Notre intérêt légitime à protéger le service et les comptes (art. 6.1.f). |
+| Sauvegardes techniques | Notre intérêt légitime à pouvoir restaurer le service (art. 6.1.f). |
+
+### Durée de conservation
+
+| Donnée | Durée |
+| --- | --- |
+| Compte et données sauvegardées | Tant que ton compte existe. |
+| Session, circuit, kart, boîtier ou préréglage que tu supprimes | Retirés de tes appareils et de notre base. Les lignes supprimées sont purgées définitivement au bout de **30 jours**. Le fichier de trace est supprimé dans l'heure qui suit. |
+| Tours vérifiés refusés (tour incohérent avec le circuit) | 90 jours. |
+| Sessions en direct | Terminées au plus tard 12 h après leur ouverture ; supprimées 7 jours après la fin. |
+| Compteurs anti-abus | 2 jours. |
+| Journaux de connexion | Durée limitée au nécessaire pour la sécurité du service. |
+| Sauvegardes chiffrées du serveur | 30 jours. |
+| Suppression de ton compte | Effacement immédiat de tes données sur nos serveurs (base et fichiers). Les sauvegardes chiffrées expirent dans les 30 jours au plus. |
 
 ## Tes droits et la suppression
 
-- **Dans l'appli** : Réglages → Compte → « Exporter mes données » (fichier JSON), « Se déconnecter »
-  (tes données restent sur le téléphone), « Supprimer mon compte » (efface le compte et **toutes**
-  ses données sur nos serveurs, sans délai).
+- **Dans l'appli** :
+  - Réglages → Compte → « Exporter mes données » : un fichier JSON avec tes données, et des liens de
+    téléchargement de tes traces valables 15 minutes ;
+  - Réglages → Compte → « Se déconnecter » : tes données restent sur le téléphone et sur le serveur ;
+  - Réglages → Compte → « Supprimer mon compte » : efface le compte et **toutes** ses données sur nos
+    serveurs, sans délai.
 - **Sans l'appli** : formulaire de demande sur la [page de suppression de compte](delete-account/index.html).
-- Tu peux aussi demander l'accès, la rectification ou la portabilité de tes données (voir [Contact](#contact)),
-  et saisir la CNIL (www.cnil.fr) si tu estimes que tes droits ne sont pas respectés.
+- **Retirer ton consentement aux classements** : passe ton profil en privé à tout moment, ou supprime ton compte.
+- **Accès, portabilité** : l'export « Exporter mes données » te donne une copie de tes données.
+- **Rectification** : tu modifies tes données directement dans l'appli.
+- **Effacement, limitation, opposition** : supprime le contenu concerné dans l'appli, ou écris-nous (voir [Contact](#contact)).
+- **Réclamation** : tu peux saisir la CNIL (www.cnil.fr) si tu estimes que tes droits ne sont pas respectés.
 
 ## Carte
 
@@ -83,20 +145,23 @@ Toute nouvelle collecte de données sera annoncée ici **avant**, et l'appli te 
 
 ## Contact
 
-Éditeur et contact : voir les [mentions légales](legal.md). Questions publiques : section « Issues » du dépôt du projet.
+Éditeur et contact : voir les [mentions légales](legal.md). Pour exercer tes droits sur tes données
+personnelles, utilise le contact des mentions légales, pas la section « Issues » du dépôt : les issues sont publiques.
+Questions générales : section « Issues » du dépôt du projet.
 
 ---
 
 # Privacy Policy — Chrono Karting
 
-_Last updated: November 30, 2026_
+_Last updated: December 1, 2026_
 
 ## In short
 
 Without an account, Chrono Karting collects **no personal data**: everything stays on your phone.
-The **account is optional**. If you create one, your sessions, tracks, setups and driver profile are
-backed up on our server so you find them on your other devices. Nothing else: no ads, no analytics,
-no trackers, no selling and no sharing.
+The **account is optional**. If you create one, your sessions, tracks, setups, driver profile and KartBox
+units are backed up on our server, hosted in the European Union, so you find them on your other devices.
+If you choose to, you can also show your nickname and best laps on the leaderboards, add friends and open
+a live session with a pit stand. Nothing else: no ads, no analytics, no trackers, no selling and no sharing.
 
 ## What the app uses, and why
 
@@ -123,33 +188,90 @@ cloud backup.
 
 ## With an account (optional)
 
+The data in this part leaves your phone only if you create an account and use sync or an online feature.
+It also stays on your phone.
+
+### What data
+
 | Data | Why |
 | --- | --- |
 | **E-mail address** | Sign in, verify your address, reset your password. |
-| **Account identifier** | Link your data to your account. If you sign in with Google or Apple, we receive the identifier and e-mail that service sends us (Apple lets you hide your address). |
-| **Driver profile**: first name, level, kart type, category, units | Show it in the app and on your other devices. |
-| **Sessions**: GPS traces (positions, speeds, timestamps), laps, sectors, summaries | Backup and sync between your devices. |
-| **Tracks, karts, setup notes** | Backup and sync. |
+| **Account identifier** | Link your data to your account. |
+| **Name and photo sent by Google or Apple** | If you sign in with Google or Apple, that service sends us the name (and, for Google, the photo) attached to your account. We do not use them to identify you or on the leaderboards. With Apple, you can hide your e-mail address. |
+| **Sign-in dates, IP address and browser or device type** | Account security: spot unusual sign-ins, limit abuse. Technical logs kept by the hosting provider. |
+| **Driver profile**: first name, level, kart type, category, units, language | Show it in the app and on your other devices. |
+| **Nickname, public profile (yes/no), profile photo** (all optional) | Let friends find you, appear on the leaderboards if you choose. |
+| **Friendships and blocks** | Manage friend requests, and the blocks you set or receive. |
+| **Sessions**: date and time, times, laps, sectors, summary, setup, free notes, weather | Backup and sync between your devices. |
+| **Session traces**: GPS positions (position, speed, heading, accuracy, timestamp) and, if your KartBox unit sends them, motion sensor readings (acceleration, rotation) | Retrieve the session line and analyse it on your other devices. One compressed file per session. |
+| **Personal tracks, karts, presets**: name, city, country, finish line, rental kart number and rental centre | Backup and sync. |
+| **KartBox units**: serial number (or a technical identifier derived from the Bluetooth identifier, never the raw Bluetooth address), name you gave it, firmware version, last connection | Show your units and their status. |
+| **Verified laps** (if you send them to the leaderboard): time, date, kart type, rental kart number | Leaderboards. |
+| **Live sessions** (stand mode): invitation code, track name, dates, invited people | Let someone at the pit stand follow your laps. |
+
+During a live session, only lap times and the messages exchanged between your phone and the stand pass
+through. They are **not** stored, and no position is sent.
 
 - **Password**: never stored in clear text, handled by our authentication provider.
-- **Hosting**: [Supabase](https://supabase.com) (database and authentication), European Union region.
-  Supabase acts as a processor and does not use your data for its own purposes.
+- **Hosting**: [Supabase](https://supabase.com) (database, authentication, files, real-time), European
+  Union region (Paris). Supabase acts as a processor and does not use your data for its own purposes.
+- **Backups**: encrypted copies of the database, kept for 30 days on GitHub, which hosts our repository and
+  acts as a processor. Track files are not included.
 - **Security**: encrypted connections (HTTPS/TLS). Each account can only reach its own data (access
-  rules enforced by the database, row by row). On the phone, the sign-in session is kept in the
-  system's secure storage (Keychain or Keystore).
-- **Use**: only to run the app (backup, sync, sign-in). No ads, no profiling, no selling, no sharing
-  with third parties.
-- **Retention**: as long as your account exists. When you delete your account, everything is erased
-  from our servers immediately (the provider's technical backups expire within 7 days at most).
-- **Legal basis (GDPR)**: performance of the service you request by creating an account (art. 6.1.b).
+  rules enforced by the database, row by row). Other drivers only see the public information described
+  below. On the phone, the sign-in session is kept in the system's secure storage (Keychain or Keystore).
+- **Use**: only to run the app (backup, sync, sign-in, leaderboards, friends, stand mode). No ads, no
+  profiling, no selling, no sharing with third parties for their own use.
+
+### What is public
+
+Nothing is public by default. If you turn on your **public profile**:
+
+- your **nickname**, your **profile photo** (if you added one) and your **best verified laps** (time,
+  date, kart type) appear on the leaderboards, visible to signed-in users of the app;
+- your **accepted friends** see your verified laps and your nickname, even if your profile is not public
+  (friendship is mutual consent).
+
+Other drivers never see your first name, level, sessions, traces or e-mail address. A track you publish
+does not show your name. Rental kart statistics are aggregated: a kart number only appears if at least three
+different drivers have driven it, and never with a nickname.
+
+### Legal basis (GDPR)
+
+| Purpose | Legal basis |
+| --- | --- |
+| Create and manage your account, back up and sync your data, friends, stand mode | Performance of the service you request (art. 6.1.b). |
+| Show your nickname, photo and laps on the leaderboards, publish a track | Your consent (art. 6.1.a), given when you turn on the public profile or send a lap. You can withdraw it at any time. |
+| Anonymous rental kart statistics | Your voluntary sending of the lap (art. 6.1.a). Once aggregated, the data no longer identifies you. |
+| Account security, abuse prevention, logs | Our legitimate interest in protecting the service and accounts (art. 6.1.f). |
+| Technical backups | Our legitimate interest in being able to restore the service (art. 6.1.f). |
+
+### Retention
+
+| Data | Duration |
+| --- | --- |
+| Account and backed-up data | As long as your account exists. |
+| Session, track, kart, unit or preset you delete | Removed from your devices and from our database. Deleted rows are purged permanently after **30 days**. The trace file is deleted within the following hour. |
+| Rejected verified laps (lap inconsistent with the track) | 90 days. |
+| Live sessions | Ended at the latest 12 hours after opening; deleted 7 days after they end. |
+| Anti-abuse counters | 2 days. |
+| Sign-in logs | Limited to what is needed for the security of the service. |
+| Encrypted server backups | 30 days. |
+| Deletion of your account | Immediate erasure of your data on our servers (database and files). Encrypted backups expire within 30 days at most. |
 
 ## Your rights and deletion
 
-- **In the app**: Settings → Account → "Export my data" (JSON file), "Sign out" (your data stays on
-  the phone), "Delete my account" (erases the account and **all** its data on our servers, right away).
+- **In the app**:
+  - Settings → Account → "Export my data": a JSON file with your data, and download links for your traces
+    valid for 15 minutes;
+  - Settings → Account → "Sign out": your data stays on the phone and on the server;
+  - Settings → Account → "Delete my account": erases the account and **all** its data on our servers, right away.
 - **Without the app**: request form on the [account deletion page](delete-account/index.html).
-- You can also ask for access, correction or portability of your data (see [Contact](#contact-1)),
-  and complain to your data protection authority.
+- **Withdraw consent for the leaderboards**: set your profile back to private at any time, or delete your account.
+- **Access, portability**: the "Export my data" option gives you a copy of your data.
+- **Correction**: edit your data directly in the app.
+- **Erasure, restriction, objection**: delete the relevant content in the app, or write to us (see [Contact](#contact-1)).
+- **Complaint**: you can complain to your data protection authority (in France, the CNIL, www.cnil.fr).
 
 ## Map
 
@@ -169,4 +291,6 @@ Any new data collection will be announced here **first**, and the app will tell 
 
 ## Contact
 
-Publisher and contact: see the [legal notice](legal.md). Public questions: the project repository's "Issues" section.
+Publisher and contact: see the [legal notice](legal.md). To exercise your rights over your personal data,
+use the contact in the legal notice, not the "Issues" section of the repository, which is public.
+General questions: the project repository's "Issues" section.
