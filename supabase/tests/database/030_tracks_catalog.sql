@@ -41,6 +41,9 @@ begin
   end loop;
 end $$;
 
+-- le seed peut avoir rempli le catalogue : les tests partent d'un catalogue vide (annulé par le rollback)
+delete from public.public_tracks;
+
 insert into auth.users (id, email) values
   ('00000000-0000-4000-8000-00000000000a', 'a@test.local'),
   ('00000000-0000-4000-8000-00000000000b', 'b@test.local');

@@ -67,6 +67,51 @@ export type Database = {
           },
         ];
       };
+      friendships: {
+        Row: {
+          user_low: string;
+          user_high: string;
+          requested_by: string;
+          status: string;
+          blocked_by: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          user_low: string;
+          user_high: string;
+          requested_by: string;
+          status: string;
+          blocked_by?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          user_low?: string;
+          user_high?: string;
+          requested_by?: string;
+          status?: string;
+          blocked_by?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'friendships_user_high_fkey';
+            columns: ['user_high'];
+            isOneToOne: false;
+            referencedRelation: 'auth.users';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'friendships_user_low_fkey';
+            columns: ['user_low'];
+            isOneToOne: false;
+            referencedRelation: 'auth.users';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       karts: {
         Row: {
           user_id: string;
@@ -117,6 +162,88 @@ export type Database = {
             isOneToOne: false;
             referencedRelation: 'auth.users';
             referencedColumns: ['id'];
+          },
+        ];
+      };
+      lap_verifications: {
+        Row: {
+          id: string;
+          user_id: string;
+          session_id: string;
+          lap_n: number;
+          public_track_id: string;
+          geometry_version: number;
+          status: string;
+          reason: string | null;
+          time_ms: number | null;
+          client_time_ms: number | null;
+          sector_ms: number[] | null;
+          kart_type: string;
+          rental_number: string | null;
+          driven_at: string;
+          trace_sha256: string;
+          algo_version: string;
+          verified_at: string;
+        };
+        Insert: {
+          id?: string;
+          user_id: string;
+          session_id: string;
+          lap_n: number;
+          public_track_id: string;
+          geometry_version: number;
+          status: string;
+          reason?: string | null;
+          time_ms?: number | null;
+          client_time_ms?: number | null;
+          sector_ms?: number[] | null;
+          kart_type?: string;
+          rental_number?: string | null;
+          driven_at: string;
+          trace_sha256: string;
+          algo_version: string;
+          verified_at?: string;
+        };
+        Update: {
+          id?: string;
+          user_id?: string;
+          session_id?: string;
+          lap_n?: number;
+          public_track_id?: string;
+          geometry_version?: number;
+          status?: string;
+          reason?: string | null;
+          time_ms?: number | null;
+          client_time_ms?: number | null;
+          sector_ms?: number[] | null;
+          kart_type?: string;
+          rental_number?: string | null;
+          driven_at?: string;
+          trace_sha256?: string;
+          algo_version?: string;
+          verified_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'lap_verifications_public_track_id_fkey';
+            columns: ['public_track_id'];
+            isOneToOne: false;
+            referencedRelation: 'public_tracks';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'lap_verifications_user_id_fkey';
+            columns: ['user_id'];
+            isOneToOne: false;
+            referencedRelation: 'auth.users';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'lap_verifications_user_id_session_id_fkey';
+            columns: ['user_id', 'session_id'];
+            isOneToOne: false;
+            referencedRelation: 'sessions';
+            referencedColumns: ['user_id', 'id'];
           },
         ];
       };
@@ -183,6 +310,74 @@ export type Database = {
             isOneToOne: false;
             referencedRelation: 'sessions';
             referencedColumns: ['user_id', 'id'];
+          },
+        ];
+      };
+      live_session_members: {
+        Row: { live_session_id: string; user_id: string; joined_at: string };
+        Insert: { live_session_id: string; user_id: string; joined_at?: string };
+        Update: { live_session_id?: string; user_id?: string; joined_at?: string };
+        Relationships: [
+          {
+            foreignKeyName: 'live_session_members_live_session_id_fkey';
+            columns: ['live_session_id'];
+            isOneToOne: false;
+            referencedRelation: 'live_sessions';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'live_session_members_user_id_fkey';
+            columns: ['user_id'];
+            isOneToOne: false;
+            referencedRelation: 'auth.users';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      live_sessions: {
+        Row: {
+          id: string;
+          owner_id: string;
+          code: string;
+          session_id: string | null;
+          track_name: string | null;
+          status: string;
+          max_members: number;
+          created_at: string;
+          expires_at: string;
+          ended_at: string | null;
+        };
+        Insert: {
+          id?: string;
+          owner_id: string;
+          code: string;
+          session_id?: string | null;
+          track_name?: string | null;
+          status?: string;
+          max_members?: number;
+          created_at?: string;
+          expires_at?: string;
+          ended_at?: string | null;
+        };
+        Update: {
+          id?: string;
+          owner_id?: string;
+          code?: string;
+          session_id?: string | null;
+          track_name?: string | null;
+          status?: string;
+          max_members?: number;
+          created_at?: string;
+          expires_at?: string;
+          ended_at?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'live_sessions_owner_id_fkey';
+            columns: ['owner_id'];
+            isOneToOne: false;
+            referencedRelation: 'auth.users';
+            referencedColumns: ['id'];
           },
         ];
       };
@@ -607,13 +802,71 @@ export type Database = {
         };
         Returns: string;
       };
+      block_user: { Args: { p_user: string }; Returns: undefined };
+      create_live_session: {
+        Args: { p_session_id?: string; p_track_name?: string };
+        Returns: { id: string; code: string; topic: string; expires_at: string }[];
+      };
       delete_my_account: { Args: Record<PropertyKey, never>; Returns: undefined };
+      end_live_session: { Args: { p_id: string }; Returns: undefined };
       gc_ack_deletions: { Args: { p_ok: number[]; p_failed?: Json }; Returns: undefined };
       gc_claim_deletions: {
         Args: { p_limit?: number };
         Returns: { id: number; bucket: string; path: string }[];
       };
       gc_enqueue_orphans: { Args: Record<PropertyKey, never>; Returns: number };
+      get_leaderboard: {
+        Args: {
+          p_track: string;
+          p_scope?: string;
+          p_period?: string;
+          p_kart_type?: string;
+          p_limit?: number;
+          p_offset?: number;
+        };
+        Returns: {
+          rank: number;
+          username: string;
+          time_ms: number;
+          kart_type: string;
+          driven_at: string;
+          is_me: boolean;
+          is_friend: boolean;
+        }[];
+      };
+      get_rental_kart_ranking: {
+        Args: { p_track: string; p_period?: string };
+        Returns: {
+          rental_number: string;
+          drivers: number;
+          laps: number;
+          best_time_ms: number;
+          median_best_ms: number;
+        }[];
+      };
+      join_live_session: {
+        Args: { p_code: string };
+        Returns: {
+          id: string;
+          topic: string;
+          owner_username: string;
+          track_name: string;
+          expires_at: string;
+        }[];
+      };
+      kick_live_member: { Args: { p_id: string; p_user: string }; Returns: undefined };
+      leave_live_session: { Args: { p_id: string }; Returns: undefined };
+      list_friends: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          user_id: string;
+          username: string;
+          avatar_path: string;
+          status: string;
+          direction: string;
+          since: string;
+        }[];
+      };
       nearest_tracks: {
         Args: { p_lat: number; p_lon: number; p_radius_m?: number };
         Returns: {
@@ -628,6 +881,20 @@ export type Database = {
         }[];
       };
       publish_track: { Args: { p_track_id: string }; Returns: Json };
+      record_verifications: {
+        Args: { p_user: string; p_session: string; p_rows: Json };
+        Returns: number;
+      };
+      remove_friend: { Args: { p_user: string }; Returns: undefined };
+      request_friend: { Args: { p_username: string }; Returns: string };
+      respond_friend_request: { Args: { p_user: string; p_accept: boolean }; Returns: undefined };
+      search_public_profiles: {
+        Args: { p_prefix: string; p_limit?: number };
+        Returns: { username: string; avatar_path: string }[];
+      };
+      set_avatar: { Args: { p_path: string }; Returns: string };
+      set_profile_visibility: { Args: { p_public: boolean }; Returns: boolean };
+      set_username: { Args: { p_username: string }; Returns: string };
       sync_pull: { Args: { p_cursors?: Json; p_limit?: number }; Returns: Json };
       sync_push: { Args: { p_changes: Json }; Returns: Json };
       sync_upsert: {
@@ -640,6 +907,7 @@ export type Database = {
         };
         Returns: boolean;
       };
+      unblock_user: { Args: { p_user: string }; Returns: undefined };
     };
     Enums: { [_ in never]: never };
     CompositeTypes: { [_ in never]: never };
