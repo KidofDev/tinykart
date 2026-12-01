@@ -3,7 +3,7 @@ name: CI
 on:
   pull_request:
   push:
-    branches: [main, rebuild]
+    branches: [main, rebuild, backend]
 
 permissions:
   contents: read
@@ -42,6 +42,12 @@ jobs:
 
       - name: Static checks (testIDs Maestro, i18n)
         run: npm run test:static
+
+      - name: RLS (PGlite)
+        run: npm run test:rls
+
+      - name: Base locale (PGlite, pgTAP)
+        run: npm run test:db --if-present
 
       - name: Expo config
         working-directory: app

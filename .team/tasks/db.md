@@ -8,3 +8,15 @@
 - [ ] **B6 — Phase 5 (SQL)** — après validation du cœur : classements par circuit (tours vérifiés, filtres tous/amis/mois/type de kart, profils publics, pseudo seul), classement des karts de location (agrégat anonyme), mode stand (sessions en direct, codes d'invitation, droits), amis (demande/accepte/bloque), avec tests pgTAP.
 
 **Ordre (DATA_MODEL §7, validé par architect)** : B1 harnais (stubs aussi pour `pg_cron`/`pg_net`/`vault` si une migration les touche) → B2 = migrations 1 à 4 (`v2_foundation`, `v2_sync_tables`, `v2_tracks_catalog`, `v2_sync_api`) → **compte-rendu dès la migration 4 fusionnable** (api et client en dépendent) → B3 seed → B4 tests §8 → B5 db-types → B6 = migrations 6 à 8 (`v2_social`, `v2_leaderboards`, `v2_stand`).
+
+**Ajout (demande d'api, lead)** : `public.record_verifications(p_user uuid, p_session text, p_rows jsonb)` enveloppe de `private.record_verifications`, réservée à `service_role` (revoke public/anon/authenticated), clés de `p_rows` : lap_n, public_track_id, geometry_version, status, reason, time_ms, client_time_ms, sector_ms, kart_type, rental_number, driven_at, trace_sha256, algo_version — à livrer avec B6 (migration leaderboards) + test pgTAP des droits.
+
+- [ ] **B6 bis — `public.record_verifications`** (demande lead) : enveloppe publique pour `api` (appelée par `verify-lap` avec la clé secrète), à livrer avec B6 ; `execute` réservé à `service_role`.
+
+---
+## Compte-rendu — B1, B2, B4 (partiel), B5 : prêt à fusionner (`team/db`, 3 commits `db: …`)
+STATUS: DONE
+TASK: B1 B2 B5, B4 (cœur : tests §8 hors social/classements/stand)
+CHANGED: supabase/tests/harness/{stub.sql,lib.mjs,run.mjs,README.md}, supabase/migrations/20261201141600_v2_foundation.sql, …141700_v2_sync_tables.sql, …141800_v2_tracks_catalog.sql, …141900_v2_sync_api.sql, supabase/tests/database/{001_v1_rls,010_derived_columns,020_sync_api,030_tracks_catalog}.sql, supabase/tests/rls.test.mjs (boot via le harnais, 3 nouvelles tables publiques acceptées), packages/db-types/** (nouveau workspace)
+TESTS: ok — test:db 4 fichiers / 223 tests ; test:rls 41 ; typecheck db-types + lint ok. `npm run ci` : format:check échoue sur `.team/scripts/watch-team.mjs` (pas à moi) ; un test jest `cockpitComponents` a échoué une fois (timeout sous charge) puis passe seul (30/30).
+NOTE: voir les lignes [db] de DECISIONS.md. Pour ops : `[storage]`, `[realtime]` et `[db.seed]` à activer dans config.toml. Pour lead : `npm install` lie `@chrono/db-types` (non fait). api/client : RPC `sync_push/sync_pull/attach_trace/nearest_tracks/publish_track`, codes d'erreur = message P0001 (voir types dans `packages/db-types/src/database.ts` ; `gen:check` compare). Restent B3 (seed), puis B6.

@@ -24,7 +24,9 @@ function tick() {
       seen.set(f, n);
     }
   }
-  const panes = readFileSync(join(team, 'PANES.md'), 'utf8').split('\n').filter((l) => l.includes('surf-'));
+  const panes = readFileSync(join(team, 'PANES.md'), 'utf8')
+    .split('\n')
+    .filter((l) => l.includes('surf-'));
   for (const line of panes) {
     const cells = line.split('|').map((c) => c.trim());
     const role = cells[1];

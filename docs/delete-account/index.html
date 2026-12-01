@@ -4,6 +4,11 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="dark light" />
+    <meta name="referrer" content="no-referrer" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; connect-src https://*.supabase.co; img-src 'self' data:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+    />
     <title>Supprimer son compte · Delete your account — Chrono Karting</title>
     <meta
       name="description"
@@ -99,6 +104,44 @@
       nav a {
         margin-right: 16px;
       }
+      [hidden] {
+        display: none !important;
+      }
+      button.button {
+        border: 0;
+        cursor: pointer;
+        font: inherit;
+        font-weight: 700;
+      }
+      button.button:disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
+      }
+      button.danger {
+        background: #e5484d;
+        color: #fff;
+      }
+      input[type='text'] {
+        display: block;
+        width: 100%;
+        max-width: 320px;
+        margin: 8px 0;
+        padding: 12px;
+        border-radius: 12px;
+        border: 1px solid var(--line);
+        background: var(--bg);
+        color: var(--text);
+        font: inherit;
+        min-height: 44px;
+      }
+      .ok {
+        color: #2ea043;
+        font-weight: 700;
+      }
+      .err {
+        color: #e5484d;
+        font-weight: 700;
+      }
     </style>
   </head>
   <body>
@@ -109,6 +152,42 @@
         <a href="#fr">Français</a>
         <a href="#en">English</a>
       </nav>
+
+      <section id="web-flow" hidden>
+        <h2>Depuis cette page · From this page</h2>
+        <p>
+          Compte créé avec <strong>Google</strong> ? Supprime-le ici, sans l'application. · Account
+          created with <strong>Google</strong>? Delete it here, without the app.
+        </p>
+        <div id="step-signin">
+          <button class="button" id="btn-google" type="button">
+            Se connecter avec Google · Sign in with Google
+          </button>
+          <p>
+            Compte Apple ? Utilise l'application ou l'e-mail ci-dessous. · Apple account? Use the
+            app or the email below.
+          </p>
+        </div>
+        <div id="step-confirm" hidden>
+          <p>
+            <strong>Définitif · Permanent.</strong> Tape <strong>SUPPRIMER</strong> (ou
+            <strong>DELETE</strong>) pour confirmer. · Type <strong>DELETE</strong> to confirm.
+          </p>
+          <input
+            id="confirm-input"
+            type="text"
+            autocomplete="off"
+            autocapitalize="characters"
+            spellcheck="false"
+            aria-label="SUPPRIMER / DELETE"
+          />
+          <button class="button danger" id="btn-delete" type="button" disabled>
+            Supprimer définitivement · Delete for good
+          </button>
+        </div>
+        <p id="flow-error" class="err" role="alert" hidden></p>
+        <p id="flow-done" class="ok" role="status" hidden></p>
+      </section>
 
       <section id="fr" lang="fr">
         <h2>Supprimer ton compte Chrono Karting</h2>
@@ -150,8 +229,8 @@
         </ul>
         <p>
           La suppression est <strong>définitive</strong> et immédiate dans la base de données.
-          Aucune donnée n'est conservée après suppression, hormis les copies de sauvegarde
-          techniques de l'hébergeur, effacées automatiquement sous 7 jours.
+          Aucune donnée n'est conservée après suppression, hormis des sauvegardes techniques
+          chiffrées de la base, effacées automatiquement sous 30 jours.
         </p>
 
         <h3>Ce qui reste sur ton téléphone</h3>
@@ -199,8 +278,8 @@
         </ul>
         <p>
           Deletion is <strong>permanent</strong> and immediate in the database. No data is kept
-          afterwards, except the hosting provider's technical backups, erased automatically within 7
-          days.
+          afterwards, except encrypted technical backups of the database, erased automatically
+          within 30 days.
         </p>
 
         <h3>What stays on your phone</h3>
@@ -211,5 +290,7 @@
         </p>
       </section>
     </main>
+    <script src="config.js"></script>
+    <script src="delete.js"></script>
   </body>
 </html>

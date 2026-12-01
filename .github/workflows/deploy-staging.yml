@@ -1,0 +1,83 @@
+name: Deploy staging
+
+# Déploiement automatique sur le projet Supabase de STAGING à chaque merge dans main.
+# S'arrête proprement (job ignoré + message) tant que les secrets ne sont pas configurés.
+# Aucune commande destructive : jamais de `db reset`.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'supabase/**'
+      - '.github/workflows/deploy-staging.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-staging
+  cancel-in-progress: false
+
+env:
+  SUPABASE_CLI_VERSION: 3.4.0
+
+jobs:
+  deploy:
+    name: Migrations + Edge Functions (staging)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    # Les secrets vivent dans l'environnement GitHub « staging » (pas au niveau du dépôt).
+    environment: staging
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      SUPABASE_DB_PASSWORD: ${{ secrets.STAGING_DB_PASSWORD }}
+      PROJECT_REF: ${{ secrets.STAGING_PROJECT_REF }}
+    steps:
+      - name: Garde-fou refs
+        id: c
+        env:
+          ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          DB_PASSWORD: ${{ secrets.STAGING_DB_PASSWORD }}
+          STAGING_REF: ${{ env.PROJECT_REF }}
+          PROD_REF: ${{ vars.PRODUCTION_PROJECT_REF }}
+        run: |
+          if [ -z "$ACCESS_TOKEN" ] || [ -z "$STAGING_REF" ] || [ -z "$DB_PASSWORD" ]; then
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::Staging non configuré (secrets de l'environnement staging : SUPABASE_ACCESS_TOKEN, STAGING_PROJECT_REF, STAGING_DB_PASSWORD) : déploiement ignoré. Voir docs/BACKEND_SETUP.md."
+            exit 0
+          fi
+          if [ -n "$PROD_REF" ] && [ "$STAGING_REF" = "$PROD_REF" ]; then
+            echo "::error::STAGING_PROJECT_REF est identique à la production (variable PRODUCTION_PROJECT_REF) : refus de déployer."
+            exit 1
+          fi
+          echo "ok=true" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/checkout@v7
+        if: steps.c.outputs.ok == 'true'
+
+      - uses: supabase/setup-cli@v3
+        if: steps.c.outputs.ok == 'true'
+        with:
+          version: ${{ env.SUPABASE_CLI_VERSION }}
+
+      - name: Lier le projet staging
+        if: steps.c.outputs.ok == 'true'
+        run: supabase link --project-ref "$PROJECT_REF"
+
+      - name: Migrations à appliquer (dry run)
+        if: steps.c.outputs.ok == 'true'
+        run: supabase db push --remote --dry-run
+
+      - name: Appliquer les migrations
+        if: steps.c.outputs.ok == 'true'
+        run: supabase db push --remote --yes
+
+      - name: Déployer les Edge Functions
+        if: steps.c.outputs.ok == 'true'
+        run: |
+          if find supabase/functions -mindepth 2 -maxdepth 2 -name index.ts 2>/dev/null | grep -q .; then
+            supabase functions deploy --use-api --remote --yes
+          else
+            echo "::notice::Aucune Edge Function à déployer."
+          fi

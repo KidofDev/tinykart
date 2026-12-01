@@ -1,7 +1,7 @@
 # Supabase project configuration for Chrono Karting (Supabase CLI).
 # Local: `supabase start`. Hosted project: `supabase link` then `supabase config push`
 # (auth settings, providers, e-mail templates) and `supabase db push` (migrations).
-# Secrets are NEVER written here: every secret comes from env(...), see docs/AUTH_SETUP.md.
+# Secrets are NEVER written here: every secret comes from env(...), see docs/BACKEND_SETUP.md.
 
 project_id = "chrono-karting"
 
@@ -18,21 +18,35 @@ shadow_port = 54320
 major_version = 17
 
 [db.seed]
-enabled = false
+enabled = true
+sql_paths = ["./seed.sql"]
 
+# Private channels only (RLS on realtime.messages). On the hosted project also turn off
+# "Allow public access" in Realtime settings (docs/BACKEND_SETUP.md).
 [realtime]
-enabled = false
+enabled = true
 
 [studio]
 enabled = true
 port = 54323
 
-[inbucket]
+[local_smtp]
 # local e-mail catcher (http://localhost:54324) for `supabase start`
 enabled = true
 port = 54324
 
 [storage]
+enabled = true
+# global cap per upload; per-bucket limits live in the storage migrations (Free plan max: 50MiB)
+file_size_limit = "50MiB"
+
+[edge_runtime]
+enabled = true
+policy = "per_worker"
+inspector_port = 8083
+
+[analytics]
+# not needed locally / in CI
 enabled = false
 
 [auth]
@@ -44,7 +58,8 @@ additional_redirect_urls = [
   "chronokart://account/callback",
   "chronokart://account/reset",
 ]
-jwt_expiry = 3600
+# short-lived access tokens: Realtime re-checks authorization on each refresh
+jwt_expiry = 900
 enable_refresh_token_rotation = true
 refresh_token_reuse_interval = 10
 enable_signup = true
@@ -55,14 +70,14 @@ minimum_password_length = 8
 password_requirements = "letters_digits"
 
 [auth.rate_limit]
-# e-mails sent per hour (custom SMTP required in production, see AUTH_SETUP.md)
+# e-mails sent per hour (custom SMTP required in production, see BACKEND_SETUP.md)
 email_sent = 30
 token_refresh = 150
 sign_in_sign_ups = 30
 token_verifications = 30
 
 [auth.email]
-enable_signup = true
+enabled = true
 # the address must be verified before the first sign-in
 enable_confirmations = true
 double_confirm_changes = true
@@ -88,6 +103,10 @@ content_path = "./supabase/templates/recovery.html"
 subject = "Confirme ta nouvelle adresse · Confirm your new email — Chrono Karting"
 content_path = "./supabase/templates/email_change.html"
 
+[auth.email.template.reauthentication]
+subject = "Code de vérification · Verification code — Chrono Karting"
+content_path = "./supabase/templates/reauthentication.html"
+
 # Production SMTP (Supabase's built-in sender is for tests only). Uncomment and set the env vars.
 # [auth.email.smtp]
 # enabled = true
@@ -99,7 +118,7 @@ content_path = "./supabase/templates/email_change.html"
 # sender_name = "Chrono Karting"
 
 [auth.sms]
-enable_signup = false
+enabled = false
 
 # Google: native sign-in (Android Credential Manager / iOS SDK) sends an ID token to
 # signInWithIdToken. client_id = comma-separated list of the authorized client IDs:
@@ -117,3 +136,20 @@ skip_nonce_check = true
 enabled = true
 client_id = "env(SUPABASE_AUTH_EXTERNAL_APPLE_CLIENT_ID)"
 secret = "env(SUPABASE_AUTH_EXTERNAL_APPLE_SECRET)"
+
+# --- Edge Functions (section propriété de `api`) ----------------------------------------------
+# verify_jwt = false : la vérification du jeton est faite dans le code (`auth: 'user'` de
+# @supabase/server, voir supabase/functions/_shared/runtime.ts). Ainsi le preflight CORS (sans
+# en-tête Authorization) passe et les erreurs gardent le format JSON commun.
+[functions.delete-account]
+verify_jwt = false
+
+[functions.export-data]
+verify_jwt = false
+
+[functions.verify-lap]
+verify_jwt = false
+
+# Appelée par pg_cron avec la clé secrète (pas un JWT) : le contrôle est fait par `auth: secret`.
+[functions.storage-gc]
+verify_jwt = false

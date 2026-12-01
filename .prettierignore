@@ -10,3 +10,4 @@ package-lock.json
 packages/timing-core/fixtures/
 # maquettes et scripts de design générés (refonte) : hors code de l’app
 .design/
+supabase/functions/_shared/vendor/
