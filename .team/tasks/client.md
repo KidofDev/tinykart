@@ -40,3 +40,7 @@ NOTE: moteur v2 contre un faux serveur calqué sur DATA_MODEL §3.2 : sync_push 
 - « Wi-Fi seulement » : l'option existe (`setWifiOnly`) mais `host.isUnmetered` n'est pas branché faute de dépendance. BLOCKED (pour le lead) : `npx expo install expo-network` puis implémenter `isUnmetered` dans `sync/index.ts` (NetworkStateType.CELLULAR → false). Sans ça, l'option est sans effet. UI de l'option : K4.
 - Non fait (reporté) : entités `device` et `setup_preset` (ignorées au pull), remappage des ids non-UUID avant 1er envoi (le serveur les rejette `invalid` → abandonnés de la file ; ids réels de l'app = UUID, seuls des fichiers importés d'ailleurs seraient touchés), `sessions.device_id`/`gps_*`.
 - Bug connu inchangé (it.failing existant) : un élément refusé 5 fois reste « en attente » sans erreur visible.
+
+## Suite (lead, 2026-12-01) — `expo-network` est installé, backend contient B6 (social, classements, stand) et `@chrono/stand-protocol`
+- [ ] **K3bis** : `isUnmetered` branché sur `expo-network` ; entités `device` et `setup_preset` dans le moteur ; un élément refusé définitivement (5 échecs ou `invalid`) passe en **erreur visible** (statut de synchro « erreur » + détail dans l'écran de compte), plus jamais « en attente » silencieux — retire le `it.failing` correspondant.
+- [ ] **K4** puis **K5** (voir plus haut). Mode stand : utilise `@chrono/stand-protocol` et `docs/backend/STAND.md`.

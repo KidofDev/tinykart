@@ -32,3 +32,6 @@ STATUS: DONE (spec + module) ; politiques realtime.messages à écrire après db
 CHANGED: docs/backend/STAND.md, packages/stand-protocol/** (@chrono/stand-protocol)
 TESTS: jest 16 ok (couverture au seuil), tsc et eslint propres. backend fusionné dans team/api : test:db 297 ok, deno 58 ok.
 NOTE: client importe `@chrono/stand-protocol` (topicFor, encode/decode, Outbox côté stand, Dedup côté pilote, backoffMs, isStale). Node_modules : le lien du nouveau workspace n'existe pas encore → `npm install` côté lead.
+
+## Suite (lead, 2026-12-01) — B6 fusionné dans backend
+- [ ] **A8** : migration `*_realtime_stand.sql` (politiques `realtime.messages` via `private.can_access_stand((select realtime.topic()))`) + tests pgTAP ; jobs cron `leaderboard-rebuild` (`private.rebuild_leaderboard()`) et `live-sessions-expire` (`private.expire_live_sessions()`) ; `verify-lap` branché sur `public.record_verifications`. Puis mets à jour `docs/backend/STAND.md` si besoin.
