@@ -16,7 +16,8 @@
     "test:static": "node app/.maestro/check-testids.mjs && node scripts/check-i18n.mjs",
     "test:e2e": "maestro test app/.maestro",
     "screenshots": "maestro test app/.maestro/screenshots.yaml",
-    "test:rls": "node --test supabase/tests/rls.test.mjs"
+    "test:rls": "node --test supabase/tests/rls.test.mjs",
+    "test:db": "node supabase/tests/harness/run.mjs"
   },
   "engines": {
     "node": ">=20"

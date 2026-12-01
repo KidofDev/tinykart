@@ -204,3 +204,7 @@
 - 2026-12-01 — [lead] CLI Supabase 3.4.0 en devDependency racine (`npx supabase`), extensions PGlite `@electric-sql/pglite-postgis` 0.3.1 et `@electric-sql/pglite-pgtap` 0.1.1 en devDependencies ; Deno installé globalement (npm `deno`).
 - 2026-12-01 — [lead] Clés : publishable `sb_publishable_…` dans l'app (`EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, repli `…_ANON_KEY`), secrète uniquement dans les secrets des fonctions et de la CI ; région `eu-west-3` (Paris).
 - 2026-12-01 — [lead] La session lead tourne sur Opus (session déjà ouverte, modèle non modifiable en cours de route) ; les workers restent en Sonnet comme demandé.
+- 2026-12-01 — [ops] CLI Supabase 3.4.0 : flags `--remote[=ref]` (plus de `--linked`/`--local`), `[local_smtp]` remplace `[inbucket]` ; workflows et config.toml alignés (vérifié avec `--help` et le chargeur de config de la CLI).
+- 2026-12-01 — [ops] `supabase/setup-cli@v3` épinglé avec `version: 3.4.0` ; gitleaks via `gitleaks/gitleaks-action@v2` ; sauvegardes chiffrées avec age (clé publique en secret) ; monitor.yml sans API de gestion (aucun endpoint d'usage vérifié) : SQL sur le pooler via `PRODUCTION_DB_URL`.
+- 2026-12-01 — [ops] JWT d'accès 900 s dans config.toml (Realtime ré-autorise à chaque renouvellement) ; modèles d'e-mail générés par `scripts/backend/gen-email-templates.mjs`.
+- 2026-12-01 — [lead] Sections `[functions.*]` de `supabase/config.toml` confiées à api (le reste du fichier à ops) ; script racine `test:db` = `node supabase/tests/harness/run.mjs` (point d'entrée imposé au harnais de db).

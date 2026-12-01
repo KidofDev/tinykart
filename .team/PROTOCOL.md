@@ -29,7 +29,7 @@ NOTE: <1 ligne>
 | `supabase/migrations/*` (schéma, RLS, fonctions SQL, PostGIS, classements, amis), `supabase/seed.sql`, `supabase/tests/database/**`, `supabase/tests/harness/**`, `packages/db-types/**` | db |
 | `supabase/functions/**`, migrations **Storage / Realtime / Cron** (fichiers `*_storage_*`, `*_realtime_*`, `*_cron_*`), `docs/delete-account/**` | api |
 | `app/**` (client Supabase, `services/auth`, `services/sync`, écrans compte / synchro / stand / classements), `app/package.json` | client |
-| `.github/**`, `supabase/config.toml`, `supabase/templates/**`, `docs/BACKEND_SETUP.md`, `docs/AUTH_SETUP.md`, `scripts/backend/**`, `.gitleaks.toml` | ops |
+| `.github/**`, `supabase/config.toml` (sauf les sections `[functions.*]`, à `api`), `supabase/templates/**`, `docs/BACKEND_SETUP.md`, `docs/AUTH_SETUP.md`, `scripts/backend/**`, `.gitleaks.toml` | ops |
 | `.team/**`, `MISSION.md`, `package.json` racine, `docs/backend/**`, `docs/privacy.md`, `docs/legal.md`, `.team/CONTRACTS.md` | lead (+ architect, doc-writer) |
 
 Migrations : nom `AAAAMMJJHHMMSS_<sujet>.sql`, horodatage réel au moment de l'écriture, **jamais** de modification d'une migration déjà fusionnée dans `backend` (on en ajoute une nouvelle). Les deux migrations existantes (`20261130…`) sont déjà publiées en v1 : on les complète par de nouvelles migrations.

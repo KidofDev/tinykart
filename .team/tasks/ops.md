@@ -11,3 +11,17 @@
 - [ ] **O4 — Sauvegardes** : plan Free sans sauvegarde → workflow planifié quotidien `backup.yml` : `supabase db dump` (schéma + données + rôles) de la **production**, chiffré (age, clé publique en secret `BACKUP_AGE_PUBLIC_KEY`), stocké en artefact GitHub 30 jours (et option S3-compatible documentée). Script de restauration documenté dans `scripts/backend/restore.md` (vers un projet neuf, jamais en écrasant la prod).
 - [ ] **O5 — Supervision** : doc + workflow planifié léger qui interroge l'API de gestion (usage base/stockage/egress si l'endpoint existe — vérifie la doc) et ouvre une issue GitHub si > 80 % d'un quota du plan Free ; journaux des Edge Functions (Dashboard / `supabase functions logs` si disponible). Aucune télémétrie utilisateur.
 - [ ] **O6 — `docs/BACKEND_SETUP.md`** : fusionne `docs/AUTH_SETUP.md` (garde un lien depuis l'ancien fichier) : liste exacte et numérotée des actions du propriétaire (créer staging + production en `eu-west-3`, clés publishable/secret, SMTP, Google/Apple, URL de redirection, secrets GitHub, environnements GitHub `staging`/`production` avec relecture, secrets EAS `EXPO_PUBLIC_SUPABASE_URL` / `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, désactiver l'accès public Realtime, activer pg_cron), puis les commandes pour tout déployer. Complété au fil de l'eau quand db/api/client livrent.
+
+## Compte-rendu ops (2026-12-01)
+STATUS: DONE
+TASK: O1, O2, O3, O4, O5, O6
+CHANGED: .github/workflows/{backend,deploy-staging,deploy-production,backup,monitor}.yml (nouveaux), ci.yml (+ test:rls, test:db --if-present, branche backend), .gitleaks.toml, supabase/config.toml, supabase/templates/*.html (5 modèles, dont reauthentication), scripts/backend/{smoke-functions.sh,gen-email-templates.mjs,restore.md}, docs/BACKEND_SETUP.md, docs/AUTH_SETUP.md (renvoi)
+TESTS: npm run ci vert (test:rls 41/41) ; YAML validé par js-yaml + @action-validator/cli (schéma) ; prettier ok ; config.toml parsé par la CLI 3.4.0 (s'arrête ensuite sur « docker not found »)
+NOTE: branche team/ops, 4 commits (61e335e…cd72122). Points à connaître :
+- CLI 3.4.0 : `[inbucket]` est remplacé par `[local_smtp]`, `--local` n'existe plus (local par défaut), `--linked` → `--remote[=ref]`, `enable_signup` → `enabled`. config.toml corrigé en conséquence.
+- `ci.yml` appelle `npm run test:db --if-present` : le script racine `test:db` (PGlite) reste à ajouter par le lead dans package.json.
+- backend.yml compare `packages/db-types/src/database.ts` (variable DB_TYPES_PATH en tête) ; ignoré si le fichier n'existe pas encore. Smoke test : `scripts/backend/smoke-functions.sh` (ignoré tant qu'aucune fonction n'a d'index.ts).
+- config.toml : `[db.seed]` activé (`./seed.sql`, à fournir par db), Realtime + Storage + edge_runtime activés, JWT 900 s, analytics désactivé. Aucun `[functions.*]` déclaré (exemple commenté) : api doit y ajouter ses fonctions publiques (`verify_jwt = false`).
+- Supervision : aucun endpoint d'usage de l'API de gestion n'a pu être vérifié → monitor.yml mesure base/stockage/comptes par SQL via le secret `PRODUCTION_DB_URL` (pooler session) ; egress = tableau de bord seulement (documenté).
+- Non testé faute de Docker : tout ce qui lance `supabase start` (CI GitHub uniquement). Les noms de conteneurs de `-x` sont validés contre `supabase start --help`.
+- Modèles e-mail : accent #5AA8FF, fond #070B14 ; condition `{{ if and .Data .Data.locale (eq .Data.locale "en") }}` (anglais seulement si locale = en, français sinon).
