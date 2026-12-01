@@ -9,8 +9,10 @@ import { Screen, Text, Button, ActivityCard, useTheme } from '@/design';
 
 ## Principles
 
-1. **Instrument, not decoration.** Dark by default (`#0B0D10`, the legacy background), dense but
-   calm data, every figure readable at a glance. Colour carries meaning, never ornament.
+1. **Instrument, not decoration.** Direction « Cockpit » (`.design/DIRECTION.md`, rules in
+   `.design/GUIDE.md`). Dark by default (`#070B14`), dense but calm data, every figure readable at a
+   glance. The signature is the segmented gauge on flat panels; colour carries meaning, never
+   ornament: no halo, gradient or blur.
 2. **One obvious action per screen.** One `primary` button; everything else is `secondary`,
    `ghost` or a list row. Depth is one tap away (cards and rows open details).
 3. **Numbers never jump.** All figures use tabular figures (`fontVariant: ['tabular-nums']`) in
@@ -21,30 +23,34 @@ import { Screen, Text, Button, ActivityCard, useTheme } from '@/design';
    states on every interactive component, system text size honoured with per-variant caps.
 6. **Haptics on key events only**: lap, sector, best lap, toggles, confirmations (`haptic()`).
 
-## Accent colour — "Cyan chrono"
+## Accent colour — « Cockpit »
 
-Dark `#3CC8F4`, light `#006C99`. Why:
+Dark `#5AA8FF`, light `#0E5AA7` (same hue, 210-212°, in both themes). Why:
 
-- continuity with the legacy icon (cyan stopwatch hand on near-black);
-- cold, technical, "precision instrument" feeling, readable in sunlight on dark;
-- far from orange (Strava) and red (COROS), and distinct from the semantic green / red of deltas
-  and from the personal-best violet, so the accent never reads as "faster" or "slower".
+- the cyan-blue of the legacy icon, shifted so that it stays 49-52° away from the best-lap violet
+  (`personalBest`): « Lap 7 » and « ★ best » no longer merge in the light theme;
+- cold, technical, readable in sunlight; far from orange (Strava) and red (COROS), and distinct from
+  the semantic green / red of deltas, so the accent never reads as « faster » or « slower »;
+- never used for the map cursor (the first speed steps are blue): cursor and selection use `text`
+  with a `bg` 2 pt outline.
 
 ## Tokens (`tokens.ts`)
 
-| Token        | Values                                                                                                                         |
-| ------------ | ------------------------------------------------------------------------------------------------------------------------------ |
-| Grid         | 4 pt: `space(n) = 4n` (`space(4)` = 16). Screen padding 16, card padding 16, list rows ≥ 56                                    |
-| Radius       | `sm 6` · `md 12` · `lg 20` · `pill 999`                                                                                        |
-| Elevation    | `0` · `1` (cards) · `2` (floating) · `3` (sheets) — iOS shadow + Android elevation                                             |
+| Token        | Values                                                                                                                            |
+| ------------ | --------------------------------------------------------------------------------------------------------------------------------- |
+| Grid         | 4 pt: `space(n) = 4n` (`space(4)` = 16). Screen padding 16, card padding 16, list rows ≥ 56                                       |
+| Radius       | `xs 2` (gauge ticks) · `sm 6` · `md 12` · `lg 20` (sheets, top only) · `pill 999`                                                 |
+| Elevation    | `0` · `1` (cards) · `2` (floating) · `3` (sheets) — iOS shadow + Android elevation                                                |
 | Durations    | `fast 150` · `base 250` (`standard`) · `slow 400` (`emphasis`) · `live 450` (background blend) — see [motion](./motion/README.md) |
-| Touch target | `HIT = 44` (`theme.hitSlop`)                                                                                                   |
-| Speed scale  | 7 stops blue → yellow per theme (`colors.speedScale`), monotonic lightness also under protan/deutan/tritan simulation (tested) |
-| Sectors      | 6 Okabe-Ito–based colours (`colors.sectors`)                                                                                   |
-| Live         | `liveColors`: always dark; neutral `#0B0D10` → faster `#0B7140` / slower `#A11F1A`                                             |
+| Touch target | `HIT = 44` (`theme.hitSlop`)                                                                                                      |
+| Speed scale  | 7 stops blue → yellow per theme (`colors.speedScale`), monotonic lightness also under protan/deutan/tritan simulation (tested)    |
+| Sectors      | 6 Okabe-Ito–based colours (`colors.sectors`)                                                                                      |
+| Live         | `liveColors`: always dark; neutral `#070B14` → faster `#0B7140` / slower `#A11F1A`; `liveGlass` (white 10 % fill + 22 % outline, no blur); `liveGauge` (lit `#FFFFFF` / unlit `#FFFFFF33`) |
+| Gauge        | `gaugeMetrics`: gap 2, tick 8 × 16 (6 to 16 in the app, 28 on Live), radius `xs`                                                  |
 
-Extra colours beyond the contract (`DesignColors`): `pressed`, `scrim`, `textFaint` (large text and
-UI parts only, ≥ 3:1), `accentSoft`, `sectors`.
+Extra colours beyond the contract (`DesignColors`): `pressed`, `scrim`, `textFaint` (large text, units
+and the **outline of every interactive element**, ≥ 3:1; `border` is decorative only), `accentSoft`,
+`sectors`.
 
 ## Typography
 
@@ -109,6 +115,7 @@ has no preference. `forceScheme` forces a scheme
 | `Sheet`            | `visible`, `onClose`, `title`                                                                                                                                                    | Bottom sheet (Reanimated), scrim closes it                                           |
 | `EmptyState`       | `icon`, `title`, `message`, `action`                                                                                                                                             |                                                                                      |
 | `SignalIndicator`  | `quality` (`none` · `poor` · `fair` · `good`), `hz`, `onDark`                                                                                                                    | Bars count + colour + label                                                          |
+| `SegmentedGauge` | `accessibilityLabel` (required), `value` (0-1) or `deltaMs`, `valueText`, `segments`, `tone`, `height`, `tickWidth`, `stretch`, `onDark`, `animateIn` (at mount only) | Signature gauge. Delta: 24 ticks × 0.05 s, faster fills right, slower left (saturates at ±0.6 s). Battery 8 ticks (`batteryGauge`), GPS 5 (`signalGauge`), progression 5-16. Lit = semantic colour, unlit = `surfaceAlt`; Live = white ticks, never animated. Spoken value « 12 % » or « -0,10 s » (`accessibilityValue.text`). Entry 100 ms per tick, 12 ms apart (≤ 400 ms), at mount only, off under Reduce Motion |
 | `BatteryIndicator` | `pct`, `charging`, `showPercent`                                                                                                                                                 | Warning < 30 %, danger < 15 %                                                        |
 | `Divider`          | `inset`, `vertical`                                                                                                                                                              | Hairline                                                                             |
 | `Icon`             | `name`, `size`, `color` / `rawColor`, `strokeWidth`                                                                                                                              | 38 home-made SVG pictograms (`iconNames`) on a 24 grid, 2 pt strokes, round caps     |
@@ -203,24 +210,29 @@ Asserted in `__tests__/tokens.test.ts` (fails if a token change breaks AA).
 
 | Pair                                    | Dark bg | Dark surface | Dark surfaceAlt | Light bg | Light surface | Light surfaceAlt |
 | --------------------------------------- | ------- | ------------ | --------------- | -------- | ------------- | ---------------- |
-| `text`                                  | 17.80   | 16.31        | 14.67           | 17.97    | 19.46         | 16.55            |
-| `textDim`                               | 8.06    | 7.38         | 6.64            | 6.29     | 6.81          | 5.79             |
-| `textFaint` (large text / UI only)      | 4.26    | 3.90         | 3.51            | 3.51     | 3.80          | 3.23             |
-| `accent`                                | 9.97    | 9.13         | 8.21            | 5.38     | 5.83          | 4.95             |
-| `faster`                                | 10.12   | 9.27         | 8.34            | 5.63     | 6.10          | 5.19             |
-| `slower`                                | 6.96    | 6.38         | 5.74            | 5.40     | 5.85          | 4.98             |
-| `personalBest`                          | 8.73    | 8.00         | 7.19            | 6.16     | 6.67          | 5.67             |
-| `warning`                               | 12.28   | 11.25        | 10.12           | 5.85     | 6.33          | 5.38             |
-| `danger`                                | 7.23    | 6.62         | 5.96            | 6.04     | 6.54          | 5.56             |
-| `onAccent` on `accent` (primary button) | 9.61    |              |                 | 5.83     |               |                  |
-| `bg` on `danger` (danger button)        | 7.23    |              |                 | 6.04     |               |                  |
+| `text`                                  | 17.71   | 16.25        | 14.49           | 16.60    | 18.63         | 15.16            |
+| `textDim`                               | 8.99    | 8.25         | 7.36            | 6.33     | 7.10          | 5.78             |
+| `textFaint` (large text / UI only)      | 5.16    | 4.73         | 4.22            | 3.94     | 4.42          | 3.60             |
+| `accent`                                | 7.95    | 7.29         | 6.50            | 6.16     | 6.91          | 5.62             |
+| `faster`                                | 10.24   | 9.39         | 8.38            | 5.43     | 6.10          | 4.96             |
+| `slower`                                | 7.04    | 6.46         | 5.76            | 5.22     | 5.85          | 4.76             |
+| `personalBest`                          | 8.83    | 8.10         | 7.23            | 5.94     | 6.67          | 5.43             |
+| `warning`                               | 12.42   | 11.40        | 10.16           | 5.64     | 6.33          | 5.15             |
+| `danger`                                | 7.31    | 6.71         | 5.98            | 5.83     | 6.54          | 5.32             |
+| `onAccent` on `accent` (primary button) | 7.57    |              |                 | 6.91     |               |                  |
+| `bg` on `danger` (danger button)        | 7.31    |              |                 | 5.83     |               |                  |
 
-| Live (always dark)                   | neutral `#0B0D10` | faster `#0B7140` | slower `#A11F1A` |
+| Live (always dark)                   | neutral `#070B14` | faster `#0B7140` | slower `#A11F1A` |
 | ------------------------------------ | ----------------- | ---------------- | ---------------- |
-| `text` `#FFFFFF`                     | 19.46             | 6.09             | 7.70             |
-| `textDim` `#E6EBF0`                  | 16.22             | 5.07             | 6.42             |
-| `personalBest` `#D9C2FF` (huge text) | 12.15             | 3.80             | 4.81             |
-| `accent` `#8FE3FF` (huge text)       | 13.53             | 4.23             | 5.36             |
+| `text` `#FFFFFF`                     | 19.68             | 6.09             | 7.70             |
+| `textDim` `#E6EBF0`                  | 16.41             | 5.07             | 6.42             |
+| `personalBest` `#D9C2FF` (huge text) | 12.29             | 3.80             | 4.81             |
+| `accent` `#B3D6FF` (huge text)       | 13.10             | 4.05             | 5.13             |
+
+Under a lap flash (peak 0.9) every figure is white (`liveFigureColor`, rule 2.7 of the direction):
+the best-lap violet blends to white from 30 % of the flash peak on. The flash colours keep white
+≥ 3:1 at the peak; `liveFlashColors.faster` is `#0F7F46` (amendment of 2026-12-01: still visible on the
+already-green background, luminance ratio 1.20).
 
 Other rules:
 
@@ -254,7 +266,8 @@ It uses CanvasKit (`canvaskit-wasm`, already installed with Skia) and writes `ic
 
 ## Tests
 
-`__tests__/tokens.test.ts` (contrast, colour vision, formatters, theme resolution),
+`__tests__/tokens.test.ts` (contrast, colour vision, formatters, theme resolution, Live flash rule),
+`__tests__/segmentedGauge.test.tsx` (gauge rules, rendering, entry, contrast),
 `__tests__/components.test.tsx` (rendering, accessibility labels and states, NumericText,
 DeltaBadge, LiveDisplay colour by delta sign, ShareCard), `__tests__/fields.test.tsx` (TextField,
 NumberField, number parsing) and `__tests__/reanimatedMock.test.tsx` (the mock itself, and the

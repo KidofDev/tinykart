@@ -12,7 +12,7 @@ import type { TimingEvent } from '@chrono/timing-core';
 
 import { contrastRatio, LiveDisplay, liveColors, liveFlashColors } from '@/design';
 import { deltaBarValue } from '@/design/components/LiveDisplay';
-import { takeSequenceLog } from '@/design/__tests__/mocks/reanimated';
+import { makeMutable, takeSequenceLog } from '@/design/__tests__/mocks/reanimated';
 import { renderWithTheme } from '@/design/__tests__/mocks/renderWithTheme';
 import { setLiveController } from '@/stores/live';
 import type { LiveController, LiveSnapshot } from '@/stores/liveSession';
@@ -151,6 +151,49 @@ describe('line-crossing flash', () => {
     expect(flashStyle().backgroundColor).toBe(liveFlashColors.neutral);
     // faded back once done: never left over the figures
     expect(flashStyle().opacity).toBe(0);
+  });
+});
+
+// DIRECTION.md §2.7 (« under a lap flash every figure is white »). The helper `liveFigureColor` and
+// its tokens are tested in design/__tests__/tokens.test.ts, but LiveDisplay does not apply it yet:
+// the best-lap violet stays violet on the violet flash. These two render tests document that and
+// are `test.failing` until D3 wires the flash into LiveDisplay (a `flash` shared value prop):
+// then remove `.failing` and drop the cast below.
+describe('white figures under a lap flash (rendered)', () => {
+  const live = {
+    lapTimeMs: 1000,
+    deltaMs: -150,
+    lastLapMs: 51_240,
+    bestLapMs: 51_240,
+    lastLapIsBest: true,
+    lapN: 3,
+    sector: 0,
+    signal: 'good' as const,
+    predictedMs: 51_300,
+    viewport: { width: 800, height: 400 },
+  };
+  const figureColor = (id: string, text: string) =>
+    (
+      StyleSheet.flatten(within(screen.getByTestId(id)).getByText(text).props.style) as {
+        color?: string;
+      }
+    ).color;
+  // the flash is an `underlay` + a shared value; `flash` is the prop D3 adds
+  const withFlash = (peak: number) => ({ flash: makeMutable(peak) }) as object;
+
+  test.failing('« Best » is white at the peak of the flash', async () => {
+    await renderWithTheme(<LiveDisplay {...live} {...withFlash(FLASH_PEAK)} />);
+    expect(figureColor('live-best', '51.24')).toBe(liveColors.text);
+  });
+
+  test.failing('« Last » (a best lap) is white at the peak of the flash', async () => {
+    await renderWithTheme(<LiveDisplay {...live} {...withFlash(FLASH_PEAK)} />);
+    expect(figureColor('live-last', '51.24')).toBe(liveColors.text);
+  });
+
+  test('at rest (no flash) « Best » keeps its violet', async () => {
+    await renderWithTheme(<LiveDisplay {...live} />);
+    expect(figureColor('live-best', '51.24')).toBe(liveColors.personalBest);
   });
 });
 

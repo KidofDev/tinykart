@@ -11,8 +11,8 @@
     "icon": "./assets/images/icon.png",
     "scheme": "chronokart",
     "userInterfaceStyle": "automatic",
-    "backgroundColor": "#0B0D10",
-    "primaryColor": "#0B0D10",
+    "backgroundColor": "#070B14",
+    "primaryColor": "#070B14",
     "platforms": ["ios", "android"],
     "locales": {
       "fr": {
@@ -102,7 +102,7 @@
       "package": "io.github.kidofdev.chronokart",
       "versionCode": 2,
       "adaptiveIcon": {
-        "backgroundColor": "#0B0D10",
+        "backgroundColor": "#070B14",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
         "backgroundImage": "./assets/images/android-icon-background.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
@@ -144,11 +144,11 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#0B0D10",
+          "backgroundColor": "#070B14",
           "image": "./assets/images/splash-icon.png",
           "imageWidth": 120,
           "dark": {
-            "backgroundColor": "#0B0D10",
+            "backgroundColor": "#070B14",
             "image": "./assets/images/splash-icon.png"
           }
         }

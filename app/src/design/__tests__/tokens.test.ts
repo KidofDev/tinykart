@@ -2,6 +2,7 @@ import { describe, expect, test } from '@jest/globals';
 
 import { contrastRatio, luminance, mix, simulateColorVision, type ColorVision } from '../color';
 import { formatDeltaMs, formatTime, deltaTone } from '../format';
+import { FLASH_WHITE_AT, liveFigureColor } from '../liveFigures';
 import { resolveScheme } from '../theme';
 import {
   darkColors,
@@ -158,11 +159,34 @@ describe('Live lap flash (peak 0.9 over every Live background): figures stay rea
     expect(contrastRatio(liveColors.accent, bg)).toBeGreaterThanOrEqual(AA_LARGE);
   });
 
-  // BUGS.md (qa, vague 2): the best-lap figure (personalBest violet) drops to 2.8:1 under the
-  // green / cyan flash when the background is already tinted "faster".
-  test.failing('the best-lap figure (personalBest) ≥ 3:1 under every flash', () => {
-    for (const [, bg] of composites)
-      expect(contrastRatio(liveColors.personalBest, bg)).toBeGreaterThanOrEqual(AA_LARGE);
+  // DIRECTION.md §2.7: under a flash every figure is white. The best-lap violet alone was
+  // 2.8:1 under the green / cyan flash (BUGS.md, qa wave 2); the rule replaces that known failure.
+  describe('rule: figures turn white under a flash', () => {
+    test('personalBest at rest, white from FLASH_WHITE_AT of the peak on', () => {
+      expect(liveFigureColor(liveColors.personalBest, 0)).toBe(liveColors.personalBest);
+      expect(liveFigureColor(liveColors.personalBest, FLASH_WHITE_AT)).toBe('#FFFFFF');
+      expect(liveFigureColor(liveColors.personalBest, 1)).toBe('#FFFFFF');
+    });
+
+    test.each(Object.entries(liveFlashColors))(
+      '%s flash: the best-lap figure is ≥ 3:1 at every moment of the flash, on every Live background',
+      (_tone, flash) => {
+        for (const base of bases)
+          for (let share = 0; share <= 1.0001; share += 0.05) {
+            const bg = mix(liveColors[base], flash, share * PEAK);
+            const fig = liveFigureColor(liveColors.personalBest, share);
+            expect(contrastRatio(fig, bg)).toBeGreaterThanOrEqual(AA_LARGE);
+          }
+      },
+    );
+
+    test('at the peak the figure is the white of every other figure, never violet on violet', () => {
+      for (const [, bg] of composites) {
+        const fig = liveFigureColor(liveColors.personalBest, 1);
+        expect(fig).toBe(liveColors.text);
+        expect(contrastRatio(fig, bg)).toBeGreaterThanOrEqual(AA_LARGE);
+      }
+    });
   });
 });
 
