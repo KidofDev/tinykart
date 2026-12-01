@@ -1,0 +1,147 @@
+name: Backend
+
+# Pile Supabase locale (Docker), migrations, pgTAP, types, Edge Functions + scan de secrets.
+# Les jobs « supabase » ne tournent que si le backend change ; le scan de secrets tourne toujours.
+
+on:
+  pull_request:
+  push:
+    branches: [main, backend]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: backend-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  SUPABASE_CLI_VERSION: 3.4.0
+  # Chemin des types générés (confirmé par l'agent db) : modifie-le ici seulement.
+  DB_TYPES_PATH: packages/db-types/src/database.ts
+
+jobs:
+  changes:
+    name: Détection des changements
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      backend: ${{ steps.filter.outputs.backend }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - id: filter
+        name: Fichiers backend modifiés ?
+        env:
+          EVENT: ${{ github.event_name }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+          HEAD_SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          paths='^(supabase/|packages/db-types/|packages/timing-core/|\.github/workflows/backend\.yml$)'
+          if [ -z "${BASE_SHA:-}" ] || [ "${BASE_SHA}" = "0000000000000000000000000000000000000000" ] \
+             || ! git cat-file -e "${BASE_SHA}^{commit}" 2>/dev/null; then
+            echo "Pas de base de comparaison : on exécute tout."
+            echo "backend=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if git diff --name-only "${BASE_SHA}" "${HEAD_SHA}" | grep -E -q "$paths"; then
+            echo "backend=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "Aucun fichier backend modifié : jobs Supabase ignorés."
+            echo "backend=false" >> "$GITHUB_OUTPUT"
+          fi
+
+  secrets:
+    name: Scan de secrets (gitleaks)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITLEAKS_CONFIG: .gitleaks.toml
+
+  database:
+    name: Base (reset, lint, pgTAP, types)
+    needs: changes
+    if: needs.changes.outputs.backend == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: supabase/setup-cli@v3
+        with:
+          version: ${{ env.SUPABASE_CLI_VERSION }}
+
+      - name: supabase start
+        # Services inutiles pour les tests de base exclus : gain de temps.
+        run: supabase start -x imgproxy,logflare,vector,studio,mailpit,edge-runtime
+
+      - name: Migrations + seed (db reset)
+        run: supabase db reset
+
+      - name: Lint SQL
+        run: supabase db lint --level warning --fail-on error
+
+      - name: Tests pgTAP
+        run: supabase test db
+
+      - name: Types TypeScript à jour
+        run: |
+          set -euo pipefail
+          if [ ! -f "$DB_TYPES_PATH" ]; then
+            echo "::notice::$DB_TYPES_PATH n'existe pas encore : comparaison ignorée."
+            exit 0
+          fi
+          supabase gen types --lang typescript --local > "$RUNNER_TEMP/db.ts"
+          # normalise les fins de ligne avant comparaison
+          if ! diff -u <(tr -d '\r' < "$DB_TYPES_PATH") <(tr -d '\r' < "$RUNNER_TEMP/db.ts"); then
+            echo "::error::$DB_TYPES_PATH est périmé. Régénère-le : supabase gen types --lang typescript --local > $DB_TYPES_PATH"
+            exit 1
+          fi
+
+      - name: supabase stop
+        if: always()
+        run: supabase stop --no-backup
+
+  functions:
+    name: Edge Functions (deno test, smoke test)
+    needs: changes
+    if: needs.changes.outputs.backend == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+
+      - name: Tests unitaires Deno
+        working-directory: supabase/functions
+        run: |
+          if find . -name '*.test.ts' -not -path './node_modules/*' | grep -q .; then
+            deno test --allow-env --allow-net --allow-read
+          else
+            echo "::notice::Aucun test Deno pour l'instant."
+          fi
+
+      - uses: supabase/setup-cli@v3
+        with:
+          version: ${{ env.SUPABASE_CLI_VERSION }}
+
+      - name: Pile locale pour le smoke test
+        run: supabase start -x imgproxy,logflare,vector,studio,mailpit
+
+      - name: Smoke test HTTP (functions serve)
+        run: bash scripts/backend/smoke-functions.sh
+
+      - name: supabase stop
+        if: always()
+        run: supabase stop --no-backup
