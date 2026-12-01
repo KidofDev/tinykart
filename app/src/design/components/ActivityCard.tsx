@@ -3,10 +3,10 @@ import { useTranslation } from 'react-i18next';
 
 import { useTheme } from '../theme';
 import type { TraceInputPoint } from '../trace';
-import { Card } from './Card';
 import { Badge } from './Badge';
+import { Card } from './Card';
 import { Icon } from './Icon';
-import { Metric } from './Metric';
+import { NumericText } from './NumericText';
 import { Text } from './Text';
 import { TraceThumbnail } from './TraceThumbnail';
 
@@ -25,8 +25,11 @@ export interface ActivityCardProps {
   /** Secondary line (track, kart, weather…). */
   subtitle?: string;
   trace?: readonly TraceInputPoint[];
-  /** Exactly three key figures (best lap, laps, top speed…). */
-  metrics: readonly [ActivityMetric, ActivityMetric, ActivityMetric];
+  /**
+   * Key figures: the first one is the hero (« BEST » in big digits, with the ★ badge when
+   * `personalBest`); the others are listed in one caption line under the title.
+   */
+  metrics: readonly ActivityMetric[];
   /** Shows the record badge. */
   personalBest?: boolean;
   onPress?: () => void;
@@ -34,9 +37,13 @@ export interface ActivityCardProps {
   testID?: string;
 }
 
-const THUMB = 76;
+const THUMB_W = 96;
+const THUMB_H = 56;
 
-/** Feed card: trace miniature + title + date + 3 key figures. One tap opens the session. */
+/**
+ * Session card (.design/system « Carte de session »): title + date, one caption line, the best
+ * time in big digits (label in capitals) with its ★ badge, and the trace bottom right.
+ */
 export function ActivityCard({
   title,
   date,
@@ -48,9 +55,13 @@ export function ActivityCard({
   style,
   testID,
 }: ActivityCardProps) {
-  const { colors, radius, space } = useTheme();
+  const { colors, space } = useTheme();
   const { t, i18n } = useTranslation('common');
   const when = formatDate(date, i18n.language);
+  const [hero, ...rest] = metrics;
+  const line = [subtitle, ...rest.map((m) => `${m.label} ${m.value}${m.unit ? ` ${m.unit}` : ''}`)]
+    .filter(Boolean)
+    .join(' · ');
   const a11y = [
     title,
     when,
@@ -66,60 +77,75 @@ export function ActivityCard({
       onPress={onPress}
       accessibilityLabel={a11y}
       haptic={onPress ? 'tap' : undefined}
-      style={style}
+      style={[{ gap: space(1) }, style]}
       testID={testID}
     >
-      <View style={{ flexDirection: 'row', gap: space(3), alignItems: 'center' }}>
+      <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: space(2) }}>
+        <Text variant="headline" numberOfLines={1} style={{ flex: 1 }}>
+          {title}
+        </Text>
+        <Text variant="caption" color="textDim">
+          {when}
+        </Text>
+      </View>
+      {line ? (
+        <Text variant="caption" color="textDim" numberOfLines={2}>
+          {line}
+        </Text>
+      ) : null}
+      <View
+        style={{
+          flexDirection: 'row',
+          alignItems: 'flex-end',
+          justifyContent: 'space-between',
+          gap: space(2),
+          marginTop: space(1),
+        }}
+      >
+        <View style={{ gap: space(0.5), flexShrink: 1 }}>
+          {hero ? (
+            <>
+              <Text variant="label" color="textDim" numberOfLines={1}>
+                {hero.label}
+              </Text>
+              <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: space(1) }}>
+                <NumericText
+                  value={hero.value}
+                  variant="numericM"
+                  color={hero.highlight ? 'personalBest' : 'text'}
+                />
+                {hero.unit ? (
+                  <Text variant="caption" color="textDim">
+                    {hero.unit}
+                  </Text>
+                ) : null}
+              </View>
+            </>
+          ) : null}
+          {personalBest ? (
+            <Badge tone="best" label={t('activity.personalBest')} style={{ marginTop: space(1) }} />
+          ) : null}
+        </View>
         <View
           style={{
-            width: THUMB,
-            height: THUMB,
-            borderRadius: radius.md,
-            backgroundColor: colors.bg,
+            width: THUMB_W,
+            height: THUMB_H,
             alignItems: 'center',
             justifyContent: 'center',
           }}
         >
           {trace && trace.length > 1 ? (
-            <TraceThumbnail points={trace} width={THUMB} height={THUMB} strokeWidth={2.5} closed />
+            <TraceThumbnail
+              points={trace}
+              width={THUMB_W}
+              height={THUMB_H}
+              strokeWidth={3}
+              closed
+            />
           ) : (
-            <Icon name="track" size={32} color="textFaint" />
+            <Icon name="track" size={32} rawColor={colors.textFaint} />
           )}
         </View>
-        <View style={{ flex: 1, gap: 2 }}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: space(2) }}>
-            <Text variant="headline" numberOfLines={1} style={{ flexShrink: 1 }}>
-              {title}
-            </Text>
-          </View>
-          <Text variant="caption" color="textDim" numberOfLines={1}>
-            {subtitle ? `${when} · ${subtitle}` : when}
-          </Text>
-          {personalBest ? (
-            <Badge tone="best" label={t('activity.personalBest')} style={{ marginTop: space(1) }} />
-          ) : null}
-        </View>
-      </View>
-      <View
-        style={{
-          flexDirection: 'row',
-          marginTop: space(4),
-          paddingTop: space(3),
-          borderTopWidth: 1,
-          borderTopColor: colors.border,
-        }}
-      >
-        {metrics.map((m, i) => (
-          <Metric
-            key={i}
-            label={m.label}
-            value={m.value}
-            unit={m.unit}
-            size="S"
-            color={m.highlight ? 'personalBest' : 'text'}
-            style={{ flex: 1 }}
-          />
-        ))}
       </View>
     </Card>
   );

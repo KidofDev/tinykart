@@ -185,7 +185,7 @@ describe('data components', () => {
     expect(screen.getAllByLabelText('Battery 64 %, charging').length).toBeGreaterThan(0);
   });
 
-  test('activity card shows title, three metrics and opens on press', async () => {
+  test('activity card: best time as hero with the ★ badge, other figures in one line, opens on press', async () => {
     const onPress = jest.fn();
     await renderWithTheme(
       <ActivityCard
@@ -202,9 +202,13 @@ describe('data components', () => {
       />,
     );
     expect(screen.getByText('Morning session')).toBeTruthy();
-    expect(screen.getByLabelText('Best lap, 1:02.34')).toBeTruthy();
-    expect(screen.getByLabelText('Laps, 18')).toBeTruthy();
-    expect(screen.getByLabelText('Top speed, 78 km/h')).toBeTruthy();
+    expect(screen.getByText('1:02.34')).toBeTruthy();
+    expect(screen.getByText('Best lap')).toBeTruthy();
+    expect(screen.getByText('Laps 18 · Top speed 78 km/h')).toBeTruthy();
+    expect(screen.getByText('★', { includeHiddenElements: true })).toBeTruthy();
+    expect(
+      screen.getByLabelText(/Morning session.*Best lap 1:02.34.*Laps 18.*Top speed 78 km\/h/),
+    ).toBeTruthy();
     fireEvent.press(screen.getAllByRole('button')[0]);
     expect(onPress).toHaveBeenCalled();
   });

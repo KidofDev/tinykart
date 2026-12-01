@@ -1,7 +1,8 @@
 /**
- * Home ("Piste"): greeting, one-line GPS / KartBox status, the chosen track in plain words
- * (picker in a sheet), first-run simulator card, last session + track record, and the main
- * action "Start" pinned in the thumb zone. Start = 1 tap, 2 with the location explanation.
+ * Home ("Piste"), « Cockpit » layout: greeting, GPS / KartBox source card with its gauge, the
+ * chosen circuit with its trace (picker in a sheet), the circuit record, first-run simulator
+ * card, last session, and the main action "Start" pinned in the thumb zone. Start = 1 tap,
+ * 2 with the location explanation.
  */
 import { useState } from 'react';
 import { View } from 'react-native';
@@ -13,16 +14,19 @@ import type { Track } from '@chrono/timing-core';
 
 import {
   ActivityCard,
+  Badge,
   BatteryIndicator,
   Button,
   Card,
   Icon,
   ListItem,
+  NumericText,
   Screen,
   SectionHeader,
   Sheet,
   SignalIndicator,
   Text,
+  TraceThumbnail,
   useTheme,
 } from '@/design';
 import { lap } from '@/features/common/format';
@@ -42,7 +46,7 @@ async function phonePermission(): Promise<PhonePermission> {
 }
 
 export function HomeScreen() {
-  const { t } = useTranslation(['live', 'tips', 'common']);
+  const { t, i18n } = useTranslation(['live', 'tips', 'common', 'sessions']);
   const s = useServices();
   const theme = useTheme();
   const [settings] = useSettings();
@@ -74,13 +78,21 @@ export function HomeScreen() {
     id ? (data?.records.find((r) => r.trackId === id) ?? null) : null;
   const chosenRecord = recordOf(chosen?.id);
   const lastRecord = recordOf(lastTrack?.id);
+  // the record card follows the chosen circuit, else the circuit of the last session
+  const shownTrack = chosen ?? lastTrack;
+  const shownRecord = chosen ? chosenRecord : lastRecord;
   const name = settings.profile.firstName.trim();
+  const today = new Date().toLocaleDateString(i18n.language, {
+    weekday: 'short',
+    day: 'numeric',
+    month: 'short',
+  });
 
   // ---- one-line status: what will time me, and is it ready?
   const boxConnected = box.connected;
   const boxBusy = box.state === 'connecting' || box.state === 'reconnecting';
   let statusText: string;
-  let statusTone: 'textDim' | 'warning' = 'textDim';
+  let statusTone: 'text' | 'warning' = 'text';
   if (boxConnected) {
     statusText = box.status
       ? t('live:home.status.boxBattery', { pct: box.status.batteryPct })
@@ -95,6 +107,16 @@ export function HomeScreen() {
   } else {
     statusText = t('live:home.status.phone');
   }
+  const quality = gps.status.quality;
+  const signalTone =
+    quality === 'good'
+      ? 'faster'
+      : quality === 'fair'
+        ? 'warning'
+        : quality === 'poor'
+          ? 'danger'
+          : 'textDim';
+  const signalGlyph = quality === 'good' ? '▲' : quality === 'none' ? '●' : '▼';
 
   const startButton = (
     <View style={{ gap: theme.space(2) }}>
@@ -102,7 +124,7 @@ export function HomeScreen() {
       <Button
         label={t('live:home.start')}
         icon="play"
-        size="lg"
+        size="md"
         block
         onPress={() => start(trackId)}
         haptic="success"
@@ -116,17 +138,41 @@ export function HomeScreen() {
     </View>
   );
 
+  const outline = (chosen ?? lastTrack)?.outline ?? undefined;
+
   return (
     <Screen scroll edges={['top', 'left', 'right']} footer={startButton} testID="home-screen">
-      <View style={{ gap: theme.space(1), marginTop: theme.space(2) }}>
+      <View style={{ gap: theme.space(0.5), marginTop: theme.space(2) }}>
         <Text variant="display" accessibilityRole="header" testID="home-greeting">
           {name ? t('live:home.greeting', { name }) : t('live:home.greetingNoName')}
         </Text>
+        <Text variant="caption" color="textDim">
+          {today}
+        </Text>
       </View>
 
-      <Card variant="sunken" style={{ gap: theme.space(2) }} testID="home-source-card">
+      <Card style={{ gap: theme.space(2) }} testID="home-source-card">
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: theme.space(2) }}>
+          <Text variant="label" color="textDim" style={{ flex: 1 }}>
+            {t('live:home.source')}
+          </Text>
+          {gps.status.state !== 'idle' ? (
+            <Text variant="bodyStrong" color={signalTone} testID="home-signal-text">
+              {`${signalGlyph} ${t(`common:signal.${quality}`)}`}
+            </Text>
+          ) : null}
+        </View>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: theme.space(3) }}>
-          <Icon name={boxConnected ? 'box' : 'gps'} size={20} color="textDim" />
+          {gps.status.state !== 'idle' ? (
+            <SignalIndicator
+              quality={quality}
+              hz={gps.status.rateHz}
+              size={18}
+              testID="home-signal"
+            />
+          ) : (
+            <Icon name={boxConnected ? 'box' : 'gps'} size={20} color="textDim" />
+          )}
           <Text
             style={{ flex: 1 }}
             color={statusTone}
@@ -141,13 +187,6 @@ export function HomeScreen() {
               pct={box.status.batteryPct}
               charging={box.status.charging}
               testID="home-battery"
-            />
-          ) : null}
-          {gps.status.state !== 'idle' ? (
-            <SignalIndicator
-              quality={gps.status.quality}
-              hz={gps.status.rateHz}
-              testID="home-signal"
             />
           ) : null}
           {!boxConnected && !boxBusy ? (
@@ -173,28 +212,40 @@ export function HomeScreen() {
         ) : null}
       </Card>
 
-      <Card padding={0}>
-        <ListItem
-          title={t('live:home.trackRow', {
-            name: chosen ? chosen.name : t('live:home.autoDetect'),
-          })}
-          subtitle={
-            chosen
-              ? chosenRecord
-                ? t('live:home.record', { time: lap(chosenRecord.timeMs, 3) })
-                : t('live:home.fixedHint')
-              : t('live:home.autoHint')
-          }
-          icon="flag"
-          chevron
-          onPress={() => setPicker(true)}
-          accessibilityHint={t('live:home.trackPickerHint')}
-          testID="home-track-picker"
-        />
+      <Card
+        onPress={() => setPicker(true)}
+        accessibilityLabel={t('live:home.trackRow', {
+          name: chosen ? chosen.name : t('live:home.autoDetect'),
+        })}
+        accessibilityHint={t('live:home.trackPickerHint')}
+        testID="home-track-picker"
+      >
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: theme.space(3) }}>
+          <View style={{ width: 88, height: 52, alignItems: 'center', justifyContent: 'center' }}>
+            {outline && outline.length > 1 ? (
+              <TraceThumbnail points={outline} width={88} height={52} strokeWidth={3} closed />
+            ) : (
+              <Icon name="flag" size={28} color="textFaint" />
+            )}
+          </View>
+          <View style={{ flex: 1, gap: 2 }}>
+            <Text variant="headline" numberOfLines={1}>
+              {t('live:home.trackRow', { name: chosen ? chosen.name : t('live:home.autoDetect') })}
+            </Text>
+            <Text variant="caption" color="textDim" numberOfLines={2}>
+              {chosen
+                ? chosenRecord
+                  ? t('live:home.record', { time: lap(chosenRecord.timeMs, 3) })
+                  : t('live:home.fixedHint')
+                : t('live:home.autoHint')}
+            </Text>
+          </View>
+          <Icon name="chevronRight" size={20} color="textDim" />
+        </View>
       </Card>
 
       {firstRun ? (
-        <Card elevation={1} style={{ gap: theme.space(3) }} testID="home-first-run">
+        <Card style={{ gap: theme.space(3) }} testID="home-first-run">
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: theme.space(2) }}>
             <Icon name="play" color="accent" size={22} />
             <Text variant="headline" style={{ flex: 1 }}>
@@ -213,6 +264,35 @@ export function HomeScreen() {
         </Card>
       ) : null}
 
+      {shownTrack && shownRecord ? (
+        <Card
+          onPress={() => router.push(`/session/${shownRecord.sessionId}`)}
+          accessibilityLabel={t('live:home.recordA11y', {
+            track: shownTrack.name,
+            time: lap(shownRecord.timeMs, 3),
+          })}
+          testID="home-track-record"
+        >
+          <Text variant="label" color="textDim">
+            {t('live:home.recordLabel')}
+          </Text>
+          <View
+            style={{
+              flexDirection: 'row',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              gap: theme.space(2),
+            }}
+          >
+            <NumericText value={lap(shownRecord.timeMs, 3)} variant="numericL" />
+            <Badge tone="best" label={t('common:activity.personalBest')} />
+          </View>
+          <Text variant="caption" color="textDim" numberOfLines={1}>
+            {shownTrack.name}
+          </Text>
+        </Card>
+      ) : null}
+
       {last ? (
         <>
           <SectionHeader title={t('live:home.lastSession')} />
@@ -223,7 +303,11 @@ export function HomeScreen() {
             trace={lastTrack?.outline ?? undefined}
             personalBest={lastRecord?.sessionId === last.id}
             metrics={[
-              { label: t('live:labels.best'), value: lap(last.bestLapMs) },
+              {
+                label: t('live:labels.best'),
+                value: lap(last.bestLapMs),
+                highlight: lastRecord?.sessionId === last.id,
+              },
               { label: t('live:labels.laps'), value: String(last.lapCount) },
               {
                 label: t('live:labels.theoretical'),
@@ -233,27 +317,6 @@ export function HomeScreen() {
             onPress={() => router.push(`/session/${last.id}`)}
             testID="home-last-session"
           />
-          {lastTrack && lastRecord ? (
-            <Card
-              variant="outline"
-              onPress={() => router.push(`/session/${lastRecord.sessionId}`)}
-              accessibilityLabel={t('live:home.recordA11y', {
-                track: lastTrack.name,
-                time: lap(lastRecord.timeMs, 3),
-              })}
-              testID="home-track-record"
-            >
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: theme.space(2) }}>
-                <Icon name="trophy" color="personalBest" size={18} />
-                <Text color="textDim" style={{ flex: 1 }} numberOfLines={1}>
-                  {t('live:home.recordAt', { track: lastTrack.name })}
-                </Text>
-                <Text variant="numericS" color="personalBest" tabular>
-                  {lap(lastRecord.timeMs, 3)}
-                </Text>
-              </View>
-            </Card>
-          ) : null}
           <ListItem
             title={t('live:home.simulator')}
             subtitle={t('live:home.simulatorHint')}

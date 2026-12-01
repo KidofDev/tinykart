@@ -16,7 +16,9 @@
   },
   "records": {
     "title": "Personal records",
-    "a11y": "Record at {{track}}: {{time}}"
+    "a11y": "Record at {{track}}: {{time}}",
+    "summary_one": "Personal records: {{count}} track",
+    "summary_other": "Personal records: {{count}} tracks"
   },
   "filters": {
     "all": "All"

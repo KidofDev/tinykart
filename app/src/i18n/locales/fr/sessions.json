@@ -16,7 +16,9 @@
   },
   "records": {
     "title": "Records personnels",
-    "a11y": "Record sur {{track}} : {{time}}"
+    "a11y": "Record sur {{track}} : {{time}}",
+    "summary_one": "Records personnels : {{count}} circuit",
+    "summary_other": "Records personnels : {{count}} circuits"
   },
   "filters": {
     "all": "Tous"

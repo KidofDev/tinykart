@@ -30,7 +30,9 @@
       "title": "First time? Try the simulator",
       "message": "It replays a real session on a demo track: timing, gaps and analysis, without leaving your sofa.",
       "action": "Start the simulator"
-    }
+    },
+    "source": "GPS source",
+    "recordLabel": "Your record"
   },
   "labels": {
     "lap": "Lap",
