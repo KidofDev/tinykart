@@ -7,10 +7,10 @@ Faits vérifiés (règle 7) : `.team/BACKEND_DOCS.md`. Mission précédente « r
 - [x] Règle 7 : doc Supabase vérifiée (`.team/BACKEND_DOCS.md`)
 - [x] Outils : CLI Supabase 3.4.0 (devDependency), Deno 2.9.6, PGlite PostGIS + pgTAP ; pas de Docker (CI GitHub pour la vraie pile)
 - [x] Briefs et tâches : db, api, client, ops ; team-up/team-down sur `backend`
-- [ ] Équipe lancée (ops d'abord, db/api/client après la Phase 0)
+- [x] Équipe lancée (ops, puis db/api/client après la Phase 0)
 
 ## Phases
-- [ ] Phase 0 — cadrage : `docs/backend/ARCHITECTURE.md`, `docs/backend/DATA_MODEL.md` (architect)
+- [x] Phase 0 — cadrage : `docs/backend/ARCHITECTURE.md`, `docs/backend/DATA_MODEL.md` (architect, modèle v2 validé ; contrat types.ts mis à jour)
 - [ ] Phase 1 — modèle de données (db : B1-B5)
 - [ ] Phase 2 — Storage, Edge Functions, Realtime, Cron (api : A1-A8)
 - [ ] Phase 3 — intégration app (client : K1-K4)
@@ -21,7 +21,7 @@ Faits vérifiés (règle 7) : `.team/BACKEND_DOCS.md`. Mission précédente « r
 ## Agents
 | Agent | Branche | État |
 |---|---|---|
-| db | team/db | en attente de la Phase 0 |
-| api | team/api | en attente de la Phase 0 |
-| client | team/client | en attente de la Phase 0 |
-| ops | team/ops | à lancer |
+| db | team/db | B1-B5 en cours |
+| api | team/api | A0, A1, A3-A5 (code) en cours |
+| client | team/client | K1-K3 en cours |
+| ops | team/ops | O1-O6 faits, O7 (corrections de revue) en cours |

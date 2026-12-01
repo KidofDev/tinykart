@@ -71,6 +71,8 @@ export interface Track {
   outline?: LatLon[] | null;
   lengthM?: number | null;
   source: 'builtin' | 'user' | 'imported';
+  /** Shared catalogue entry (`public_tracks.id`) this track was matched to or published as. */
+  publicTrackId?: string | null;
   createdAt: number;
   updatedAt: number;
 }
@@ -223,5 +225,13 @@ export interface Kart {
   chassis?: string | null;
   engine?: string | null;
   notes?: string | null;
+  /** Owned kart (default) or a rental kart at a karting centre. */
+  kind?: 'owned' | 'rental';
+  /** Same values as the app's `KartType`. */
+  kartType?: 'rental' | 'twoStroke' | 'fourStroke' | 'electric' | null;
+  /** Number painted on a rental kart (≤ 8 characters). */
+  rentalNumber?: string | null;
+  /** `public_tracks.id` of the centre a rental kart belongs to. */
+  centerTrackId?: string | null;
   createdAt: number;
 }

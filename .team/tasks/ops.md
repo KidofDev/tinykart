@@ -25,3 +25,11 @@ NOTE: branche team/ops, 4 commits (61e335e…cd72122). Points à connaître :
 - Supervision : aucun endpoint d'usage de l'API de gestion n'a pu être vérifié → monitor.yml mesure base/stockage/comptes par SQL via le secret `PRODUCTION_DB_URL` (pooler session) ; egress = tableau de bord seulement (documenté).
 - Non testé faute de Docker : tout ce qui lance `supabase start` (CI GitHub uniquement). Les noms de conteneurs de `-x` sont validés contre `supabase start --help`.
 - Modèles e-mail : accent #5AA8FF, fond #070B14 ; condition `{{ if and .Data .Data.locale (eq .Data.locale "en") }}` (anglais seulement si locale = en, français sinon).
+
+## O7 — corrections de la revue (lead, 2026-12-01)
+- [ ] **BLOQUANT** CLI 3.4.0 : `db push`, `db dump`, `db lint` sont locaux par défaut → `--remote` partout où un projet distant est visé (`deploy-production.yml`, `deploy-staging.yml`, `backup.yml`, `docs/BACKEND_SETUP.md`) ; `db push --remote --yes` en non-interactif (vérifie chaque flag avec `npx supabase <cmd> --help`).
+- [ ] `deploy-production.yml` : job `check` limité à `refs/heads/main` (+ documenter « Deployment branches : main » sur l'environnement `production`).
+- [ ] Secrets en **secrets d'environnement** GitHub (`staging` / `production`), plus au niveau dépôt ; le job `check` déclare son environnement. Garde-fou explicite : staging refuse de tourner si son ref égale celui de production (variable d'environnement non secrète `PRODUCTION_PROJECT_REF` exposée en `vars` au niveau dépôt, ou équivalent) — documente-le dans BACKEND_SETUP.
+- [ ] `.gitleaks.toml` : syntaxe actuelle `[[allowlists]]` (vérifie la doc gitleaks).
+- [ ] `monitor.yml` : libellé « comptes créés » (pas MAU).
+- [ ] `[db.seed]` : garde-le (db livre `seed.sql` en B3) mais `backend.yml` ne doit pas casser si le fichier manque encore.

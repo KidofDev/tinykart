@@ -27,7 +27,7 @@ NOTE: <1 ligne>
 | Chemin | Propriétaire |
 |---|---|
 | `supabase/migrations/*` (schéma, RLS, fonctions SQL, PostGIS, classements, amis), `supabase/seed.sql`, `supabase/tests/database/**`, `supabase/tests/harness/**`, `packages/db-types/**` | db |
-| `supabase/functions/**`, migrations **Storage / Realtime / Cron** (fichiers `*_storage_*`, `*_realtime_*`, `*_cron_*`), `docs/delete-account/**` | api |
+| `supabase/functions/**`, `packages/trace-format/**`, migrations **Storage / Realtime / Cron** (fichiers `*_storage_*`, `*_realtime_*`, `*_cron_*`), `docs/delete-account/**` | api |
 | `app/**` (client Supabase, `services/auth`, `services/sync`, écrans compte / synchro / stand / classements), `app/package.json` | client |
 | `.github/**`, `supabase/config.toml` (sauf les sections `[functions.*]`, à `api`), `supabase/templates/**`, `docs/BACKEND_SETUP.md`, `docs/AUTH_SETUP.md`, `scripts/backend/**`, `.gitleaks.toml` | ops |
 | `.team/**`, `MISSION.md`, `package.json` racine, `docs/backend/**`, `docs/privacy.md`, `docs/legal.md`, `.team/CONTRACTS.md` | lead (+ architect, doc-writer) |
