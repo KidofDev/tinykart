@@ -16,6 +16,7 @@ import {
   TextField,
   useTheme,
 } from '@/design';
+import { RentalKartFields, type RentalValue } from '@/features/community/RentalKartFields';
 import { useFocusData, useServices, useSettings } from '@/features/common/hooks';
 import { useHidden, useUndoableDelete } from '@/features/common/pendingDeletes';
 import { ListSkeleton } from '@/features/common/Skeletons';
@@ -33,6 +34,11 @@ export function KartsScreen() {
   const [chassis, setChassis] = useState('');
   const [engine, setEngine] = useState('');
   const [notes, setNotes] = useState('');
+  const [rental, setRental] = useState<RentalValue>({
+    rental: false,
+    number: '',
+    centerTrackId: null,
+  });
 
   const open = (k: Kart | null) => {
     const kart = k ?? {
@@ -48,6 +54,11 @@ export function KartsScreen() {
     setChassis(kart.chassis ?? '');
     setEngine(kart.engine ?? '');
     setNotes(kart.notes ?? '');
+    setRental({
+      rental: kart.kind === 'rental',
+      number: kart.rentalNumber ?? '',
+      centerTrackId: kart.centerTrackId ?? null,
+    });
   };
 
   const save = async () => {
@@ -59,6 +70,10 @@ export function KartsScreen() {
       chassis: chassis.trim() || null,
       engine: engine.trim() || null,
       notes: notes.trim() || null,
+      kind: rental.rental ? 'rental' : 'owned',
+      kartType: rental.rental ? 'rental' : (editing.kartType ?? null),
+      rentalNumber: rental.rental ? rental.number.trim() || null : null,
+      centerTrackId: rental.rental ? rental.centerTrackId : null,
     });
     if (!settings.activeKartId) await update({ activeKartId: editing.id });
     setEditing(null);
@@ -152,6 +167,7 @@ export function KartsScreen() {
             multiline
             testID="karts-notes"
           />
+          <RentalKartFields value={rental} onChange={setRental} />
           <Button
             label={t('karts.save')}
             block

@@ -15,6 +15,7 @@ import {
   useTheme,
 } from '@/design';
 import { ProgressChart } from '@/features/charts/Charts';
+import { TrackCommunity } from '@/features/community/TrackCommunity';
 import { distance, lap, shortDate } from '@/features/common/format';
 import { useFocusData, useServices, useSettings } from '@/features/common/hooks';
 import { LoadError } from '@/features/common/LoadError';
@@ -137,6 +138,7 @@ export function TrackDetailScreen({ id }: { id: string }) {
         </View>
       </Card>
 
+      <TrackCommunity track={track} onChanged={reload} />
       <SectionHeader title={t('sessionsTitle')} />
       {sessions.map((se) => (
         <ActivityCard
