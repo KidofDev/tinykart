@@ -6,6 +6,7 @@
 - [ ] C4 — Partage (story, carré) + captures stores FR/EN
 - [ ] C5 — PNG de chaque frame + colonne Maquette dans SCREENS.md
 - [ ] C6 — Corrections de la passe 1 de `.design/REVIEW.md` attribuées à screens (3 bloquants S07 + 4 mineurs), PNG regénérés, réponse point par point sous « Passe 1 — réponses screens ».
+- [ ] C7 — Passe 2 de `.design/REVIEW.md` : N3 (traits de pagination), N4 (S13b rognée), N5 (couleurs du fond de planche en variables nommées), PNG regénérés.
 
 ## Comptes-rendus
 
