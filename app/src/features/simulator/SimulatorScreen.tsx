@@ -83,7 +83,21 @@ export function SimulatorScreen({
   };
 
   return (
-    <Screen scroll testID="simulator-screen">
+    <Screen
+      scroll
+      footer={
+        <Button
+          label={t('simulator.start')}
+          icon="play"
+          size="lg"
+          block
+          loading={busy}
+          onPress={() => void start(Number(sp))}
+          testID="simulator-start"
+        />
+      }
+      testID="simulator-screen"
+    >
       <Text color="textDim">{t('simulator.intro')}</Text>
       <Card>
         <Text variant="label" color="textDim">
@@ -101,29 +115,20 @@ export function SimulatorScreen({
         />
         {error ? <Text color="danger">{error}</Text> : null}
       </Card>
-      <Text variant="label" color="textDim">
-        {t('simulator.speed')}
-      </Text>
-      <Segmented<Speed>
-        value={sp}
-        onChange={setSp}
-        accessibilityLabel={t('simulator.speed')}
-        options={[
-          { value: '1', label: '×1' },
-          { value: '2', label: '×2' },
-          { value: '4', label: '×4' },
-        ]}
-        testID="simulator-speed"
-      />
-      <Button
-        label={t('simulator.start')}
-        icon="play"
-        size="lg"
-        block
-        loading={busy}
-        onPress={() => void start(Number(sp))}
-        testID="simulator-start"
-      />
+      <Card>
+        <Text variant="bodyStrong">{t('simulator.speed')}</Text>
+        <Segmented<Speed>
+          value={sp}
+          onChange={setSp}
+          accessibilityLabel={t('simulator.speed')}
+          options={[
+            { value: '1', label: '×1' },
+            { value: '2', label: '×2' },
+            { value: '4', label: '×4' },
+          ]}
+          testID="simulator-speed"
+        />
+      </Card>
     </Screen>
   );
 }

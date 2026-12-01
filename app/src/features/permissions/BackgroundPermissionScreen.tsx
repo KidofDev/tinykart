@@ -33,7 +33,6 @@ export function BackgroundPermissionScreen() {
   return (
     <Screen scroll testID="background-permission-screen">
       <PermissionExplainer
-        icon="gps"
         title={t('background.heading')}
         points={[
           { icon: 'chrono', text: t('background.why') },
