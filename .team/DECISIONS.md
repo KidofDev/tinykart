@@ -182,3 +182,4 @@
 - 2026-11-30 — [lead] Équipe : 4 workers Sonnet (`research`, `system`, `screens`, `dev`) lancés par phase (le script accepte `-Roles`), pas tous en même temps.
 - 2026-11-30 — [lead] team-up.ps1 : PowerShell 5.1 casse les guillemets imbriqués passés à wmux → Claude est lancé sans prompt, le brief est envoyé ensuite par `wmux send` + `send-key enter`. Script enregistré en UTF-8 avec BOM.
 - 2026-11-30 — [lead] Limite d'usage de 5 h à 94 % au lancement de research et dev (remise à zéro 1 h 30) : l'état est dans `.team/` ; reprise par `/team-resume`.
+- 2026-12-01 — [research] Séance Muzli (30 nov.) : peu d'écrans de chrono/télémétrie sur mobile ; références retenues = analytique sportive (Kairos, Deuce, Paddle Vision) + RaceChrono/RaceBox/Apple HIG. Directions : A Cockpit (bleu), B Paddock (jaune surligneur + encre, clair d'abord), C Laboratoire (rose). Esquisses en Figma ET en HTML (.design/directions/*.html).
