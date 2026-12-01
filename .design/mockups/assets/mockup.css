@@ -92,8 +92,8 @@ a{color:inherit}
 .hold{height:64px;border-radius:var(--r-md);background:var(--glass-fill);border:2px solid var(--tick-on);display:flex;align-items:center;justify-content:center;gap:8px;font:600 14px/18px var(--f-text);color:var(--live-text);flex:none;position:relative;overflow:hidden}
 .hold svg{width:32px;height:32px;flex:none}
 .secs{display:flex;gap:8px}
-.secs span{flex:1;min-height:44px;display:flex;align-items:center;justify-content:center;background:var(--tick-off);border-radius:var(--r-sm);font:600 14px/18px var(--f-text)}
-.secs span.cur{background:var(--tick-on);color:var(--live-neutral)}
+.secs span{flex:1;min-height:44px;display:flex;align-items:center;justify-content:center;background:none;border-bottom:4px solid var(--tick-off);border-radius:var(--r-sm);font:600 14px/18px var(--f-text)}
+.secs span.cur{background:var(--tick-on);border-bottom-color:var(--tick-on);color:var(--live-neutral)}
 
 /* carte de partage */
 .story{width:360px;height:640px;background:var(--bg);color:var(--text);border-radius:var(--r-md);padding:32px 28px;display:flex;flex-direction:column;gap:16px;border:1px solid var(--border);position:relative;overflow:hidden;font-family:var(--f-text)}
