@@ -28,6 +28,7 @@ import {
   TextField,
 } from '@/design';
 import { FrictionCircle, LineChart } from '@/features/charts/Charts';
+import { SpeedScaleLegend } from '@/features/charts/SpeedScaleLegend';
 import {
   dateTime,
   formatLocaleNumber,
@@ -159,7 +160,7 @@ export function SessionDetailScreen({ id }: { id: string }) {
             testID="session-share"
           />
           <IconButton
-            icon="settings"
+            icon="more"
             variant="tonal"
             accessibilityLabel={t('actions.title')}
             onPress={() => setSheet('actions')}
@@ -419,6 +420,14 @@ export function SessionDetailScreen({ id }: { id: string }) {
               label={t('analysis:map.a11y')}
               testID="session-map"
             />
+            {speedSeries.length > 1 ? (
+              <SpeedScaleLegend
+                scale={theme.colors.speedScale}
+                minText={`${Math.round(Math.min(...speedSeries.map((q) => q.y)))} ${unitLabel}`}
+                maxText={`${Math.round(Math.max(...speedSeries.map((q) => q.y)))} ${unitLabel}`}
+                testID="session-map-legend"
+              />
+            ) : null}
           </Card>
         ) : (
           <Text color="textDim">{t('laps.noTrace')}</Text>

@@ -337,8 +337,8 @@ describe('LapRow', () => {
 });
 
 describe('icons', () => {
-  test('the 38 pictograms of .design/icons, each with at least one path', () => {
-    expect(iconNames).toHaveLength(38);
+  test('the 39 pictograms of .design/icons, each with at least one path', () => {
+    expect(iconNames).toHaveLength(39);
     for (const n of iconNames) {
       const d = icons[n] as { stroke?: readonly string[]; fill?: readonly string[] };
       expect((d.stroke?.length ?? 0) + (d.fill?.length ?? 0)).toBeGreaterThan(0);

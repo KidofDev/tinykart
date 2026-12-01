@@ -152,7 +152,7 @@ export function SummaryScreen({ id }: { id: string }) {
       <Button
         label={t('summary.openAnalysis')}
         icon="chart"
-        size="md"
+        size="lg"
         block
         onPress={() => leave(`/session/${id}`)}
         testID="summary-open-analysis"

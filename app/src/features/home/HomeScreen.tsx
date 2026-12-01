@@ -124,7 +124,7 @@ export function HomeScreen() {
       <Button
         label={t('live:home.start')}
         icon="play"
-        size="md"
+        size="lg"
         block
         onPress={() => start(trackId)}
         haptic="success"

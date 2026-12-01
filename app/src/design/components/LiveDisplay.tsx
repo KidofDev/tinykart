@@ -91,10 +91,17 @@ export interface LiveDisplayProps {
 /** Minimum tint as soon as there is a delta, so the colour reads at a glance. */
 const MIN_TINT = 0.35;
 
+/**
+ * Gaps under half a gauge tick (25 ms, ticks are 50 ms) are noise on a replayed or very steady lap:
+ * the background stays neutral, no ▲ / ▼ label, no gauge tick. The three always agree.
+ */
+export const LIVE_DEADBAND_MS = 25;
+
 /** Background intensity −1 (slower, red) … 0 … +1 (faster, green). */
 export function deltaIntensity(deltaMs: number | null, rangeMs = 1000): number {
   'worklet';
-  if (deltaMs == null || !Number.isFinite(deltaMs) || deltaMs === 0) return 0;
+  if (deltaMs == null || !Number.isFinite(deltaMs) || Math.abs(deltaMs) < LIVE_DEADBAND_MS)
+    return 0;
   const mag = Math.min(1, Math.abs(deltaMs) / Math.max(1, rangeMs));
   const v = MIN_TINT + (1 - MIN_TINT) * mag;
   return deltaMs < 0 ? v : -v;
@@ -236,7 +243,7 @@ export function LiveDisplay({
   const lapLabel = lapN > 0 ? t('live.lapN', { n: lapN }) : t('live.waiting');
   const showSector = sectorCount > 1 && lapN > 0;
   const direction =
-    deltaMs == null || Math.abs(deltaMs) < 5
+    deltaMs == null || Math.abs(deltaMs) < LIVE_DEADBAND_MS
       ? null
       : deltaMs < 0
         ? { glyph: '▲', text: t('live.fasterLabel') }
@@ -313,6 +320,7 @@ export function LiveDisplay({
       accessibilityLabel={`${t('live.lapTime')} ${spokenNumber(initialClock)}`}
       testID="live-clock"
     >
+      {label(t('live.lapTime'))}
       <AnimatedTextInput
         testID="live-clock-text"
         editable={false}
