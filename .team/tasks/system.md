@@ -20,3 +20,14 @@ TASK: Y2 (partiel), Y4 (SVG seulement), Y5 (non fait) ; Y1 et Y3 DONE
 CHANGED: .design/FIGMA.md, .design/icons/*.svg (38), .design/brand/*.svg (4) — commits c8d769b + suivant sur team/system
 TESTS: sans objet (aucun code)
 NOTE: `use_figma` renvoie « tool call limit on the Starter plan » : les écritures comptent aussi. Starter = 1 mode/collection → clair/sombre en deux collections. Détail et ids dans .design/FIGMA.md. Reste : ~14 familles de composants, frames d'icône dans Figma, page Guide (texte prêt dans ma session, sinon à rédiger en markdown dans .design/GUIDE.md). Les icônes gardent les formes de icons.ts, seul le trait change (1,75, angles carrés) ; l'icône d'app est un motif de jauge provisoire.
+
+### 2026-12-01 [system] — Y2b, Y4b, Y5b, Y6
+STATUS: DONE (avec limites ci-dessous)
+TASK: Y2b, Y4b, Y5b, Y6
+CHANGED: .design/system/{tokens.css,index.src.html,index.html,build.mjs}, .design/GUIDE.md, .design/brand/{make-icons.mjs,*.svg,*.png}, .design/figma-replay/{01-04,05,06a,06b,README.md,build-replay.mjs}
+TESTS: sans objet (aucun code d'app). index.html rendu avec Edge headless en sombre et en clair : sections vérifiées à l'image jusqu'aux boutons/badges en clair, jusqu'aux cartes et à la section Live (coupée par la hauteur de capture) en sombre ; la section Live, les graphes et les retours n'ont pas été revus en clair. Scripts figma-replay : syntaxe vérifiée seulement.
+NOTE: voir ci-dessous.
+- Design system vivant : `node .design/system/build.mjs` régénère index.html (jetons + 38 icônes embarqués). Toutes les familles avec états, bascule clair/sombre. Polices chargées depuis Google Fonts (repli système hors ligne).
+- Icône d'app : jauge montante de 7 graduations (5 allumées), PNG 1024 / adaptative 432 / splash 1024. Elle ressemble à un indicateur de réseau : à valider par l'utilisateur. Une première version (9 barres) ressemblait à une onde audio, je l'ai remplacée.
+- Y6 : 01-04 déjà joués et rejouables ; 05, 06a, 06b NON TESTÉS. Pas de script pour barre d'onglets, liste de tours, carte de circuit, graphes, feuille, barre de delta, panneaux Live (référence HTML seulement).
+- Les icônes gardent les formes de icons.ts (seul le trait change). Aucun appel Figma fait dans cette session.
