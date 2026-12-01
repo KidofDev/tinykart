@@ -197,3 +197,10 @@
 - 2026-12-01 — [lead] ShareCard (S21) confié à screens (C12) plutôt qu'à dev, déjà chargé par D3 : exception de périmètre limitée à ShareCard.tsx et features/share.
 - 2026-12-01 — [architect] Revue finale : mission À COMPLÉTER (court) — 5 corrections de présentation (S09 « +0.00 » neutre, libellé « Régularité » non tronqué, segments S01 en `textFaint`, espacement des cartes S05, erreur BLE en double S14) puis REPORT.md ; temps chronométriques au **point** dans toutes les langues (timing-core intact, maquettes en tort, amendement DIRECTION) ; limites acceptées : Figma partiel et Code Connect (plan Starter), 60 fps et captures S23 (pas d'appareil). Détails : `.design/FINAL_REVIEW.md`.
 - 2026-12-01 — [lead] Fin de mission : D6 fusionné, CI complète verte, team-down exécuté (git a refusé de supprimer le dossier vide tinykart-dev, « Permission denied » sur un fichier encore ouvert ; supprimé ensuite à la main, worktree et branches team/* bien supprimés). Rapport : .design/REPORT.md.
+
+## Mission « backend » (2026-12-01)
+- 2026-12-01 — [lead] Branche `backend` créée depuis `redesign` (refonte incluse) ; fichiers de la mission redesign archivés dans `.team/archive/redesign/`.
+- 2026-12-01 — [lead] Pas de Docker ni de distribution WSL sur le poste (installation = droits admin + redémarrage, hors de portée sans pause) : `supabase start` / `test db` / `db lint` / `functions serve` tournent dans la CI GitHub ; boucle locale = PGlite 0.6.1 + PostGIS 3.7 + pgTAP (mêmes fichiers pgTAP), Deno 2.9.6 pour les Edge Functions.
+- 2026-12-01 — [lead] CLI Supabase 3.4.0 en devDependency racine (`npx supabase`), extensions PGlite `@electric-sql/pglite-postgis` 0.3.1 et `@electric-sql/pglite-pgtap` 0.1.1 en devDependencies ; Deno installé globalement (npm `deno`).
+- 2026-12-01 — [lead] Clés : publishable `sb_publishable_…` dans l'app (`EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, repli `…_ANON_KEY`), secrète uniquement dans les secrets des fonctions et de la CI ; région `eu-west-3` (Paris).
+- 2026-12-01 — [lead] La session lead tourne sur Opus (session déjà ouverte, modèle non modifiable en cours de route) ; les workers restent en Sonnet comme demandé.

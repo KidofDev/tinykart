@@ -1,22 +1,20 @@
-# Protocole d'équipe (mission « redesign »)
+# Protocole d'équipe (mission « backend »)
 
 ## Où est quoi
-- Mission : `MISSION.md` (Definition of Done à la fin). Architecture d'équipe : `docs/TEAM.md`.
-- Ton brief : `.team/briefs/<rôle>.md`. Ta liste de tâches et tes comptes-rendus : `.team/tasks/<rôle>.md`.
-- Branche d'intégration : `redesign`. Ta branche : `team/<rôle>`, dans ton worktree `../tinykart-<rôle>`.
+- Mission : `MISSION.md` (Definition of Done à la fin). Équipe : `docs/TEAM.md`.
+- Faits vérifiés dans la doc Supabase + limites du poste : **`.team/BACKEND_DOCS.md` (à lire en premier)**.
+- Architecture et modèle de données validés : `docs/backend/ARCHITECTURE.md`, `docs/backend/DATA_MODEL.md`.
+- Ton brief : `.team/briefs/<rôle>.md`. Tes tâches et comptes-rendus : `.team/tasks/<rôle>.md`.
+- Branche d'intégration : `backend`. Ta branche : `team/<rôle>`, worktree `../tinykart-<rôle>`.
 
-## Communication (wmux CLI, pas de serveur MCP wmux dans ces sessions)
-- **Lead → agent** : le lead écrit la tâche dans `.team/tasks/<rôle>.md` (dépôt principal) puis
-  `wmux send --surface <surfaceId> "…"` + `wmux send-key --surface <surfaceId> enter`.
+## Communication (wmux CLI)
+- **Lead → agent** : tâche écrite dans `.team/tasks/<rôle>.md` (dépôt principal), puis message dans ton pane.
 - **Agent → lead** : quand tu termines, bloques ou échoues :
-  1. ajoute ton compte-rendu en bas de `C:\Users\Quentin\Downloads\kartbox\kartbox\tinykart\.team\tasks\<rôle>.md`
-     (chemin absolu : le dépôt principal, pas ton worktree) ;
+  1. compte-rendu en bas de `C:\Users\Quentin\Downloads\kartbox\kartbox\tinykart\.team\tasks\<rôle>.md`
+     (chemin absolu : dépôt principal, pas ton worktree) ;
   2. `wmux notify "[<rôle>] <STATUS> <TASK>"` ;
-  3. puis attends (ne termine pas ta session) : le lead te répondra dans ton pane.
-- Canal `#team` : wmux 2.60 n'a pas de canaux en CLI ; le fil d'équipe est `.team/tasks/*.md`
-  (un fichier par agent, comptes-rendus empilés).
+  3. puis enchaîne la tâche suivante de ta liste si elle ne dépend de rien d'autre, sinon attends dans ton pane.
 
-Format du compte-rendu :
 ```
 STATUS: DONE | BLOCKED | FAILED
 TASK: <id>
@@ -25,23 +23,27 @@ TESTS: <ok/ko + nb>
 NOTE: <1 ligne>
 ```
 
-## Règles
-- Aucune question à l'utilisateur, aucune pause : décide, une ligne datée `[<rôle>] …` dans
-  `.team/DECISIONS.md` (dépôt principal), continue.
-- Commit souvent sur ta branche (`<rôle>: …`). Jamais de push, jamais de `--force`, jamais `main`.
-- Ne modifie pas la logique (chrono, BLE, auth, synchro) : la refonte touche l'interface.
-- Avant `DONE` côté code : `test-runner` (subagent) vert.
-- Subagents disponibles : `scout`, `test-runner`, `doc-writer` (haiku), `reviewer`, `fixer` (sonnet),
-  `architect` (opus — réservé au lead, sauf bug bloqué après 2 échecs).
-- Montée en gamme : Haiku → Sonnet → Opus seulement après 2 échecs sur la même tâche ; noter l'escalade.
-- Jamais Fable.
+## Propriété des fichiers
+| Chemin | Propriétaire |
+|---|---|
+| `supabase/migrations/*` (schéma, RLS, fonctions SQL, PostGIS, classements, amis), `supabase/seed.sql`, `supabase/tests/database/**`, `supabase/tests/harness/**`, `packages/db-types/**` | db |
+| `supabase/functions/**`, migrations **Storage / Realtime / Cron** (fichiers `*_storage_*`, `*_realtime_*`, `*_cron_*`), `docs/delete-account/**` | api |
+| `app/**` (client Supabase, `services/auth`, `services/sync`, écrans compte / synchro / stand / classements), `app/package.json` | client |
+| `.github/**`, `supabase/config.toml`, `supabase/templates/**`, `docs/BACKEND_SETUP.md`, `docs/AUTH_SETUP.md`, `scripts/backend/**`, `.gitleaks.toml` | ops |
+| `.team/**`, `MISSION.md`, `package.json` racine, `docs/backend/**`, `docs/privacy.md`, `docs/legal.md`, `.team/CONTRACTS.md` | lead (+ architect, doc-writer) |
 
-## Figma (plan Starter : 20 appels de LECTURE par mois pour tout le compte)
-- Écritures exemptes : `use_figma`, `create_new_file`, `generate_figma_design`, `whoami`.
-- Lectures comptées : `get_screenshot`, `get_design_context`, `get_variable_defs`, `get_metadata`,
-  `search_design_system`, `get_libraries`… Chaque lecture se note dans `.design/FIGMA.md` (budget).
-  Préfère lire ce qu'un `use_figma` renvoie (il peut retourner des infos du fichier) plutôt qu'un outil de lecture.
-- Charge le skill indiqué par le serveur Figma avant l'outil (`figma-use` avant `use_figma`, etc.).
-- Un seul agent écrit à la fois sur une page : `system` possède « Design system » et « Guide »,
-  `screens` possède les pages d'écrans.
-- Code Connect : indisponible (plans Organization/Enterprise seulement).
+Migrations : nom `AAAAMMJJHHMMSS_<sujet>.sql`, horodatage réel au moment de l'écriture, **jamais** de modification d'une migration déjà fusionnée dans `backend` (on en ajoute une nouvelle). Les deux migrations existantes (`20261130…`) sont déjà publiées en v1 : on les complète par de nouvelles migrations.
+
+## Contrats entre agents
+- Schéma = `docs/backend/DATA_MODEL.md` + types générés `packages/db-types/` (source de vérité pour `api` et `client`).
+- Changer un contrat : édite-le dans ta branche, une ligne `CONTRACT:` dans `.team/DECISIONS.md`, compatible en arrière.
+
+## Règles
+- Aucune question à l'utilisateur, aucune pause : décide, une ligne datée `- AAAA-MM-JJ — [<rôle>] …` dans `.team/DECISIONS.md` (dépôt principal), continue.
+- **Production intouchable** : aucun `db push`, `db reset --linked`, `functions deploy`, `secrets set` vers un projet distant. Aucun projet distant n'est lié pour l'instant.
+- **Aucun secret** dans le dépôt : `supabase/functions/.env`, `.env*` restent ignorés ; clés de test locales seulement (les clés de démo publiques du CLI sont acceptables dans les tests).
+- L'app doit rester utilisable sans compte et sans réseau ; aucune régression des tests existants.
+- Commit souvent sur ta branche (`<rôle>: …`). Jamais de push, jamais de `--force`, jamais `main`.
+- `node_modules` du worktree = jonctions vers le dépôt principal : **n'installe rien et ne supprime jamais node_modules**. Si une dépendance manque, demande-la au lead dans ton compte-rendu (BLOCKED).
+- Avant `DONE` : tes tests verts + `npm run ci` à la racine (ou le subagent `test-runner`).
+- Subagents : `scout`, `test-runner`, `doc-writer` (haiku), `reviewer`, `fixer` (sonnet), `architect` (opus, réservé au lead sauf bug bloqué après 2 échecs). Jamais Fable.

@@ -5,7 +5,7 @@
 # brief envoyé comme premier message. Un rôle dont l'agent tourne déjà n'est pas relancé.
 param(
   [string[]]$Roles = @(),
-  [string]$Base = 'redesign',
+  [string]$Base = 'backend',
   [switch]$DryRun
 )
 $ErrorActionPreference = 'Stop'
@@ -20,10 +20,10 @@ if (-not (Get-Command wmux -ErrorAction SilentlyContinue)) {
 
 # rôle -> modèle, effort (table de .team/PANES.md / docs/TEAM.md)
 $Team = [ordered]@{
-  research = @{ model = 'sonnet'; effort = 'medium' }
-  system   = @{ model = 'sonnet'; effort = 'medium' }
-  screens  = @{ model = 'sonnet'; effort = 'medium' }
-  dev      = @{ model = 'sonnet'; effort = 'high' }
+  db     = @{ model = 'sonnet'; effort = 'high' }
+  api    = @{ model = 'sonnet'; effort = 'medium' }
+  client = @{ model = 'sonnet'; effort = 'medium' }
+  ops    = @{ model = 'sonnet'; effort = 'medium' }
 }
 if ($Roles.Count -eq 0) { $Roles = @($Team.Keys) }
 $Roles = $Roles | ForEach-Object { $_ -split ',' } | Where-Object { $_ }

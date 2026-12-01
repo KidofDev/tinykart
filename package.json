@@ -23,6 +23,8 @@
   },
   "devDependencies": {
     "@electric-sql/pglite": "^0.6.1",
+    "@electric-sql/pglite-pgtap": "^0.1.1",
+    "@electric-sql/pglite-postgis": "^0.3.1",
     "@eslint/js": "^9.39.5",
     "@swc/core": "^1.16.22",
     "@swc/jest": "^0.2.39",
@@ -30,6 +32,7 @@
     "eslint": "^9.39.5",
     "jest": "^30.5.2",
     "prettier": "^3.10.1",
+    "supabase": "^3.4.0",
     "typescript": "~6.0.3",
     "typescript-eslint": "^8.74.0"
   },

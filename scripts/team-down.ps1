@@ -1,7 +1,7 @@
 ﻿# Arrête l'équipe : tue les agents wmux, ferme leurs panes, supprime les worktrees déjà mergés
 # dans la branche d'intégration (jamais un worktree avec des modifications non commitées).
-# Usage : powershell -File scripts/team-down.ps1 [-Roles dev] [-Base redesign] [-DryRun]
-param([string[]]$Roles = @(), [string]$Base = 'redesign', [switch]$DryRun)
+# Usage : powershell -File scripts/team-down.ps1 [-Roles dev] [-Base backend] [-DryRun]
+param([string[]]$Roles = @(), [string]$Base = 'backend', [switch]$DryRun)
 $ErrorActionPreference = 'Stop'
 $Main = (git rev-parse --show-toplevel).Trim() -replace '/', '\'
 $Parent = Split-Path $Main -Parent
