@@ -30,7 +30,7 @@ import { useTheme } from '../theme';
 import { FLASH_WHITE_AT } from '../liveFigures';
 import { gaugeMetrics, HIT, liveColors, liveGauge, liveGlass, typography } from '../tokens';
 import { NumericText, spokenNumber } from './NumericText';
-import { SegmentedGauge } from './SegmentedGauge';
+import { DELTA_STEP_MS, SegmentedGauge } from './SegmentedGauge';
 import { SignalIndicator } from './SignalIndicator';
 import { Text } from './Text';
 
@@ -91,10 +91,17 @@ export interface LiveDisplayProps {
 /** Minimum tint as soon as there is a delta, so the colour reads at a glance. */
 const MIN_TINT = 0.35;
 
+/**
+ * Gaps under half a gauge tick (25 ms, ticks are 50 ms) are noise on a replayed or very steady lap:
+ * the background stays neutral, no ▲ / ▼ label, no gauge tick. The three always agree.
+ */
+export const LIVE_DEADBAND_MS = 25;
+
 /** Background intensity −1 (slower, red) … 0 … +1 (faster, green). */
 export function deltaIntensity(deltaMs: number | null, rangeMs = 1000): number {
   'worklet';
-  if (deltaMs == null || !Number.isFinite(deltaMs) || deltaMs === 0) return 0;
+  if (deltaMs == null || !Number.isFinite(deltaMs) || Math.abs(deltaMs) < LIVE_DEADBAND_MS)
+    return 0;
   const mag = Math.min(1, Math.abs(deltaMs) / Math.max(1, rangeMs));
   const v = MIN_TINT + (1 - MIN_TINT) * mag;
   return deltaMs < 0 ? v : -v;
@@ -221,10 +228,10 @@ export function LiveDisplay({
   // ---- sizes from the viewport (figures fill the screen) ----
   const gap = space(3);
   const deltaSize = landscape
-    ? Math.min(height * 0.3, (width * 0.5 - space(14)) / 3.3)
+    ? Math.max(96, Math.min(height * 0.25, (width * 0.5 - space(14)) / 3.3))
     : Math.min(width / 3.1, height * 0.2);
   const clockSize = landscape
-    ? Math.min(height * 0.15, (width * 0.5 - space(14)) / 4.2)
+    ? Math.min(height * 0.145, (width * 0.5 - space(14)) / 4.2)
     : Math.min(width / 4, height * 0.12);
   const smallSize = landscape
     ? Math.max(32, Math.min(height * 0.09, width / 24))
@@ -233,10 +240,13 @@ export function LiveDisplay({
   const labelSize = Math.max(14, Math.round(smallSize * 0.42));
 
   const deltaText = deltaMs == null ? '—' : formatDeltaMs(deltaMs, 2);
+  // the gauge only moves when the delta crosses a tick: quantised, so the memoised gauge skips
+  // the renders of the 25 Hz GPS updates in between
+  const gaugeDelta = deltaMs == null ? null : Math.round(deltaMs / DELTA_STEP_MS) * DELTA_STEP_MS;
   const lapLabel = lapN > 0 ? t('live.lapN', { n: lapN }) : t('live.waiting');
   const showSector = sectorCount > 1 && lapN > 0;
   const direction =
-    deltaMs == null || Math.abs(deltaMs) < 5
+    deltaMs == null || Math.abs(deltaMs) < LIVE_DEADBAND_MS
       ? null
       : deltaMs < 0
         ? { glyph: '▲', text: t('live.fasterLabel') }
@@ -262,7 +272,7 @@ export function LiveDisplay({
 
   const deltaBlock = (
     <View
-      style={styles.center}
+      style={[styles.center, { flex: 3 }]}
       accessible
       accessibilityLabel={`${t('live.delta')} ${spokenNumber(deltaText)}`}
       testID="live-delta"
@@ -285,7 +295,7 @@ export function LiveDisplay({
           style={{ alignSelf: 'stretch', marginTop: space(1) }}
         >
           <SegmentedGauge
-            deltaMs={deltaMs}
+            deltaMs={gaugeDelta}
             stretch
             onDark
             height={gaugeMetrics.liveHeight}
@@ -308,11 +318,12 @@ export function LiveDisplay({
 
   const clockBlock = (
     <View
-      style={styles.center}
+      style={[styles.center, { flex: 2, paddingTop: space(2) }]}
       accessible
       accessibilityLabel={`${t('live.lapTime')} ${spokenNumber(initialClock)}`}
       testID="live-clock"
     >
+      {label(t('live.lapTime'))}
       <AnimatedTextInput
         testID="live-clock-text"
         editable={false}
@@ -542,7 +553,7 @@ export const LIVE_MAX_FONT_SCALE = typography.numericXL.maxFontSizeMultiplier;
 const styles = StyleSheet.create({
   root: { flex: 1, justifyContent: 'space-between' },
   topBar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  landscapeMain: { flex: 1, flexDirection: 'row', alignItems: 'center' },
+  landscapeMain: { flex: 1, flexDirection: 'row', alignItems: 'stretch' },
   portraitMain: { flex: 1, justifyContent: 'space-evenly' },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   statCell: { alignItems: 'flex-start', justifyContent: 'center' },

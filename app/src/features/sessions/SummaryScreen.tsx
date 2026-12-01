@@ -24,8 +24,8 @@ import {
   spokenNumber,
   useTheme,
 } from '@/design';
-import { formatLocaleNumber, lap, score } from '@/features/common/format';
-import { useFocusData, useServices } from '@/features/common/hooks';
+import { formatLocaleNumber, lap, score, speedUnitKey, speedValue } from '@/features/common/format';
+import { useFocusData, useServices, useSettings } from '@/features/common/hooks';
 import { LoadError } from '@/features/common/LoadError';
 import { DetailSkeleton } from '@/features/common/Skeletons';
 
@@ -81,6 +81,7 @@ export function SummaryScreen({ id }: { id: string }) {
   const { t, i18n } = useTranslation('sessions');
   const theme = useTheme();
   const s = useServices();
+  const [settings] = useSettings();
   const [setupOpen, setSetupOpen] = useState(false);
   const [saveState, setSaveState] = useState<'idle' | 'saving' | 'saved'>('idle');
   /** last edited notes: the form keeps them when it is folded and unfolded */
@@ -152,7 +153,7 @@ export function SummaryScreen({ id }: { id: string }) {
       <Button
         label={t('summary.openAnalysis')}
         icon="chart"
-        size="md"
+        size="lg"
         block
         onPress={() => leave(`/session/${id}`)}
         testID="summary-open-analysis"
@@ -168,6 +169,7 @@ export function SummaryScreen({ id }: { id: string }) {
   );
 
   const record = insights.isRecord && insights.bestLap;
+  const topSpeed = speedValue(Math.max(0, ...session.laps.map((l) => l.maxSpeed)), settings.units);
   const worst = insights.worstSector;
   return (
     <Screen scroll footer={footer} contentStyle={{ gap: theme.space(3) }} testID="summary-screen">
@@ -191,7 +193,7 @@ export function SummaryScreen({ id }: { id: string }) {
           label={t('metrics.bestLap')}
           value={insights.bestLap?.timeMs ?? null}
           format={(n) => lap(n)}
-          variant="numericXL"
+          variant="numericL"
           testID="summary-best-lap"
         />
         <View testID="summary-progression" style={{ gap: theme.space(1) }}>
@@ -236,6 +238,14 @@ export function SummaryScreen({ id }: { id: string }) {
             format={(n) => score(n)}
             unit="/100"
             testID="summary-consistency"
+          />,
+          <Stat
+            key="top"
+            label={t('metrics.topSpeed')}
+            value={topSpeed}
+            format={(n) => (Number.isFinite(n) ? String(Math.round(n)) : '—')}
+            unit={t(speedUnitKey(settings.units))}
+            testID="summary-top-speed"
           />,
           <Stat
             key="laps"

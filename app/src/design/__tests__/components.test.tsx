@@ -10,7 +10,12 @@ import { DeltaBadge } from '../components/DeltaBadge';
 import { EmptyState } from '../components/EmptyState';
 import { Icon } from '../components/Icon';
 import { IconButton } from '../components/IconButton';
-import { deltaIntensity, LiveDisplay, liveBackground } from '../components/LiveDisplay';
+import {
+  deltaIntensity,
+  LIVE_DEADBAND_MS,
+  LiveDisplay,
+  liveBackground,
+} from '../components/LiveDisplay';
 import { Metric } from '../components/Metric';
 import { NumericText } from '../components/NumericText';
 import { Segmented } from '../components/Segmented';
@@ -258,6 +263,11 @@ describe('LiveDisplay', () => {
     expect(deltaIntensity(-300)).toBeGreaterThan(0);
     expect(deltaIntensity(300)).toBeLessThan(0);
     expect(deltaIntensity(null)).toBe(0);
+    // under half a gauge tick the background stays neutral (no red flicker on a steady lap)
+    expect(deltaIntensity(-24)).toBe(0);
+    expect(deltaIntensity(24)).toBe(0);
+    expect(deltaIntensity(-LIVE_DEADBAND_MS)).toBeGreaterThan(0);
+    expect(liveBackground(-10).toLowerCase()).toBe(liveColors.neutral.toLowerCase());
     expect(deltaIntensity(-5000)).toBe(1);
     expect(liveBackground(null).toLowerCase()).toBe(liveColors.neutral.toLowerCase());
     expect(liveBackground(-5000).toLowerCase()).toBe(liveColors.faster.toLowerCase());

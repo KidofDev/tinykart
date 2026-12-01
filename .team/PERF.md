@@ -93,3 +93,23 @@ Appareil cible : Android milieu de gamme (ex. Pixel 6a / Galaxy A54, 60 Hz), bui
    avant, `dumpsys batterystats io.github.kidofdev.chronokart` après ; même chose avec un compte
    connecté (la synchro doit rester à zéro réseau pendant Live).
 7. Reporter les chiffres dans ce fichier (tableau « appareil »).
+
+## Mesure D5 (redesign « Cockpit », dev, 2026-12-01)
+
+Mêmes sondes que ci-dessus (`PERF_REPORT=1 npx jest src/features/__tests__/perf.test.tsx`, dans `app/`), après D1-D5.
+
+| Mesure | improve (ci-dessus) | redesign |
+|---|---|---|
+| Live : commits React, chrono seul (60 images) | 0 | **0** |
+| Live : commits React, GPS à 25 Hz | 25 | **25** |
+| Live : rendu React cumulé, GPS à 25 Hz (Jest) | 86 – 408 ms (bruit) | **87 – 129 ms** (3 essais) ; 112 – 129 avant mémoïsation de la jauge, 87 après |
+| Live : commits pour un tour (flash, jauge, haptique, voix) | 1 | **1** |
+| Sessions, 200 cartes : commits / rendu | 4 / 839 – 859 ms | **4 / 525 – 566 ms** (carte plus légère) |
+
+- La jauge d'écart (24 vues) ne coûte aucun commit supplémentaire : elle est mémoïsée et reçoit un delta quantifié au pas de 50 ms, donc
+  les mises à jour GPS intermédiaires ne la redessinent pas (la règle « au plus 10 Hz » du guide est tenue par construction).
+- Le « jumeau blanc » des chiffres colorés sous flash n'écrit qu'une SharedValue (opacité) : 0 commit en plus (le test « 1 commit par tour » reste vert).
+- **Limite** : pas d'appareil, donc pas de mesure des 60 fps réels. `design/motion/fpsProbe.ts` s'appuie sur le thread UI de Reanimated
+  (`useFrameCallback`) ; dans la preview web, Reanimated tourne sur le thread principal, une mesure y serait celle d'Edge en rendu logiciel
+  et non celle d'un téléphone. Protocole sur appareil (déjà décrit plus haut) : monter `useFpsProbe` derrière `__DEV__` sur Live (simulateur ×4) et sur
+  Sessions (200 sessions), lire `formatFrameReport`.

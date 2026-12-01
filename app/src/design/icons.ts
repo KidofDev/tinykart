@@ -146,6 +146,7 @@ export const icons = {
   voice: { stroke: ['M4 9h3l5-4v14l-5-4H4V9z', 'M16 8.5a5 5 0 0 1 0 7', 'M19 5.5a9 9 0 0 1 0 13'] },
   arrowUp: { stroke: ['M12 19V5', 'M6 11l6-6 6 6'] },
   arrowDown: { stroke: ['M12 5v14', 'M6 13l6 6 6-6'] },
+  more: { fill: ['M3.5 10.5h3v3h-3z', 'M10.5 10.5h3v3h-3z', 'M17.5 10.5h3v3h-3z'] },
 } as const satisfies Record<string, IconDef>;
 
 export type IconName = keyof typeof icons;

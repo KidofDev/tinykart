@@ -7,6 +7,7 @@
  * fade in. Under Reduce Motion lines appear whole and fade in.
  */
 import { colorRuns } from './colorRuns';
+import { SpeedScaleLegend } from './SpeedScaleLegend';
 import { useState, type ReactNode } from 'react';
 import { View, type LayoutChangeEvent } from 'react-native';
 import { Canvas, Circle, Group, Line, Path, vec } from '@shopify/react-native-skia';
@@ -177,6 +178,7 @@ export function LineChart({
   maxLabel?: (v: number) => string;
   testID?: string;
 }) {
+  const speedScale = series.find((x) => x.speedScale)?.speedScale;
   const pts = series.map((s) => decimate(s.points));
   const d = domainOf(pts, { yZero });
   const dataId = dataKey(
@@ -189,7 +191,14 @@ export function LineChart({
       label={label}
       testID={testID}
       footer={
-        minLabel || maxLabel ? (
+        speedScale && minLabel && maxLabel ? (
+          <SpeedScaleLegend
+            scale={speedScale}
+            minText={minLabel(d.y0)}
+            maxText={maxLabel(d.y1)}
+            testID={testID ? `${testID}-legend` : undefined}
+          />
+        ) : minLabel || maxLabel ? (
           <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
             <Text variant="caption" color="textDim" tabular>
               {minLabel ? minLabel(d.y0) : ''}

@@ -32,7 +32,8 @@
       "action": "Lancer le simulateur"
     },
     "source": "Source GPS",
-    "recordLabel": "Ton record"
+    "recordLabel": "Ton record",
+    "autoShort": "Reconnu au départ"
   },
   "labels": {
     "lap": "Tour",

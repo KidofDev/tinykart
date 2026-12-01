@@ -28,6 +28,7 @@ import {
   TextField,
 } from '@/design';
 import { FrictionCircle, LineChart } from '@/features/charts/Charts';
+import { SpeedScaleLegend } from '@/features/charts/SpeedScaleLegend';
 import {
   dateTime,
   formatLocaleNumber,
@@ -142,7 +143,7 @@ export function SessionDetailScreen({ id }: { id: string }) {
     <Screen scroll contentStyle={{ gap: theme.space(3) }} testID="session-detail-screen">
       <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: theme.space(2) }}>
         <View style={{ flex: 1, gap: theme.space(0.5) }}>
-          <Text variant="display" accessibilityRole="header" testID="session-title">
+          <Text variant="title" accessibilityRole="header" testID="session-title" numberOfLines={2}>
             {title}
           </Text>
           <Text variant="caption" color="textDim">
@@ -159,7 +160,7 @@ export function SessionDetailScreen({ id }: { id: string }) {
             testID="session-share"
           />
           <IconButton
-            icon="settings"
+            icon="more"
             variant="tonal"
             accessibilityLabel={t('actions.title')}
             onPress={() => setSheet('actions')}
@@ -173,7 +174,7 @@ export function SessionDetailScreen({ id }: { id: string }) {
           <Metric
             label={t('metrics.bestLap')}
             value={lap(best?.timeMs ?? null, 3)}
-            size="L"
+            size="M"
             testID="session-best-lap"
           />
           {insights.isRecord ? (
@@ -185,7 +186,7 @@ export function SessionDetailScreen({ id }: { id: string }) {
             label={t('metrics.topSpeed')}
             value={String(Math.round(speedValue(topSpeed, settings.units) ?? 0))}
             unit={unitLabel}
-            size="L"
+            size="M"
             testID="session-top-speed"
           />
         </Card>
@@ -281,6 +282,7 @@ export function SessionDetailScreen({ id }: { id: string }) {
                     label={t('analysis:speed.a11y', { n: selected.n })}
                     minLabel={(v) => `${Math.round(v)} ${unitLabel}`}
                     maxLabel={(v) => `${Math.round(v)} ${unitLabel}`}
+                    height={110}
                     testID="session-speed-chart"
                   />
                 ) : (
@@ -419,6 +421,14 @@ export function SessionDetailScreen({ id }: { id: string }) {
               label={t('analysis:map.a11y')}
               testID="session-map"
             />
+            {speedSeries.length > 1 ? (
+              <SpeedScaleLegend
+                scale={theme.colors.speedScale}
+                minText={`${Math.round(Math.min(...speedSeries.map((q) => q.y)))} ${unitLabel}`}
+                maxText={`${Math.round(Math.max(...speedSeries.map((q) => q.y)))} ${unitLabel}`}
+                testID="session-map-legend"
+              />
+            ) : null}
           </Card>
         ) : (
           <Text color="textDim">{t('laps.noTrace')}</Text>

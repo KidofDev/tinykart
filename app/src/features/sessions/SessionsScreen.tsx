@@ -130,14 +130,14 @@ export function SessionsScreen() {
         ) : (
           <View testID="sessions-empty">
             <EmptyState
-              icon="chrono"
+              icon="flag"
               title={t('empty.title')}
               message={t('empty.message')}
               action={{ label: t('empty.action'), onPress: () => start() }}
             />
             <Button
               label={t('empty.simulator')}
-              variant="ghost"
+              variant="secondary"
               icon="play"
               block
               onPress={() => router.push('/simulator')}

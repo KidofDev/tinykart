@@ -276,6 +276,32 @@ describe('LiveDisplay motion', () => {
     expect(screen.queryByTestId('live-direction')).toBeNull();
   });
 
+  test('background, label and gauge agree: under the dead band all three stay neutral', async () => {
+    // −10 ms used to tint the whole screen (red or green by sign noise) next to « ▲ FASTER »
+    await renderWithTheme(<LiveDisplay {...base} deltaMs={-10} />);
+    expect(screen.queryByTestId('live-direction')).toBeNull();
+    const tick = (i: number) =>
+      (
+        StyleSheet.flatten(
+          screen.getByTestId(`live-delta-gauge-tick-${i}`, { includeHiddenElements: true }).props
+            .style,
+        ) as { backgroundColor?: string }
+      ).backgroundColor;
+    for (let i = 0; i < 24; i++) expect(tick(i)).toBe(liveGauge.off);
+    const bg = StyleSheet.flatten(screen.getByTestId('live-display').props.style) as {
+      backgroundColor?: string;
+    };
+    expect(String(bg.backgroundColor).toLowerCase()).toBe(liveColors.neutral.toLowerCase());
+  });
+
+  test('the running lap time keeps its label, at least 14 pt', async () => {
+    await renderWithTheme(<LiveDisplay {...base} />);
+    const label = within(screen.getByTestId('live-clock')).getByText('Lap time');
+    expect(
+      (StyleSheet.flatten(label.props.style) as { fontSize: number }).fontSize,
+    ).toBeGreaterThanOrEqual(14);
+  });
+
   test('sector indicators are display-only: 44 pt, no border, current one filled', async () => {
     await renderWithTheme(<LiveDisplay {...base} lapN={3} sector={1} sectorCount={3} />);
     const st = (n: number) =>
