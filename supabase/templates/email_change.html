@@ -4,24 +4,32 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="dark" />
+    <meta name="supported-color-schemes" content="dark" />
     <title>Confirme ta nouvelle adresse · Confirm your new email</title>
   </head>
   <body
     style="
       margin: 0;
       padding: 0;
-      background: #0b0d10;
-      font-family: -apple-system, 'Segoe UI', Roboto, Inter, Arial, sans-serif;
+      background: #070b14;
+      font-family:
+        Inter,
+        -apple-system,
+        'Segoe UI',
+        Roboto,
+        Arial,
+        sans-serif;
     "
   >
-    <!-- Chrono Karting — Supabase template "email_change". Bilingual: French first, then English. -->
+    <!-- Chrono Karting — Supabase template "email_change" (généré par scripts/backend/gen-email-templates.mjs).
+         Langue : user_metadata.locale ("en" => anglais, sinon français). -->
     <table
       role="presentation"
       width="100%"
       cellpadding="0"
       cellspacing="0"
       border="0"
-      style="background: #0b0d10"
+      style="background: #070b14"
     >
       <tr>
         <td align="center" style="padding: 32px 16px">
@@ -31,34 +39,50 @@
             cellpadding="0"
             cellspacing="0"
             border="0"
-            style="max-width: 520px; background: #14181e; border-radius: 20px"
+            style="
+              max-width: 520px;
+              background: #0f1626;
+              border: 1px solid #26324f;
+              border-radius: 20px;
+            "
           >
             <tr>
               <td
                 style="
                   padding: 28px 32px 8px 32px;
-                  font-size: 13px;
-                  letter-spacing: 2px;
+                  font-family: 'Barlow Condensed', 'Arial Narrow', Inter, Arial, sans-serif;
+                  font-size: 14px;
+                  letter-spacing: 3px;
                   text-transform: uppercase;
-                  color: #3cc8f4;
+                  color: #5aa8ff;
                   font-weight: 700;
                 "
               >
                 Chrono Karting
               </td>
             </tr>
+            {{ if and .Data .Data.locale (eq .Data.locale "en") }}
             <tr>
-              <td style="padding: 8px 32px 0 32px" lang="fr">
-                <h1 style="margin: 0 0 12px 0; font-size: 22px; line-height: 28px; color: #ffffff">
-                  Changement d’adresse
+              <td style="padding: 8px 32px 0 32px">
+                <h1
+                  style="
+                    margin: 0 0 12px 0;
+                    font-family: 'Barlow Condensed', 'Arial Narrow', Inter, Arial, sans-serif;
+                    font-size: 28px;
+                    line-height: 32px;
+                    font-weight: 700;
+                    color: #eef3ff;
+                  "
+                >
+                  Confirm your new email
                 </h1>
-                <p style="margin: 0 0 24px 0; font-size: 16px; line-height: 24px; color: #c9d1d9">
-                  Touche le bouton pour confirmer que {{ .NewEmail }} devient l’adresse de ton
-                  compte Chrono Karting.
+                <p style="margin: 0 0 24px 0; font-size: 16px; line-height: 24px; color: #9fb0d0">
+                  You asked to change {{ .Email }} to {{ .NewEmail }}. Tap the button on your phone
+                  to confirm.
                 </p>
                 <table role="presentation" cellpadding="0" cellspacing="0" border="0">
                   <tr>
-                    <td style="border-radius: 12px; background: #3cc8f4">
+                    <td style="border-radius: 12px; background: #5aa8ff">
                       <a
                         href="{{ .ConfirmationURL }}"
                         style="
@@ -66,55 +90,7 @@
                           padding: 14px 28px;
                           font-size: 16px;
                           font-weight: 700;
-                          color: #0b0d10;
-                          text-decoration: none;
-                          border-radius: 12px;
-                        "
-                        >Confirmer la nouvelle adresse</a
-                      >
-                    </td>
-                  </tr>
-                </table>
-              </td>
-            </tr>
-            <tr>
-              <td
-                style="
-                  padding: 16px 32px 0 32px;
-                  font-size: 13px;
-                  line-height: 18px;
-                  color: #8b949e;
-                "
-                lang="fr"
-              >
-                Ce n’est pas toi ? Ignore cet e-mail et change ton mot de passe.
-              </td>
-            </tr>
-            <tr>
-              <td style="padding: 24px 32px 0 32px">
-                <hr style="border: 0; border-top: 1px solid #2a313a; margin: 0" />
-              </td>
-            </tr>
-            <tr>
-              <td style="padding: 8px 32px 0 32px" lang="en">
-                <h1 style="margin: 0 0 12px 0; font-size: 22px; line-height: 28px; color: #ffffff">
-                  Email change
-                </h1>
-                <p style="margin: 0 0 24px 0; font-size: 16px; line-height: 24px; color: #c9d1d9">
-                  Tap the button to confirm that {{ .NewEmail }} becomes your Chrono Karting account
-                  email.
-                </p>
-                <table role="presentation" cellpadding="0" cellspacing="0" border="0">
-                  <tr>
-                    <td style="border-radius: 12px; background: #3cc8f4">
-                      <a
-                        href="{{ .ConfirmationURL }}"
-                        style="
-                          display: inline-block;
-                          padding: 14px 28px;
-                          font-size: 16px;
-                          font-weight: 700;
-                          color: #0b0d10;
+                          color: #04112b;
                           text-decoration: none;
                           border-radius: 12px;
                         "
@@ -131,27 +107,97 @@
                   padding: 16px 32px 0 32px;
                   font-size: 13px;
                   line-height: 18px;
-                  color: #8b949e;
+                  color: #7083a8;
                 "
-                lang="en"
               >
-                Not you? Ignore this email and change your password.
+                Didn’t ask for this? Ignore this email and change your password to be safe.
               </td>
             </tr>
             <tr>
               <td
                 style="
-                  padding: 24px 32px 28px 32px;
+                  padding: 16px 32px 0 32px;
                   font-size: 12px;
                   line-height: 18px;
-                  color: #8b949e;
+                  color: #7083a8;
                 "
               >
-                Le bouton ne marche pas ? Copie ce lien · Button not working? Copy this link:<br />
-                <a href="{{ .ConfirmationURL }}" style="color: #3cc8f4; word-break: break-all"
+                Button not working? Copy this link:<br />
+                <a href="{{ .ConfirmationURL }}" style="color: #5aa8ff; word-break: break-all"
                   >{{ .ConfirmationURL }}</a
                 >
               </td>
+            </tr>
+            {{ else }}
+            <tr>
+              <td style="padding: 8px 32px 0 32px">
+                <h1
+                  style="
+                    margin: 0 0 12px 0;
+                    font-family: 'Barlow Condensed', 'Arial Narrow', Inter, Arial, sans-serif;
+                    font-size: 28px;
+                    line-height: 32px;
+                    font-weight: 700;
+                    color: #eef3ff;
+                  "
+                >
+                  Confirme ta nouvelle adresse
+                </h1>
+                <p style="margin: 0 0 24px 0; font-size: 16px; line-height: 24px; color: #9fb0d0">
+                  Tu as demandé à passer de {{ .Email }} à {{ .NewEmail }}. Touche le bouton depuis
+                  ton téléphone pour confirmer.
+                </p>
+                <table role="presentation" cellpadding="0" cellspacing="0" border="0">
+                  <tr>
+                    <td style="border-radius: 12px; background: #5aa8ff">
+                      <a
+                        href="{{ .ConfirmationURL }}"
+                        style="
+                          display: inline-block;
+                          padding: 14px 28px;
+                          font-size: 16px;
+                          font-weight: 700;
+                          color: #04112b;
+                          text-decoration: none;
+                          border-radius: 12px;
+                        "
+                        >Confirmer la nouvelle adresse</a
+                      >
+                    </td>
+                  </tr>
+                </table>
+              </td>
+            </tr>
+            <tr>
+              <td
+                style="
+                  padding: 16px 32px 0 32px;
+                  font-size: 13px;
+                  line-height: 18px;
+                  color: #7083a8;
+                "
+              >
+                Tu n’as rien demandé ? Ignore cet e-mail et change ton mot de passe par précaution.
+              </td>
+            </tr>
+            <tr>
+              <td
+                style="
+                  padding: 16px 32px 0 32px;
+                  font-size: 12px;
+                  line-height: 18px;
+                  color: #7083a8;
+                "
+              >
+                Le bouton ne marche pas ? Copie ce lien :<br />
+                <a href="{{ .ConfirmationURL }}" style="color: #5aa8ff; word-break: break-all"
+                  >{{ .ConfirmationURL }}</a
+                >
+              </td>
+            </tr>
+            {{ end }}
+            <tr>
+              <td style="padding: 0 0 28px 0"></td>
             </tr>
           </table>
         </td>
