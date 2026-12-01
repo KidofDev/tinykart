@@ -94,3 +94,44 @@ export function createHandler(
 }
 
 export { ApiError };
+
+// ---------------------------------------------------------------- appels de service (cron)
+
+/** Contexte d'une fonction appelée par le serveur (pg_cron / pg_net), pas par un utilisateur. */
+export interface ServiceContext {
+  req: Request;
+  admin: SupabaseClient;
+  now: () => Date;
+}
+
+export interface ServiceOptions {
+  name: string;
+  methods: string[];
+  run: (ctx: ServiceContext) => Promise<unknown>;
+}
+
+export interface ServiceDeps {
+  /** Vérifie la clé secrète ; lève `ApiError` 401 sinon. */
+  authenticate: (req: Request) => Promise<{ admin: SupabaseClient }>;
+  now?: () => Date;
+  log?: (message: string, err: unknown) => void;
+}
+
+/** Pas de CORS : ces fonctions ne sont jamais appelées depuis un navigateur. */
+export function createServiceHandler(
+  opts: ServiceOptions,
+  deps: ServiceDeps,
+): (req: Request) => Promise<Response> {
+  return async (req) => {
+    try {
+      if (!opts.methods.includes(req.method)) throw methodNotAllowed(opts.methods);
+      const { admin } = await deps.authenticate(req);
+      const out = await opts.run({ req, admin, now: deps.now ?? (() => new Date()) });
+      return out instanceof Response
+        ? out
+        : Response.json(out, { status: 200, headers: { 'Cache-Control': 'no-store' } });
+    } catch (err) {
+      return toErrorResponse(err, { 'Cache-Control': 'no-store' }, deps.log);
+    }
+  };
+}

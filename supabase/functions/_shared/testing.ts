@@ -64,6 +64,11 @@ export interface FakeBackendOptions {
   blobs?: Record<string, Uint8Array>;
   /** Erreur renvoyée par `rpc('record_verifications')`. */
   rpcError?: string;
+  /** Réponses des RPC par nom ; sans entrée : `{ data: true }`. */
+  rpc?: Record<
+    string,
+    (args: Record<string, unknown>) => { data: unknown; error?: { message: string } }
+  >;
   /** Fait échouer une opération : `list:traces`, `remove:traces`, `deleteUser`, `select:sessions`. */
   failures?: string[];
 }
@@ -157,6 +162,11 @@ export function fakeBackend(opts: FakeBackendOptions = {}) {
     from: (table: string) => query(table),
     rpc: (fn: string, args: Record<string, unknown>) => {
       state.rpcCalls.push({ fn, args });
+      const custom = opts.rpc?.[fn];
+      if (custom) {
+        const out = custom(args);
+        return Promise.resolve({ data: out.data, error: out.error ?? null });
+      }
       if (fn === 'record_verifications' && opts.rpcError) {
         return Promise.resolve({ data: null, error: { message: opts.rpcError } });
       }

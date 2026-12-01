@@ -5,6 +5,8 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { ApiError, unauthorized } from './errors.ts';
 import {
   createHandler,
+  createServiceHandler,
+  type ServiceOptions,
   type FunctionOptions,
   type HandlerDeps,
   parseAllowedOrigins,
@@ -43,4 +45,20 @@ export function productionDeps(): HandlerDeps {
  */
 export function serve(opts: FunctionOptions) {
   return { fetch: createHandler(opts, productionDeps()) };
+}
+
+/**
+ * Fonctions appelées par pg_cron / pg_net avec la clé secrète (`auth: 'secret'`) :
+ * `apikey: <clé secrète>` dans la requête, jamais dans le dépôt (Vault côté base).
+ */
+export function serveService(opts: ServiceOptions) {
+  return {
+    fetch: createServiceHandler(opts, {
+      authenticate: async (req) => {
+        const { data: ctx, error } = await createSupabaseContext(req, { auth: 'secret' });
+        if (error || !ctx) throw unauthorized();
+        return { admin: ctx.supabaseAdmin as SupabaseClient };
+      },
+    }),
+  };
 }

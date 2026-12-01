@@ -130,3 +130,7 @@ verify_jwt = false
 
 [functions.verify-lap]
 verify_jwt = false
+
+# Appelée par pg_cron avec la clé secrète (pas un JWT) : le contrôle est fait par `auth: secret`.
+[functions.storage-gc]
+verify_jwt = false
