@@ -75,6 +75,10 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
+      - uses: actions/setup-node@v7
+        with:
+          node-version: lts/*
+
       - uses: supabase/setup-cli@v3
         with:
           version: ${{ env.SUPABASE_CLI_VERSION }}
@@ -98,19 +102,18 @@ jobs:
       - name: Tests pgTAP
         run: supabase test db
 
-      - name: Types TypeScript à jour
+      - name: Types (comparaison NON bloquante avec supabase gen types)
+        # Le blocage est `npm run gen:check -w @chrono/db-types` (ci.yml) : le générateur PGlite
+        # donne un autre en-tête / formatage / jeu de schémas que `supabase gen types`. Ici on
+        # compare seulement les noms (tables, vues, fonctions, enums, colonnes) du schéma public.
+        continue-on-error: true
         run: |
-          set -euo pipefail
           if [ ! -f "$DB_TYPES_PATH" ]; then
             echo "::notice::$DB_TYPES_PATH n'existe pas encore : comparaison ignorée."
             exit 0
           fi
           supabase gen types --lang typescript > "$RUNNER_TEMP/db.ts"
-          # normalise les fins de ligne avant comparaison
-          if ! diff -u <(tr -d '\r' < "$DB_TYPES_PATH") <(tr -d '\r' < "$RUNNER_TEMP/db.ts"); then
-            echo "::error::$DB_TYPES_PATH est périmé. Régénère-le : supabase gen types --lang typescript > $DB_TYPES_PATH"
-            exit 1
-          fi
+          node scripts/backend/compare-db-types.mjs "$DB_TYPES_PATH" "$RUNNER_TEMP/db.ts" || true
 
       - name: supabase stop
         if: always()
