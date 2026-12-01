@@ -89,8 +89,14 @@ export function TrackDetailScreen({ id }: { id: string }) {
         label={t('mapA11y', { name: track.name })}
         testID="track-map"
       />
-      <Card>
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: theme.space(4) }}>
+      <Text variant="caption" color="textDim" align="center" testID="track-facts">
+        {[
+          distance(track.lengthM, settings.units, i18n.language),
+          t('sectors', { count: track.splits.length + 1 }),
+        ].join(' · ')}
+      </Text>
+      <View style={{ flexDirection: 'row', gap: theme.space(2) }}>
+        <Card style={{ flex: 1 }}>
           <Metric
             label={t('record')}
             value={lap(record?.bestLapMs ?? null, 3)}
@@ -98,36 +104,38 @@ export function TrackDetailScreen({ id }: { id: string }) {
             size="L"
             testID="track-record"
           />
-          <Metric label={t('sessionsCount')} value={String(sessions.length)} size="M" />
-          <Metric
-            label={t('length')}
-            value={distance(track.lengthM, settings.units, i18n.language)}
-            size="M"
-          />
-          <Metric label={t('sectorsLabel')} value={String(track.splits.length + 1)} size="M" />
+        </Card>
+        <Card style={{ flex: 1 }}>
+          <Metric label={t('sessionsCount')} value={String(sessions.length)} size="L" />
+        </Card>
+      </View>
+
+      <Card>
+        <View style={{ gap: theme.space(2) }}>
+          <Text variant="label" color="textDim">
+            {t('analysis:progress.title')}
+          </Text>
+          {timed.length >= 2 ? (
+            <>
+              <ProgressChart
+                values={timed.map((x) => x.bestLapMs!)}
+                label={t('analysis:progress.a11y')}
+                testID="track-progress-chart"
+              />
+              <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+                <Text variant="caption" color="textDim">
+                  {shortDate(timed[0]!.startedAt, i18n.language)}
+                </Text>
+                <Text variant="caption" color="textDim">
+                  {shortDate(timed[timed.length - 1]!.startedAt, i18n.language)}
+                </Text>
+              </View>
+            </>
+          ) : (
+            <Text color="textDim">{t('progressNeedTwo')}</Text>
+          )}
         </View>
       </Card>
-
-      <SectionHeader title={t('analysis:progress.title')} />
-      {timed.length >= 2 ? (
-        <>
-          <ProgressChart
-            values={timed.map((x) => x.bestLapMs!)}
-            label={t('analysis:progress.a11y')}
-            testID="track-progress-chart"
-          />
-          <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-            <Text variant="caption" color="textDim">
-              {shortDate(timed[0]!.startedAt, i18n.language)}
-            </Text>
-            <Text variant="caption" color="textDim">
-              {shortDate(timed[timed.length - 1]!.startedAt, i18n.language)}
-            </Text>
-          </View>
-        </>
-      ) : (
-        <Text color="textDim">{t('progressNeedTwo')}</Text>
-      )}
 
       <SectionHeader title={t('sessionsTitle')} />
       {sessions.map((se) => (

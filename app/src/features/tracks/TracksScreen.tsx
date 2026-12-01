@@ -7,8 +7,8 @@ import {
   Button,
   EmptyState,
   FadeInItem,
-  IconButton,
-  ListItem,
+  Card,
+  Metric,
   Screen,
   Text,
   TraceThumbnail,
@@ -42,6 +42,18 @@ export function TracksScreen() {
     <Screen
       scroll
       contentStyle={{ gap: theme.space(4) }}
+      footer={
+        tracks.length > 0 ? (
+          <Button
+            label={t('create')}
+            icon="plus"
+            block
+            size="lg"
+            onPress={create}
+            testID="tracks-create"
+          />
+        ) : undefined
+      }
       testID="tracks-screen"
       refreshControl={
         <RefreshControl
@@ -57,16 +69,12 @@ export function TracksScreen() {
         <Text variant="display" accessibilityRole="header" style={{ flex: 1 }}>
           {t('title')}
         </Text>
-        {tracks.length > 0 ? (
-          <IconButton
-            icon="plus"
-            variant="filled"
-            accessibilityLabel={t('create')}
-            onPress={create}
-            testID="tracks-create"
-          />
-        ) : null}
       </View>
+      {tracks.length > 0 ? (
+        <Text variant="caption" color="textDim" style={{ marginTop: -theme.space(2) }}>
+          {t('createHint')}
+        </Text>
+      ) : null}
 
       {!data && loading ? <ListSkeleton count={4} height={64} testID="tracks-skeleton" /> : null}
       {!data && error ? <LoadError onRetry={reload} /> : null}
@@ -89,35 +97,49 @@ export function TracksScreen() {
       <View style={{ gap: theme.space(2) }}>
         {tracks.map((tr, i) => {
           const rec = data?.records.find((r) => r.trackId === tr.id);
+          const sub = [
+            tr.lengthM ? distance(tr.lengthM, settings.units) : null,
+            t('sectors', { count: tr.splits.length + 1 }),
+          ]
+            .filter(Boolean)
+            .join(' · ');
           return (
             <FadeInItem key={tr.id} index={i}>
-              <ListItem
-                title={tr.name}
-                subtitle={[
-                  tr.lengthM ? distance(tr.lengthM, settings.units) : null,
-                  t('sectors', { count: tr.splits.length + 1 }),
-                ]
-                  .filter(Boolean)
-                  .join(' · ')}
-                value={rec ? lap(rec.timeMs) : undefined}
-                right={
-                  tr.outline && tr.outline.length > 2 ? (
-                    <TraceThumbnail points={tr.outline} width={48} height={36} closed />
-                  ) : undefined
-                }
-                chevron
+              <Card
                 onPress={() => router.push(`/track/${tr.id}`)}
+                accessibilityLabel={[tr.name, sub, rec ? `${t('record')} ${lap(rec.timeMs)}` : null]
+                  .filter(Boolean)
+                  .join(', ')}
+                padding={3}
                 testID={`tracks-item-${tr.id}`}
-              />
+              >
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: theme.space(3) }}>
+                  {tr.outline && tr.outline.length > 2 ? (
+                    <TraceThumbnail points={tr.outline} width={72} height={56} closed />
+                  ) : null}
+                  <View style={{ flex: 1, gap: 2 }}>
+                    <Text variant="bodyStrong" numberOfLines={2}>
+                      {tr.name}
+                    </Text>
+                    <Text variant="caption" color="textDim" numberOfLines={2}>
+                      {sub}
+                    </Text>
+                  </View>
+                  {rec ? (
+                    <Metric
+                      label={t('record')}
+                      value={lap(rec.timeMs)}
+                      size="S"
+                      color="personalBest"
+                      align="right"
+                    />
+                  ) : null}
+                </View>
+              </Card>
             </FadeInItem>
           );
         })}
       </View>
-      {tracks.length > 0 ? (
-        <Text variant="caption" color="textDim">
-          {t('createHint')}
-        </Text>
-      ) : null}
       {sheet}
     </Screen>
   );
