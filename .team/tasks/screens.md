@@ -5,6 +5,7 @@
 - [ ] C3 — Specs de mouvement (`motion.html`, avec Réduire les animations)
 - [ ] C4 — Partage (story, carré) + captures stores FR/EN
 - [ ] C5 — PNG de chaque frame + colonne Maquette dans SCREENS.md
+- [ ] C6 — Corrections de la passe 1 de `.design/REVIEW.md` attribuées à screens (3 bloquants S07 + 4 mineurs), PNG regénérés, réponse point par point sous « Passe 1 — réponses screens ».
 
 ## Comptes-rendus
 
