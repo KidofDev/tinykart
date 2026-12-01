@@ -9,6 +9,7 @@
 - [ ] D3 — Écrans S05-S11 (Accueil, Sessions, Live, Résumé, Détail, Comparaison, Carte) selon `.design/mockups/` (accueil-sessions, live, analyse), Reduce Motion respecté.
 - [ ] D4 — Nouvelle icône et splash (`.design/brand/` → `assets/brand`, `app.json`), captures « après » avec `.design/capture/*.mjs` → `.design/after/`.
 - [ ] D5 — Après les captures « après » : comparaison côte à côte avec `.design/mockups/png/` (planche `.design/after/COMPARE.md` ou html), correction des écarts visibles ; mineurs de la revue D3 : icône « plus/ellipsis » pour `session-more` (ajoute-la au jeu si absente), légende min/max de l’échelle de vitesse dans `Charts`, Démarrer en `lg` dans la zone du pouce (Accueil, Résumé) ; mesure 60 fps Live et listes avec `design/motion/fpsProbe.ts` si possible en preview web, sinon noter la limite.
+- [ ] D5bis — Constaté par le lead sur `.design/after/S07-live-plus-rapide-sombre.png` (déjà présent en « avant ») : fond Live **rouge** alors que le texte dit « ▲ PLUS RAPIDE » (écart −0,01) — couleur et libellé se contredisent ; trouver d’où vient le rouge (état du flash figé par le script de capture, ou vraie logique d’ambiance) et soit corriger la capture, soit rendre fond et libellé cohérents (sans changer le calcul du delta). Et le grand « 38.0 » du panneau central n’a plus de libellé visible : remettre « Tour en cours » (≥ 14 pt).
 
 ## Comptes-rendus
 
