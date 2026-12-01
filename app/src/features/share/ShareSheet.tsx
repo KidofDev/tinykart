@@ -6,7 +6,15 @@ import { useTranslation } from 'react-i18next';
 
 import type { LatLon } from '@chrono/timing-core';
 
-import { Button, Sheet, ShareCard, useTheme } from '@/design';
+import {
+  Button,
+  Segmented,
+  Sheet,
+  ShareCard,
+  SHARE_CAPTURE,
+  useTheme,
+  type ShareFormat,
+} from '@/design';
 
 import { shareImage } from './actions';
 
@@ -21,6 +29,8 @@ export interface ShareData {
     { label: string; value: string; unit?: string },
   ];
   kicker?: string;
+  /** shows the « Personal best » badge */
+  personalBest?: boolean;
 }
 
 export function ShareSheet({
@@ -36,8 +46,9 @@ export function ShareSheet({
   const theme = useTheme();
   const ref = useRef<ComponentRef<typeof View>>(null);
   const [busy, setBusy] = useState(false);
+  const [format, setFormat] = useState<ShareFormat>('story');
   const { width: windowWidth } = useWindowDimensions();
-  const cardWidth = Math.min(300, windowWidth - theme.space(8));
+  const cardWidth = Math.min(format === 'story' ? 220 : 300, windowWidth - theme.space(8));
 
   const capture = async () => {
     if (!ref.current) return;
@@ -45,8 +56,7 @@ export function ShareSheet({
     try {
       const uri = await captureRef(ref, {
         format: 'png',
-        width: 1080,
-        height: 1350,
+        ...SHARE_CAPTURE[format],
         result: 'tmpfile',
       });
       const res = await shareImage(uri, t('dialogTitle'));
@@ -61,6 +71,16 @@ export function ShareSheet({
   return (
     <Sheet visible={visible} onClose={onClose} title={t('title')} testID="share-sheet">
       <View style={{ alignItems: 'center', gap: theme.space(4) }}>
+        <Segmented<ShareFormat>
+          value={format}
+          onChange={setFormat}
+          accessibilityLabel={t('format.label')}
+          options={[
+            { value: 'story', label: t('format.story') },
+            { value: 'square', label: t('format.square') },
+          ]}
+          testID="share-format"
+        />
         <View ref={ref} collapsable={false}>
           <ShareCard
             trackName={data.trackName}
@@ -69,6 +89,8 @@ export function ShareSheet({
             trace={data.trace}
             stats={data.stats}
             kicker={data.kicker}
+            format={format}
+            personalBest={data.personalBest}
             width={cardWidth}
             testID="share-card"
           />

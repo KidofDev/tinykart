@@ -4,5 +4,10 @@
   "dialogTitle": "Partager ma session",
   "errorTitle": "Partage impossible",
   "error": "L'image n'a pas pu être créée ou partagée. Réessaie ; si ça bloque, vérifie l'espace libre du téléphone.",
-  "record": "Record personnel"
+  "record": "Record personnel",
+  "format": {
+    "label": "Format de l’image",
+    "story": "Story 9:16",
+    "square": "Carré 1:1"
+  }
 }

@@ -318,13 +318,37 @@ describe('ShareCard', () => {
     expect(screen.getByText('Best lap')).toBeTruthy();
     expect(screen.getByText('Chrono Karting')).toBeTruthy();
     expect(screen.getByText('Consistency')).toBeTruthy();
-    // 4:5 and always dark, whatever the app theme
+    // story 9:16 by default and always dark, whatever the app theme
     const style = StyleSheet.flatten(screen.getByTestId('share-card').props.style) as {
       width: number;
       height: number;
       backgroundColor: string;
     };
-    expect(style.height / style.width).toBeCloseTo(1.25);
+    expect(style.height / style.width).toBeCloseTo(16 / 9);
     expect(style.backgroundColor).toBe(darkColors.bg);
+  });
+
+  test('square format is 1:1 and shows the personal best badge', async () => {
+    await renderWithTheme(
+      <ShareCard
+        trackName="Sample track"
+        date={new Date(2026, 5, 14)}
+        bestLapMs={60_870}
+        format="square"
+        personalBest
+        stats={[
+          { label: 'Laps', value: '18' },
+          { label: 'Top speed', value: '78' },
+          { label: 'Consistency', value: '97' },
+        ]}
+      />,
+      'dark',
+    );
+    const style = StyleSheet.flatten(screen.getByTestId('share-card').props.style) as {
+      width: number;
+      height: number;
+    };
+    expect(style.height).toBe(style.width);
+    expect(screen.getByText(/Personal best/i)).toBeTruthy();
   });
 });

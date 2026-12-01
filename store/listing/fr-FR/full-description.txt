@@ -21,7 +21,7 @@ APRÈS LA SESSION
 • Vitesse sur la distance, tracé coloré par la vitesse, accélérations.
 • Comparaison de deux tours superposés pour voir où se joue l'écart.
 • Notes de réglages : pressions, transmission, météo, kart.
-• Image de partage de ta session, export CSV, GPX et JSON.
+• Image de partage de ta session, en story 9:16 ou en carré 1:1, export CSV, GPX et JSON.
 
 RESPECT DE TA VIE PRIVÉE
 • Compte facultatif : sans compte, tout reste sur ton téléphone. Avec un compte (e-mail, Google ou Apple), tes sessions sont sauvegardées et synchronisées entre tes appareils.

@@ -21,7 +21,7 @@ AFTER THE SESSION
 • Speed over distance, racing line colored by speed, accelerations.
 • Overlay two laps to see where the gap is made.
 • Setup notes: tire pressures, gearing, weather, kart.
-• Share image of your session, CSV, GPX and JSON export.
+• Share image of your session as a 9:16 story or a 1:1 square, CSV, GPX and JSON export.
 
 YOUR PRIVACY
 • Optional account: without one, everything stays on your phone. With one (e-mail, Google or Apple), your sessions are backed up and synced across your devices.
