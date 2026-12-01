@@ -42,3 +42,8 @@ TASK: A8 + jobs cron classement/stand + verify-lap branché sur public.record_ve
 CHANGED: supabase/migrations/20261201174000_realtime_stand.sql, 20261201175000_cron_jobs_stand.sql, supabase/tests/database/100_realtime_stand.sql (17), 065_cron_stand.sql (5), supabase/functions/verify-lap/handler.ts (+test), docs/backend/STAND.md
 TESTS: test:db 493 ok (11 fichiers) ; deno 59 ok ; lint/check deno propres
 NOTE: verify-lap mappe trace_changed → 409 et not_found → 404 (erreurs P0001 de private.record_verifications). Clés de p_rows compatibles (kart_type/rental_number/driven_at sont recalculés côté base, mes valeurs sont ignorées). Ops : désactiver « Allow public access » dans les réglages Realtime. `npm run ci` complet non lancé ici.
+
+## A9 — corrections de l'audit de sécurité (lead, 2026-12-01) — détails dans `docs/backend/SECURITY.md`
+- [ ] **S16 IMPORTANT (bug)** : `_shared/account-data.ts:25` trie `setups` par une colonne `id` inexistante → `export-data` échoue pour tous. Corrige + test qui l'aurait attrapé (requête validée contre le schéma de `@chrono/db-types`).
+- [ ] **S4** : remplacer une trace vérifie le quota de 100 Mo (taille nette). **S5** : un seul avatar par utilisateur (chemin fixe ou nettoyage), taille et type MIME bornés.
+- [ ] MINEURS : S12 (seuls le pilote/les rôles prévus émettent les messages de commande du stand), S15 (regex de chemins Storage stricte), S7 si db te le demande.

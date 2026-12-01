@@ -135,6 +135,37 @@ export const MIGRATIONS: readonly string[] = [
     queued_at INTEGER NOT NULL
   );
   `,
+  // v4 — backend entities (DATA_MODEL §2.2-2.4, §2.8): rental karts, public circuit link, the
+  // KartBox devices seen by this account and reusable setup presets (all synchronised).
+  `
+  ALTER TABLE karts ADD COLUMN kind TEXT;
+  ALTER TABLE karts ADD COLUMN kart_type TEXT;
+  ALTER TABLE karts ADD COLUMN rental_number TEXT;
+  ALTER TABLE karts ADD COLUMN center_track_id TEXT;
+  ALTER TABLE tracks ADD COLUMN public_track_id TEXT;
+  -- why the server refused an item (shown in the account screen once it is out of retries)
+  ALTER TABLE sync_outbox ADD COLUMN last_error TEXT;
+  CREATE TABLE IF NOT EXISTS devices (
+    id TEXT PRIMARY KEY NOT NULL,
+    serial TEXT NOT NULL,
+    name TEXT,
+    hw_rev INTEGER,
+    fw_version TEXT,
+    protocol_version INTEGER,
+    features INTEGER,
+    last_seen_at INTEGER,
+    created_at INTEGER NOT NULL,
+    updated_at INTEGER NOT NULL
+  );
+  CREATE TABLE IF NOT EXISTS setup_presets (
+    id TEXT PRIMARY KEY NOT NULL,
+    name TEXT NOT NULL,
+    kart_id TEXT,
+    values_json TEXT NOT NULL DEFAULT '{}',
+    created_at INTEGER NOT NULL,
+    updated_at INTEGER NOT NULL
+  );
+  `,
 ];
 
 export const SCHEMA_VERSION = MIGRATIONS.length;
@@ -163,7 +194,7 @@ export async function migrate(db: SqlDb): Promise<number> {
 export async function clearAll(db: SqlDb): Promise<void> {
   await db.withTransactionAsync(async () => {
     await db.execAsync(
-      'DELETE FROM fixes; DELETE FROM imu; DELETE FROM laps; DELETE FROM sessions; DELETE FROM tracks; DELETE FROM karts; DELETE FROM settings; DELETE FROM sync_outbox; DELETE FROM sync_uploaded; DELETE FROM sync_meta; DELETE FROM sync_traces;',
+      'DELETE FROM fixes; DELETE FROM imu; DELETE FROM laps; DELETE FROM sessions; DELETE FROM tracks; DELETE FROM karts; DELETE FROM settings; DELETE FROM sync_outbox; DELETE FROM sync_uploaded; DELETE FROM sync_meta; DELETE FROM sync_traces; DELETE FROM devices; DELETE FROM setup_presets;',
     );
   });
 }

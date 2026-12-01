@@ -16,6 +16,34 @@
   "errors": {
     "network": "Pas de connexion. La synchro reprendra toute seule.",
     "auth": "Ta connexion a expiré. Déconnecte-toi puis reconnecte-toi.",
-    "server": "Le serveur n'a pas répondu correctement. Réessaie plus tard."
+    "server": "Le serveur n'a pas répondu correctement. Réessaie plus tard.",
+    "rejected": "Certaines modifications ont été refusées par le serveur."
+  },
+  "failures": {
+    "title_one": "{{count}} élément n'a pas pu être synchronisé",
+    "title_other": "{{count}} éléments n'ont pas pu être synchronisés",
+    "retry": "Réessayer",
+    "dismiss": "Ignorer",
+    "dismissHint": "Tes données restent sur ce téléphone. Modifier un élément le remet en file.",
+    "entity": {
+      "profile": "Profil",
+      "track": "Circuit",
+      "kart": "Kart",
+      "session": "Session",
+      "device": "KartBox",
+      "setup_preset": "Réglage"
+    },
+    "code": {
+      "invalid": "données invalides",
+      "quota_exceeded": "quota atteint",
+      "too_large": "trop volumineux",
+      "clock_skew": "horloge du téléphone décalée",
+      "unknown_entity": "type inconnu",
+      "trace": "trace GPS"
+    }
+  },
+  "wifiOnly": {
+    "label": "Traces GPS en Wi-Fi uniquement",
+    "hint": "Les traces sont volumineuses : en données mobiles, elles attendent le Wi-Fi."
   }
 }

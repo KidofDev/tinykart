@@ -51,7 +51,7 @@ async function call<T>(p: PromiseLike<{ data: unknown; error: unknown }>): Promi
   return res.data as T;
 }
 
-const KNOWN: SyncEntity[] = ['profile', 'track', 'kart', 'session'];
+const KNOWN: SyncEntity[] = ['profile', 'track', 'kart', 'session', 'device', 'setup_preset'];
 
 interface PullChange {
   entity: string;
@@ -70,7 +70,7 @@ interface PullResponse {
 }
 
 export function toRemote(c: PullChange): RemoteRow | null {
-  if (!KNOWN.includes(c.entity as SyncEntity)) return null; // device / setup_preset: not handled yet
+  if (!KNOWN.includes(c.entity as SyncEntity)) return null;
   const entity = c.entity as SyncEntity;
   return {
     entity,

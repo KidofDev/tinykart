@@ -6,13 +6,13 @@ une sauvegarde partagée entre appareils. Sans backend configuré (`EXPO_PUBLIC_
 
 ## Fichiers
 
-| Fichier      | Rôle                                                                                                          |
-| ------------ | ------------------------------------------------------------------------------------------------------------- |
+| Fichier      | Rôle                                                                                                           |
+| ------------ | -------------------------------------------------------------------------------------------------------------- |
 | `index.ts`   | Choix Supabase / désactivé, hôte (AppState, profil des réglages, fichier d'export), branchement du codec CKT1. |
-| `engine.ts`  | Moteur (`SyncService`) : file, push par lots, pull par curseurs, traces, statut, import, export.              |
-| `backend.ts` | Transport Supabase : `sync_push`, `sync_pull`, Storage `traces`, `attach_trace`. Erreurs → `SyncError`.       |
-| `local.ts`   | Côté SQLite : `sync_outbox`, `sync_uploaded`, `sync_meta`, `sync_traces`, construction des envois, LWW.       |
-| `traces.ts`  | Interface `TraceCodec` + adaptateur `@chrono/trace-format` (CKT1). Sans codec, les traces restent en file.    |
+| `engine.ts`  | Moteur (`SyncService`) : file, push par lots, pull par curseurs, traces, statut, import, export.               |
+| `backend.ts` | Transport Supabase : `sync_push`, `sync_pull`, Storage `traces`, `attach_trace`. Erreurs → `SyncError`.        |
+| `local.ts`   | Côté SQLite : `sync_outbox`, `sync_uploaded`, `sync_meta`, `sync_traces`, construction des envois, LWW.        |
+| `traces.ts`  | Interface `TraceCodec` + adaptateur `@chrono/trace-format` (CKT1). Sans codec, les traces restent en file.     |
 
 ## Flux (protocole v2, `docs/backend/DATA_MODEL.md` §3.2)
 
