@@ -26,6 +26,7 @@ import { getLiveController, takePendingReplay, useLiveStore } from '@/stores/liv
 import { useSettingsStore } from '@/stores/settings';
 import { Tip, TIP_IDS } from '@/features/common/Tip';
 import { LiveTour } from '@/features/onboarding/LiveTour';
+import { StandCommandBanner } from '@/features/stand/StandCommandBanner';
 
 import { createFeedback, lapTone } from './announcer';
 import { FLASH_PEAK, LapFlash, useLapFlash } from './LapFlash';
@@ -382,6 +383,7 @@ function LiveSession() {
           </View>
         </View>
       ) : null}
+      <StandCommandBanner />
       <LiveTour />
     </View>
   );
