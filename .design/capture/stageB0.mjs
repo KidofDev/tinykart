@@ -1,7 +1,6 @@
 import fs from 'node:fs';
 import { launch, ctxState, shot, hold, BASE, TAG, LAND } from './lib.mjs';
-const scheme = process.argv[2];
-const tag = TAG[scheme];
+const scheme = process.argv[2]; const tag = TAG[scheme];
 const stateFile = `${process.env.TEMP}/state-${scheme}.json`;
 const b = await launch();
 
@@ -15,9 +14,7 @@ async function simRun({ capture, total, params }) {
     if (capture) {
       const info = await page.evaluate(() => {
         const q = (id) => document.querySelector(`[data-testid="${id}"]`);
-        const d = q('live-delta');
-        const f = q('live-flash');
-        const bn = q('live-banner');
+        const d = q('live-delta'); const f = q('live-flash'); const bn = q('live-banner');
         return {
           delta: d?.getAttribute('aria-label') ?? '',
           flash: f ? Number(getComputedStyle(f).opacity) : 0,
@@ -39,8 +36,7 @@ async function simRun({ capture, total, params }) {
     }
     await page.waitForTimeout(350);
   }
-  await hold(page, 'live-stop');
-  await page.waitForTimeout(3000);
+  await hold(page, 'live-stop'); await page.waitForTimeout(3000);
   console.log(tag, 'after stop', page.url().replace(/.*8081/, ''));
   await page.waitForTimeout(800);
   await c.storageState({ path: stateFile });
