@@ -103,3 +103,9 @@ NOTE: `public_tracks` (created_by = utilisateur) est exporté avec colonnes expl
 
 ## A13 — lint SQL en CI (lead, 2026-12-01) — run 46753148938
 - [ ] `supabase db lint` (plpgsql_check) échoue sur `private.purge_tombstones` : il évalue mal le `execute format(... public.%I ...)` dans la boucle (« relation public."{tracks,karts,…}" does not exist »). Nouvelle migration (horodatage unique, postérieur aux existants) qui redéfinit la fonction avec **des `delete` statiques** par table (même comportement, même rapport jsonb, même garde `p_days >= 7`), + test pgTAP inchangé qui passe. Cherche aussi d'autres `execute format` dans nos fonctions (`public`, `private`) qui risquent la même erreur et traite-les pareil si c'est simple.
+
+### A13 — 2026-12-01 (team/api)
+STATUS: DONE (lint réel non exécutable ici : à confirmer par le job `db lint` de la CI)
+CHANGED: supabase/migrations/20261201181000_purge_tombstones_static.sql (create or replace, version unique vérifiée)
+TESTS: 060_cron.sql inchangé : 26 ok ; 065 ok ; deno schema (versions de migration uniques) ok.
+NOTE: `purge_tombstones` = 5 `delete` statiques (tracks, karts, sessions, devices, setup_presets), même rapport jsonb `{tracks,karts,sessions,devices,setup_presets}`, même garde p_days >= 7 ; le test d'existence `to_regclass` disparaît (tables créées depuis la migration 2). Autres `execute format` du dépôt, tous chez db : `20261201141700_v2_sync_tables.sql:47,53` (quota/exist), `…141900_v2_sync_api.sql:426` (sync_pull, requête assemblée), `…180000_security_fixes.sql:243,254,261` — ils utilisent `%I.%I` avec des variables (tg_table_schema/nom) donc plpgsql_check ne peut pas les résoudre statiquement ; ils ne contiennent pas de tableau passé à %I, donc pas le même défaut, mais à surveiller si le lint les signale. Rien d'autre à moi.
