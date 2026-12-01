@@ -29,26 +29,26 @@ jobs:
     # les secrets de production nécessaires à la sauvegarde
     environment: production-backup
     env:
-      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
-      SUPABASE_DB_PASSWORD: ${{ secrets.PRODUCTION_DB_PASSWORD }}
-      PROJECT_REF: ${{ secrets.PRODUCTION_PROJECT_REF }}
+      # Rôle de base en LECTURE SEULE (backup_ro, voir docs/BACKEND_SETUP.md) : aucun droit
+      # d'écriture, aucun jeton de compte Supabase, pas de mot de passe `postgres`.
+      DB_URL: ${{ secrets.PRODUCTION_DB_URL }}
       AGE_PUBLIC_KEY: ${{ secrets.BACKUP_AGE_PUBLIC_KEY }}
       S3_BUCKET: ${{ secrets.BACKUP_S3_BUCKET }}
     steps:
       - name: Secrets présents ?
         id: c
         run: |
-          if [ -n "$SUPABASE_ACCESS_TOKEN" ] && [ -n "$SUPABASE_DB_PASSWORD" ] && [ -n "$PROJECT_REF" ] && [ -n "$AGE_PUBLIC_KEY" ]; then
+          if [ -n "$DB_URL" ] && [ -n "$AGE_PUBLIC_KEY" ]; then
             echo "configured=true" >> "$GITHUB_OUTPUT"
           else
             echo "configured=false" >> "$GITHUB_OUTPUT"
-            echo "::notice::Sauvegarde non configurée (SUPABASE_ACCESS_TOKEN, PRODUCTION_PROJECT_REF, PRODUCTION_DB_PASSWORD, BACKUP_AGE_PUBLIC_KEY) : ignorée."
+            echo "::notice::Sauvegarde non configurée (PRODUCTION_DB_URL, BACKUP_AGE_PUBLIC_KEY) : ignorée."
           fi
 
       - uses: actions/checkout@v7
         if: steps.c.outputs.configured == 'true'
 
-      - uses: supabase/setup-cli@v3
+      - uses: supabase/setup-cli@689adcfb80d947100a1eab127289b97d1fb07b13 # v3
         if: steps.c.outputs.configured == 'true'
         with:
           version: ${{ env.SUPABASE_CLI_VERSION }}
@@ -58,11 +58,16 @@ jobs:
         run: |
           set -euo pipefail
           umask 077
-          supabase link --project-ref "$PROJECT_REF"
           mkdir -p "$RUNNER_TEMP/backup"
-          supabase db dump --remote --role-only -f "$RUNNER_TEMP/backup/roles.sql"
-          supabase db dump --remote -f "$RUNNER_TEMP/backup/schema.sql"
-          supabase db dump --remote --data-only --use-copy -f "$RUNNER_TEMP/backup/data.sql"
+          # Les rôles personnalisés ne sont pas lisibles sans droits élevés : meilleur effort
+          # (les rôles Supabase existent déjà dans un projet neuf).
+          if ! supabase db dump --remote="$DB_URL" --role-only -f "$RUNNER_TEMP/backup/roles.sql"; then
+            echo "::notice::Dump des rôles impossible avec un rôle en lecture seule : ignoré."
+            : > "$RUNNER_TEMP/backup/roles.sql"
+            echo "-- roles non sauvegardés (rôle de sauvegarde en lecture seule)" > "$RUNNER_TEMP/backup/roles.sql"
+          fi
+          supabase db dump --remote="$DB_URL" -f "$RUNNER_TEMP/backup/schema.sql"
+          supabase db dump --remote="$DB_URL" --data-only --use-copy -f "$RUNNER_TEMP/backup/data.sql"
           for f in roles schema data; do test -s "$RUNNER_TEMP/backup/$f.sql"; done
 
       - name: Chiffrer (age), la clé privée n'est jamais sur GitHub

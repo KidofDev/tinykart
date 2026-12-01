@@ -29,7 +29,8 @@ jobs:
     timeout-minutes: 5
     environment: production-backup
     env:
-      # URI du pooler (mode session) du projet de production : le direct est en IPv6 seulement
+      # URI du pooler (mode session), rôle `backup_ro` en LECTURE SEULE (docs/BACKEND_SETUP.md) :
+      # le direct est en IPv6 seulement ; aucun jeton de compte Supabase n'est nécessaire
       DB_URL: ${{ secrets.PRODUCTION_DB_URL }}
       GH_TOKEN: ${{ github.token }}
     steps:

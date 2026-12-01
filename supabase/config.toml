@@ -81,7 +81,7 @@ enabled = true
 # the address must be verified before the first sign-in
 enable_confirmations = true
 double_confirm_changes = true
-secure_password_change = false
+secure_password_change = true
 # "Resend" in the app waits 60 s too
 max_frequency = "60s"
 otp_length = 6
