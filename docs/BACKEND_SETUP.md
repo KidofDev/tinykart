@@ -22,22 +22,28 @@ secrets ne sont pas configurés.
 3. **Clés** (Project Settings → API Keys), pour chaque projet : l'URL et la clé **publishable**
    (`sb_publishable_…`) iront dans l'app. La clé **secrète** (`sb_secret_…`) ne sert qu'aux Edge
    Functions et à la CI : ne la copie nulle part ailleurs.
-4. **Secrets GitHub** (Settings → Secrets and variables → Actions → _New repository secret_) :
+4. **Environnements GitHub** (Settings → Environments) : crée **trois** environnements, car les
+   secrets sont des **secrets d'environnement** (pas de secrets au niveau du dépôt) :
+   - `staging` : sans protection ;
+   - `production` : **Required reviewers** = toi (relecture obligatoire) et *Deployment branches* =
+     **`main` uniquement** (le workflow refuse de toute façon un autre ref) ;
+   - `production-backup` : **sans relecture** (un job planifié ne peut pas attendre une validation) ;
+     porte les secrets de production dont ont besoin `backup.yml` et `monitor.yml`.
+5. **Secrets GitHub**, à créer *dans chaque environnement* (Environment secrets → *Add secret*) :
 
-   | Secret                                                                                                                  | Valeur                                                                      | Utilisé par                    |
-   | ----------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- | ------------------------------ |
-   | `SUPABASE_ACCESS_TOKEN`                                                                                                 | jeton `sbp_…` de l'étape 2                                                  | déploiements, sauvegarde       |
-   | `STAGING_PROJECT_REF`                                                                                                   | ref du projet staging                                                       | `deploy-staging.yml`           |
-   | `STAGING_DB_PASSWORD`                                                                                                   | mot de passe base staging                                                   | `deploy-staging.yml`           |
-   | `PRODUCTION_PROJECT_REF`                                                                                                | ref du projet production                                                    | déploiement prod, sauvegarde   |
-   | `PRODUCTION_DB_PASSWORD`                                                                                                | mot de passe base production                                                | déploiement prod, sauvegarde   |
-   | `BACKUP_AGE_PUBLIC_KEY`                                                                                                 | clé **publique** `age1…` (voir `scripts/backend/restore.md`)                | `backup.yml`                   |
-   | `PRODUCTION_DB_URL`                                                                                                     | URI du **pooler, mode session** de la production (Connect → Session pooler) | `monitor.yml` (facultatif)     |
-   | `BACKUP_S3_BUCKET`, `BACKUP_S3_ACCESS_KEY_ID`, `BACKUP_S3_SECRET_ACCESS_KEY`, `BACKUP_S3_REGION`, `BACKUP_S3_ENDPOINT` | bucket S3 compatible (Backblaze B2, Scaleway, R2…)                          | copie hors GitHub (facultatif) |
+   | Environnement                    | Secret                                                         | Valeur                                                    |
+   | -------------------------------- | -------------------------------------------------------------- | --------------------------------------------------------- |
+   | `staging`                        | `SUPABASE_ACCESS_TOKEN`, `STAGING_PROJECT_REF`, `STAGING_DB_PASSWORD` | jeton `sbp_…` de l'étape 2, ref et mot de passe staging    |
+   | `production`                     | `SUPABASE_ACCESS_TOKEN`, `PRODUCTION_PROJECT_REF`, `PRODUCTION_DB_PASSWORD` | jeton, ref et mot de passe production                      |
+   | `production-backup`              | les mêmes trois secrets de production, plus `BACKUP_AGE_PUBLIC_KEY` | clé **publique** `age1…` (voir `scripts/backend/restore.md`) |
+   | `production-backup` (facultatif) | `PRODUCTION_DB_URL`                                            | URI du **pooler, mode session** de la production (Connect → Session pooler) ; sert à `monitor.yml` |
+   | `production-backup` (facultatif) | `BACKUP_S3_BUCKET`, `BACKUP_S3_ACCESS_KEY_ID`, `BACKUP_S3_SECRET_ACCESS_KEY`, `BACKUP_S3_REGION`, `BACKUP_S3_ENDPOINT` | bucket S3 compatible (Backblaze B2, Scaleway, R2…) |
 
-5. **Environnements GitHub** (Settings → Environments) : crée `staging` (sans protection) et
-   **`production`** avec **Required reviewers** = toi (relecture obligatoire avant tout
-   déploiement de production) et _Deployment branches_ = `main`.
+   **Garde-fou staging** : crée aussi une **variable** (pas un secret) au niveau du dépôt
+   (Settings → Secrets and variables → Actions → *Variables*) : `PRODUCTION_PROJECT_REF` = ref de la
+   production (identifiant non secret). `deploy-staging.yml` refuse de tourner si `STAGING_PROJECT_REF`
+   lui est égal : impossible de déployer le staging sur la production par erreur de copier-coller.
+
 6. **Protéger `main`** (Settings → Branches) : exiger les vérifications `CI` et `Backend`.
 7. **SMTP de production** (obligatoire : l'expéditeur intégré de Supabase est limité aux tests, et
    `config.toml` limite à 30 e-mails/h) : Authentication → Emails → SMTP Settings, avec un service
@@ -191,12 +197,14 @@ Prérequis : CLI Supabase (`npx supabase`, version 3.4.0 déjà en devDependency
 export SUPABASE_ACCESS_TOKEN=sbp_xxx
 export SUPABASE_DB_PASSWORD=<mot-de-passe-base>
 npx supabase link --project-ref <ref>
-npx supabase db push --dry-run        # lire la liste
-npx supabase db push
+npx supabase db push --remote --dry-run        # lire la liste
+npx supabase db push --remote --yes
 npx supabase config push --remote=<ref>        # Auth, fournisseurs, modèles (lit supabase/.env)
-npx supabase functions deploy                  # toutes les fonctions
+npx supabase functions deploy --remote --yes      # toutes les fonctions
 npx supabase secrets set --remote=<ref> --env-file supabase/functions/.env.<env>
 ```
+
+**Piège CLI 3.x** : `db push`, `db dump`, `db lint`, `gen types` et `db reset` visent la base **locale** par défaut. Pour un projet distant, ajoute toujours `--remote` (ou `--remote=<ref>`).
 
 Interdits : `supabase db reset --remote`, tout `drop` / `truncate` manuel sur la production. Les
 migrations déjà publiées ne se modifient jamais : on ajoute une migration.
@@ -252,8 +260,8 @@ Google Play exige une URL publique expliquant comment supprimer son compte :
   Storage ne sont pas dans le dump. Le plan **Pro** (dès 25 $/mois) apporte 7 jours de sauvegardes
   quotidiennes et supprime la pause d'inactivité : à envisager dès les premiers vrais utilisateurs.
 - **Quotas** : `monitor.yml` (chaque jour) mesure base, stockage et comptes de la production
-  (secret `PRODUCTION_DB_URL`) et ouvre une issue GitHub au-delà de **80 %** d'un quota Free
-  (base 500 Mo, stockage 1 Go, 50 000 MAU). La sortie réseau (egress, 5 Go) n'a pas d'API vérifiée :
+  (secret d'environnement `PRODUCTION_DB_URL`) et ouvre une issue GitHub au-delà de **80 %** d'un quota Free
+  (base 500 Mo, stockage 1 Go, 50 000 comptes créés : un majorant des MAU). La sortie réseau (egress, 5 Go) n'a pas d'API vérifiée :
   regarde **Organization → Usage** dans le tableau de bord chaque semaine.
 - **Journaux des Edge Functions** : tableau de bord → **Edge Functions →** la fonction → **Logs**.
   Aucune télémétrie utilisateur n'est collectée par l'app ni par les workflows : seulement des

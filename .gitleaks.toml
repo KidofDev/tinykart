@@ -5,7 +5,7 @@ title = "Chrono Karting"
 [extend]
 useDefault = true
 
-[allowlist]
+[[allowlists]]
 description = "Clés de démonstration publiques de la CLI Supabase locale et exemples de documentation."
 regexTarget = "match"
 regexes = [

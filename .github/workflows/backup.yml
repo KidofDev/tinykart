@@ -25,6 +25,9 @@ jobs:
     name: Dump chiffré
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    # environnement SANS relecture (un job planifié ne peut pas attendre une validation) qui porte
+    # les secrets de production nécessaires à la sauvegarde
+    environment: production-backup
     env:
       SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
       SUPABASE_DB_PASSWORD: ${{ secrets.PRODUCTION_DB_PASSWORD }}
@@ -57,9 +60,9 @@ jobs:
           umask 077
           supabase link --project-ref "$PROJECT_REF"
           mkdir -p "$RUNNER_TEMP/backup"
-          supabase db dump --role-only -f "$RUNNER_TEMP/backup/roles.sql"
-          supabase db dump -f "$RUNNER_TEMP/backup/schema.sql"
-          supabase db dump --data-only --use-copy -f "$RUNNER_TEMP/backup/data.sql"
+          supabase db dump --remote --role-only -f "$RUNNER_TEMP/backup/roles.sql"
+          supabase db dump --remote -f "$RUNNER_TEMP/backup/schema.sql"
+          supabase db dump --remote --data-only --use-copy -f "$RUNNER_TEMP/backup/data.sql"
           for f in roles schema data; do test -s "$RUNNER_TEMP/backup/$f.sql"; done
 
       - name: Chiffrer (age), la clé privée n'est jamais sur GitHub

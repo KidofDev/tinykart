@@ -1,7 +1,7 @@
 name: Monitor quotas
 
 # Supervision légère du plan Free : une fois par jour, mesure la taille de la base, du stockage
-# et le nombre de comptes de la PRODUCTION, et ouvre une issue GitHub au-delà de 80 % d'un quota.
+# et le nombre de comptes créés de la PRODUCTION, et ouvre une issue GitHub au-delà de 80 % d'un quota.
 # Aucune télémétrie utilisateur : seulement des totaux. Ignoré tant que le secret est absent.
 # (La sortie réseau « egress » n'a pas d'API vérifiée : à regarder dans le tableau de bord, voir
 # docs/BACKEND_SETUP.md.)
@@ -27,6 +27,7 @@ jobs:
     name: Usage de la production
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    environment: production-backup
     env:
       # URI du pooler (mode session) du projet de production : le direct est en IPv6 seulement
       DB_URL: ${{ secrets.PRODUCTION_DB_URL }}
@@ -60,7 +61,7 @@ jobs:
             echo "|---|---|---|"
             echo "| Base | $db_mb Mo | $DB_LIMIT_MB Mo |"
             echo "| Stockage | $st_mb Mo | $STORAGE_LIMIT_MB Mo |"
-            echo "| Comptes | $users | $USERS_LIMIT |"
+            echo "| Comptes créés | $users | $USERS_LIMIT (MAU) |"
           } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Ouvrir une issue si > seuil
@@ -79,7 +80,7 @@ jobs:
           }
           check "Base de données" "$DB_MB" "$DB_LIMIT_MB" "Mo"
           check "Stockage" "$ST_MB" "$STORAGE_LIMIT_MB" "Mo"
-          check "Comptes (MAU max)" "$USERS" "$USERS_LIMIT" ""
+          check "Comptes créés (le quota Free porte sur les actifs mensuels, MAU : ceci est un majorant)" "$USERS" "$USERS_LIMIT" ""
           if [ -z "$over" ]; then
             echo "Sous les seuils."
             exit 0
