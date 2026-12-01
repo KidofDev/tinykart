@@ -12,8 +12,8 @@ Tables et RPC (`live_sessions`, `create_live_session`, `join_live_session`…) :
 - Canal privé : `supabase.channel(topic, { config: { private: true } })`.
 - Qui peut lire et écrire : le propriétaire de la session et ses invités, tant que la session est
   `open` et non expirée (12 h). Les politiques sur `realtime.messages` appellent
-  `private.can_access_stand(realtime.topic())` — **à écrire après les tables de `db` (B8)** ; elles
-  limitent `extension in ('broadcast','presence')`. Ne pas activer la RLS sur `realtime.messages` (déjà active).
+  `private.can_access_stand(realtime.topic())` (migration `20261201174000_realtime_stand.sql`, testée
+  par `100_realtime_stand.sql`) ; elles limitent `extension in ('broadcast','presence')`. Ne pas activer la RLS sur `realtime.messages` (déjà active).
 - Les politiques sont mises en cache par connexion : un invité retiré reste connecté jusqu'à sa
   reconnexion ; la fin de session (`ended`) et l'expiration bornent ce risque.
 - Invitation : code de 6 caractères `[A-HJ-NP-Z2-9]` (`CODE_RE`, `normalizeCode`) saisi au stand,
@@ -100,9 +100,12 @@ Realtime), taille cible ≤ 100 octets en pratique.
 - Test d'isolation (pgTAP, après B8) : un non-membre n'obtient ni lecture ni écriture sur
   `stand:<id>` ; session `ended` ou expirée refusée.
 
-## 6. À faire après `db` (B8)
+## 6. État
 
-1. `…_realtime_stand.sql` : politiques SELECT / INSERT sur `realtime.messages` via
-   `private.can_access_stand(realtime.topic())`, `extension in ('broadcast','presence')`.
-2. pgTAP : membre / non-membre / session terminée ou expirée / anonyme.
-3. Côté client : écrans pilote et stand sur `@chrono/stand-protocol`.
+- Politiques `realtime.messages` : livrées (`stand: read` / `stand: send`), 17 tests pgTAP (pilote, invité,
+  étranger, anonyme, invité retiré, session expirée ou terminée, topic mal formé, extension non permise).
+- Jobs cron : `live-sessions-expire` (toutes les 15 min, `private.expire_live_sessions()`) et
+  `leaderboard-rebuild` (03:45 UTC), migration `20261201175000_cron_jobs_stand.sql`.
+- Réglage projet à ne pas oublier (ops) : Realtime → désactiver « Allow public access », sinon les canaux
+  publics restent possibles ; les clients utilisent toujours `config: { private: true }`.
+- Reste côté client : écrans pilote et stand sur `@chrono/stand-protocol`.

@@ -225,3 +225,24 @@ Deno.test('erreur de la base à l enregistrement : 502', async () => {
   const res = await call(createHandler(options, fakeDeps({ principal: { admin: backend.admin } })));
   assertEquals(res.status, 502);
 });
+
+Deno.test('erreurs métier de la base : trace_changed → 409, not_found → 404', async () => {
+  for (const [message, status] of [
+    ['trace_changed', 409],
+    ['not_found', 404],
+  ] as const) {
+    const { fixes } = session();
+    const file = await encodeTraceFile({ fixes, imu: [] });
+    const w = await world();
+    const backend = fakeBackend({
+      tables: w.backend.tables,
+      blobs: { [`traces/${USER_ID}/${SESSION}.ckt`]: file },
+      rpcError: message,
+    });
+    w.backend.tables.sessions![0]!.trace_sha256 = await sha256Hex(file);
+    const res = await call(
+      createHandler(options, fakeDeps({ principal: { admin: backend.admin } })),
+    );
+    assertEquals(res.status, status);
+  }
+});
