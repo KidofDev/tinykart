@@ -1,7 +1,10 @@
 /**
  * Offline-first sync engine (implements the `SyncService` contract). Transport-agnostic: the
  * Supabase transport lives in `backend.ts`; tests use an in-memory backend with the same
- * last-writer-wins rule as `sync_upsert`. See README.md for the conflict rules.
+ * last-writer-wins rule as `sync_push`. See README.md for the conflict rules.
+ *
+ * Order of a round: push the queue (batches of 100) → pull every entity (one call per page) →
+ * move GPS traces through Storage (upload / download, resumable, optional Wi-Fi only).
  */
 import type { SqlDb } from '@/data/sql';
 import type {
@@ -16,26 +19,37 @@ import type {
 import {
   ackOutbox,
   applyRemote,
+  attachedFixCount,
   buildPush,
   countOutbox,
+  countTraceJobs,
+  dropTraceJob,
   enqueue,
   failOutbox,
+  failTraceJob,
   getMeta,
   importCandidates,
   listOutbox,
+  listTraceJobs,
+  loadTrace,
+  localFixCount,
   localOnlyCount,
   markUploaded,
   PROFILE_ID,
+  queueTrace,
   remoteWins,
+  replaceTrace,
   resetSyncState,
+  sessionExists,
   setMeta,
   unmarkUploaded,
   type OutboxItem,
   type PushRecord,
   type RemoteRow,
-  type SessionPayload,
+  type RemoteTrace,
   type SyncOp,
 } from './local';
+import { getTraceCodec, type TraceCodec } from './traces';
 
 export interface Cursor {
   at: string;
@@ -54,13 +68,40 @@ export class SyncError extends Error {
   }
 }
 
+/** Per-element answer of `sync_push`. `stale` = the server already holds this version or a newer one. */
+export interface PushResult {
+  status: 'applied' | 'stale' | 'rejected';
+  /** invalid | clock_skew | quota_exceeded | too_large | unknown_entity */
+  error?: string;
+}
+
+export type Cursors = Partial<Record<string, Cursor | null>>;
+
+export interface PullPage {
+  changes: RemoteRow[];
+  cursors: Cursors;
+  hasMore: boolean;
+  /** a cursor is older than the tombstone purge horizon (30 days): start over */
+  resetRequired: boolean;
+}
+
 /** Network side. Every method throws `SyncError` on failure. */
 export interface SyncBackend {
-  /** `sync_upsert`: true when the server kept this version (newer than what it had). */
-  push(r: PushRecord): Promise<boolean>;
-  /** Rows changed after `cursor` (server clock), ordered by (server_updated_at, id). */
-  pull(entity: SyncEntity, cursor: Cursor | null, limit: number): Promise<RemoteRow[]>;
-  sessionDetail(id: string): Promise<Pick<SessionPayload, 'laps' | 'fixesGz' | 'imuGz'>>;
+  /** `sync_push`: ≤ 100 changes, one result per element, same order. */
+  pushBatch(recs: PushRecord[]): Promise<PushResult[]>;
+  /** `sync_pull`: changes after the cursors (server clock), every entity in one call. */
+  pull(cursors: Cursors, limit: number): Promise<PullPage>;
+  /** puts `<uid>/<session>.ckt` in the `traces` bucket (overwrites) */
+  uploadTrace(sessionId: string, bytes: Uint8Array): Promise<void>;
+  /** `attach_trace` (checks the object exists and its size) */
+  attachTrace(a: {
+    sessionId: string;
+    sha256: string;
+    bytes: number;
+    fixCount: number;
+    imuCount: number;
+  }): Promise<void>;
+  downloadTrace(path: string): Promise<Uint8Array>;
   /** Everything the account holds (export my data). */
   exportAll(): Promise<Record<string, unknown>>;
 }
@@ -80,6 +121,8 @@ export interface SyncHost {
   onAppState(cb: (state: string) => void): Unsubscribe;
   /** `(listener) => unsubscribe`: called when the local profile changed */
   onProfileChange(cb: () => void): Unsubscribe;
+  /** false on a metered (cellular) connection; absent = unknown, treated as unmetered */
+  isUnmetered?(): Promise<boolean>;
   /** writes a cache file, returns its URI */
   writeFile(name: string, content: string): Promise<string>;
   /** register the repos' write listener (`setDirtyListener`) */
@@ -98,15 +141,25 @@ export interface SyncEngineDeps {
   debounceMs?: number;
   /** retry delay while a Live session runs (default 60 s) */
   liveRetryMs?: number;
+  /** CKT1 codec; default: the one registered with `setTraceCodec` (none = traces stay queued) */
+  getTraceCodec?: () => TraceCodec | null;
 }
 
 const PAGE = 200;
+const BATCH = 100;
+/** a batch stays well under the 1 MB `sync_push` limit */
+const BATCH_BYTES = 700_000;
+const PULL_LIMIT = 500;
 const MAX_ATTEMPTS = 5;
-const PULL_ORDER: SyncEntity[] = ['profile', 'track', 'kart', 'session'];
+/** errors that no retry can fix: the element is dropped from the queue */
+const FATAL = new Set(['invalid', 'unknown_entity']);
 
 export interface SupabaseSyncService extends SyncService {
   /** Wipes the local queue / markers / cursors (account deleted). */
   resetLocalState(): Promise<void>;
+  /** "Wi-Fi only" for the GPS traces (default off). */
+  setWifiOnly(on: boolean): Promise<void>;
+  getWifiOnly(): Promise<boolean>;
 }
 
 export function createSyncEngine(deps: SyncEngineDeps): SupabaseSyncService {
@@ -115,6 +168,7 @@ export function createSyncEngine(deps: SyncEngineDeps): SupabaseSyncService {
   const debounceMs = deps.debounceMs ?? 5_000;
   const liveRetryMs = deps.liveRetryMs ?? 60_000;
   const { backend, host, auth } = deps;
+  const codec = (): TraceCodec | null => (deps.getTraceCodec ?? getTraceCodec)();
 
   let status: SyncStatus = { state: 'disabled', lastSyncedAt: null, pending: 0 };
   const listeners = new Set<(s: SyncStatus) => void>();
@@ -148,9 +202,14 @@ export function createSyncEngine(deps: SyncEngineDeps): SupabaseSyncService {
     for (const l of listeners) l(status);
   }
 
+  /** queued changes + traces waiting for Storage (only counted once a codec can send them) */
+  async function countPending(db: SqlDb): Promise<number> {
+    return (await countOutbox(db)) + (codec() ? await countTraceJobs(db) : 0);
+  }
+
   async function refreshPending() {
     const db = await deps.getDb();
-    setStatus({ pending: await countOutbox(db) });
+    setStatus({ pending: await countPending(db) });
   }
 
   function schedule(delay: number) {
@@ -189,10 +248,63 @@ export function createSyncEngine(deps: SyncEngineDeps): SupabaseSyncService {
     return buildPush(db, item.entity, item.id, item.op, item.queuedAt);
   }
 
+  /** What a successful push implies locally (markers, trace to upload). */
+  async function afterPush(db: SqlDb, rec: PushRecord) {
+    if (rec.deletedAt != null) {
+      await unmarkUploaded(db, rec.entity, rec.id);
+      if (rec.entity === 'session') await dropTraceJob(db, rec.id);
+      return;
+    }
+    await markUploaded(db, rec.entity, rec.id, now());
+    if (rec.entity === 'session') {
+      const n = await localFixCount(db, rec.id);
+      if (n > 0 && (await attachedFixCount(db, rec.id)) !== n) {
+        await queueTrace(
+          db,
+          { sessionId: rec.id, direction: 'up', path: null, sha256: null, bytes: 0, fixCount: n, imuCount: 0 },
+          now(),
+        );
+      }
+    }
+  }
+
+  /** One record, now (import). Throws when the server refuses it. */
   async function sendOne(db: SqlDb, rec: PushRecord) {
-    await backend.push(rec);
-    if (rec.deletedAt != null) await unmarkUploaded(db, rec.entity, rec.id);
-    else await markUploaded(db, rec.entity, rec.id, now(), rec.fixes);
+    const [res] = await backend.pushBatch([rec]);
+    if (!res || res.status === 'rejected') throw new SyncError('server', res?.error ?? 'rejected');
+    await afterPush(db, rec);
+  }
+
+  /** Sends a batch; a refused batch is retried element by element so one bad row blocks nobody. */
+  async function sendBatch(db: SqlDb, batch: { item: OutboxItem; rec: PushRecord }[]) {
+    let results: PushResult[];
+    try {
+      results = await backend.pushBatch(batch.map((b) => b.rec));
+    } catch (e) {
+      if (!(e instanceof SyncError) || e.kind !== 'server') throw e;
+      if (batch.length > 1) {
+        for (const one of batch) await sendBatch(db, [one]);
+        return false;
+      }
+      await failOutbox(db, batch[0]!.item);
+      return false;
+    }
+    let progressed = false;
+    for (let i = 0; i < batch.length; i++) {
+      const { item, rec } = batch[i]!;
+      const res = results[i];
+      if (res && res.status !== 'rejected') {
+        await afterPush(db, rec);
+        await ackOutbox(db, item);
+        progressed = true;
+      } else if (res?.error && FATAL.has(res.error)) {
+        await ackOutbox(db, item); // can never succeed: stop retrying
+        progressed = true;
+      } else {
+        await failOutbox(db, item); // clock_skew, quota_exceeded, too_large, unreadable answer
+      }
+    }
+    return progressed;
   }
 
   async function pushQueue(db: SqlDb) {
@@ -200,52 +312,154 @@ export function createSyncEngine(deps: SyncEngineDeps): SupabaseSyncService {
       const items = (await listOutbox(db, PAGE)).filter((i) => i.attempts < MAX_ATTEMPTS);
       if (items.length === 0) return;
       let progressed = false;
+      let batch: { item: OutboxItem; rec: PushRecord }[] = [];
+      let bytes = 0;
+      const flush = async () => {
+        if (batch.length === 0) return;
+        const b = batch;
+        batch = [];
+        bytes = 0;
+        if (await sendBatch(db, b)) progressed = true;
+      };
       for (const item of items) {
         if (host.isLiveActive()) return;
+        let rec: PushRecord | null;
         try {
-          const rec = await recordFor(db, item);
-          if (rec) await sendOne(db, rec);
-          await ackOutbox(db, item);
-          progressed = true;
-        } catch (e) {
-          if (e instanceof SyncError && e.kind !== 'server') throw e;
+          rec = await recordFor(db, item);
+        } catch {
           await failOutbox(db, item);
+          continue;
         }
+        if (!rec) {
+          await ackOutbox(db, item); // nothing to send any more (row gone, built-in track)
+          progressed = true;
+          continue;
+        }
+        const size = JSON.stringify(rec.payload).length;
+        if (batch.length >= BATCH || (batch.length > 0 && bytes + size > BATCH_BYTES)) await flush();
+        batch.push({ item, rec });
+        bytes += size;
       }
-      setStatus({ pending: await countOutbox(db) });
+      await flush();
+      setStatus({ pending: await countPending(db) });
       if (!progressed) return;
     }
   }
 
-  async function pullEntity(db: SqlDb, entity: SyncEntity) {
-    const key = `cursor.${entity}`;
-    const raw = await getMeta(db, key);
-    let cursor: Cursor | null = raw ? (JSON.parse(raw) as Cursor) : null;
+  async function readCursors(db: SqlDb): Promise<Cursors> {
+    const raw = await getMeta(db, 'cursors');
+    return raw ? (JSON.parse(raw) as Cursors) : {};
+  }
+
+  /** A pulled session carries a trace this phone does not hold yet: queue its download. */
+  async function considerTraceDown(db: SqlDb, row: RemoteRow) {
+    const trace = (row.data as { trace?: RemoteTrace | null }).trace;
+    if (!trace || trace.format !== 'ckt1') return;
+    if (!(await sessionExists(db, row.id))) return;
+    if ((await localFixCount(db, row.id)) > 0) return;
+    await queueTrace(
+      db,
+      {
+        sessionId: row.id,
+        direction: 'down',
+        path: trace.path,
+        sha256: trace.sha256,
+        bytes: trace.bytes,
+        fixCount: trace.fixCount,
+        imuCount: trace.imuCount,
+      },
+      now(),
+    );
+  }
+
+  async function applyChange(db: SqlDb, row: RemoteRow) {
+    if (row.entity === 'profile') {
+      const local = host.getProfile();
+      const remote = row.data as PilotProfile & { units?: 'kmh' | 'mph' };
+      if (!local || row.updatedAt > local.profile.updatedAt) {
+        const { units, ...profile } = remote;
+        await host.applyProfile({
+          profile: { ...profile, updatedAt: row.updatedAt },
+          units: units ?? local?.units ?? 'kmh',
+        });
+      }
+      return;
+    }
+    if (await remoteWins(db, row)) await applyRemote(db, row, now());
+    // the trace changes on the server without a new client version (attach_trace): look at it
+    // even when the row itself is not newer than ours
+    if (row.entity === 'session' && row.deletedAt == null) await considerTraceDown(db, row);
+  }
+
+  async function pullAll(db: SqlDb) {
+    let reset = false;
     for (;;) {
       if (host.isLiveActive()) return;
-      const rows = await backend.pull(entity, cursor, PAGE);
-      for (const row of rows) {
-        if (row.entity === 'profile') {
-          const local = host.getProfile();
-          const remote = row.data as PilotProfile & { units?: 'kmh' | 'mph' };
-          if (!local || row.updatedAt > local.profile.updatedAt) {
-            const { units, ...profile } = remote;
-            await host.applyProfile({
-              profile: { ...profile, updatedAt: row.updatedAt },
-              units: units ?? local?.units ?? 'kmh',
-            });
-          }
-        } else if (await remoteWins(db, row)) {
-          const detail =
-            row.entity === 'session' && row.deletedAt == null
-              ? await backend.sessionDetail(row.id)
-              : null;
-          await applyRemote(db, row, detail, now());
-        }
-        cursor = { at: row.serverUpdatedAt, id: row.id };
+      const cursors = await readCursors(db);
+      const page = await backend.pull(cursors, PULL_LIMIT);
+      if (page.resetRequired) {
+        if (reset) throw new SyncError('server', 'reset_required twice');
+        reset = true;
+        await setMeta(db, 'cursors', null);
+        continue;
       }
-      if (cursor) await setMeta(db, key, JSON.stringify(cursor));
-      if (rows.length < PAGE) return;
+      for (const row of page.changes) {
+        if (host.isLiveActive()) return;
+        await applyChange(db, row);
+      }
+      await setMeta(db, 'cursors', JSON.stringify({ ...cursors, ...page.cursors }));
+      if (!page.hasMore) return;
+    }
+  }
+
+  async function wifiBlocked(): Promise<boolean> {
+    const db = await deps.getDb();
+    if ((await getMeta(db, 'wifiOnly')) !== '1') return false;
+    return host.isUnmetered ? !(await host.isUnmetered()) : false;
+  }
+
+  async function processTraces(db: SqlDb) {
+    const c = codec();
+    if (!c || (await wifiBlocked())) return;
+    for (const job of await listTraceJobs(db)) {
+      if (job.attempts >= MAX_ATTEMPTS) continue;
+      if (host.isLiveActive()) return;
+      try {
+        if (!(await sessionExists(db, job.sessionId))) {
+          await dropTraceJob(db, job.sessionId);
+          continue;
+        }
+        if (job.direction === 'up') {
+          const t = await loadTrace(db, job.sessionId);
+          if (t.fixes.length === 0) {
+            await dropTraceJob(db, job.sessionId);
+            continue;
+          }
+          const enc = await c.encode(t);
+          await backend.uploadTrace(job.sessionId, enc.bytes);
+          await backend.attachTrace({
+            sessionId: job.sessionId,
+            sha256: enc.sha256,
+            bytes: enc.bytes.length,
+            fixCount: t.fixes.length,
+            imuCount: t.imu.length,
+          });
+          await markUploaded(db, 'session', job.sessionId, now(), t.fixes.length);
+        } else {
+          const bytes = await backend.downloadTrace(job.path ?? '');
+          if (job.sha256 && (await c.sha256(bytes)) !== job.sha256) {
+            throw new SyncError('server', 'trace checksum mismatch');
+          }
+          const t = await c.decode(bytes);
+          if ((await localFixCount(db, job.sessionId)) === 0) {
+            await replaceTrace(db, job.sessionId, t.fixes, t.imu, now());
+          }
+        }
+        await dropTraceJob(db, job.sessionId);
+      } catch (e) {
+        if (e instanceof SyncError && e.kind !== 'server') throw e;
+        await failTraceJob(db, job.sessionId); // bad file, refused attach: retry later, 5 times
+      }
     }
   }
 
@@ -266,18 +480,19 @@ export function createSyncEngine(deps: SyncEngineDeps): SupabaseSyncService {
     try {
       await ensureOwner(db, uid);
       await pushQueue(db);
-      for (const e of PULL_ORDER) await pullEntity(db, e);
+      await pullAll(db);
+      await processTraces(db);
       if (host.isLiveActive()) {
-        setStatus({ state: 'idle', pending: await countOutbox(db) });
+        setStatus({ state: 'idle', pending: await countPending(db) });
         schedule(liveRetryMs);
         return;
       }
       const at = now();
       await setMeta(db, 'lastSyncedAt', String(at));
-      setStatus({ state: 'idle', lastSyncedAt: at, pending: await countOutbox(db) });
+      setStatus({ state: 'idle', lastSyncedAt: at, pending: await countPending(db) });
     } catch (e) {
       const kind = e instanceof SyncError ? e.kind : 'server';
-      const pending = await countOutbox(db).catch(() => status.pending);
+      const pending = await countPending(db).catch(() => status.pending);
       if (kind === 'network') setStatus({ state: 'offline', pending });
       else setStatus({ state: 'error', error: `sync:errors.${kind}`, pending });
     }
@@ -389,7 +604,7 @@ export function createSyncEngine(deps: SyncEngineDeps): SupabaseSyncService {
         const last = await getMeta(db, 'lastSyncedAt');
         setStatus({
           lastSyncedAt: last ? Number(last) : null,
-          pending: await countOutbox(db),
+          pending: await countPending(db),
           state: signedInUser() ? 'idle' : 'disabled',
         });
         if (signedInUser()) void engine.syncNow();
@@ -404,6 +619,12 @@ export function createSyncEngine(deps: SyncEngineDeps): SupabaseSyncService {
       if (interval) clearInterval(interval);
       timer = null;
       interval = null;
+    },
+    async setWifiOnly(on) {
+      await setMeta(await deps.getDb(), 'wifiOnly', on ? '1' : null);
+    },
+    async getWifiOnly() {
+      return (await getMeta(await deps.getDb(), 'wifiOnly')) === '1';
     },
     async resetLocalState() {
       const db = await deps.getDb();

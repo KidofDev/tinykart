@@ -1,27 +1,28 @@
 /**
- * Supabase transport for the sync engine: `rpc('sync_upsert')` to push, keyset pagination on the
- * server cursor `server_updated_at` to pull. RLS restricts every query to the signed-in user.
+ * Supabase transport for the sync engine (DATA_MODEL §3.2): `sync_push` (batches, one status per
+ * element), `sync_pull` (every entity in one call, keyset cursor on the SERVER clock), Storage for
+ * the CKT1 traces and `attach_trace`. RLS restricts everything to the signed-in user.
  */
 import type { SupabaseClient } from '@supabase/supabase-js';
 
-import type { Lap } from '@chrono/timing-core';
-
 import type { SyncEntity } from '@/services/contracts';
 
-import { SyncError, type Cursor, type SyncBackend } from './engine';
+import {
+  SyncError,
+  type Cursor,
+  type PullPage,
+  type PushResult,
+  type SyncBackend,
+} from './engine';
 import { PROFILE_ID, type RemoteRow } from './local';
 
-const TABLE: Record<SyncEntity, string> = {
-  profile: 'profiles',
-  track: 'tracks',
-  kart: 'karts',
-  session: 'sessions',
-};
+const BUCKET = 'traces';
 
 interface PgError {
   message?: string;
   code?: string;
   status?: number;
+  statusCode?: string | number;
 }
 
 /** Network failures surface as fetch TypeErrors ("Network request failed", "Failed to fetch"). */
@@ -32,10 +33,12 @@ export function classifySyncError(e: unknown): SyncError {
   if (/network|failed to fetch|fetch failed|timeout|timed out|aborted/i.test(msg)) {
     return new SyncError('network', msg);
   }
+  const status = Number(err.status ?? err.statusCode);
   if (
     err.code === '28000' ||
     err.code === 'PGRST301' ||
     err.code === 'PGRST303' ||
+    status === 401 ||
     /jwt/i.test(msg)
   ) {
     return new SyncError('auth', msg);
@@ -54,95 +57,125 @@ async function call<T>(p: PromiseLike<{ data: unknown; error: unknown }>): Promi
   return res.data as T;
 }
 
-/** PostgREST `or` filter values must be double-quoted when they hold `,.:()`. */
-const q = (v: string) => `"${v.replace(/\\/g, '\\\\').replace(/"/g, '\\"')}"`;
+const KNOWN: SyncEntity[] = ['profile', 'track', 'kart', 'session'];
 
-interface Row {
+interface PullChange {
+  entity: string;
   id: string;
   updated_at: number | string;
-  deleted_at?: number | string | null;
+  deleted_at: number | string | null;
   server_updated_at: string;
-  [k: string]: unknown;
+  data: unknown;
 }
 
-function toRemote(entity: SyncEntity, r: Row): RemoteRow {
-  const base = {
+interface PullResponse {
+  changes: PullChange[];
+  cursors: Record<string, Cursor | null> | null;
+  has_more: boolean;
+  reset_required: boolean;
+}
+
+export function toRemote(c: PullChange): RemoteRow | null {
+  if (!KNOWN.includes(c.entity as SyncEntity)) return null; // device / setup_preset: not handled yet
+  const entity = c.entity as SyncEntity;
+  return {
     entity,
-    id: entity === 'profile' ? PROFILE_ID : r.id,
-    updatedAt: Number(r.updated_at),
-    deletedAt: r.deleted_at == null ? null : Number(r.deleted_at),
-    serverUpdatedAt: r.server_updated_at,
+    id: entity === 'profile' ? PROFILE_ID : c.id,
+    updatedAt: Number(c.updated_at),
+    deletedAt: c.deleted_at == null ? null : Number(c.deleted_at),
+    serverUpdatedAt: c.server_updated_at,
+    data: c.data ?? {},
   };
-  if (entity === 'profile') {
-    return {
-      ...base,
-      data: {
-        firstName: r.first_name ?? '',
-        level: r.level ?? null,
-        kartType: r.kart_type ?? null,
-        category: r.category ?? '',
-        units: r.units ?? 'kmh',
-        updatedAt: Number(r.updated_at),
-      },
-    };
-  }
-  if (entity === 'session') {
-    return {
-      ...base,
-      data: { trackId: r.track_id ?? null, startedAt: Number(r.started_at), summary: r.summary },
-    };
-  }
-  return { ...base, data: r.data };
 }
 
 export function createSupabaseSyncBackend(client: SupabaseClient): SyncBackend {
+  async function uid(): Promise<string> {
+    const { data } = await client.auth.getSession();
+    const id = data.session?.user.id;
+    if (!id) throw new SyncError('auth', 'no session');
+    return id;
+  }
+
   return {
-    async push(r) {
-      const data = await call<boolean>(
-        client.rpc('sync_upsert', {
-          entity: r.entity,
-          row_id: r.id,
-          payload: r.payload,
-          row_updated_at: r.updatedAt,
-          row_deleted_at: r.deletedAt,
+    async pushBatch(recs) {
+      const rows = await call<PushResult[] | null>(
+        client.rpc('sync_push', {
+          p_changes: recs.map((r) => ({
+            entity: r.entity,
+            id: r.id,
+            updated_at: r.updatedAt,
+            deleted_at: r.deletedAt,
+            payload: r.payload,
+          })),
         }),
       );
-      return data === true;
+      return recs.map((r, i) => {
+        const hit = (rows ?? [])[i] as (PushResult & { entity?: string; id?: string }) | undefined;
+        // results come back in input order; anything unreadable counts as a server failure
+        if (!hit || (hit.id != null && hit.id !== r.id)) {
+          return { status: 'rejected', error: 'invalid' } as PushResult;
+        }
+        return { status: hit.status, error: hit.error };
+      });
     },
-    async pull(entity, cursor: Cursor | null, limit) {
-      const cols: string =
-        entity === 'session'
-          ? 'id, track_id, started_at, summary, updated_at, deleted_at, server_updated_at'
-          : '*';
-      let query = client.from(TABLE[entity]).select(cols);
-      if (cursor) {
-        query = query.or(
-          `server_updated_at.gt.${q(cursor.at)},and(server_updated_at.eq.${q(cursor.at)},id.gt.${q(
-            entity === 'profile' ? '' : cursor.id,
-          )})`,
-        );
+
+    async pull(cursors, limit): Promise<PullPage> {
+      const res = await call<PullResponse>(
+        client.rpc('sync_pull', { p_cursors: cursors, p_limit: limit }),
+      );
+      const changes: RemoteRow[] = [];
+      for (const c of res.changes ?? []) {
+        const r = toRemote(c);
+        if (r) changes.push(r);
       }
-      const rows = await call<Row[] | null>(
-        query.order('server_updated_at', { ascending: true }).order('id').limit(limit),
-      );
-      return (rows ?? []).map((r) => toRemote(entity, r));
-    },
-    async sessionDetail(id) {
-      const laps = await call<{ data: Lap }[] | null>(
-        client.from('laps').select('data').eq('session_id', id).order('n'),
-      );
-      const blob = await call<{ fixes_gz: string | null; imu_gz: string | null } | null>(
-        client.from('sessions').select('fixes_gz, imu_gz').eq('id', id).maybeSingle(),
-      );
       return {
-        laps: (laps ?? []).map((l) => l.data),
-        fixesGz: blob?.fixes_gz ?? undefined,
-        imuGz: blob?.imu_gz ?? undefined,
+        changes,
+        cursors: res.cursors ?? {},
+        hasMore: res.has_more === true,
+        resetRequired: res.reset_required === true,
       };
     },
+
+    async uploadTrace(sessionId, bytes) {
+      const id = await uid();
+      await call(
+        client.storage.from(BUCKET).upload(`${id}/${sessionId}.ckt`, bytes, {
+          contentType: 'application/octet-stream',
+          upsert: true,
+        }),
+      );
+    },
+
+    async attachTrace(a) {
+      await call(
+        client.rpc('attach_trace', {
+          p_session_id: a.sessionId,
+          p_sha256: a.sha256,
+          p_bytes: a.bytes,
+          p_fix_count: a.fixCount,
+          p_imu_count: a.imuCount,
+          p_format: 'ckt1',
+        }),
+      );
+    },
+
+    async downloadTrace(path) {
+      const blob = await call<Blob>(client.storage.from(BUCKET).download(path));
+      return new Uint8Array(await blob.arrayBuffer());
+    },
+
     async exportAll() {
       const out: Record<string, unknown> = {};
-      for (const t of ['profiles', 'tracks', 'karts', 'sessions', 'laps', 'setups']) {
+      for (const t of [
+        'profiles',
+        'tracks',
+        'karts',
+        'sessions',
+        'laps',
+        'setups',
+        'devices',
+        'setup_presets',
+      ]) {
         out[t] = await call<unknown[] | null>(client.from(t).select('*'));
       }
       const user = await client.auth.getUser();

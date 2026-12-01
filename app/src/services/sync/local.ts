@@ -10,8 +10,6 @@ import type { GpsFix, ImuSample, Kart, Lap, SessionSummary, Track } from '@chron
 import type { SqlDb, SqlValue } from '@/data/sql';
 import type { SyncEntity } from '@/services/contracts';
 
-import { packJson, unpackJson } from './codec';
-
 export type SyncOp = 'upsert' | 'delete';
 
 export interface OutboxItem {
@@ -29,8 +27,6 @@ export interface PushRecord {
   payload: Record<string, unknown>;
   updatedAt: number;
   deletedAt: number | null;
-  /** sessions: number of fixes carried by `payload.fixesGz` (absent = not re-sent) */
-  fixes?: number;
   /** label for the import animation */
   label: string;
 }
@@ -42,8 +38,16 @@ export interface SessionPayload {
   /** SessionSummary (setup included) */
   summary: SessionSummary;
   laps: Lap[];
-  fixesGz?: string;
-  imuGz?: string;
+}
+
+/** Trace descriptor attached to a pulled session (`sync_pull` -> data.trace). */
+export interface RemoteTrace {
+  path: string;
+  sha256: string;
+  bytes: number;
+  fixCount: number;
+  imuCount: number;
+  format: string;
 }
 
 /** One remote row, as pulled (session details fetched separately). */
@@ -53,7 +57,7 @@ export interface RemoteRow {
   updatedAt: number;
   deletedAt: number | null;
   serverUpdatedAt: string;
-  /** track: Track · kart: Kart · session: { trackId, startedAt, summary } · profile: profile */
+  /** track: Track · kart: Kart · session: { trackId, startedAt, summary, laps, trace } · profile */
   data: unknown;
 }
 
@@ -143,7 +147,7 @@ export async function setMeta(db: SqlDb, key: string, value: string | null): Pro
 export async function resetSyncState(db: SqlDb): Promise<void> {
   await db.withTransactionAsync(async () => {
     await db.execAsync(
-      'DELETE FROM sync_outbox; DELETE FROM sync_uploaded; DELETE FROM sync_meta;',
+      'DELETE FROM sync_outbox; DELETE FROM sync_uploaded; DELETE FROM sync_meta; DELETE FROM sync_traces;',
     );
   });
 }
@@ -365,6 +369,7 @@ export async function buildPush(
     setup: parse(r.setup_json, {}),
     name: r.name,
   };
+  // raw fixes/IMU never travel in the payload: the trace goes through Storage (see traces)
   const payload: SessionPayload = {
     trackId: r.track_id,
     startedAt: r.started_at,
@@ -382,69 +387,12 @@ export async function buildPush(
       fixRange: [l.fix_start, l.fix_end],
     })),
   };
-  const count = await db.getFirstAsync<{ n: number }>(
-    'SELECT COUNT(*) AS n FROM fixes WHERE session_id = ?',
-    [id],
-  );
-  const nFixes = count?.n ?? 0;
-  let fixes: number | undefined;
-  if (nFixes > 0 && (await uploadedFixes(db, id)) !== nFixes) {
-    const rows = await db.getAllAsync<{
-      t: number;
-      lat: number;
-      lon: number;
-      speed: number | null;
-      heading: number | null;
-      hacc: number | null;
-      alt: number | null;
-      sats: number | null;
-      fix_type: number | null;
-      source: string;
-    }>(
-      'SELECT t, lat, lon, speed, heading, hacc, alt, sats, fix_type, source FROM fixes WHERE session_id = ? ORDER BY idx',
-      [id],
-    );
-    // compact columnar form: far smaller once gzipped than an array of objects
-    payload.fixesGz = packJson({
-      v: 1,
-      cols: ['t', 'lat', 'lon', 'speed', 'heading', 'hacc', 'alt', 'sats', 'fix_type', 'source'],
-      rows: rows.map((f) => [
-        f.t,
-        f.lat,
-        f.lon,
-        f.speed,
-        f.heading,
-        f.hacc,
-        f.alt,
-        f.sats,
-        f.fix_type,
-        f.source,
-      ]),
-    });
-    const imu = await db.getAllAsync<{
-      t: number;
-      ax: number;
-      ay: number;
-      az: number;
-      gx: number | null;
-      gy: number | null;
-      gz: number | null;
-    }>('SELECT t, ax, ay, az, gx, gy, gz FROM imu WHERE session_id = ? ORDER BY idx', [id]);
-    if (imu.length) {
-      payload.imuGz = packJson({
-        v: 1,
-        rows: imu.map((s) => [s.t, s.ax, s.ay, s.az, s.gx, s.gy, s.gz]),
-      });
-    }
-    fixes = nFixes;
-  }
   return {
     entity,
     id,
     payload: payload as unknown as Record<string, unknown>,
     updatedAt: r.updated_at,
     deletedAt: null,
-    fixes,
     label: r.name ?? '',
   };
 }
@@ -534,46 +482,6 @@ async function insertImu(db: SqlDb, sessionId: string, samples: ImuSample[]): Pr
   }
 }
 
-type FixTuple = [
-  number,
-  number,
-  number,
-  number | null,
-  number | null,
-  number | null,
-  number | null,
-  number | null,
-  number | null,
-  string,
-];
-
-export function decodeFixes(packed: string): GpsFix[] {
-  const data = unpackJson<{ rows: FixTuple[] }>(packed);
-  return data.rows.map((r) => ({
-    t: r[0],
-    lat: r[1],
-    lon: r[2],
-    speed: r[3],
-    heading: r[4],
-    hAcc: r[5],
-    alt: r[6],
-    sats: r[7],
-    fixType: r[8],
-    source: r[9] as GpsFix['source'],
-  }));
-}
-
-export function decodeImu(packed: string): ImuSample[] {
-  const data = unpackJson<{ rows: (number | null)[][] }>(packed);
-  return data.rows.map((r) => {
-    const s: ImuSample = { t: r[0]!, ax: r[1]!, ay: r[2]!, az: r[3]! };
-    if (r[4] != null) s.gx = r[4];
-    if (r[5] != null) s.gy = r[5];
-    if (r[6] != null) s.gz = r[6];
-    return s;
-  });
-}
-
 async function deleteLocal(db: SqlDb, entity: Exclude<SyncEntity, 'profile'>, id: string) {
   await db.withTransactionAsync(async () => {
     if (entity === 'session') {
@@ -592,15 +500,10 @@ async function deleteLocal(db: SqlDb, entity: Exclude<SyncEntity, 'profile'>, id
 }
 
 /**
- * Writes one remote row locally (call after `remoteWins`). Sessions need their details
- * (`laps`, `fixesGz`, `imuGz`) when not a tombstone.
+ * Writes one remote row locally (call after `remoteWins`). A session carries its laps; its GPS
+ * trace is downloaded afterwards (`sync_traces`), never inline.
  */
-export async function applyRemote(
-  db: SqlDb,
-  row: RemoteRow,
-  detail: Pick<SessionPayload, 'laps' | 'fixesGz' | 'imuGz'> | null,
-  now: number,
-): Promise<void> {
+export async function applyRemote(db: SqlDb, row: RemoteRow, now: number): Promise<void> {
   if (row.entity === 'profile') return;
   if (row.deletedAt != null) {
     await deleteLocal(db, row.entity, row.id);
@@ -653,10 +556,9 @@ export async function applyRemote(
     await markUploaded(db, 'kart', row.id, now);
     return;
   }
-  const d = row.data as Pick<SessionPayload, 'trackId' | 'startedAt' | 'summary'>;
+  const d = row.data as Pick<SessionPayload, 'trackId' | 'startedAt' | 'summary' | 'laps'>;
   const s = d.summary;
-  const fixes = detail?.fixesGz ? decodeFixes(detail.fixesGz) : null;
-  const imu = detail?.imuGz ? decodeImu(detail.imuGz) : null;
+  const detail = { laps: d.laps ?? null };
   await db.withTransactionAsync(async () => {
     await db.runAsync(
       `INSERT INTO sessions (id, track_id, started_at, ended_at, source, lap_count, best_lap_ms, theoretical_best_ms, consistency, setup_json, name, updated_at)
@@ -681,7 +583,7 @@ export async function applyRemote(
         row.updatedAt,
       ],
     );
-    if (detail?.laps) {
+    if (detail.laps) {
       await db.runAsync('DELETE FROM laps WHERE session_id = ?', [row.id]);
       for (const l of detail.laps) {
         await db.runAsync(
@@ -704,18 +606,163 @@ export async function applyRemote(
         );
       }
     }
-    if (fixes) {
-      await db.runAsync('DELETE FROM fixes WHERE session_id = ?', [row.id]);
-      await insertFixes(db, row.id, fixes);
-    }
-    if (imu) {
-      await db.runAsync('DELETE FROM imu WHERE session_id = ?', [row.id]);
-      await insertImu(db, row.id, imu);
-    }
   });
   const n = await db.getFirstAsync<{ n: number }>(
     'SELECT COUNT(*) AS n FROM fixes WHERE session_id = ?',
     [row.id],
   );
   await markUploaded(db, 'session', row.id, now, n?.n ?? 0);
+}
+
+// ------------------------------------------------------------------ traces (Storage, CKT1)
+export interface TraceJob {
+  sessionId: string;
+  direction: 'up' | 'down';
+  path: string | null;
+  sha256: string | null;
+  bytes: number;
+  fixCount: number;
+  imuCount: number;
+  attempts: number;
+}
+
+export async function localFixCount(db: SqlDb, sessionId: string): Promise<number> {
+  const r = await db.getFirstAsync<{ n: number }>(
+    'SELECT COUNT(*) AS n FROM fixes WHERE session_id = ?',
+    [sessionId],
+  );
+  return r?.n ?? 0;
+}
+
+/** Fix count of the trace already attached for this session (null = never uploaded). */
+export async function attachedFixCount(db: SqlDb, sessionId: string): Promise<number | null> {
+  return uploadedFixes(db, sessionId);
+}
+
+export async function queueTrace(
+  db: SqlDb,
+  job: Omit<TraceJob, 'attempts'>,
+  now: number,
+): Promise<void> {
+  await db.runAsync(
+    `INSERT INTO sync_traces (session_id, direction, path, sha256, bytes, fix_count, imu_count, attempts, queued_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, 0, ?)
+     ON CONFLICT(session_id) DO UPDATE SET direction = excluded.direction, path = excluded.path,
+       sha256 = excluded.sha256, bytes = excluded.bytes, fix_count = excluded.fix_count,
+       imu_count = excluded.imu_count, attempts = 0, queued_at = excluded.queued_at`,
+    [job.sessionId, job.direction, job.path, job.sha256, job.bytes, job.fixCount, job.imuCount, now],
+  );
+}
+
+export async function listTraceJobs(db: SqlDb): Promise<TraceJob[]> {
+  const rows = await db.getAllAsync<{
+    session_id: string;
+    direction: 'up' | 'down';
+    path: string | null;
+    sha256: string | null;
+    bytes: number;
+    fix_count: number;
+    imu_count: number;
+    attempts: number;
+  }>('SELECT * FROM sync_traces ORDER BY queued_at', []);
+  return rows.map((r) => ({
+    sessionId: r.session_id,
+    direction: r.direction,
+    path: r.path,
+    sha256: r.sha256,
+    bytes: r.bytes,
+    fixCount: r.fix_count,
+    imuCount: r.imu_count,
+    attempts: r.attempts,
+  }));
+}
+
+export async function dropTraceJob(db: SqlDb, sessionId: string): Promise<void> {
+  await db.runAsync('DELETE FROM sync_traces WHERE session_id = ?', [sessionId]);
+}
+
+export async function failTraceJob(db: SqlDb, sessionId: string): Promise<void> {
+  await db.runAsync('UPDATE sync_traces SET attempts = attempts + 1 WHERE session_id = ?', [
+    sessionId,
+  ]);
+}
+
+export async function countTraceJobs(db: SqlDb): Promise<number> {
+  const r = await db.getFirstAsync<{ n: number }>('SELECT COUNT(*) AS n FROM sync_traces', []);
+  return r?.n ?? 0;
+}
+
+/** Raw GPS + IMU of a session, in index order (what the CKT1 file holds). */
+export async function loadTrace(
+  db: SqlDb,
+  sessionId: string,
+): Promise<{ fixes: GpsFix[]; imu: ImuSample[] }> {
+  const fx = await db.getAllAsync<{
+    t: number;
+    lat: number;
+    lon: number;
+    speed: number | null;
+    heading: number | null;
+    hacc: number | null;
+    alt: number | null;
+    sats: number | null;
+    fix_type: number | null;
+    source: string;
+  }>(
+    'SELECT t, lat, lon, speed, heading, hacc, alt, sats, fix_type, source FROM fixes WHERE session_id = ? ORDER BY idx',
+    [sessionId],
+  );
+  const im = await db.getAllAsync<{
+    t: number;
+    ax: number;
+    ay: number;
+    az: number;
+    gx: number | null;
+    gy: number | null;
+    gz: number | null;
+  }>('SELECT t, ax, ay, az, gx, gy, gz FROM imu WHERE session_id = ? ORDER BY idx', [sessionId]);
+  return {
+    fixes: fx.map(
+      (f): GpsFix => ({
+        t: f.t,
+        lat: f.lat,
+        lon: f.lon,
+        speed: f.speed,
+        heading: f.heading,
+        hAcc: f.hacc,
+        alt: f.alt,
+        sats: f.sats,
+        fixType: f.fix_type,
+        source: f.source as GpsFix['source'],
+      }),
+    ),
+    imu: im.map((r): ImuSample => {
+      const s: ImuSample = { t: r.t, ax: r.ax, ay: r.ay, az: r.az };
+      if (r.gx != null) s.gx = r.gx;
+      if (r.gy != null) s.gy = r.gy;
+      if (r.gz != null) s.gz = r.gz;
+      return s;
+    }),
+  };
+}
+
+/** Stores a downloaded trace and records it as attached (so it is not uploaded again). */
+export async function replaceTrace(
+  db: SqlDb,
+  sessionId: string,
+  fixes: GpsFix[],
+  imu: ImuSample[],
+  now: number,
+): Promise<void> {
+  await db.withTransactionAsync(async () => {
+    await db.runAsync('DELETE FROM fixes WHERE session_id = ?', [sessionId]);
+    await insertFixes(db, sessionId, fixes);
+    await db.runAsync('DELETE FROM imu WHERE session_id = ?', [sessionId]);
+    await insertImu(db, sessionId, imu);
+  });
+  await markUploaded(db, 'session', sessionId, now, fixes.length);
+}
+
+export async function sessionExists(db: SqlDb, sessionId: string): Promise<boolean> {
+  return (await localUpdatedAt(db, 'session', sessionId)) != null;
 }
