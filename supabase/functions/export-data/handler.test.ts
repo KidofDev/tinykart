@@ -54,7 +54,23 @@ Deno.test('exporte toutes les tables de l utilisateur, rien des autres', async (
     createdAt: '2026-01-02T03:04:05Z',
     lastSignInAt: '2026-11-30T10:00:00Z',
     providers: ['google'],
+    phone: null,
+    emailConfirmedAt: '2026-01-02T03:05:00Z',
+    identities: [
+      {
+        provider: 'google',
+        createdAt: '2026-01-02T03:04:05Z',
+        lastSignInAt: '2026-11-30T10:00:00Z',
+        profile: { email: 'pilote@example.com', email_verified: true, full_name: 'Léa Pilote' },
+      },
+    ],
+    userMetadata: {
+      full_name: 'Léa Pilote',
+      avatar_url: 'https://lh3.example/a.png',
+      locale: 'fr',
+    },
   });
+  assertEquals(JSON.stringify(body).includes('SECRET'), false, 'aucun jeton dans l export');
   assertEquals(body.tables.profiles.rows, [{ id: USER_ID, first_name: 'Léa' }]);
   assertEquals(body.tables.karts.count, 1);
   assertEquals(body.tables.sessions.count, 3);

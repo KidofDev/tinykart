@@ -133,6 +133,49 @@ async function legacyBlobs(admin: SupabaseClient, sessions: Row[], userId: strin
   return { included, omitted };
 }
 
+/** Clés d'`identity_data` exportées : identité affichable, jamais de jeton. */
+const IDENTITY_KEYS = [
+  'email',
+  'email_verified',
+  'name',
+  'full_name',
+  'given_name',
+  'family_name',
+  'avatar_url',
+  'picture',
+  'preferred_username',
+  'locale',
+  'phone_verified',
+];
+const SECRET_KEY_RE = /token|secret|password|passwd|credential|api[_-]?key/i;
+
+interface AuthIdentity {
+  provider?: string;
+  created_at?: string;
+  last_sign_in_at?: string;
+  identity_data?: Record<string, unknown>;
+}
+
+/** Comptes liés (Google, Apple, e-mail…) : fournisseur, dates et profil affichable, sans jeton ni id interne. */
+export function exportIdentities(identities: AuthIdentity[] | null | undefined) {
+  return (identities ?? []).map((i) => ({
+    provider: i.provider ?? null,
+    createdAt: i.created_at ?? null,
+    lastSignInAt: i.last_sign_in_at ?? null,
+    profile: Object.fromEntries(
+      IDENTITY_KEYS.filter((k) => i.identity_data && k in i.identity_data).map((k) => [
+        k,
+        i.identity_data![k],
+      ]),
+    ),
+  }));
+}
+
+/** `user_metadata` (nom, photo, locale…) sans clé qui ressemble à un secret. */
+export function exportUserMetadata(meta: Record<string, unknown> | null | undefined) {
+  return Object.fromEntries(Object.entries(meta ?? {}).filter(([k]) => !SECRET_KEY_RE.test(k)));
+}
+
 export async function exportData(ctx: FunctionContext) {
   const { userId, admin } = ctx;
   if (!isUuid(userId)) throw new ApiError(401, 'unauthorized', 'invalid subject');
@@ -166,6 +209,10 @@ export async function exportData(ctx: FunctionContext) {
       createdAt: u.created_at ?? null,
       lastSignInAt: u.last_sign_in_at ?? null,
       providers: (u.app_metadata?.providers as string[] | undefined) ?? [],
+      phone: u.phone || null,
+      emailConfirmedAt: u.email_confirmed_at ?? null,
+      identities: exportIdentities(u.identities as AuthIdentity[] | undefined),
+      userMetadata: exportUserMetadata(u.user_metadata),
     },
     tables,
     tablesNotPresent,
