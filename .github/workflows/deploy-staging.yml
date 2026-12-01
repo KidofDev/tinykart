@@ -77,7 +77,7 @@ jobs:
         if: steps.c.outputs.ok == 'true'
         run: |
           if find supabase/functions -mindepth 2 -maxdepth 2 -name index.ts 2>/dev/null | grep -q .; then
-            supabase functions deploy --remote --yes
+            supabase functions deploy --use-api --remote --yes
           else
             echo "::notice::Aucune Edge Function à déployer."
           fi

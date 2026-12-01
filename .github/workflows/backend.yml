@@ -39,7 +39,7 @@ jobs:
           HEAD_SHA: ${{ github.sha }}
         run: |
           set -euo pipefail
-          paths='^(supabase/|packages/db-types/|packages/timing-core/|\.github/workflows/backend\.yml$)'
+          paths='^(supabase/|packages/docs/delete-account/|\.github/workflows/backend\.yml$)'
           if [ -z "${BASE_SHA:-}" ] || [ "${BASE_SHA}" = "0000000000000000000000000000000000000000" ] \
              || ! git cat-file -e "${BASE_SHA}^{commit}" 2>/dev/null; then
             echo "Pas de base de comparaison : on exécute tout."
@@ -129,13 +129,32 @@ jobs:
         with:
           deno-version: v2.x
 
-      - name: Tests unitaires Deno
-        working-directory: supabase/functions
+      - uses: actions/setup-node@v7
+        with:
+          node-version: lts/*
+
+      - name: Copie vendor (timing-core / trace-format) à jour
         run: |
-          if find . -name '*.test.ts' -not -path './node_modules/*' | grep -q .; then
-            deno test --allow-env --allow-net --allow-read
+          if [ -f supabase/functions/_shared/sync-vendor.mjs ]; then
+            node supabase/functions/_shared/sync-vendor.mjs --check
+          else
+            echo "::notice::sync-vendor.mjs absent pour l'instant."
+          fi
+
+      - name: Tests unitaires Deno
+        run: |
+          if [ -d supabase/functions ] && find supabase/functions -name '*.test.ts' | grep -q .; then
+            cd supabase/functions && deno test -A
           else
             echo "::notice::Aucun test Deno pour l'instant."
+          fi
+
+      - name: Page de suppression de compte (tests)
+        run: |
+          if [ -f docs/delete-account/delete.test.mjs ]; then
+            node --test docs/delete-account/delete.test.mjs
+          else
+            echo "::notice::docs/delete-account/delete.test.mjs absent pour l'instant."
           fi
 
       - uses: supabase/setup-cli@v3
