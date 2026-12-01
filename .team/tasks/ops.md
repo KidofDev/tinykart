@@ -113,3 +113,8 @@ NOTE:
 - SUSPECT n°1 (certain) : DEUX migrations portent la version 20261201180000 (`security_fixes` de db, `storage_hardening` d'api). `schema_migrations.version` est unique → l'application des migrations échoue au démarrage de la pile. Le harnais PGlite ne le voit pas (il applique par nom de fichier). Renommée en 180100 (l'ordre est inchangé). db/api : un seul horodatage par migration.
 - SUSPECT n°2 : `config.toml` active Google et Apple avec `env(SUPABASE_AUTH_EXTERNAL_*)` ; sans ces variables la CLI refuse la config. Valeurs factices ajoutées dans `env:` de backend.yml (CI uniquement).
 - Autres écarts PGlite/Postgres réel (pg_cron, pg_net, vault, realtime.messages, storage.objects) : non vérifiables sans la pile ; les annotations du prochain run les montreront.
+
+## O13 — derniers échecs de la CI GitHub (lead, 2026-12-01) — run 46741208441
+`supabase start` passe et le job **e2e est vert** sur la vraie pile. Restent :
+- [ ] **Smoke test** (job Edge Functions) : `verify-lap`, `storage-gc`, `export-data` répondent 502. Ce job démarre la pile avec `-x …,edge-runtime` : retire `edge-runtime` de l'exclusion (comme le job e2e, qui fonctionne), ou supprime le smoke test s'il fait doublon avec e2e — ton choix, documenté.
+- [ ] **Lint SQL** (`supabase db lint --level warning --fail-on error`) : une erreur `sqlState 42601` ; tes annotations ne montrent que les lignes `sqlState`. Pour le lint, émets en annotations, pour chaque entrée de niveau `error`, le **nom de la fonction** et le **message** complet (le JSON de sortie a des champs comme `function`, `issues[].message`, `context`, `query`) — passe par `jq` si besoin. Je pousse ensuite et db corrigera la fonction.

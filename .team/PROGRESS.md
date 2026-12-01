@@ -12,10 +12,10 @@ Faits vérifiés (règle 7) : `.team/BACKEND_DOCS.md`. Mission précédente « r
 ## Phases
 - [x] Phase 0 — cadrage : `docs/backend/ARCHITECTURE.md`, `docs/backend/DATA_MODEL.md` (architect, modèle v2 validé ; contrat types.ts mis à jour)
 - [x] Phase 1 — modèle de données : B1-B5 fusionnés (471 tests pgTAP)
-- [~] Phase 2 — A0-A7 fusionnés (trace-format, socle, Storage, delete-account, export-data, verify-lap, storage-gc, page de suppression, cron) ; reste A8 + jobs classements/stand (après B6)
-- [~] Phase 3 — K1-K3 fusionnés (synchro v2) ; K3bis, K4 en cours
+- [x] Phase 2 — A0-A11 fusionnés (Storage, Edge Functions, Realtime stand, cron, page de suppression, corrections d'audit)
+- [x] Phase 3 — K1-K4 + K3bis/K3ter fusionnés (auth, synchro v2, import, suppression/export, profil, mot de passe)
 - [~] Phase 4 — CI/CD, environnements, sauvegardes, docs (ops : O1-O7 fusionnés, revus ; CI réelle à vérifier sur GitHub)
-- [~] Phase 5 — SQL B6 fusionné, protocole stand fusionné ; A8 (Realtime) et K5 (écrans) en cours
+- [x] Phase 5 — classements, karts de location, mode stand, amis : SQL, Realtime et écrans fusionnés
 - [ ] Phase 6 — audit sécurité (architect), test de bout en bout, confidentialité, `.team/BACKEND_REPORT.md`
 
 ## Agents
