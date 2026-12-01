@@ -3,43 +3,25 @@
  *
  *   node --test supabase/tests/rls.test.mjs
  *
- * A minimal `auth` schema stands in for Supabase's: roles `anon` / `authenticated`, table
- * `auth.users`, `auth.uid()` reading `request.jwt.claim.sub`, and the default privileges Supabase
- * gives those roles on `public` (all tables and functions), so the migration's own REVOKEs are
- * what is under test. Each request runs in its own transaction with `set local role`.
+ * The database comes from the shared harness (supabase/tests/harness: stub of the Supabase roles,
+ * `auth`, `storage`, `realtime`, PostGIS, then every migration) with the default privileges
+ * Supabase gives `anon` / `authenticated` on `public`, so the migrations' own REVOKEs are what is
+ * under test. The six v1 tables below are the contract of the published app. Each request runs in its own transaction with `set local role`.
  *
  * Two users A and B: for every table B can neither read, insert as A, update nor delete A's rows;
  * `anon` reaches nothing; `sync_upsert` ignores older writes; `delete_my_account` removes only the
  * caller (cascade); unauthenticated calls are refused.
  */
 import assert from 'node:assert/strict';
-import { readdirSync, readFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
 import { after, before, describe, test } from 'node:test';
-import { fileURLToPath } from 'node:url';
 
-import { PGlite } from '@electric-sql/pglite';
+import { bootDatabase } from './harness/lib.mjs';
 
-const MIGRATIONS = join(dirname(fileURLToPath(import.meta.url)), '..', 'migrations');
 const A = '00000000-0000-4000-8000-00000000000a';
 const B = '00000000-0000-4000-8000-00000000000b';
 const TABLES = ['profiles', 'tracks', 'sessions', 'laps', 'setups', 'karts'];
 const USER_COL = { profiles: 'id' };
 const ownerCol = (t) => USER_COL[t] ?? 'user_id';
-
-const SUPABASE_STUB = `
-  create role anon nologin;
-  create role authenticated nologin;
-  create schema auth;
-  create table auth.users (id uuid primary key, email text);
-  create function auth.uid() returns uuid language sql stable as
-    $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
-  grant usage on schema auth to anon, authenticated;
-  grant usage on schema public to anon, authenticated;
-  alter default privileges in schema public grant all on tables to anon, authenticated;
-  alter default privileges in schema public grant all on functions to anon, authenticated;
-  alter default privileges in schema public grant all on sequences to anon, authenticated;
-`;
 
 /** @type {PGlite} */
 let db;
@@ -114,13 +96,7 @@ async function seed(uid, tag, at = 10) {
 }
 
 before(async () => {
-  db = new PGlite();
-  await db.exec(SUPABASE_STUB);
-  for (const f of readdirSync(MIGRATIONS)
-    .filter((n) => n.endsWith('.sql'))
-    .sort()) {
-    await db.exec(readFileSync(join(MIGRATIONS, f), 'utf8'));
-  }
+  db = await bootDatabase({ seed: false });
   await db.query(`insert into auth.users (id, email) values ($1, 'a@test'), ($2, 'b@test')`, [
     A,
     B,
@@ -140,7 +116,10 @@ describe('schema', () => {
     );
     const map = Object.fromEntries(r.rows.map((x) => [x.relname, x.relrowsecurity]));
     for (const t of TABLES) assert.equal(map[t], true, `${t} without RLS`);
-    assert.deepEqual(Object.keys(map).sort(), [...TABLES].sort(), 'unexpected public table');
+    // tables added by the v2 migrations (their own tests: supabase/tests/database/*.sql)
+    const V2 = ['devices', 'setup_presets', 'public_tracks'];
+    assert.deepEqual(Object.keys(map).sort(), [...TABLES, ...V2].sort(), 'unexpected public table');
+    for (const t of V2) assert.equal(map[t], true, `${t} without RLS`);
   });
 
   test('sign-up creates the profile row (trigger)', async () => {
