@@ -51,7 +51,7 @@ export function LapRow({
     tone === 'faster' ? colors.faster : tone === 'slower' ? colors.slower : colors.textDim;
   return (
     <Pressable
-      accessibilityRole="button"
+      accessibilityRole={onPress ? 'button' : undefined}
       accessibilityState={{ selected }}
       accessibilityLabel={accessibilityLabel}
       disabled={!onPress}

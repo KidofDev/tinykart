@@ -8,7 +8,6 @@ import {
   type ViewStyle,
 } from 'react-native';
 import Animated, {
-  Easing,
   interpolateColor,
   useAnimatedProps,
   useAnimatedStyle,
@@ -28,8 +27,10 @@ import { mix, withAlpha } from '../color';
 import { motionSprings } from '../motion/tokens';
 import { formatDeltaMs, formatTime } from '../format';
 import { useTheme } from '../theme';
-import { liveColors, typography } from '../tokens';
+import { FLASH_WHITE_AT } from '../liveFigures';
+import { gaugeMetrics, HIT, liveColors, liveGauge, liveGlass, typography } from '../tokens';
 import { NumericText, spokenNumber } from './NumericText';
+import { SegmentedGauge } from './SegmentedGauge';
 import { SignalIndicator } from './SignalIndicator';
 import { Text } from './Text';
 
@@ -69,8 +70,15 @@ export interface LiveDisplayProps {
    * so the figures always stay on top and readable.
    */
   underlay?: ReactNode;
-  /** Bar under the delta that glides with it on the UI thread (default true). */
+  /** Segmented gauge under the delta: 24 ticks of 0.05 s, instant, no animation (default true). */
   deltaBar?: boolean;
+  /**
+   * Line-crossing flash opacity (shared value, 0 … `flashPeak`). While it is up every figure
+   * turns white (DIRECTION §2.7): the best-lap violet never sits on the violet flash.
+   */
+  flash?: SharedValue<number>;
+  /** Peak opacity of `flash` (default 0.9, `FLASH_PEAK` of the Live screen). */
+  flashPeak?: number;
   /**
    * Short, sober celebration when `bestLapMs` improves on a previous best: the « Best » figure
    * pulses once and a violet border glows (default true). Never on the first lap.
@@ -137,12 +145,14 @@ export function LiveDisplay({
   viewport,
   underlay,
   deltaBar = true,
+  flash,
+  flashPeak = 0.9,
   celebrateBest = true,
   style,
   testID = 'live-display',
 }: LiveDisplayProps) {
   const { t } = useTranslation('common');
-  const { space, fontFamilies, durations } = useTheme();
+  const { space, fontFamilies, durations, radius } = useTheme();
   const windowSize = useWindowDimensions();
   const { width, height } = viewport ?? windowSize;
   const reduced = useReducedMotion();
@@ -160,23 +170,6 @@ export function LiveDisplay({
       [-1, 0, 1],
       [liveColors.slower, liveColors.neutral, liveColors.faster],
     ),
-  }));
-
-  // ---- delta bar: glides between updates on the UI thread ----
-  const barTarget = deltaBarValue(deltaMs, deltaRangeMs);
-  const bar = useSharedValue(barTarget);
-  useEffect(() => {
-    bar.set(
-      reduced
-        ? barTarget
-        : withTiming(barTarget, { duration: DELTA_BAR_GLIDE_MS, easing: Easing.out(Easing.quad) }),
-    );
-  }, [barTarget, reduced, bar]);
-  const barAheadStyle = useAnimatedStyle(() => ({
-    transform: [{ scaleX: Math.max(0.0001, bar.get()) }],
-  }));
-  const barBehindStyle = useAnimatedStyle(() => ({
-    transform: [{ scaleX: Math.max(0.0001, -bar.get()) }],
   }));
 
   // ---- best-lap celebration (UI thread) ----
@@ -218,29 +211,52 @@ export function LiveDisplay({
   });
   const initialClock = hasClock ? formatTime(lapTimeMs ?? 0, clockDigits, 'floor') : '—';
 
+  // white-out of the coloured figures while the lap flash is up (UI thread)
+  const zero = useSharedValue(0);
+  const flashValue = flash ?? zero;
+  const whiten = useAnimatedStyle(() => ({
+    opacity: Math.min(1, flashValue.get() / (flashPeak * FLASH_WHITE_AT)),
+  }));
+
   // ---- sizes from the viewport (figures fill the screen) ----
+  const gap = space(3);
   const deltaSize = landscape
-    ? Math.min(height * 0.46, (width * 0.58) / 3.1)
+    ? Math.min(height * 0.3, (width * 0.5 - space(14)) / 3.3)
     : Math.min(width / 3.1, height * 0.2);
   const clockSize = landscape
-    ? Math.min(height * 0.24, (width * 0.4) / 3.3)
+    ? Math.min(height * 0.15, (width * 0.5 - space(14)) / 4.2)
     : Math.min(width / 4, height * 0.12);
   const smallSize = landscape
-    ? Math.min(height * 0.12, width / 15)
+    ? Math.max(32, Math.min(height * 0.09, width / 24))
     : Math.min(width / 9.5, height * 0.06);
-  const labelSize = Math.max(13, Math.round(smallSize * 0.34));
+  // labels are never under 14 pt on Live
+  const labelSize = Math.max(14, Math.round(smallSize * 0.42));
 
   const deltaText = deltaMs == null ? '—' : formatDeltaMs(deltaMs, 2);
   const lapLabel = lapN > 0 ? t('live.lapN', { n: lapN }) : t('live.waiting');
   const showSector = sectorCount > 1 && lapN > 0;
+  const direction =
+    deltaMs == null || Math.abs(deltaMs) < 5
+      ? null
+      : deltaMs < 0
+        ? { glyph: '▲', text: t('live.fasterLabel') }
+        : { glyph: '▼', text: t('live.slowerLabel') };
 
-  const label = (s: string) => (
+  const glass = {
+    backgroundColor: liveGlass.fill,
+    borderColor: liveGlass.border,
+    borderWidth: 1,
+    borderRadius: radius.md,
+    padding: space(3),
+  } as const;
+
+  const label = (s2: string) => (
     <Text
       variant="label"
       maxFontSizeMultiplier={1.3}
-      style={{ color: liveColors.textDim, fontSize: labelSize, lineHeight: labelSize * 1.25 }}
+      style={{ color: liveColors.text, fontSize: labelSize, lineHeight: labelSize * 1.25 }}
     >
-      {s}
+      {s2}
     </Text>
   );
 
@@ -266,33 +282,26 @@ export function LiveDisplay({
           testID="live-delta-bar"
           accessibilityElementsHidden
           importantForAccessibility="no-hide-descendants"
-          style={[
-            styles.bar,
-            {
-              height: Math.max(6, Math.round(labelSize * 0.45)),
-              borderRadius: Math.max(3, Math.round(labelSize * 0.22)),
-              backgroundColor: withAlpha(liveColors.text, 0.16),
-            },
-          ]}
+          style={{ alignSelf: 'stretch', marginTop: space(1) }}
         >
-          <Animated.View
-            style={[
-              styles.barHalf,
-              styles.barAhead,
-              { backgroundColor: liveColors.text },
-              barAheadStyle,
-            ]}
+          <SegmentedGauge
+            deltaMs={deltaMs}
+            stretch
+            onDark
+            height={gaugeMetrics.liveHeight}
+            accessibilityLabel={t('live.delta')}
+            testID="live-delta-gauge"
           />
-          <Animated.View
-            style={[
-              styles.barHalf,
-              styles.barBehind,
-              { backgroundColor: liveColors.text },
-              barBehindStyle,
-            ]}
-          />
-          <View style={[styles.barTick, { backgroundColor: liveColors.text }]} />
         </View>
+      ) : null}
+      {direction ? (
+        <Text
+          variant="label"
+          style={{ color: liveColors.text, fontSize: labelSize, marginTop: space(1) }}
+          testID="live-direction"
+        >
+          {`${direction.glyph} ${direction.text}`}
+        </Text>
       ) : null}
     </View>
   );
@@ -304,7 +313,6 @@ export function LiveDisplay({
       accessibilityLabel={`${t('live.lapTime')} ${spokenNumber(initialClock)}`}
       testID="live-clock"
     >
-      {label(t('live.lapTime'))}
       <AnimatedTextInput
         testID="live-clock-text"
         editable={false}
@@ -334,37 +342,108 @@ export function LiveDisplay({
     value: number | null,
     color: string = liveColors.text,
     animated?: boolean,
-  ) => (
-    <Animated.View
-      style={[styles.center, animated ? bestStyle : null]}
-      accessible
-      accessibilityLabel={`${name} ${spokenNumber(formatTime(value, 2))}`}
-      testID={id}
-    >
-      {animated ? (
-        <Animated.View
-          pointerEvents="none"
-          style={[
-            StyleSheet.absoluteFill,
-            {
-              borderRadius: space(3),
-              backgroundColor: withAlpha(liveColors.personalBest, 0.22),
-            },
-            ringStyle,
-          ]}
-        />
-      ) : null}
-      {label(name)}
-      <NumericText
-        value={formatTime(value, 2)}
-        variant="numericL"
-        rawColor={color}
-        fontSize={smallSize}
-        align="center"
-        maxFontSizeMultiplier={1}
-      />
-    </Animated.View>
+  ) => {
+    const text = formatTime(value, 2);
+    const coloured = color !== liveColors.text;
+    return (
+      <Animated.View
+        style={[styles.statCell, animated ? bestStyle : null]}
+        accessible
+        accessibilityLabel={`${name} ${spokenNumber(text)}`}
+        testID={id}
+      >
+        {animated ? (
+          <Animated.View
+            pointerEvents="none"
+            style={[
+              StyleSheet.absoluteFill,
+              {
+                borderRadius: space(3),
+                backgroundColor: withAlpha(liveColors.personalBest, 0.22),
+              },
+              ringStyle,
+            ]}
+          />
+        ) : null}
+        {label(name)}
+        <View>
+          <NumericText
+            value={text}
+            variant="numericM"
+            rawColor={color}
+            fontSize={smallSize}
+            maxFontSizeMultiplier={1}
+            testID={`${id}-text`}
+          />
+          {coloured ? (
+            // same figure in white, fading in with the flash: white on every flash colour
+            <Animated.View
+              pointerEvents="none"
+              style={[StyleSheet.absoluteFill, whiten]}
+              accessibilityElementsHidden
+              importantForAccessibility="no-hide-descendants"
+              testID={`${id}-white`}
+            >
+              <NumericText
+                value={text}
+                variant="numericM"
+                rawColor={liveColors.text}
+                fontSize={smallSize}
+                maxFontSizeMultiplier={1}
+              />
+            </Animated.View>
+          ) : null}
+        </View>
+      </Animated.View>
+    );
+  };
+
+  const sectorIndicators = showSector ? (
+    <View style={{ gap: space(2) }} testID="live-sectors">
+      {Array.from({ length: sectorCount }, (_, i) => {
+        const current = i === sector;
+        return (
+          <View
+            key={i}
+            accessible
+            accessibilityLabel={t('live.sectorLong', { n: i + 1 })}
+            accessibilityState={{ selected: current }}
+            testID={`live-sector-${i + 1}`}
+            style={{
+              minHeight: HIT,
+              alignItems: 'center',
+              justifyContent: 'center',
+              borderRadius: radius.sm,
+              backgroundColor: current ? liveColors.text : 'transparent',
+              borderBottomWidth: current ? 0 : 4,
+              borderBottomColor: liveGauge.off,
+            }}
+          >
+            <Text
+              variant="headline"
+              maxFontSizeMultiplier={1.3}
+              style={{
+                color: current ? liveColors.neutral : liveColors.text,
+                fontSize: Math.max(16, labelSize * 1.2),
+              }}
+              tabular
+            >
+              {t('live.sector', { n: i + 1 })}
+            </Text>
+          </View>
+        );
+      })}
+    </View>
+  ) : null;
+
+  const lastCell = stat(
+    'live-last',
+    t('live.last'),
+    lastLapMs,
+    lastLapIsBest ? liveColors.personalBest : liveColors.text,
   );
+  const bestCell = stat('live-best', t('live.best'), bestLapMs, liveColors.personalBest, true);
+  const predictedCell = stat('live-predicted', t('live.predicted'), predictedMs);
 
   return (
     <Animated.View
@@ -407,13 +486,13 @@ export function LiveDisplay({
               maxFontSizeMultiplier={1.3}
               accessibilityLabel={t('live.sectorLong', { n: sector + 1 })}
               style={{
-                color: liveColors.accent,
+                color: liveColors.text,
                 fontSize: labelSize * 1.5,
                 lineHeight: labelSize * 1.9,
               }}
               tabular
             >
-              {t('live.sector', { n: sector + 1 })}
+              {`· ${t('live.sector', { n: sector + 1 })}`}
             </Text>
           ) : null}
         </View>
@@ -421,27 +500,38 @@ export function LiveDisplay({
       </View>
 
       {landscape ? (
-        <View style={styles.landscapeMain}>
-          <View style={{ flex: 58 }}>{deltaBlock}</View>
-          <View style={{ flex: 42 }}>{clockBlock}</View>
+        <View style={[styles.landscapeMain, { gap }]}>
+          <View style={[glass, { flex: 1, justifyContent: 'space-between' }]}>
+            {lastCell}
+            {bestCell}
+            {predictedCell}
+          </View>
+          <View style={[glass, { flex: 2, justifyContent: 'space-between' }]}>
+            {deltaBlock}
+            {clockBlock}
+          </View>
+          <View style={[glass, { flex: 1, justifyContent: 'center' }]}>
+            {sectorIndicators ?? <View />}
+          </View>
         </View>
       ) : (
-        <View style={styles.portraitMain}>
-          {deltaBlock}
-          {clockBlock}
-        </View>
+        <>
+          <View style={styles.portraitMain}>
+            {deltaBlock}
+            {clockBlock}
+          </View>
+          {sectorIndicators ? (
+            <View style={{ flexDirection: 'row', justifyContent: 'center' }}>
+              {sectorIndicators}
+            </View>
+          ) : null}
+          <View style={[styles.bottom, { gap: space(2) }]}>
+            {lastCell}
+            {bestCell}
+            {predictedCell}
+          </View>
+        </>
       )}
-
-      <View style={[styles.bottom, { gap: space(2) }]}>
-        {stat(
-          'live-last',
-          t('live.last'),
-          lastLapMs,
-          lastLapIsBest ? liveColors.personalBest : liveColors.text,
-        )}
-        {stat('live-best', t('live.best'), bestLapMs, liveColors.personalBest, true)}
-        {stat('live-predicted', t('live.predicted'), predictedMs)}
-      </View>
     </Animated.View>
   );
 }
@@ -455,10 +545,6 @@ const styles = StyleSheet.create({
   landscapeMain: { flex: 1, flexDirection: 'row', alignItems: 'center' },
   portraitMain: { flex: 1, justifyContent: 'space-evenly' },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-  bottom: { flexDirection: 'row', alignItems: 'stretch' },
-  bar: { width: '72%', marginTop: 8, overflow: 'hidden' },
-  barHalf: { position: 'absolute', top: 0, bottom: 0, width: '50%' },
-  barAhead: { left: '50%', transformOrigin: 'left' },
-  barBehind: { right: '50%', transformOrigin: 'right' },
-  barTick: { position: 'absolute', left: '50%', top: 0, bottom: 0, width: 2, marginLeft: -1 },
+  statCell: { alignItems: 'flex-start', justifyContent: 'center' },
+  bottom: { flexDirection: 'row', alignItems: 'stretch', justifyContent: 'space-around' },
 });

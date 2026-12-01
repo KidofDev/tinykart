@@ -12,13 +12,14 @@ import type { SetupNotes } from '@chrono/timing-core';
 
 import {
   AnimatedNumber,
+  Badge,
   Button,
   Card,
   DeltaBadge,
   EmptyState,
-  Icon,
   ListItem,
   Screen,
+  SegmentedGauge,
   Text,
   spokenNumber,
   useTheme,
@@ -151,14 +152,14 @@ export function SummaryScreen({ id }: { id: string }) {
       <Button
         label={t('summary.openAnalysis')}
         icon="chart"
-        size="lg"
+        size="md"
         block
         onPress={() => leave(`/session/${id}`)}
         testID="summary-open-analysis"
       />
       <Button
         label={t('summary.done')}
-        variant="ghost"
+        variant="secondary"
         block
         onPress={() => leave('/')}
         testID="summary-done"
@@ -166,92 +167,112 @@ export function SummaryScreen({ id }: { id: string }) {
     </View>
   );
 
+  const record = insights.isRecord && insights.bestLap;
+  const worst = insights.worstSector;
   return (
-    <Screen scroll footer={footer} contentStyle={{ gap: theme.space(4) }} testID="summary-screen">
+    <Screen scroll footer={footer} contentStyle={{ gap: theme.space(3) }} testID="summary-screen">
       <Text variant="title" accessibilityRole="header">
         {track?.name ?? t('noTrack')}
       </Text>
-      <Card style={{ gap: theme.space(4) }}>
-        <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: theme.space(3) }}>
-          <Stat
-            label={t('metrics.bestLap')}
-            value={insights.bestLap?.timeMs ?? null}
-            format={(n) => lap(n)}
-            variant="numericXL"
-            testID="summary-best-lap"
-          />
-          {insights.isRecord && insights.bestLap ? (
-            <Icon
-              name="trophy"
-              color="personalBest"
-              size={32}
-              accessibilityLabel={t('summary.record')}
-            />
-          ) : null}
+      {/* hero: the best lap, framed in the best-lap colour when it is a record */}
+      <Card
+        style={[
+          { gap: theme.space(2) },
+          record ? { borderColor: theme.colors.personalBest } : null,
+        ]}
+        testID="summary-hero"
+      >
+        {record ? (
+          <View testID="summary-record">
+            <Badge tone="best" label={t('summary.record')} />
+          </View>
+        ) : null}
+        <Stat
+          label={t('metrics.bestLap')}
+          value={insights.bestLap?.timeMs ?? null}
+          format={(n) => lap(n)}
+          variant="numericXL"
+          testID="summary-best-lap"
+        />
+        <View testID="summary-progression" style={{ gap: theme.space(1) }}>
+          {insights.progressionMs != null ? (
+            <View
+              style={{
+                flexDirection: 'row',
+                alignItems: 'center',
+                flexWrap: 'wrap',
+                gap: theme.space(2),
+              }}
+            >
+              <DeltaBadge deltaMs={insights.progressionMs} />
+              <Text color="textDim" variant="caption" style={{ flexShrink: 1 }}>
+                {t('summary.vsPrevious', { time: lap(insights.previousBestMs) })}
+              </Text>
+            </View>
+          ) : (
+            <>
+              <Text variant="label" color="textDim">
+                {t('summary.progression')}
+              </Text>
+              <Text color="textDim">{t('summary.firstOnTrack')}</Text>
+            </>
+          )}
         </View>
-        <View style={{ flexDirection: 'row', gap: theme.space(3) }}>
+      </Card>
+
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: theme.space(2) }}>
+        {[
           <Stat
+            key="theo"
             label={t('metrics.theoretical')}
             value={insights.theoreticalMs}
             format={(n) => lap(n)}
             testID="summary-theoretical"
-          />
+          />,
           <Stat
+            key="cons"
             label={t('metrics.consistency')}
             value={insights.consistency}
             format={(n) => score(n)}
             unit="/100"
             testID="summary-consistency"
-          />
+          />,
           <Stat
+            key="laps"
             label={t('metrics.laps')}
             value={insights.validLaps}
             format={(n) => (Number.isFinite(n) ? `${Math.round(n)}/${total}` : `0/${total}`)}
             testID="summary-laps"
-          />
-        </View>
-        {insights.isRecord && insights.bestLap ? (
-          <Text color="personalBest" variant="bodyStrong" testID="summary-record">
-            {t('summary.record')}
-          </Text>
-        ) : null}
-      </Card>
-
-      <Card style={{ gap: theme.space(2) }} testID="summary-progression">
-        <Text variant="label" color="textDim">
-          {t('summary.progression')}
-        </Text>
-        {insights.progressionMs != null ? (
-          <View
-            style={{
-              flexDirection: 'row',
-              alignItems: 'center',
-              flexWrap: 'wrap',
-              gap: theme.space(2),
-            }}
-          >
-            <DeltaBadge deltaMs={insights.progressionMs} />
-            <Text color="textDim" style={{ flexShrink: 1 }}>
-              {t('summary.vsPrevious', { time: lap(insights.previousBestMs) })}
-            </Text>
-          </View>
-        ) : (
-          <Text color="textDim">{t('summary.firstOnTrack')}</Text>
-        )}
-      </Card>
+          />,
+        ].map((stat) => (
+          <Card key={stat.key} style={{ flexBasis: '47%', flexGrow: 1 }}>
+            {stat}
+          </Card>
+        ))}
+      </View>
 
       <Card style={{ gap: theme.space(2) }} testID="summary-coach">
         <Text variant="label" color="textDim">
           {t('summary.coach')}
         </Text>
         <Text>
-          {insights.worstSector
+          {worst
             ? t('summary.worstSector', {
-                n: insights.worstSector.sectorIndex + 1,
-                loss: formatLocaleNumber(insights.worstSector.avgLossMs / 1000, 2, i18n.language),
+                n: worst.sectorIndex + 1,
+                loss: formatLocaleNumber(worst.avgLossMs / 1000, 2, i18n.language),
               })
             : t('summary.noCoach')}
         </Text>
+        {worst ? (
+          <SegmentedGauge
+            deltaMs={worst.avgLossMs}
+            stretch
+            height={10}
+            accessibilityLabel={t('summary.coach')}
+            valueText={`+${formatLocaleNumber(worst.avgLossMs / 1000, 2, i18n.language)} s`}
+            animateIn
+          />
+        ) : null}
       </Card>
 
       <Card padding={0}>

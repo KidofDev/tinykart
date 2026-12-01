@@ -16,15 +16,15 @@ export default function TabsLayout() {
     <Tabs screenOptions={cockpitTabScreenOptions(t)}>
       <Tabs.Screen
         name="index"
-        options={cockpitTab('flag', tr('settings:tabs.track'), 'tab-track')}
+        options={cockpitTab('chrono', tr('settings:tabs.track'), 'tab-track')}
       />
       <Tabs.Screen
         name="sessions"
-        options={cockpitTab('chrono', tr('settings:tabs.sessions'), 'tab-sessions')}
+        options={cockpitTab('flag', tr('settings:tabs.sessions'), 'tab-sessions')}
       />
       <Tabs.Screen
         name="tracks"
-        options={cockpitTab('map', tr('settings:tabs.tracks'), 'tab-tracks')}
+        options={cockpitTab('track', tr('settings:tabs.tracks'), 'tab-tracks')}
       />
       <Tabs.Screen
         name="settings"

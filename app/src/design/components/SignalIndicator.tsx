@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import type { SignalQuality } from '@/services/contracts';
 
 import { useTheme } from '../theme';
+import { liveColors } from '../tokens';
 import { NumericText } from './NumericText';
 import { SegmentedGauge, signalGauge, SIGNAL_SEGMENTS } from './SegmentedGauge';
 
@@ -62,7 +63,7 @@ export function SignalIndicator({
           value={`${Math.round(hz)} Hz`}
           variant="numericS"
           fontSize={Math.max(13, size)}
-          rawColor={onDark ? '#FFFFFF' : colors.textDim}
+          rawColor={onDark ? liveColors.text : colors.textDim}
           accessibilityLabel={label}
         />
       ) : null}

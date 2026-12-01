@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 
 import { compareTraces } from '@chrono/timing-core';
 
-import { Chip, DeltaBadge, EmptyState, Screen, SectionHeader, Text, useTheme } from '@/design';
+import { Card, Chip, EmptyState, NumericText, Screen, Text, useTheme } from '@/design';
 import { LineChart } from '@/features/charts/Charts';
 import { delta, formatDeltaMsSafe, lap, speedUnitKey, speedValue } from '@/features/common/format';
 import { useSettings } from '@/features/common/hooks';
@@ -60,77 +60,117 @@ export function CompareScreen({ id, a, b }: { id: string; a?: string; b?: string
     </ScrollView>
   );
 
+  const faster = finalDelta < 0;
+  const deltaColor =
+    finalDelta === 0 ? theme.colors.textDim : faster ? theme.colors.faster : theme.colors.slower;
+  const glyph = finalDelta === 0 ? '' : faster ? '▲' : '▼';
+
   return (
-    <Screen scroll testID="compare-screen">
-      <Text variant="label" color="textDim">
-        {t('compare.reference')}
-      </Text>
-      {picker(refLap.n, setRefN, 'compare-ref')}
-      <Text variant="label" color="textDim">
-        {t('compare.compared')}
-      </Text>
-      {picker(cmpLap.n, setCmpN, 'compare-cmp')}
-
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: theme.space(3) }}>
-        <Text variant="numericM" tabular style={{ color: cmpColor }}>
-          {lap(cmpLap.timeMs, 3)}
+    <Screen scroll contentStyle={{ gap: theme.space(3) }} testID="compare-screen">
+      <Card style={{ gap: theme.space(2) }}>
+        <Text variant="label" color="textDim">
+          {t('compare.reference')}
         </Text>
-        <DeltaBadge deltaMs={finalDelta} testID="compare-final-delta" />
-        <Text color="textDim">{t('compare.vs', { time: lap(refLap.timeMs, 3) })}</Text>
-      </View>
+        <Text variant="numericM" tabular>
+          {`${t('compare.lapN', { n: refLap.n })} · ${lap(refLap.timeMs, 3)}`}
+        </Text>
+        {picker(refLap.n, setRefN, 'compare-ref')}
+      </Card>
+      <Card style={[{ gap: theme.space(2) }, { borderColor: cmpColor }]}>
+        <Text variant="label" color="textDim">
+          {t('compare.compared')}
+        </Text>
+        <Text variant="numericM" tabular>
+          {`${t('compare.lapN', { n: cmpLap.n })} · ${lap(cmpLap.timeMs, 3)}`}
+        </Text>
+        {picker(cmpLap.n, setCmpN, 'compare-cmp')}
+      </Card>
 
-      <SectionHeader title={t('analysis:delta.title')} />
-      <LineChart
-        series={[
-          {
-            points: deltas.map((d) => ({ x: d.d, y: d.deltaMs / 1000 })),
-            color: finalDelta <= 0 ? theme.colors.faster : theme.colors.slower,
-          },
-        ]}
-        zeroLine
-        yZero
-        label={t('analysis:delta.a11y', { value: delta(finalDelta) })}
-        minLabel={(v) => t('analysis:delta.seconds', { value: formatDeltaMsSafe(v * 1000) })}
-        maxLabel={(v) => t('analysis:delta.seconds', { value: formatDeltaMsSafe(v * 1000) })}
-        testID="compare-delta-chart"
-      />
-      <Text variant="caption" color="textDim">
-        {t('analysis:delta.hint')}
-      </Text>
+      <Card style={{ gap: theme.space(2) }}>
+        <Text variant="label" color="textDim">
+          {t('analysis:speedCompare.title')}
+        </Text>
+        <LineChart
+          series={[
+            {
+              points: refTrace.map((p) => ({
+                x: p.d,
+                y: speedValue(p.speed, settings.units) ?? 0,
+              })),
+              color: refColor,
+            },
+            {
+              points: cmpTrace.map((p) => ({
+                x: p.d,
+                y: speedValue(p.speed, settings.units) ?? 0,
+              })),
+              color: cmpColor,
+            },
+          ]}
+          label={t('analysis:speedCompare.a11y', { a: refLap.n, b: cmpLap.n })}
+          minLabel={(v) => `${Math.round(v)} ${unit}`}
+          maxLabel={(v) => `${Math.round(v)} ${unit}`}
+          testID="compare-speed-chart"
+        />
+        <Legend
+          items={[
+            { color: refColor, label: t('compare.lapN', { n: refLap.n }) },
+            { color: cmpColor, label: t('compare.lapN', { n: cmpLap.n }) },
+          ]}
+        />
+      </Card>
 
-      <SectionHeader title={t('analysis:speedCompare.title')} />
-      <LineChart
-        series={[
-          {
-            points: refTrace.map((p) => ({ x: p.d, y: speedValue(p.speed, settings.units) ?? 0 })),
-            color: refColor,
-          },
-          {
-            points: cmpTrace.map((p) => ({ x: p.d, y: speedValue(p.speed, settings.units) ?? 0 })),
-            color: cmpColor,
-          },
-        ]}
-        label={t('analysis:speedCompare.a11y', { a: refLap.n, b: cmpLap.n })}
-        minLabel={(v) => `${Math.round(v)} ${unit}`}
-        maxLabel={(v) => `${Math.round(v)} ${unit}`}
-        testID="compare-speed-chart"
-      />
-      <Legend
-        items={[
-          { color: refColor, label: t('compare.lapN', { n: refLap.n }) },
-          { color: cmpColor, label: t('compare.lapN', { n: cmpLap.n }) },
-        ]}
-      />
+      <Card style={{ gap: theme.space(2) }}>
+        <Text variant="label" color="textDim">
+          {t('analysis:delta.title')}
+        </Text>
+        <LineChart
+          series={[
+            {
+              points: deltas.map((d) => ({ x: d.d, y: d.deltaMs / 1000 })),
+              color: finalDelta <= 0 ? theme.colors.faster : theme.colors.slower,
+            },
+          ]}
+          zeroLine
+          yZero
+          label={t('analysis:delta.a11y', { value: delta(finalDelta) })}
+          minLabel={(v) => t('analysis:delta.seconds', { value: formatDeltaMsSafe(v * 1000) })}
+          maxLabel={(v) => t('analysis:delta.seconds', { value: formatDeltaMsSafe(v * 1000) })}
+          testID="compare-delta-chart"
+        />
+        <Text variant="caption" color="textDim">
+          {t('analysis:delta.hint')}
+        </Text>
+      </Card>
 
-      <SectionHeader title={t('analysis:map.overlay')} />
-      <TrackMap
-        lines={[
-          { points: refTrace, color: refColor, width: 5 },
-          { points: cmpTrace, color: cmpColor, width: 3 },
-        ]}
-        label={t('analysis:map.overlayA11y')}
-        testID="compare-map"
-      />
+      <Card
+        style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}
+        testID="compare-final-delta"
+        accessibilityLabel={`${t('compare.final')}, ${delta(finalDelta)}`}
+      >
+        <Text variant="label" color="textDim">
+          {t('compare.final')}
+        </Text>
+        <NumericText
+          value={`${glyph} ${t('analysis:delta.seconds', { value: formatDeltaMsSafe(finalDelta) })}`.trim()}
+          variant="numericL"
+          rawColor={deltaColor}
+        />
+      </Card>
+
+      <Card style={{ gap: theme.space(2) }}>
+        <Text variant="label" color="textDim">
+          {t('analysis:map.overlay')}
+        </Text>
+        <TrackMap
+          lines={[
+            { points: refTrace, color: refColor, width: 5 },
+            { points: cmpTrace, color: cmpColor, width: 3 },
+          ]}
+          label={t('analysis:map.overlayA11y')}
+          testID="compare-map"
+        />
+      </Card>
     </Screen>
   );
 }

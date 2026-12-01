@@ -7,13 +7,17 @@
  *     <Tabs.Screen name="index" options={cockpitTab('flag', title, 'tab-track')} />
  */
 import type { ReactNode } from 'react';
-import { View } from 'react-native';
+import { View, type ColorValue } from 'react-native';
 
+import { fontFamilies, HIT } from '../tokens';
 import type { IconName } from '../icons';
 import type { DesignTheme } from '../theme';
-import { HIT } from '../tokens';
+
 import { Icon } from './Icon';
 import { Text } from './Text';
+
+/** Navigation hands tint colours as `ColorValue`; ours are always strings (tokens). */
+const asColor = (c: ColorValue): string => (typeof c === 'string' ? c : '#FFFFFF');
 
 /** Minimum height of the bar's content (label 12 pt + icon 24 pt + padding, ≥ 44 hit area). */
 export const TAB_BAR_HEIGHT = 56;
@@ -39,24 +43,19 @@ export function cockpitTab(icon: IconName, title: string, testID: string) {
   return {
     title,
     tabBarButtonTestID: testID,
-    tabBarIcon: ({ color, focused }: { color: unknown; focused: boolean }): ReactNode => (
-      <Icon
-        name={icon}
-        rawColor={typeof color === 'string' ? color : undefined}
-        size={24}
-        filled={focused}
-      />
+    tabBarIcon: ({ color, focused }: { color: ColorValue; focused: boolean }): ReactNode => (
+      <Icon name={icon} rawColor={asColor(color)} size={24} filled={focused} />
     ),
-    tabBarLabel: ({ color, focused }: { color: unknown; focused: boolean }): ReactNode => (
+    tabBarLabel: ({ color, focused }: { color: ColorValue; focused: boolean }): ReactNode => (
       <View>
         <Text
           variant="caption"
           maxFontSizeMultiplier={1.3}
           style={{
-            color: typeof color === 'string' ? color : undefined,
+            color: asColor(color),
             fontSize: 12,
             lineHeight: 16,
-            fontFamily: focused ? 'Inter_700Bold' : 'Inter_500Medium',
+            fontFamily: focused ? fontFamilies.textBold : fontFamilies.textMedium,
           }}
           numberOfLines={1}
         >

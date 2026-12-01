@@ -12,11 +12,15 @@
     "theoretical": "Theoretical",
     "consistency": "Consistency",
     "laps": "Laps",
-    "topSpeed": "Top speed"
+    "topSpeed": "Top speed",
+    "lapCount_one": "{{count}} lap",
+    "lapCount_other": "{{count}} laps"
   },
   "records": {
     "title": "Personal records",
-    "a11y": "Record at {{track}}: {{time}}"
+    "a11y": "Record at {{track}}: {{time}}",
+    "summary_one": "Personal records: {{count}} track",
+    "summary_other": "Personal records: {{count}} tracks"
   },
   "filters": {
     "all": "All"
@@ -108,7 +112,8 @@
     "reference": "Reference lap",
     "compared": "Compared lap",
     "vs": "vs {{time}}",
-    "lapN": "Lap {{n}}"
+    "lapN": "Lap {{n}}",
+    "final": "Final gap"
   },
   "actions": {
     "title": "Actions",
@@ -139,5 +144,13 @@
     "vboHint": "Racelogic format (Circuit Tools)",
     "json": "Chrono Karting JSON",
     "jsonHint": "Complete session, re-importable"
+  },
+  "views": {
+    "title": "View",
+    "lap": "Lap",
+    "sectors": "Sectors",
+    "map": "Map",
+    "sectorList": "Sectors of lap {{n}}",
+    "noSectors": "No sector times for this lap."
   }
 }

@@ -89,6 +89,9 @@ tags:
       id: session-speed-chart
     direction: DOWN
     timeout: 20000
+# the map is on the « Map » view of the detail
+- tapOn:
+    id: session-view-map
 - scrollUntilVisible:
     element:
       id: session-map

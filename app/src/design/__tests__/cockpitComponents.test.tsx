@@ -91,6 +91,38 @@ describe('Button', () => {
   });
 });
 
+describe('touch targets and interactive outlines', () => {
+  test('Button sm is 36 pt tall but its hit area reaches 44 pt (hitSlop)', async () => {
+    await renderWithTheme(<Button label="Small" size="sm" testID="sm" />);
+    const node = screen.getByTestId('sm');
+    const slop = node.props.hitSlop as number;
+    expect(style('sm').height).toBe(36);
+    expect(36 + 2 * slop).toBeGreaterThanOrEqual(44);
+  });
+
+  test.each([
+    ['dark', darkColors],
+    ['light', lightColors],
+  ] as const)(
+    '%s: textFaint (outline of every interactive element) ≥ 3:1 on surface and bg (WCAG 1.4.11)',
+    (_n, c) => {
+      expect(contrastRatio(c.textFaint, c.surface)).toBeGreaterThanOrEqual(3);
+      expect(contrastRatio(c.textFaint, c.bg)).toBeGreaterThanOrEqual(3);
+    },
+  );
+
+  test('LapRow is a button only when it can be pressed', async () => {
+    await renderWithTheme(
+      <>
+        <LapRow n={1} time="0:42.000" accessibilityLabel="a" testID="static" />
+        <LapRow n={2} time="0:43.000" accessibilityLabel="b" onPress={() => {}} testID="live" />
+      </>,
+    );
+    expect(screen.getByTestId('static').props.accessibilityRole).toBeUndefined();
+    expect(screen.getByTestId('live').props.accessibilityRole).toBe('button');
+  });
+});
+
 describe('IconButton, Chip, Segmented, Toggle: outlines and sizes', () => {
   test('icon button is a 44 pt rounded square; tonal has the secondary outline', async () => {
     await renderWithTheme(

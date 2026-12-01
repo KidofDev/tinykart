@@ -10,11 +10,14 @@ tags:
 - runFlow: subflows/run-simulation.yaml
 - runFlow: subflows/open-session-detail.yaml
 # CSV
+# export lives in the actions sheet (top right)
 - scrollUntilVisible:
     element:
-      id: session-export
-    direction: DOWN
+      id: session-more
+    direction: UP
     timeout: 20000
+- tapOn:
+    id: session-more
 - tapOn:
     id: session-export
 - extendedWaitUntil:
@@ -33,11 +36,14 @@ tags:
     text: 'Export impossible|Export failed'
 - runFlow: subflows/close-share-sheet.yaml
 # GPX
+# export lives in the actions sheet (top right)
 - scrollUntilVisible:
     element:
-      id: session-export
-    direction: DOWN
+      id: session-more
+    direction: UP
     timeout: 20000
+- tapOn:
+    id: session-more
 - tapOn:
     id: session-export
 - extendedWaitUntil:

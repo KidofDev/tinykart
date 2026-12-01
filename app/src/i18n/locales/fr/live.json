@@ -30,7 +30,9 @@
       "title": "Première fois ? Essaie le simulateur",
       "message": "Il rejoue une vraie session sur un circuit de démo : chrono, écarts et analyse, sans quitter ton canapé.",
       "action": "Lancer le simulateur"
-    }
+    },
+    "source": "Source GPS",
+    "recordLabel": "Ton record"
   },
   "labels": {
     "lap": "Tour",

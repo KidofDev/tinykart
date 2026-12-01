@@ -6,6 +6,7 @@
  * (Skia `end`), a data change (lap switch) cross-fades the old lines into the new ones, dots
  * fade in. Under Reduce Motion lines appear whole and fade in.
  */
+import { colorRuns } from './colorRuns';
 import { useState, type ReactNode } from 'react';
 import { View, type LayoutChangeEvent } from 'react-native';
 import { Canvas, Circle, Group, Line, Path, vec } from '@shopify/react-native-skia';
@@ -72,6 +73,8 @@ export interface ChartSeries {
   points: readonly XY[];
   color: string;
   width?: number;
+  /** Colours the line by its own y value (speed): slow → fast over the chart's y range. */
+  speedScale?: readonly string[];
 }
 
 interface LineData {
@@ -98,19 +101,23 @@ function LineLayer({
   const { pts, d, series } = layer.item;
   return (
     <Group opacity={opacity}>
-      {pts.map((p, i) => (
-        <Path
-          key={i}
-          path={linePath(p, d, box)}
-          color={series[i]!.color}
-          style="stroke"
-          strokeWidth={series[i]!.width ?? 2}
-          strokeJoin="round"
-          strokeCap="round"
-          start={0}
-          end={first ? draw.end : 1}
-        />
-      ))}
+      {pts.flatMap((p, i) => {
+        const sc = series[i]!.speedScale;
+        const runs = sc ? colorRuns(p, d.y0, d.y1, sc) : [{ points: p, color: series[i]!.color }];
+        return runs.map((r, j) => (
+          <Path
+            key={`${i}-${j}`}
+            path={linePath(r.points, d, box)}
+            color={r.color}
+            style="stroke"
+            strokeWidth={series[i]!.width ?? 2}
+            strokeJoin="round"
+            strokeCap="round"
+            start={0}
+            end={first ? draw.end : 1}
+          />
+        ));
+      })}
     </Group>
   );
 }

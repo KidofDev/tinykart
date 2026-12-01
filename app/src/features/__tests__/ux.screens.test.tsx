@@ -362,8 +362,11 @@ describe('Session detail', () => {
     await act(async () => resolve(session));
     expect(await screen.findByTestId('session-actions')).toBeTruthy();
     expect(screen.getByTestId('session-share')).toBeTruthy();
-    expect(screen.getByTestId('session-export')).toBeTruthy();
+    // export / rename / delete live in the actions sheet
+    await fireEvent.press(screen.getByTestId('session-more'));
+    expect(await screen.findByTestId('session-export')).toBeTruthy();
     expect(screen.getByTestId('session-rename')).toBeTruthy();
+    expect(screen.getByTestId('session-delete')).toBeTruthy();
     // best lap (2) selected by default; next → 3, previous twice → 1
     expect(screen.getByText('Tour 2')).toBeTruthy();
     await fireEvent.press(screen.getByTestId('session-lap-next'));
@@ -375,6 +378,7 @@ describe('Session detail', () => {
 
   it('deletes with an Undo toast: undo keeps the session', async () => {
     await renderScreen(<SessionDetailScreen id="s1" />);
+    await fireEvent.press(await screen.findByTestId('session-more'));
     await fireEvent.press(await screen.findByTestId('session-delete'));
     expect(mockBack).toHaveBeenCalled();
     expect(screen.getByTestId('toast')).toBeTruthy();
@@ -386,6 +390,7 @@ describe('Session detail', () => {
 
   it('deletes for real when the toast expires', async () => {
     await renderScreen(<SessionDetailScreen id="s1" />);
+    await fireEvent.press(await screen.findByTestId('session-more'));
     await fireEvent.press(await screen.findByTestId('session-delete'));
     expect(mockRepos.sessions.remove).not.toHaveBeenCalled();
     await flushPendingDeletes();

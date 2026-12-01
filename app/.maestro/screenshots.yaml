@@ -86,6 +86,9 @@ tags:
 - waitForAnimationToEnd:
     timeout: 3000
 - takeScreenshot: ${output.dir}/04-session-detail
+# the map is on the « Map » view of the detail
+- tapOn:
+    id: session-view-map
 - scrollUntilVisible:
     element:
       id: session-map
@@ -96,6 +99,8 @@ tags:
 - takeScreenshot: ${output.dir}/04-session-analysis
 
 # 05 comparison of two laps
+- tapOn:
+    id: session-view-lap
 - scrollUntilVisible:
     element:
       id: session-compare
@@ -120,7 +125,7 @@ tags:
 - scrollUntilVisible:
     element:
       id: session-share
-    direction: DOWN
+    direction: UP
     timeout: 20000
 - tapOn:
     id: session-share

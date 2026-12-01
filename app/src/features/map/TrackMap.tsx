@@ -132,7 +132,7 @@ function TileTrackMap({
             paint={{
               'circle-color': ['get', 'color'],
               'circle-radius': 6,
-              'circle-stroke-color': theme.colors.surface,
+              'circle-stroke-color': theme.colors.bg,
               'circle-stroke-width': 2,
             }}
           />
@@ -227,7 +227,7 @@ function TraceLayer({
                 cy={y}
                 r={6}
                 fill={d.color}
-                stroke={theme.colors.surface}
+                stroke={theme.colors.bg}
                 strokeWidth={2}
               />
             );
@@ -276,7 +276,7 @@ function StaticTrace({ data, w, height }: { data: TraceData; w: number; height: 
             cy={y}
             r={6}
             fill={d.color}
-            stroke={theme.colors.surface}
+            stroke={theme.colors.bg}
             strokeWidth={2}
           />
         );

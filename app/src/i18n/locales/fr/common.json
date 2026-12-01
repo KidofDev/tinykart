@@ -45,7 +45,9 @@
     "predicted": "Prévu",
     "delta": "Écart",
     "lapTime": "Temps du tour",
-    "waiting": "En attente de la ligne"
+    "waiting": "En attente de la ligne",
+    "fasterLabel": "Plus rapide",
+    "slowerLabel": "Plus lent"
   },
   "activity": {
     "trace": "Tracé du circuit",

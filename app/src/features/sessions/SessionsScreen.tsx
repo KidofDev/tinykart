@@ -1,4 +1,4 @@
-/** Activity feed: records first, track filters, one card per session (trace + 3 key figures). */
+/** Activity feed: title + records summary, track filters, one card per session (best time + trace). */
 import { useState } from 'react';
 import { RefreshControl, ScrollView, View } from 'react-native';
 import { router } from 'expo-router';
@@ -7,14 +7,11 @@ import { useTranslation } from 'react-i18next';
 import {
   ActivityCard,
   Button,
-  Card,
   Chip,
   EmptyState,
   FadeInItem,
-  Icon,
   IconButton,
   Screen,
-  SectionHeader,
   Text,
   useTheme,
 } from '@/design';
@@ -52,8 +49,6 @@ export function SessionsScreen() {
   const records = (data?.records ?? []).filter(
     (r) => !sessionHidden(r.sessionId) && !trackHidden(r.trackId),
   );
-  const trackName = (id: string | null) =>
-    (id && tracks.find((x) => x.id === id)?.name) || t('noTrack');
   const recordIds = new Set(records.map((r) => r.sessionId));
   const doImport = () => void importFile().then((ok) => ok && reload());
 
@@ -72,9 +67,16 @@ export function SessionsScreen() {
       }
     >
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: theme.space(2) }}>
-        <Text variant="display" accessibilityRole="header" style={{ flex: 1 }}>
-          {t('title')}
-        </Text>
+        <View style={{ flex: 1 }}>
+          <Text variant="display" accessibilityRole="header">
+            {t('title')}
+          </Text>
+          {records.length > 0 ? (
+            <Text variant="caption" color="textDim" testID="sessions-records-summary">
+              {t('records.summary', { count: records.length })}
+            </Text>
+          ) : null}
+        </View>
         <IconButton
           icon="import"
           variant="tonal"
@@ -86,40 +88,6 @@ export function SessionsScreen() {
 
       {!data && loading ? <ListSkeleton count={3} testID="sessions-skeleton" /> : null}
       {!data && error ? <LoadError onRetry={reload} /> : null}
-
-      {records.length > 0 ? (
-        <>
-          <SectionHeader title={t('records.title')} />
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            contentContainerStyle={{ gap: theme.space(3) }}
-          >
-            {records.map((r) => (
-              <Card
-                key={r.trackId}
-                onPress={() => router.push(`/session/${r.sessionId}`)}
-                accessibilityLabel={t('records.a11y', {
-                  track: trackName(r.trackId),
-                  time: lap(r.timeMs, 3),
-                })}
-                style={{ minWidth: 160 }}
-                testID={`sessions-record-${r.trackId}`}
-              >
-                <View style={{ flexDirection: 'row', alignItems: 'center', gap: theme.space(2) }}>
-                  <Icon name="trophy" color="personalBest" size={18} />
-                  <Text variant="label" color="textDim" numberOfLines={1}>
-                    {trackName(r.trackId)}
-                  </Text>
-                </View>
-                <Text variant="numericM" color="personalBest" tabular>
-                  {lap(r.timeMs, 3)}
-                </Text>
-              </Card>
-            ))}
-          </ScrollView>
-        </>
-      ) : null}
 
       {tracks.length > 0 ? (
         <View style={{ gap: theme.space(2) }}>
