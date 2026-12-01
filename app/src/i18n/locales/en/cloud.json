@@ -1,0 +1,30 @@
+{
+  "errors": {
+    "invalid_username": "The pseudonym must be 3 to 20 characters: letters, digits, _ . -",
+    "username_taken": "This pseudonym is already taken.",
+    "username_required": "Pick a pseudonym first.",
+    "rate_limited": "Too many attempts. Try again later.",
+    "not_found": "Not found.",
+    "already_friends": "You are already friends.",
+    "self": "That is your own pseudonym.",
+    "full": "This stand is full.",
+    "invalid": "Value refused by the server.",
+    "network": "No connection. Try again when the network is back.",
+    "auth": "Your sign-in has expired. Sign out, then sign in again.",
+    "unknown": "Something went wrong. Try again later."
+  },
+  "profile": {
+    "title": "Public profile",
+    "username": "Pseudonym",
+    "none": "No pseudonym",
+    "edit": "Choose a pseudonym",
+    "hint": "3 to 20 characters: letters, digits, _ . -",
+    "save": "Save",
+    "cancel": "Cancel",
+    "saved": "Pseudonym saved",
+    "public": "Appear in public leaderboards",
+    "publicHint": "Only your pseudonym and times are shown. Never your name or e-mail.",
+    "needUsername": "Pick a pseudonym to appear in leaderboards.",
+    "loadFailed": "Public profile unavailable right now."
+  }
+}

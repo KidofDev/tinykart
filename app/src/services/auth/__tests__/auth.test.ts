@@ -125,7 +125,8 @@ function mockClient() {
     signInWithOtp: jest.fn(() => ok({ user: null, session: null })),
     resend: jest.fn(() => ok({ user: null, session: null })),
     resetPasswordForEmail: jest.fn(() => ok({})),
-    updateUser: jest.fn(() => ok({ user: user() })),
+    updateUser: jest.fn((..._a: unknown[]) => ok({ user: user() })),
+    reauthenticate: jest.fn(() => ok({})),
     verifyOtp: jest.fn(() => ok({ user: user(), session: { user: user() } })),
     exchangeCodeForSession: jest.fn(() => ok({ user: user(), session: { user: user() } })),
     setSession: jest.fn(() => ok({ user: user(), session: { user: user() } })),
@@ -134,10 +135,12 @@ function mockClient() {
     stopAutoRefresh: jest.fn(),
   };
   const rpc = jest.fn(() => ok(null));
+  const invoke = jest.fn(() => ok({ status: 'deleted' }));
   return {
-    client: { auth, rpc } as unknown as SupabaseClient,
+    client: { auth, rpc, functions: { invoke } } as unknown as SupabaseClient,
     auth,
     rpc,
+    invoke,
     emit: (event: string, session: unknown) => listener(event, session),
   };
 }
@@ -295,6 +298,42 @@ describe('Supabase AuthService', () => {
     expect(svc.inRecovery()).toBe(false);
   });
 
+  it('changing the password from the account: reauthenticate, then updateUser with the nonce', async () => {
+    const { svc, auth } = setup();
+    await svc.signInWithEmail('pilote@exemple.fr', 'abc12345');
+    await svc.reauthenticate();
+    expect(auth.reauthenticate).toHaveBeenCalledTimes(1);
+    await svc.updatePassword('newpass123', '123456');
+    expect(auth.updateUser).toHaveBeenLastCalledWith({ password: 'newpass123', nonce: '123456' });
+  });
+
+  it('a wrong or expired code, or a missing reauthentication, gets its own message', async () => {
+    const { svc, auth } = setup();
+    await svc.signInWithEmail('pilote@exemple.fr', 'abc12345');
+    auth.updateUser.mockReturnValueOnce(
+      Promise.resolve({
+        data: { user: null },
+        error: { code: 'reauthentication_not_valid', message: 'x' },
+      }) as never,
+    );
+    await expect(svc.updatePassword('newpass123', '000000')).rejects.toMatchObject({
+      code: 'invalidCode',
+    });
+    auth.updateUser.mockReturnValueOnce(
+      Promise.resolve({
+        data: { user: null },
+        error: { code: 'reauthentication_needed', message: 'x' },
+      }) as never,
+    );
+    await expect(svc.updatePassword('newpass123')).rejects.toMatchObject({
+      code: 'reauthRequired',
+    });
+    auth.reauthenticate.mockReturnValueOnce(
+      Promise.resolve({ data: null, error: { status: 429, message: 'rate' } }) as never,
+    );
+    await expect(svc.reauthenticate()).rejects.toMatchObject({ code: 'rateLimited' });
+  });
+
   it('deep links: PKCE code, errors and unrelated URLs', async () => {
     const { svc, auth } = setup();
     expect(await svc.handleDeepLink('chronokart://account/callback?code=abc')).toBe('signedIn');
@@ -317,11 +356,12 @@ describe('Supabase AuthService', () => {
     });
   });
 
-  it('deleteAccount: RPC, local sign-out, sync state wiped', async () => {
-    const { svc, rpc, auth, onAccountDeleted, natives: n } = setup();
+  it('deleteAccount: Edge Function, local sign-out, sync state wiped', async () => {
+    const { svc, invoke, rpc, auth, onAccountDeleted, natives: n } = setup();
     await svc.signInWithEmail('pilote@exemple.fr', 'abc12345');
     await svc.deleteAccount();
-    expect(rpc).toHaveBeenCalledWith('delete_my_account');
+    expect(invoke).toHaveBeenCalledWith('delete-account', { body: { confirm: true } });
+    expect(rpc).not.toHaveBeenCalled();
     expect(auth.signOut).toHaveBeenCalledWith({ scope: 'local' });
     expect(n.googleSignOut).toHaveBeenCalled();
     expect(onAccountDeleted).toHaveBeenCalled();
@@ -329,15 +369,48 @@ describe('Supabase AuthService', () => {
   });
 
   it('deleteAccount failure keeps the session', async () => {
-    const { svc, rpc, auth, onAccountDeleted } = setup();
+    const { svc, invoke, auth, onAccountDeleted } = setup();
     await svc.signInWithEmail('pilote@exemple.fr', 'abc12345');
-    rpc.mockImplementationOnce(() =>
-      Promise.resolve({ data: null, error: { message: 'Network request failed' } } as never),
+    invoke.mockImplementationOnce(() =>
+      Promise.resolve({
+        data: null,
+        error: {
+          name: 'FunctionsFetchError',
+          message: 'Failed to send a request to the Edge Function',
+        },
+      } as never),
     );
     await expect(svc.deleteAccount()).rejects.toMatchObject({ code: 'network' });
     expect(auth.signOut).not.toHaveBeenCalled();
     expect(onAccountDeleted).not.toHaveBeenCalled();
     expect(svc.getState().status).toBe('signedIn');
+  });
+
+  it('deleteAccount falls back to the RPC when the function is not deployed (404)', async () => {
+    const { svc, invoke, rpc, auth } = setup();
+    await svc.signInWithEmail('pilote@exemple.fr', 'abc12345');
+    invoke.mockImplementationOnce(() =>
+      Promise.resolve({
+        data: null,
+        error: { name: 'FunctionsHttpError', context: { status: 404 } },
+      } as never),
+    );
+    await svc.deleteAccount();
+    expect(rpc).toHaveBeenCalledWith('delete_my_account');
+    expect(auth.signOut).toHaveBeenCalled();
+  });
+
+  it('deleteAccount: a refusal of the function (500 verification_failed) keeps the session', async () => {
+    const { svc, invoke, auth } = setup();
+    await svc.signInWithEmail('pilote@exemple.fr', 'abc12345');
+    invoke.mockImplementationOnce(() =>
+      Promise.resolve({
+        data: null,
+        error: { name: 'FunctionsHttpError', context: { status: 500 } },
+      } as never),
+    );
+    await expect(svc.deleteAccount()).rejects.toMatchObject({ code: 'unknown' });
+    expect(auth.signOut).not.toHaveBeenCalled();
   });
 
   it('clearPending returns to signedOut', async () => {

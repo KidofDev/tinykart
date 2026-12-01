@@ -28,6 +28,7 @@ export function createOfflineAuthService(): AuthService {
     resendVerification: no,
     sendPasswordReset: no,
     updatePassword: no,
+    reauthenticate: no,
     signInWithGoogle: no,
     signInWithApple: no,
     isAppleAvailable: () => Promise.resolve(false),

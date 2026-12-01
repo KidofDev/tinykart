@@ -159,6 +159,25 @@ export function createSupabaseSyncBackend(client: SupabaseClient): SyncBackend {
     },
 
     async exportAll() {
+      // Edge Function `export-data`: every table of the account + links to the trace files
+      // (valid a few minutes). Projects without the function fall back to reading the tables.
+      let res: { data: unknown; error: unknown } | null = null;
+      try {
+        res = await client.functions.invoke('export-data', { body: { traceLinks: true } });
+      } catch (e) {
+        throw classifySyncError(e);
+      }
+      if (!res.error && res.data != null) {
+        const data = typeof res.data === 'string' ? JSON.parse(res.data) : res.data;
+        return data as Record<string, unknown>;
+      }
+      const status = (res.error as { context?: { status?: number } } | null)?.context?.status;
+      if (status !== 404) {
+        const err = res.error as { name?: string; message?: string };
+        throw classifySyncError(
+          err?.name === 'FunctionsFetchError' ? { message: 'network: ' + err.message } : err,
+        );
+      }
       const out: Record<string, unknown> = {};
       for (const t of [
         'profiles',

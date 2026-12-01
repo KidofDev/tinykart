@@ -39,6 +39,8 @@ const BY_SUPABASE_CODE: Record<string, AuthErrorCode> = {
   bad_jwt: 'invalidCredentials',
   session_not_found: 'invalidCredentials',
   session_expired: 'invalidCredentials',
+  reauthentication_not_valid: 'invalidCode',
+  reauthentication_needed: 'reauthRequired',
 };
 
 /** Native cancellation codes: Apple (`ERR_REQUEST_CANCELED`), Google (`SIGN_IN_CANCELLED`, `12501`). */
@@ -61,7 +63,10 @@ export function toAuthError(e: unknown): AuthError {
   const mapped = BY_SUPABASE_CODE[code];
   if (mapped) return new AuthError(mapped, msg);
   if (err.name === 'AuthWeakPasswordError') return new AuthError('weakPassword', msg);
-  if (err.name === 'AuthRetryableFetchError') return new AuthError('network', msg);
+  if (err.name === 'AuthRetryableFetchError' || err.name === 'FunctionsFetchError') {
+    return new AuthError('network', msg);
+  }
+  if (err.name === 'FunctionsRelayError') return new AuthError('network', msg);
   if (err.status === 429) return new AuthError('rateLimited', msg);
   if (/network request failed|failed to fetch|fetch failed|network|timed? ?out/i.test(msg)) {
     return new AuthError('network', msg);

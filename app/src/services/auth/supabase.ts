@@ -205,8 +205,12 @@ export function createSupabaseAuthService(deps: SupabaseAuthDeps): SupabaseAuthS
       await run(auth.resetPasswordForEmail(clean(email), { redirectTo: RESET_REDIRECT }));
     },
 
-    async updatePassword(password) {
-      const data = await run(auth.updateUser({ password }));
+    async reauthenticate() {
+      await run(auth.reauthenticate());
+    },
+
+    async updatePassword(password, nonce) {
+      const data = await run(auth.updateUser(nonce ? { password, nonce } : { password }));
       recovery = false;
       if (data.user) signedIn(data.user);
     },
@@ -276,7 +280,19 @@ export function createSupabaseAuthService(deps: SupabaseAuthDeps): SupabaseAuthS
     },
 
     async deleteAccount() {
-      await run(client.rpc('delete_my_account'));
+      // Edge Function `delete-account`: empties Storage through its API, deletes the user, then
+      // verifies that nothing remains. Older projects without the function fall back to the RPC.
+      let res: { error: unknown };
+      try {
+        res = await client.functions.invoke('delete-account', { body: { confirm: true } });
+      } catch (e) {
+        throw toAuthError(e);
+      }
+      if (res.error) {
+        const status = (res.error as { context?: { status?: number } }).context?.status;
+        if (status === 404) await run(client.rpc('delete_my_account'));
+        else throw toAuthError(res.error);
+      }
       await svc.signOut();
       await deps.onAccountDeleted?.();
     },

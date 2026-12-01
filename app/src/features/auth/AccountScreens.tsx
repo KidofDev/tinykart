@@ -11,7 +11,16 @@ import { View } from 'react-native';
 import { router, Stack } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 
-import { Button, EmptyState, Screen, Skeleton, Text, useTheme, useToast } from '@/design';
+import {
+  Button,
+  EmptyState,
+  Screen,
+  Skeleton,
+  Text,
+  TextField,
+  useTheme,
+  useToast,
+} from '@/design';
 import { getAuthService, isInPasswordRecovery, toAuthError, useAuthState } from '@/services/auth';
 import type { AuthErrorCode } from '@/services/contracts';
 import { getSyncService } from '@/services/sync';
@@ -94,10 +103,29 @@ export function ResetPasswordScreen() {
   const [touched, setTouched] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<AuthErrorCode | null>(null);
+  // Changing the password from the account screen needs a fresh proof of identity: a 6-digit code
+  // e-mailed by `reauthenticate()` (Supabase `secure_password_change`). A recovery link is the proof.
+  const needsCode = !isInPasswordRecovery();
+  const [codeSent, setCodeSent] = useState(false);
+  const [code, setCode] = useState('');
 
   const issue = passwordIssue(pw);
   const mismatch = confirm.length > 0 && confirm !== pw;
-  const canSave = !issue && pw === confirm && !busy;
+  const codeOk = !needsCode || /^\d{6}$/.test(code.trim());
+  const canSave = !issue && pw === confirm && codeOk && !busy;
+
+  async function sendCode() {
+    setBusy(true);
+    setError(null);
+    try {
+      await getAuthService().reauthenticate();
+      setCodeSent(true);
+    } catch (e) {
+      setError(toAuthError(e).code);
+    } finally {
+      setBusy(false);
+    }
+  }
 
   async function save() {
     setTouched(true);
@@ -105,7 +133,7 @@ export function ResetPasswordScreen() {
     setBusy(true);
     setError(null);
     try {
-      await getAuthService().updatePassword(pw);
+      await getAuthService().updatePassword(pw, needsCode ? code.trim() : undefined);
       toast.show({ message: t('reset.done'), tone: 'success' });
       back();
     } catch (e) {
@@ -140,6 +168,24 @@ export function ResetPasswordScreen() {
         />
       </View>
     );
+  } else if (needsCode && !codeSent) {
+    body = (
+      <View style={{ gap: space(3) }} testID="reset-reauth">
+        <Text variant="title" accessibilityRole="header">
+          {t('reset.reauthTitle')}
+        </Text>
+        <Text color="textDim">{t('reset.reauthMessage', { email: state.user.email ?? '' })}</Text>
+        <AuthErrorBanner code={error} />
+        <Button
+          label={t('reset.sendCode')}
+          size="lg"
+          block
+          loading={busy}
+          onPress={() => void sendCode()}
+          testID="reset-send-code"
+        />
+      </View>
+    );
   } else {
     const pwError =
       touched && issue
@@ -155,6 +201,30 @@ export function ResetPasswordScreen() {
         <Text color="textDim">
           {isInPasswordRecovery() ? t('reset.message') : (state.user.email ?? t('reset.message'))}
         </Text>
+        {needsCode ? (
+          <>
+            <Text color="textDim">{t('reset.codeSent', { email: state.user.email ?? '' })}</Text>
+            <TextField
+              label={t('reset.code')}
+              value={code}
+              onChangeText={(v) => setCode(v.replace(/\D/g, '').slice(0, 6))}
+              hint={t('reset.codeHint')}
+              keyboardType="number-pad"
+              autoComplete="one-time-code"
+              textContentType="oneTimeCode"
+              maxLength={6}
+              testID="reset-code"
+            />
+            <Button
+              label={t('reset.resendCode')}
+              variant="ghost"
+              block
+              disabled={busy}
+              onPress={() => void sendCode()}
+              testID="reset-resend-code"
+            />
+          </>
+        ) : null}
         <PasswordField
           label={t('reset.password')}
           value={pw}
