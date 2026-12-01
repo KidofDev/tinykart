@@ -119,6 +119,22 @@ export const MIGRATIONS: readonly string[] = [
     value TEXT NOT NULL
   );
   `,
+  // v3 — sync v2 (mission backend): compressed GPS traces travel through Storage (format CKT1),
+  // not through the sync RPCs. One row per session whose trace waits to be uploaded ('up') or
+  // downloaded ('down'); resumable, retried with a counter.
+  `
+  CREATE TABLE IF NOT EXISTS sync_traces (
+    session_id TEXT PRIMARY KEY NOT NULL,
+    direction TEXT NOT NULL,
+    path TEXT,
+    sha256 TEXT,
+    bytes INTEGER NOT NULL DEFAULT 0,
+    fix_count INTEGER NOT NULL DEFAULT 0,
+    imu_count INTEGER NOT NULL DEFAULT 0,
+    attempts INTEGER NOT NULL DEFAULT 0,
+    queued_at INTEGER NOT NULL
+  );
+  `,
 ];
 
 export const SCHEMA_VERSION = MIGRATIONS.length;
@@ -147,7 +163,7 @@ export async function migrate(db: SqlDb): Promise<number> {
 export async function clearAll(db: SqlDb): Promise<void> {
   await db.withTransactionAsync(async () => {
     await db.execAsync(
-      'DELETE FROM fixes; DELETE FROM imu; DELETE FROM laps; DELETE FROM sessions; DELETE FROM tracks; DELETE FROM karts; DELETE FROM settings; DELETE FROM sync_outbox; DELETE FROM sync_uploaded; DELETE FROM sync_meta;',
+      'DELETE FROM fixes; DELETE FROM imu; DELETE FROM laps; DELETE FROM sessions; DELETE FROM tracks; DELETE FROM karts; DELETE FROM settings; DELETE FROM sync_outbox; DELETE FROM sync_uploaded; DELETE FROM sync_meta; DELETE FROM sync_traces;',
     );
   });
 }

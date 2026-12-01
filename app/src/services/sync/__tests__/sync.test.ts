@@ -1,8 +1,11 @@
 /**
- * Sync engine over a real SQLite schema (node:sqlite) and an in-memory server that applies the
- * same last-writer-wins rule as `sync_upsert`: offline queue surviving a restart, LWW both ways,
- * tombstones, resumable import, no sync during a Live session, account switch.
+ * Sync engine v2 over a real SQLite schema (node:sqlite) and an in-memory server that mimics
+ * `sync_push` / `sync_pull` / Storage / `attach_trace` (DATA_MODEL §3.2): offline queue surviving a
+ * restart, batches, LWW both ways, tombstones, resumable import, traces through Storage (upload,
+ * download, Wi-Fi only), cursors and `reset_required`, no sync during a Live session.
  */
+import { createHash } from 'node:crypto';
+
 import type { GpsFix, Lap, SessionSummary, Track } from '@chrono/timing-core';
 
 import { createKartsRepo, createSessionsRepo, createTracksRepo } from '@/data/repos';
@@ -16,17 +19,26 @@ import { base64ToBytes, bytesToBase64, packJson, unpackJson } from '../codec';
 import {
   createSyncEngine,
   SyncError,
-  type Cursor,
+  type Cursors,
   type ProfileSnapshot,
+  type PullPage,
+  type PushResult,
   type SupabaseSyncService,
   type SyncBackend,
   type SyncHost,
 } from '../engine';
-import { PROFILE_ID, type PushRecord, type RemoteRow, type SessionPayload } from '../local';
+import {
+  PROFILE_ID,
+  type PushRecord,
+  type RemoteRow,
+  type RemoteTrace,
+  type SessionPayload,
+} from '../local';
+import type { TraceCodec, TraceData } from '../traces';
 
 jest.mock('expo-sqlite', () => ({ openDatabaseAsync: jest.fn() }));
 
-// ---------------------------------------------------------------- fake server (LWW like sync_upsert)
+// ---------------------------------------------------------------- fake server (sync_push / sync_pull / Storage)
 interface ServerRow {
   entity: SyncEntity;
   id: string;
@@ -34,15 +46,30 @@ interface ServerRow {
   updatedAt: number;
   deletedAt: number | null;
   serverUpdatedAt: string;
+  trace?: RemoteTrace;
 }
+
+const ENTITY_ORDER: SyncEntity[] = ['profile', 'track', 'kart', 'session'];
 
 class FakeServer implements SyncBackend {
   rows = new Map<string, ServerRow>();
+  /** every record received, flattened */
   pushes: PushRecord[] = [];
+  /** one entry per pushBatch call */
+  batches: number[] = [];
+  files = new Map<string, Uint8Array>();
+  uploads = 0;
+  downloads = 0;
   clock = 0;
-  /** throw a network error on the next N pushes / after N successful pushes */
+  /** throw a network error after N successful pushes */
   failAfter: number | null = null;
   offline = false;
+  /** `sync_push` answers `rejected` with this error for these ids */
+  rejectIds = new Map<string, string>();
+  /** pull pages are cut to this many changes (tests paging) */
+  pageSize = 1000;
+  resetOnce = false;
+  pullCalls: Cursors[] = [];
 
   private stamp() {
     this.clock += 1;
@@ -54,6 +81,7 @@ class FakeServer implements SyncBackend {
     this.rows.set(`${r.entity}:${r.id}`, { ...r, serverUpdatedAt: this.stamp() });
   }
 
+  /** `apply_change`: strictly newer `updated_at` wins. */
   async push(r: PushRecord) {
     if (this.offline) throw new SyncError('network');
     if (this.failAfter != null) {
@@ -65,58 +93,123 @@ class FakeServer implements SyncBackend {
     const cur = this.rows.get(key);
     if (cur && !(cur.updatedAt < r.updatedAt)) return false;
     const dead = r.deletedAt != null;
-    let payload = dead ? {} : r.payload;
-    if (!dead && r.entity === 'session' && cur && payload.fixesGz == null) {
-      payload = { ...payload, fixesGz: cur.payload.fixesGz, imuGz: cur.payload.imuGz };
-    }
     this.rows.set(key, {
       entity: r.entity,
       id: r.id,
-      payload,
+      payload: dead ? {} : r.payload,
       updatedAt: r.updatedAt,
       deletedAt: r.deletedAt,
       serverUpdatedAt: this.stamp(),
+      trace: dead ? undefined : cur?.trace,
     });
     return true;
   }
 
-  async pull(entity: SyncEntity, cursor: Cursor | null, limit: number): Promise<RemoteRow[]> {
+  async pushBatch(recs: PushRecord[]): Promise<PushResult[]> {
     if (this.offline) throw new SyncError('network');
-    return [...this.rows.values()]
-      .filter((r) => r.entity === entity)
-      .filter(
-        (r) =>
-          !cursor ||
-          r.serverUpdatedAt > cursor.at ||
-          (r.serverUpdatedAt === cursor.at && r.id > cursor.id),
-      )
-      .sort((a, b) =>
-        a.serverUpdatedAt === b.serverUpdatedAt
-          ? a.id.localeCompare(b.id)
-          : a.serverUpdatedAt.localeCompare(b.serverUpdatedAt),
-      )
-      .slice(0, limit)
-      .map((r) => ({
-        entity,
-        id: r.id,
-        updatedAt: r.updatedAt,
-        deletedAt: r.deletedAt,
-        serverUpdatedAt: r.serverUpdatedAt,
-        data:
-          entity === 'session'
-            ? {
-                trackId: r.payload.trackId ?? null,
-                startedAt: r.payload.startedAt,
-                summary: r.payload.summary,
-              }
-            : r.payload,
-      }));
+    this.batches.push(recs.length);
+    if (recs.length > 100) throw new SyncError('server', 'too_large');
+    const out: PushResult[] = [];
+    for (const r of recs) {
+      const err = this.rejectIds.get(r.id);
+      if (err) out.push({ status: 'rejected', error: err });
+      else out.push({ status: (await this.push(r)) ? 'applied' : 'stale' });
+    }
+    return out;
   }
 
-  async sessionDetail(id: string) {
-    const r = this.rows.get(`session:${id}`)!;
-    const p = r.payload as unknown as SessionPayload;
-    return { laps: p.laps ?? [], fixesGz: p.fixesGz, imuGz: p.imuGz };
+  async pull(cursors: Cursors, limit: number): Promise<PullPage> {
+    if (this.offline) throw new SyncError('network');
+    this.pullCalls.push(cursors);
+    if (this.resetOnce) {
+      this.resetOnce = false;
+      return { changes: [], cursors: {}, hasMore: false, resetRequired: true };
+    }
+    const max = Math.min(limit, this.pageSize);
+    const changes: RemoteRow[] = [];
+    const out: Cursors = {};
+    let more = false;
+    for (const entity of ENTITY_ORDER) {
+      const c = cursors[entity] ?? null;
+      const rows = [...this.rows.values()]
+        .filter((r) => r.entity === entity)
+        .filter(
+          (r) => !c || r.serverUpdatedAt > c.at || (r.serverUpdatedAt === c.at && r.id > c.id),
+        )
+        .sort((a, b) =>
+          a.serverUpdatedAt === b.serverUpdatedAt
+            ? a.id.localeCompare(b.id)
+            : a.serverUpdatedAt.localeCompare(b.serverUpdatedAt),
+        );
+      const room = max - changes.length;
+      if (room <= 0) {
+        if (rows.length) more = true;
+        continue;
+      }
+      const take = rows.slice(0, room);
+      if (rows.length > take.length) more = true;
+      for (const r of take) {
+        changes.push({
+          entity,
+          id: r.id,
+          updatedAt: r.updatedAt,
+          deletedAt: r.deletedAt,
+          serverUpdatedAt: r.serverUpdatedAt,
+          data:
+            entity === 'session'
+              ? {
+                  trackId: r.payload.trackId ?? null,
+                  startedAt: r.payload.startedAt,
+                  summary: r.payload.summary,
+                  laps: (r.payload as { laps?: Lap[] }).laps ?? [],
+                  trace: r.trace ?? null,
+                }
+              : r.payload,
+        });
+      }
+      if (take.length) {
+        const last = take[take.length - 1]!;
+        out[entity] = { at: last.serverUpdatedAt, id: last.id };
+      } else if (c) out[entity] = c;
+    }
+    return { changes, cursors: out, hasMore: more, resetRequired: false };
+  }
+
+  async uploadTrace(sessionId: string, bytes: Uint8Array) {
+    if (this.offline) throw new SyncError('network');
+    this.uploads += 1;
+    this.files.set(`u1/${sessionId}.ckt`, bytes);
+  }
+
+  async attachTrace(a: {
+    sessionId: string;
+    sha256: string;
+    bytes: number;
+    fixCount: number;
+    imuCount: number;
+  }) {
+    if (this.offline) throw new SyncError('network');
+    const path = `u1/${a.sessionId}.ckt`;
+    const row = this.rows.get(`session:${a.sessionId}`);
+    if (!row || row.deletedAt != null) throw new SyncError('server', 'not_found');
+    if (this.files.get(path)?.length !== a.bytes) throw new SyncError('server', 'trace_missing');
+    row.trace = {
+      path,
+      sha256: a.sha256,
+      bytes: a.bytes,
+      fixCount: a.fixCount,
+      imuCount: a.imuCount,
+      format: 'ckt1',
+    };
+    row.serverUpdatedAt = this.stamp(); // updated_at (client version) unchanged, like the trigger
+  }
+
+  async downloadTrace(path: string) {
+    if (this.offline) throw new SyncError('network');
+    this.downloads += 1;
+    const f = this.files.get(path);
+    if (!f) throw new SyncError('server', 'Object not found');
+    return f;
   }
 
   async exportAll() {
@@ -127,6 +220,20 @@ class FakeServer implements SyncBackend {
     return this.rows.get(`${entity}:${id}`);
   }
 }
+
+/** JSON "CKT1": the real format is covered by `@chrono/trace-format`'s own tests. */
+const fakeCodec = {
+  async encode(t: TraceData) {
+    const bytes = new TextEncoder().encode(JSON.stringify(t));
+    return { bytes, sha256: createHash('sha256').update(bytes).digest('hex') };
+  },
+  async decode(bytes: Uint8Array) {
+    return JSON.parse(new TextDecoder().decode(bytes)) as TraceData;
+  },
+  async sha256(bytes: Uint8Array) {
+    return createHash('sha256').update(bytes).digest('hex');
+  },
+};
 
 // ---------------------------------------------------------------- fixtures
 const track = (id: string, updatedAt = 2): Track => ({
@@ -188,7 +295,14 @@ interface Harness {
   db: SqlDb;
   engine: SupabaseSyncService;
   server: FakeServer;
-  host: SyncHost & { live: boolean; profile: ProfileSnapshot; applied: ProfileSnapshot[] };
+  host: SyncHost & {
+    live: boolean;
+    unmetered: boolean;
+    profile: ProfileSnapshot;
+    applied: ProfileSnapshot[];
+  };
+  /** the trace codec the engine sees (null = not wired yet) */
+  codec: { value: TraceCodec | null };
   auth: { state: AuthState; set(s: AuthState): void };
   repos: {
     sessions: ReturnType<typeof createSessionsRepo>;
@@ -203,6 +317,7 @@ const signedIn = (id = 'u1'): AuthState => ({
 });
 
 function makeEngine(db: SqlDb, server: FakeServer, user = 'u1'): Harness {
+  const codec: { value: TraceCodec | null } = { value: fakeCodec };
   const profile: PilotProfile = {
     firstName: '',
     level: null,
@@ -220,6 +335,8 @@ function makeEngine(db: SqlDb, server: FakeServer, user = 'u1'): Harness {
   };
   const host = {
     live: false,
+    unmetered: true,
+    isUnmetered: async () => host.unmetered,
     profile: { profile, units: 'kmh' } as ProfileSnapshot,
     applied: [] as ProfileSnapshot[],
     isLiveActive: () => host.live,
@@ -244,6 +361,7 @@ function makeEngine(db: SqlDb, server: FakeServer, user = 'u1'): Harness {
       },
     },
     host,
+    getTraceCodec: () => codec.value,
     debounceMs: 60_000,
     intervalMs: 3_600_000,
   });
@@ -253,6 +371,7 @@ function makeEngine(db: SqlDb, server: FakeServer, user = 'u1'): Harness {
     engine,
     server,
     host,
+    codec,
     auth,
     repos: {
       sessions: createSessionsRepo(get),
@@ -314,7 +433,7 @@ describe('codec', () => {
 });
 
 describe('sync engine', () => {
-  it('offline queue survives a restart, then uploads with gzip fixes', async () => {
+  it('offline queue survives a restart, then uploads in one batch; the trace goes through Storage', async () => {
     const db = await freshDb();
     const server = new FakeServer();
     server.offline = true;
@@ -338,22 +457,21 @@ describe('sync engine', () => {
     const payload = s.payload as unknown as SessionPayload;
     expect(payload.summary).toMatchObject({ id: 's1', lapCount: 1, bestLapMs: 60000 });
     expect(payload.laps).toEqual([lap]);
-    const fixes = unpackJson<{ rows: unknown[][] }>(payload.fixesGz!);
-    expect(fixes.rows).toHaveLength(3);
+    expect(payload).not.toHaveProperty('fixesGz');
+    expect(server.batches).toEqual([2]); // track + session in one sync_push
+    expect(server.uploads).toBe(1);
+    expect(server.get('session', 's1')!.trace).toMatchObject({ fixCount: 3, format: 'ckt1' });
     expect(server.get('track', 't1')?.payload).toMatchObject({ name: 'Piste t1' });
     expect(await b.engine.localOnlyCount()).toEqual({ sessions: 0, tracks: 0 });
 
-    // a rename re-sends the summary but not the fixes (sent once)
+    // a rename re-sends the summary but not the trace (uploaded once)
     b.engine.start();
     await b.repos.sessions.rename('s1', 'Essais');
     await flush(b.engine);
     await b.engine.syncNow();
     expect(b.engine.getStatus().pending).toBe(0);
-    const last = server.pushes.at(-1)!;
-    expect(last.payload.fixesGz).toBeUndefined();
-    expect((server.get('session', 's1')!.payload as unknown as SessionPayload).fixesGz).toBe(
-      payload.fixesGz,
-    );
+    expect(server.pushes.at(-1)!.payload.summary).toMatchObject({ name: 'Essais' });
+    expect(server.uploads).toBe(1);
   });
 
   it('pulls a session from another phone with its trace (remote newer wins)', async () => {
@@ -591,6 +709,176 @@ describe('sync engine', () => {
   });
 });
 
+describe('sync engine — v2 (batches, cursors, traces)', () => {
+  it('sends more than 100 changes in several batches of at most 100', async () => {
+    const server = new FakeServer();
+    const h = track_(makeEngine(await freshDb(), server));
+    h.host.live = true; // keep the start-up sync quiet while the data is prepared
+    h.engine.start();
+    for (let i = 0; i < 230; i++)
+      await h.repos.karts.upsert({ id: `k${i}`, name: `K${i}`, createdAt: 1 });
+    await flush(h.engine);
+    h.host.live = false;
+    await h.engine.syncNow();
+    expect(server.batches).toEqual([100, 100, 30]);
+    expect(h.engine.getStatus()).toMatchObject({ state: 'idle', pending: 0 });
+  });
+
+  it('drops an element the server refuses as invalid, retries the other refusals', async () => {
+    const server = new FakeServer();
+    const h = track_(makeEngine(await freshDb(), server));
+    h.engine.start();
+    await h.repos.karts.upsert({ id: 'bad', name: 'Bad', createdAt: 1 });
+    await h.repos.karts.upsert({ id: 'quota', name: 'Q', createdAt: 1 });
+    await h.repos.karts.upsert({ id: 'ok', name: 'OK', createdAt: 1 });
+    server.rejectIds.set('bad', 'invalid');
+    server.rejectIds.set('quota', 'quota_exceeded');
+    await flush(h.engine);
+    await h.engine.syncNow();
+    expect(server.get('kart', 'ok')).toBeDefined();
+    // `invalid` can never succeed: gone from the queue; `quota_exceeded` stays for a later retry
+    expect(h.engine.getStatus().pending).toBe(1);
+    server.rejectIds.clear();
+    await h.engine.syncNow();
+    expect(server.get('kart', 'quota')).toBeDefined();
+    expect(server.get('kart', 'bad')).toBeUndefined();
+    expect(h.engine.getStatus().pending).toBe(0);
+  });
+
+  it('a batch refused as a whole is retried element by element', async () => {
+    const server = new FakeServer();
+    const h = track_(makeEngine(await freshDb(), server));
+    h.engine.start();
+    h.host.live = true;
+    for (const id of ['a', 'b', 'c']) await h.repos.karts.upsert({ id, name: id, createdAt: 1 });
+    await flush(h.engine);
+    h.host.live = false;
+    const real = server.pushBatch.bind(server);
+    jest.spyOn(server, 'pushBatch').mockImplementation(async (recs) => {
+      if (recs.length > 1) throw new SyncError('server', 'boom');
+      if (recs[0]!.id === 'b') throw new SyncError('server', 'poison');
+      return real(recs);
+    });
+    await h.engine.syncNow();
+    expect(server.get('kart', 'a')).toBeDefined();
+    expect(server.get('kart', 'c')).toBeDefined();
+    expect(server.get('kart', 'b')).toBeUndefined();
+    expect(h.engine.getStatus().pending).toBe(1);
+  });
+
+  it('pulls page by page with the saved cursors and starts over on reset_required', async () => {
+    const server = new FakeServer();
+    for (let i = 0; i < 5; i++) {
+      server.remoteWrite({
+        entity: 'kart',
+        id: `k${i}`,
+        payload: { id: `k${i}`, name: `K${i}`, createdAt: 1 },
+        updatedAt: 10 + i,
+        deletedAt: null,
+      });
+    }
+    server.pageSize = 2;
+    const h = track_(makeEngine(await freshDb(), server));
+    await h.engine.syncNow();
+    expect((await h.repos.karts.list()).length).toBe(5);
+    expect(server.pullCalls).toHaveLength(3);
+    expect(server.pullCalls[0]).toEqual({});
+    expect(server.pullCalls[1]!.kart).toBeTruthy();
+
+    // nothing new: the next pull starts from the saved cursor and returns nothing
+    server.pullCalls = [];
+    await h.engine.syncNow();
+    expect(server.pullCalls).toHaveLength(1);
+
+    // cursor too old: the server asks for a restart, the engine pulls from scratch (LWW keeps the data)
+    server.pullCalls = [];
+    server.resetOnce = true;
+    server.pageSize = 1000;
+    await h.engine.syncNow();
+    expect(h.engine.getStatus().state).toBe('idle');
+    expect(server.pullCalls).toHaveLength(2);
+    expect(server.pullCalls[1]).toEqual({});
+  });
+
+  it('a second phone downloads the trace attached after it pulled the session (same version)', async () => {
+    const server = new FakeServer();
+    const a = track_(makeEngine(await freshDb(), server));
+    a.codec.value = null; // the codec is not wired yet on phone A
+    a.engine.start();
+    await recordSession(a, 's1', 4);
+    await flush(a.engine);
+    await a.engine.syncNow();
+    expect(server.uploads).toBe(0);
+    expect(a.engine.getStatus().pending).toBe(0); // traces are not counted until they can be sent
+
+    const b = track_(makeEngine(await freshDb(), server));
+    await b.engine.syncNow();
+    expect(await b.repos.sessions.get('s1')).not.toBeNull();
+    expect(await b.repos.sessions.getFixes('s1')).toHaveLength(0);
+
+    a.codec.value = fakeCodec;
+    await a.engine.syncNow();
+    expect(server.uploads).toBe(1);
+    expect(a.engine.getStatus().pending).toBe(0);
+
+    await b.engine.syncNow();
+    expect(await b.repos.sessions.getFixes('s1')).toHaveLength(4);
+    expect(server.downloads).toBe(1);
+    // phone B does not send it back
+    expect(server.uploads).toBe(1);
+  });
+
+  it('Wi-Fi only keeps the traces queued on a metered connection, then sends them', async () => {
+    const server = new FakeServer();
+    const h = track_(makeEngine(await freshDb(), server));
+    h.engine.start();
+    await h.engine.setWifiOnly(true);
+    expect(await h.engine.getWifiOnly()).toBe(true);
+    h.host.unmetered = false;
+    await recordSession(h, 's1');
+    await flush(h.engine);
+    await h.engine.syncNow();
+    expect(server.get('session', 's1')).toBeDefined(); // the metadata still goes
+    expect(server.uploads).toBe(0);
+    expect(h.engine.getStatus().pending).toBe(1);
+    h.host.unmetered = true;
+    await h.engine.syncNow();
+    expect(server.uploads).toBe(1);
+    expect(h.engine.getStatus().pending).toBe(0);
+  });
+
+  it('a corrupt download is retried then left queued, nothing is written locally', async () => {
+    const server = new FakeServer();
+    const a = track_(makeEngine(await freshDb(), server));
+    a.engine.start();
+    await recordSession(a, 's1', 3);
+    await flush(a.engine);
+    await a.engine.syncNow();
+    server.files.set('u1/s1.ckt', new TextEncoder().encode('garbage')); // sha256 no longer matches
+    const b = track_(makeEngine(await freshDb(), server));
+    await b.engine.syncNow();
+    expect(await b.repos.sessions.getFixes('s1')).toHaveLength(0);
+    expect(b.engine.getStatus().pending).toBe(1);
+  });
+
+  it('a network cut during the upload keeps the trace queued and resumes', async () => {
+    const server = new FakeServer();
+    const h = track_(makeEngine(await freshDb(), server));
+    h.host.live = true;
+    h.engine.start();
+    await recordSession(h, 's1');
+    await flush(h.engine);
+    h.host.live = false;
+    const up = jest.spyOn(server, 'uploadTrace').mockRejectedValueOnce(new SyncError('network'));
+    await h.engine.syncNow();
+    expect(h.engine.getStatus()).toMatchObject({ state: 'offline', pending: 1 });
+    up.mockRestore();
+    await h.engine.syncNow();
+    expect(h.engine.getStatus()).toMatchObject({ state: 'idle', pending: 0 });
+    expect(server.get('session', 's1')!.trace?.fixCount).toBe(3);
+  });
+});
+
 // ---------------------------------------------------------------- qa (vague 2) complements
 describe('sync engine — qa', () => {
   it('a Live session starting during a sync stops the uploads at once and skips the pull', async () => {
@@ -601,22 +889,23 @@ describe('sync engine — qa', () => {
     for (const id of ['s1', 's2', 's3']) await recordSession(h, id);
     await flush(h.engine);
     h.host.live = false;
-    const realPush = server.push.bind(server);
-    const push = jest.spyOn(server, 'push').mockImplementation(async (r) => {
-      const ok = await realPush(r);
-      h.host.live = true; // the pilot pressed Start while the first item was uploading
-      return ok;
+    const realBatch = server.pushBatch.bind(server);
+    const push = jest.spyOn(server, 'pushBatch').mockImplementation(async (recs) => {
+      const res = await realBatch(recs);
+      h.host.live = true; // the pilot pressed Start while the batch was in flight
+      return res;
     });
     const pull = jest.spyOn(server, 'pull');
     await h.engine.syncNow();
     expect(push).toHaveBeenCalledTimes(1);
-    expect(pull).not.toHaveBeenCalled();
-    expect(h.engine.getStatus().pending).toBe(2);
-    // Live over: the rest goes
-    push.mockImplementation(realPush);
+    expect(pull).not.toHaveBeenCalled(); // no pull, and the traces wait for the end of the Live
+    expect(h.engine.getStatus().pending).toBe(3);
+    // Live over: the traces go
+    push.mockImplementation(realBatch);
     h.host.live = false;
     await h.engine.syncNow();
     expect(h.engine.getStatus()).toMatchObject({ state: 'idle', pending: 0 });
+    expect(server.uploads).toBe(3);
   });
 
   it('concurrent syncNow calls are coalesced (one at a time, one more round at most)', async () => {
@@ -625,9 +914,8 @@ describe('sync engine — qa', () => {
     await h.repos.tracks.upsert(track('t1'));
     const pull = jest.spyOn(server, 'pull');
     await Promise.all([h.engine.syncNow(), h.engine.syncNow(), h.engine.syncNow()]);
-    // 4 entities pulled per round: first round + one coalesced round
-    expect(pull.mock.calls.length).toBeLessThanOrEqual(8);
-    expect(pull.mock.calls.length % 4).toBe(0);
+    // first round + one coalesced round at most
+    expect(pull.mock.calls.length).toBeLessThanOrEqual(2);
   });
 
   it('offline: queue kept and reported, then flushed when the network is back', async () => {

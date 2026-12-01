@@ -3,7 +3,7 @@
  * Hardware: app-wide LocationHub (KartBox + phone fallback + replay for the simulator) and
  * KartBox client singletons from `@/services/gps` / `@/services/ble`.
  */
-import { randomUUID } from 'expo-crypto';
+import { getRandomBytes } from 'expo-crypto';
 
 import {
   createKartsRepo,
@@ -12,6 +12,7 @@ import {
   createTracksRepo,
   getDatabase,
 } from '@/data';
+import { uuidv7 } from '@/lib/uuidv7';
 import { getKartBoxClient } from '@/services/ble';
 import { getLocationHub } from '@/services/gps';
 import { createExporter, createImporter, type ExtendedImporter } from '@/services/export';
@@ -50,7 +51,7 @@ export function createDefaultServices(): Services {
     karts: createKartsRepo(getDatabase),
     settings: createSettingsRepo(getDatabase),
   };
-  const newId = () => randomUUID();
+  const newId = () => uuidv7(getRandomBytes);
   return {
     hub: getLocationHub(),
     kartbox: getKartBoxClient(),

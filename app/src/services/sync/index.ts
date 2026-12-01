@@ -2,6 +2,7 @@
  * SEAM (lead) — SyncService access. Supabase engine when the backend is configured in the build,
  * disabled service otherwise (app fully offline, no network call). See README.md.
  */
+import * as traceFormat from '@chrono/trace-format';
 import { useSyncExternalStore } from 'react';
 import { AppState } from 'react-native';
 
@@ -15,6 +16,7 @@ import { useSettingsStore } from '@/stores/settings';
 import { createSupabaseSyncBackend } from './backend';
 import { createSyncEngine, type SupabaseSyncService, type SyncHost } from './engine';
 import { resetSyncState } from './local';
+import { createCkt1Codec, getTraceCodec, setTraceCodec } from './traces';
 
 export { SyncError } from './engine';
 
@@ -81,6 +83,7 @@ function createDefaultHost(): SyncHost {
 function createDefaultSyncService(): SyncService {
   const client = getSupabaseClient();
   if (!client) return createDisabledSyncService();
+  if (!getTraceCodec()) setTraceCodec(createCkt1Codec(traceFormat));
   return createSyncEngine({
     getDb: getDatabase,
     backend: createSupabaseSyncBackend(client),
