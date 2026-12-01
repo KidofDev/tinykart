@@ -25,5 +25,5 @@ Mission précédente (« improve ») : terminée, voir `.team/archive/improve/PR
 |---|---|---|
 | research | team/research | terminé, mergé, fermé |
 | dev | team/dev | D0 fusionné, D1 en cours |
-| system | team/system | fusionné, pane gardé pour les demandes de screens |
+| system | team/system | terminé (Y1-Y8), fusionné, fermé |
 | screens | team/screens | fusionné, en attente des corrections de revue |
