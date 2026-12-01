@@ -46,7 +46,8 @@ export function LapRow({
   testID,
 }: LapRowProps) {
   const { colors, radius, space } = useTheme();
-  const tone = deltaTone(deltaMs);
+  // half of the displayed unit (10 ms): « +0.00 » is neutral, never a red arrow
+  const tone = deltaTone(deltaMs, 5);
   const deltaColor =
     tone === 'faster' ? colors.faster : tone === 'slower' ? colors.slower : colors.textDim;
   return (

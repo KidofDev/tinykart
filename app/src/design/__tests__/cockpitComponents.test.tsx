@@ -17,6 +17,7 @@ import { Icon } from '../components/Icon';
 import { IconButton } from '../components/IconButton';
 import { LapRow } from '../components/LapRow';
 import { Segmented } from '../components/Segmented';
+import { SegmentedGauge } from '../components/SegmentedGauge';
 import { Sheet } from '../components/Sheet';
 import { TextField } from '../components/TextField';
 import { cockpitTab, cockpitTabScreenOptions, TAB_BAR_HEIGHT } from '../components/TabBar';
@@ -110,6 +111,31 @@ describe('touch targets and interactive outlines', () => {
       expect(contrastRatio(c.textFaint, c.bg)).toBeGreaterThanOrEqual(3);
     },
   );
+
+  test('LapRow: a delta that rounds to zero is neutral (no arrow, no colour); a real one is not', async () => {
+    await renderWithTheme(
+      <>
+        <LapRow n={1} time="0:42.000" deltaMs={3} accessibilityLabel="tie" testID="tie" />
+        <LapRow n={2} time="0:42.100" deltaMs={-4} accessibilityLabel="tie2" testID="tie2" />
+        <LapRow n={3} time="0:42.500" deltaMs={60} accessibilityLabel="slow" testID="slow" />
+      </>,
+    );
+    // 3 ms and −4 ms display as « +0.00 » / « +0.00 »: plain text, no ▲ ▼
+    expect(screen.getAllByText('+0.00')).toHaveLength(2);
+    expect(screen.queryByText('▼ +0.00')).toBeNull();
+    expect(screen.queryByText('▲ +0.00')).toBeNull();
+    expect(screen.getByText('▼ +0.06')).toBeTruthy();
+  });
+
+  test('SegmentedGauge: unlit ticks can be textFaint (visible on the page background)', async () => {
+    await renderWithTheme(
+      <SegmentedGauge value={0.25} off="textFaint" accessibilityLabel="Progress" testID="g" />,
+    );
+    expect(style('g-tick-7').backgroundColor).toBe(darkColors.textFaint);
+    expect(style('g-tick-0').backgroundColor).toBe(darkColors.accent);
+    expect(contrastRatio(darkColors.textFaint, darkColors.bg)).toBeGreaterThanOrEqual(3);
+    expect(contrastRatio(lightColors.textFaint, lightColors.bg)).toBeGreaterThanOrEqual(3);
+  });
 
   test('LapRow is a button only when it can be pressed', async () => {
     await renderWithTheme(

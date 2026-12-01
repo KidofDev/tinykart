@@ -191,8 +191,8 @@ export function SessionDetailScreen({ id }: { id: string }) {
           />
         </Card>
       </View>
-      <View style={{ flexDirection: 'row', gap: theme.space(2) }}>
-        <Card style={{ flex: 1 }}>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: theme.space(2) }}>
+        <Card style={{ flexBasis: '47%', flexGrow: 1 }}>
           <Metric
             label={t('metrics.theoretical')}
             value={lap(insights.theoreticalMs, 3)}
@@ -200,7 +200,7 @@ export function SessionDetailScreen({ id }: { id: string }) {
             testID="session-theoretical"
           />
         </Card>
-        <Card style={{ flex: 1 }}>
+        <Card style={{ flexBasis: '47%', flexGrow: 1 }}>
           <Metric
             label={t('metrics.consistency')}
             value={score(insights.consistency)}
@@ -209,7 +209,7 @@ export function SessionDetailScreen({ id }: { id: string }) {
             testID="session-consistency"
           />
         </Card>
-        <Card style={{ flex: 1 }}>
+        <Card style={{ flexBasis: '47%', flexGrow: 1 }}>
           <Metric
             label={t('metrics.laps')}
             value={String(laps.length)}

@@ -97,6 +97,9 @@ export function KartBoxScreen() {
   const fw = box.firmware;
   const v1 = (box.protocolVersion ?? 0) >= 1;
 
+  // one error message, shown once (under the pairing button), whichever layer raised it
+  const pairError = scan.error ?? box.error;
+
   return (
     <Screen scroll testID="kartbox-screen">
       <Card testID="kartbox-status">
@@ -124,7 +127,9 @@ export function KartBoxScreen() {
         {box.lowBattery && box.status ? (
           <Text color="warning">{t('kartbox:battery.low', { pct: box.status.batteryPct })}</Text>
         ) : null}
-        {box.error ? <Text color="danger">{t(`kartbox:errors.${box.error}`)}</Text> : null}
+        {box.error && box.connected ? (
+          <Text color="danger">{t(`kartbox:errors.${box.error}`)}</Text>
+        ) : null}
         {box.connected && fw.path !== 'upToDate' ? (
           <Button
             label={t('settings:kartbox.updateAvailable', { latest: fw.latest })}
@@ -149,8 +154,12 @@ export function KartBoxScreen() {
             testID="kartbox-scan"
           />
           {scan.scanning ? <Text color="textDim">{t('kartbox:pairing.searching')}</Text> : null}
-          {scan.error ? <Text color="danger">{t(`kartbox:errors.${scan.error}`)}</Text> : null}
-          {!scan.scanning && scan.devices.length === 0 && !scan.error ? (
+          {pairError ? (
+            <Text color="danger" testID="kartbox-error">
+              {t(`kartbox:errors.${pairError}`)}
+            </Text>
+          ) : null}
+          {!scan.scanning && scan.devices.length === 0 && !pairError ? (
             <Text variant="caption" color="textDim">
               {t('settings:kartbox.scanIdle')}
             </Text>

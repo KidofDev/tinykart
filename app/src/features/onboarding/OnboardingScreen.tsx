@@ -236,6 +236,7 @@ export function OnboardingScreen({ replay = false }: { replay?: boolean }) {
         <SegmentedGauge
           value={run.progress.index / run.progress.total}
           segments={run.progress.total}
+          off="textFaint"
           height={8}
           tickWidth={8}
           accessibilityLabel={progressLabel}

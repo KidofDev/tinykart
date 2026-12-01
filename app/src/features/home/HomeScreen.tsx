@@ -141,7 +141,13 @@ export function HomeScreen() {
   const outline = (chosen ?? lastTrack)?.outline ?? undefined;
 
   return (
-    <Screen scroll edges={['top', 'left', 'right']} footer={startButton} testID="home-screen">
+    <Screen
+      scroll
+      edges={['top', 'left', 'right']}
+      footer={startButton}
+      contentStyle={{ gap: theme.space(3) }}
+      testID="home-screen"
+    >
       <View style={{ gap: theme.space(0.5), marginTop: theme.space(2) }}>
         <Text variant="display" accessibilityRole="header" testID="home-greeting">
           {name ? t('live:home.greeting', { name }) : t('live:home.greetingNoName')}
