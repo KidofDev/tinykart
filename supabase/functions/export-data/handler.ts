@@ -21,7 +21,7 @@ export const LINK_TTL_SECONDS = 900;
 export const LEGACY_BUDGET_CHARS = 40_000_000;
 
 /** Colonnes de `sessions` exportées (les blobs v1 sont traités à part : ils peuvent peser 20 Mo). */
-const SESSION_COLUMNS = [
+export const SESSION_COLUMNS = [
   'user_id',
   'id',
   'track_id',
@@ -52,6 +52,7 @@ async function readTable(admin: SupabaseClient, t: UserTable, userId: string) {
       .from(t.table)
       .select(t.table === 'sessions' ? SESSION_COLUMNS : (t.select ?? '*'))
       .or(ownerFilter(t.columns, userId));
+    if (t.exportFilter) q = q.or(t.exportFilter(userId));
     for (const col of t.orderBy) q = q.order(col, { ascending: true });
     const { data, error } = await q.range(from, from + PAGE - 1);
     if (error) {

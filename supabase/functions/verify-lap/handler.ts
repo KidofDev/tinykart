@@ -23,6 +23,16 @@ export const bodySchema = z.object({ sessionId: z.string().min(1).max(64) }).str
 export const MAX_TRACE_BYTES = 5 * 1024 * 1024;
 const MAX_LAPS = 1000;
 
+/** Colonnes lues par table : vérifiées contre le schéma (`_shared/schema.test.ts`). */
+export const SELECTS = {
+  sessions: 'id,track_id,started_at,summary,deleted_at,trace_path,trace_sha256',
+  tracks: 'public_track_id,data',
+  public_tracks: 'id,track,geometry_version,status',
+  laps: 'n,data',
+  karts: 'kind,kart_type,rental_number,center_track_id',
+  profiles: 'kart_type',
+} as const;
+
 type Row = Record<string, unknown>;
 
 const one = async (
@@ -126,7 +136,7 @@ export async function verifyLap(ctx: FunctionContext): Promise<VerifyReport> {
   const session = await one(
     admin
       .from('sessions')
-      .select('id,track_id,started_at,summary,deleted_at,trace_path,trace_sha256')
+      .select(SELECTS.sessions)
       .eq('user_id', userId)
       .eq('id', sessionId)
       .maybeSingle(),
@@ -140,7 +150,7 @@ export async function verifyLap(ctx: FunctionContext): Promise<VerifyReport> {
       ? await one(
           admin
             .from('tracks')
-            .select('public_track_id,data')
+            .select(SELECTS.tracks)
             .eq('user_id', userId)
             .eq('id', session.track_id)
             .maybeSingle(),
@@ -156,7 +166,7 @@ export async function verifyLap(ctx: FunctionContext): Promise<VerifyReport> {
       ? await one(
           admin
             .from('public_tracks')
-            .select('id,track,geometry_version,status')
+            .select(SELECTS.public_tracks)
             .eq('id', publicTrackId)
             .in('status', ['public', 'verified'])
             .maybeSingle(),
@@ -178,7 +188,7 @@ export async function verifyLap(ctx: FunctionContext): Promise<VerifyReport> {
 
   const lapRows = await admin
     .from('laps')
-    .select('n,data')
+    .select(SELECTS.laps)
     .eq('user_id', userId)
     .eq('session_id', sessionId)
     .order('n', { ascending: true });
@@ -226,7 +236,7 @@ export async function verifyLap(ctx: FunctionContext): Promise<VerifyReport> {
       ? await one(
           admin
             .from('karts')
-            .select('kind,kart_type,rental_number,center_track_id')
+            .select(SELECTS.karts)
             .eq('user_id', userId)
             .eq('id', kartId)
             .maybeSingle(),
@@ -236,7 +246,7 @@ export async function verifyLap(ctx: FunctionContext): Promise<VerifyReport> {
   const profile = kart?.kart_type
     ? null
     : await one(
-        admin.from('profiles').select('kart_type').eq('id', userId).maybeSingle(),
+        admin.from('profiles').select(SELECTS.profiles).eq('id', userId).maybeSingle(),
         'profile',
       );
   const rental =

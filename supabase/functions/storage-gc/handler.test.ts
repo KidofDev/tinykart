@@ -60,15 +60,17 @@ Deno.test('chemins ou buckets invalides : jamais supprimés, signalés en échec
     { id: 2, bucket: 'traces', path: `${USER_ID}/../${OTHER}/keep.ckt` },
     { id: 3, bucket: 'secrets', path: S1 },
     { id: 4, bucket: 'traces', path: USER_ID },
+    { id: 6, bucket: 'traces', path: `${USER_ID}/.hidden` },
+    { id: 8, bucket: 'traces', path: '------------------------------------/x.ckt' },
     { id: 5, bucket: 'traces', path: S1 },
   ]);
   const body = await (await handle(jsonRequest('POST', {}))).json();
-  assertEquals([body.claimed, body.removed, body.failed], [5, 1, 4]);
+  assertEquals([body.claimed, body.removed, body.failed], [7, 1, 6]);
   assertEquals(backend.files.traces, [S2, `${OTHER}/keep.ckt`]);
   assertEquals((acks[0]!.p_ok as number[]).length, 1);
   assertEquals(
     (acks[0]!.p_failed as { id: number }[]).map((f) => f.id),
-    [1, 2, 3, 4],
+    [1, 2, 3, 4, 6, 8],
   );
 });
 

@@ -19,7 +19,8 @@ Tables et RPC (`live_sessions`, `create_live_session`, `join_live_session`…) :
 - Invitation : code de 6 caractères `[A-HJ-NP-Z2-9]` (`CODE_RE`, `normalizeCode`) saisi au stand,
   validé par la RPC `join_live_session` (10 échecs / heure).
 - La RLS ne distingue pas pilote et stand sur le canal : l'app applique `SENDERS` (qui émet quoi) et
-  **ignore** tout message émis par le mauvais rôle. Rien de sensible n'y transite (pseudo, temps de tour).
+  **ignore** tout message émis par le mauvais rôle (`acceptsEvent(receiver, event)` : un stand ne peut pas
+  se faire passer pour le pilote, ni l'inverse — audit S12 ; Realtime n'autorise qu'au niveau topic + extension). Rien de sensible n'y transite (pseudo, temps de tour).
 
 ## 2. Messages
 

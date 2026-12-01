@@ -1,4 +1,5 @@
 import {
+  acceptsEvent,
   backoffMs,
   byteSize,
   canSendCommand,
@@ -185,5 +186,20 @@ describe('fiabilité', () => {
     expect(backoffMs(2, () => 1)).toBe(5000);
     expect(backoffMs(-3, mid)).toBe(1000);
     expect(backoffMs(1)).toBeGreaterThanOrEqual(1500);
+  });
+});
+
+describe('S12 : rôle émetteur', () => {
+  it('le stand n accepte que les événements du pilote, et inversement', () => {
+    for (const e of ['state', 'lap', 'ack', 'end']) {
+      expect(acceptsEvent('stand', e)).toBe(true);
+      expect(acceptsEvent('driver', e)).toBe(false);
+    }
+    for (const e of ['msg', 'hello']) {
+      expect(acceptsEvent('driver', e)).toBe(true);
+      expect(acceptsEvent('stand', e)).toBe(false);
+    }
+    expect(acceptsEvent('driver', 'inconnu')).toBe(false);
+    expect(acceptsEvent('driver', 'constructor')).toBe(false);
   });
 });

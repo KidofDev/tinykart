@@ -466,6 +466,16 @@ describe(
       }
     });
 
+    test('export des données (portabilité) : JSON complet et liens de traces', async (t) => {
+      if (!functionsUp) return t.skip('Edge Functions non servies');
+      const r = await callFunction(a, 'export-data', {});
+      assert.equal(r.status, 200, r.text);
+      assert.equal(r.json.format, 'chrono-karting-export');
+      assert.deepEqual(r.json.tablesNotPresent, [], 'toutes les tables doivent exister');
+      assert.ok(r.json.tables.sessions.count >= 1, r.text);
+      assert.ok(r.json.traces.links.length >= 1, 'au moins un lien de trace signé');
+    });
+
     test('suppression du compte : plus aucune ligne, plus aucun objet', async () => {
       if (functionsUp) {
         const r = await callFunction(a, 'delete-account', { confirm: true });

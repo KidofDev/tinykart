@@ -79,6 +79,17 @@ export const SENDERS: Record<StandEvent, 'driver' | 'stand'> = {
   hello: 'stand',
 };
 
+/**
+ * S12 — Realtime autorise au niveau du canal (topic + extension), pas de l'événement : tout membre
+ * peut techniquement émettre n'importe quoi. Chaque app doit donc **ignorer** un message émis par
+ * le mauvais rôle : un stand ne peut pas se faire passer pour le pilote (faux tours), et inversement.
+ * `role` = le rôle de celui qui REÇOIT : il n'accepte que les événements de l'autre rôle.
+ */
+export function acceptsEvent(receiver: 'driver' | 'stand', event: string): boolean {
+  if (!Object.hasOwn(SENDERS, event)) return false; // pas de recherche dans le prototype
+  return SENDERS[event as StandEvent] !== receiver;
+}
+
 export type Decoded<E extends StandEvent> =
   { ok: true; value: EventMap[E] } | { ok: false; error: string };
 
@@ -175,8 +186,8 @@ const VALIDATORS: { [E in StandEvent]: Validator } = {
 
 /** Valide un message reçu. Ne lève jamais : un message invalide est simplement ignoré. */
 export function decode<E extends StandEvent>(event: E, payload: unknown): Decoded<E> {
-  const validator = (VALIDATORS as Record<string, Validator | undefined>)[event];
-  if (!validator) return { ok: false, error: 'unknown event' };
+  if (!Object.hasOwn(VALIDATORS, event)) return { ok: false, error: 'unknown event' };
+  const validator = VALIDATORS[event];
   if (!isObj(payload)) return { ok: false, error: 'payload must be an object' };
   const err = validator(payload);
   if (err) return { ok: false, error: err };
