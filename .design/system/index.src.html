@@ -43,13 +43,13 @@ h2{font:700 22px/28px var(--f-text);letter-spacing:-.2px;margin:48px 0 4px}
 .toggle::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:var(--textFaint)}
 .toggle.on{background:var(--accent);border-color:var(--accent)} .toggle.on::after{left:23px;background:var(--onAccent)}
 .seg{display:inline-flex;border:1px solid var(--textFaint);border-radius:var(--r-sm);overflow:hidden}
-.seg button{all:unset;padding:10px 16px;min-width:72px;text-align:center;font:600 14px var(--f-text);color:var(--textDim);cursor:pointer}
+.seg button{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;min-width:72px;text-align:center;font:600 14px var(--f-text);color:var(--textDim);cursor:pointer}
 .seg button.on{background:var(--accent);color:var(--onAccent)}
-.chip{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;border:1px solid var(--textFaint);font:500 14px var(--f-text);color:var(--textDim);background:none;cursor:pointer}
+.chip{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--textFaint);font:500 14px var(--f-text);color:var(--textDim);background:none;cursor:pointer}
 .chip svg{width:16px;height:16px}
 .chip.on{background:var(--accentSoft);border-color:var(--accent);color:var(--text)}
 .tabbar{display:flex;width:360px;background:var(--surface);border-top:1px solid var(--border)}
-.tab{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 0 10px;color:var(--textDim);font:500 11px/14px var(--f-text);min-height:56px;justify-content:center}
+.tab{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 0 10px;color:var(--textDim);font:500 12px/16px var(--f-text);min-height:56px;justify-content:center}
 .tab svg{width:24px;height:24px}
 .tab.on{color:var(--accent);font-weight:700}
 .badge{display:inline-flex;gap:4px;align-items:center;padding:4px 10px;border-radius:999px;border:1px solid currentColor;background:var(--surfaceAlt);font:600 12px/16px var(--f-text);letter-spacing:1.4px;text-transform:uppercase}
