@@ -9,7 +9,7 @@
 - [ ] C7 — Passe 2 de `.design/REVIEW.md` : N3 (traits de pagination), N4 (S13b rognée), N5 (couleurs du fond de planche en variables nommées), PNG regénérés.
 - [ ] C8 — N6 de « Validation architect » (REVIEW.md) : secteurs S1/S3 non actifs sans fond, secteur actif = trait de 4 px dessous ; regénère S07 et motion.html après la fusion de Y8 (system).
 
-### Phase 6 — implémentation (après la fusion de D2 de dev)
+### Phase 6 — implémentation (D2 fusionné le 2026-12-01 : GO)
 Lis `.team/briefs/dev.md` (règles de code : node_modules en jonctions, rien à installer, qualité avant DONE, FR/EN, testID conservés). Tu ne touches ni `app/src/design/**` (dev) ni la logique.
 - [ ] C9 — Écrans S01-S04 (onboarding, compte) selon `demarrage-compte.html`.
 - [ ] C10 — Écrans S12-S20 (circuits, éditeur, KartBox, profil, réglages, karts, simulateur, permissions, à propos) selon `circuits-kartbox.html` et `reglages.html`.
