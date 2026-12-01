@@ -1,0 +1,99 @@
+name: Backup production
+
+# Le plan Free n'a aucune sauvegarde automatique : dump quotidien de la PRODUCTION
+# (rôles + schéma + données), chiffré avec age (clé publique seulement), gardé 30 jours
+# en artefact GitHub. Restauration : scripts/backend/restore.md.
+# Ignoré proprement tant que les secrets ne sont pas configurés.
+
+on:
+  schedule:
+    - cron: '17 3 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: backup-production
+  cancel-in-progress: false
+
+env:
+  SUPABASE_CLI_VERSION: 3.4.0
+
+jobs:
+  backup:
+    name: Dump chiffré
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    # environnement SANS relecture (un job planifié ne peut pas attendre une validation) qui porte
+    # les secrets de production nécessaires à la sauvegarde
+    environment: production-backup
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      SUPABASE_DB_PASSWORD: ${{ secrets.PRODUCTION_DB_PASSWORD }}
+      PROJECT_REF: ${{ secrets.PRODUCTION_PROJECT_REF }}
+      AGE_PUBLIC_KEY: ${{ secrets.BACKUP_AGE_PUBLIC_KEY }}
+      S3_BUCKET: ${{ secrets.BACKUP_S3_BUCKET }}
+    steps:
+      - name: Secrets présents ?
+        id: c
+        run: |
+          if [ -n "$SUPABASE_ACCESS_TOKEN" ] && [ -n "$SUPABASE_DB_PASSWORD" ] && [ -n "$PROJECT_REF" ] && [ -n "$AGE_PUBLIC_KEY" ]; then
+            echo "configured=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::Sauvegarde non configurée (SUPABASE_ACCESS_TOKEN, PRODUCTION_PROJECT_REF, PRODUCTION_DB_PASSWORD, BACKUP_AGE_PUBLIC_KEY) : ignorée."
+          fi
+
+      - uses: actions/checkout@v7
+        if: steps.c.outputs.configured == 'true'
+
+      - uses: supabase/setup-cli@v3
+        if: steps.c.outputs.configured == 'true'
+        with:
+          version: ${{ env.SUPABASE_CLI_VERSION }}
+
+      - name: Dump (rôles, schéma, données)
+        if: steps.c.outputs.configured == 'true'
+        run: |
+          set -euo pipefail
+          umask 077
+          supabase link --project-ref "$PROJECT_REF"
+          mkdir -p "$RUNNER_TEMP/backup"
+          supabase db dump --remote --role-only -f "$RUNNER_TEMP/backup/roles.sql"
+          supabase db dump --remote -f "$RUNNER_TEMP/backup/schema.sql"
+          supabase db dump --remote --data-only --use-copy -f "$RUNNER_TEMP/backup/data.sql"
+          for f in roles schema data; do test -s "$RUNNER_TEMP/backup/$f.sql"; done
+
+      - name: Chiffrer (age), la clé privée n'est jamais sur GitHub
+        if: steps.c.outputs.configured == 'true'
+        run: |
+          set -euo pipefail
+          sudo apt-get install -y --no-install-recommends age > /dev/null
+          cd "$RUNNER_TEMP/backup"
+          stamp="$(date -u +%Y%m%dT%H%M%SZ)"
+          tar -cf - roles.sql schema.sql data.sql | gzip -9 | age -r "$AGE_PUBLIC_KEY" -o "backup-$stamp.tar.gz.age"
+          shred -u roles.sql schema.sql data.sql
+          ls -l
+          echo "BACKUP_FILE=$RUNNER_TEMP/backup/backup-$stamp.tar.gz.age" >> "$GITHUB_ENV"
+
+      - uses: actions/upload-artifact@v7
+        if: steps.c.outputs.configured == 'true'
+        with:
+          name: production-backup
+          path: ${{ env.BACKUP_FILE }}
+          retention-days: 30
+          if-no-files-found: error
+
+      - name: Copie S3 compatible (facultatif)
+        if: steps.c.outputs.configured == 'true' && env.S3_BUCKET != ''
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.BACKUP_S3_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.BACKUP_S3_SECRET_ACCESS_KEY }}
+          AWS_DEFAULT_REGION: ${{ secrets.BACKUP_S3_REGION }}
+          S3_ENDPOINT: ${{ secrets.BACKUP_S3_ENDPOINT }}
+        run: |
+          set -euo pipefail
+          args=()
+          if [ -n "${S3_ENDPOINT:-}" ]; then args+=(--endpoint-url "$S3_ENDPOINT"); fi
+          aws s3 cp "$BACKUP_FILE" "s3://$S3_BUCKET/chrono-karting/" "${args[@]}"
