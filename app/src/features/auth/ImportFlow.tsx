@@ -6,7 +6,7 @@ import { useEffect, useState } from 'react';
 import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
-import { AnimatedNumber, Button, Icon, Skeleton, Text, useTheme } from '@/design';
+import { AnimatedNumber, Button, Icon, SegmentedGauge, Skeleton, Text, useTheme } from '@/design';
 import type { ImportProgress } from '@/services/contracts';
 import { getSyncService } from '@/services/sync';
 
@@ -19,7 +19,7 @@ type Phase =
 
 export function ImportFlow({ onFinish }: { onFinish: () => void }) {
   const { t } = useTranslation('auth');
-  const { space, radius, colors } = useTheme();
+  const { space, radius } = useTheme();
   const [phase, setPhase] = useState<Phase>({ name: 'loading' });
 
   useEffect(() => {
@@ -74,15 +74,17 @@ export function ImportFlow({ onFinish }: { onFinish: () => void }) {
       );
     }
     return (
-      <View style={{ gap: space(3) }} testID="import-ready">
-        <Text variant="title" accessibilityRole="header">
-          {t('import.title')}
+      <View style={{ gap: space(3), alignItems: 'center' }} testID="import-ready">
+        <Icon name="import" size={48} color="accent" />
+        <Text variant="title" align="center" accessibilityRole="header">
+          {t('import.message', { count: phase.sessions })}
         </Text>
-        <Text>
-          {t('import.message', { count: phase.sessions })}{' '}
-          {phase.tracks > 0 ? t('import.tracks', { count: phase.tracks }) : ''}
-        </Text>
-        <Text color="textDim" variant="caption">
+        {phase.tracks > 0 ? (
+          <Text color="textDim" align="center">
+            {t('import.tracks', { count: phase.tracks })}
+          </Text>
+        ) : null}
+        <Text color="textDim" variant="caption" align="center">
           {t('import.hint')}
         </Text>
         <Button
@@ -95,7 +97,7 @@ export function ImportFlow({ onFinish }: { onFinish: () => void }) {
         />
         <Button
           label={t('import.later')}
-          variant="ghost"
+          variant="secondary"
           block
           onPress={onFinish}
           testID="import-later"
@@ -153,23 +155,15 @@ export function ImportFlow({ onFinish }: { onFinish: () => void }) {
         />
         <Text color="textDim">{t('import.of', { total: p.total })}</Text>
       </View>
-      <View
-        style={{
-          height: 8,
-          borderRadius: radius.pill,
-          backgroundColor: colors.surfaceAlt,
-          overflow: 'hidden',
-        }}
-      >
-        <View
-          style={{
-            height: 8,
-            width: `${Math.round(pct * 100)}%`,
-            backgroundColor: phase.name === 'error' ? colors.warning : colors.accent,
-            borderRadius: radius.pill,
-          }}
-        />
-      </View>
+      <SegmentedGauge
+        value={pct}
+        segments={16}
+        stretch
+        height={16}
+        tone={phase.name === 'error' ? 'fair' : 'accent'}
+        accessibilityLabel={t('import.progress')}
+        valueText={`${p.done} ${t('import.of', { total: p.total })}`}
+      />
       {phase.name === 'running' ? (
         current ? (
           <Text color="textDim" numberOfLines={1} testID="import-current">

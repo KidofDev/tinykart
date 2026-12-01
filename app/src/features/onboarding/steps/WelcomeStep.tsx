@@ -72,7 +72,7 @@ function Slide({
       testID={`onboarding-slide-${index + 1}`}
     >
       <Animated.View style={artStyle}>
-        <WelcomeArt kind={art} size={Math.min(220, width * 0.55)} />
+        <WelcomeArt kind={art} size={width - theme.space(6) * 2} />
       </Animated.View>
       <Text variant="display" align="center" accessibilityRole="header">
         {t(`${k}.title`)}
@@ -135,10 +135,10 @@ export function WelcomeStep({ onStart }: { onStart: () => void }) {
             <View
               key={x.key}
               style={{
-                width: i === slide ? 20 : 8,
-                height: 8,
-                borderRadius: 4,
-                backgroundColor: i === slide ? theme.colors.accent : theme.colors.border,
+                width: 24,
+                height: 4,
+                borderRadius: theme.radius.xs,
+                backgroundColor: i === slide ? theme.colors.accent : theme.colors.textFaint,
               }}
             />
           ))}

@@ -15,7 +15,18 @@ import Animated, {
 } from 'react-native-reanimated';
 import Svg, { Circle, G, Line, Path, Rect } from 'react-native-svg';
 
-import { useMotion, useTheme, withAlpha } from '@/design';
+import { useTranslation } from 'react-i18next';
+
+import {
+  Badge,
+  decimalSeparator,
+  MINUS,
+  NumericText,
+  SegmentedGauge,
+  useMotion,
+  useTheme,
+  withAlpha,
+} from '@/design';
 
 export type WelcomeArtKind = 'chrono' | 'analysis' | 'progress';
 
@@ -52,195 +63,127 @@ function useAppear() {
   return useAnimatedStyle(() => ({ opacity: o.get() }));
 }
 
-function ChronoArt({ size }: { size: number }) {
-  const theme = useTheme();
-  const t = useLoop(2400);
-  const hand = useAnimatedStyle(() => ({ transform: [{ rotate: `${t.get() * 360}deg` }] }));
-  const c = theme.colors;
+/** Cockpit card shared by the three welcome illustrations (decorative). */
+function ArtCard({ width, children }: { width: number; children: React.ReactNode }) {
+  const { colors, radius } = useTheme();
   return (
-    <View style={{ width: size, height: size }}>
-      <Svg width={size} height={size} viewBox="0 0 200 200">
-        {/* track ribbon behind the stopwatch */}
+    <View
+      style={{
+        width,
+        height: Math.round(width * 0.62),
+        borderRadius: radius.md,
+        backgroundColor: colors.surface,
+        borderColor: colors.border,
+        borderWidth: 1,
+        alignItems: 'center',
+        justifyContent: 'center',
+        gap: 8,
+        overflow: 'hidden',
+      }}
+    >
+      {children}
+    </View>
+  );
+}
+
+/** Slide 1: the live delta (signed figure + centred gauge) over the lap time. */
+function ChronoArt({ width }: { width: number }) {
+  const sep = decimalSeparator();
+  return (
+    <ArtCard width={width}>
+      <NumericText value={`${MINUS}0${sep}214`} variant="numericXL" color="faster" />
+      <SegmentedGauge
+        deltaMs={-214}
+        height={20}
+        tickWidth={Math.floor((width - 48) / 24) - 2}
+        accessibilityLabel=""
+      />
+      <NumericText value={`0:42${sep}318`} variant="numericL" />
+    </ArtCard>
+  );
+}
+
+/** Slide 2: a track coloured by speed with two numbered sector marks. */
+function AnalysisArt({ width }: { width: number }) {
+  const { colors } = useTheme();
+  const w = width - 32;
+  const h = Math.round(width * 0.62) - 32;
+  const seg = (d: string, color: string) => (
+    <Path d={d} stroke={color} strokeWidth={6} strokeLinecap="round" fill="none" />
+  );
+  return (
+    <ArtCard width={width}>
+      <Svg width={w} height={h} viewBox="0 0 300 160">
+        {seg('M30 80 C 70 40, 130 30, 190 28', colors.faster)}
+        {seg('M190 28 C 250 28, 280 60, 270 90', colors.warning)}
+        {seg('M270 90 C 262 120, 220 130, 190 118 C 150 104, 110 112, 30 80', colors.slower)}
+        <Rect x={266} y={74} width={5} height={32} fill={colors.text} />
+        <Circle cx={110} cy={36} r={11} fill={colors.bg} stroke={colors.text} strokeWidth={3} />
+        <Circle cx={190} cy={118} r={11} fill={colors.bg} stroke={colors.text} strokeWidth={3} />
+      </Svg>
+    </ArtCard>
+  );
+}
+
+const PROGRESS_POINTS: readonly (readonly [number, number])[] = [
+  [0.02, 0.85],
+  [0.16, 0.7],
+  [0.3, 0.6],
+  [0.44, 0.66],
+  [0.58, 0.42],
+  [0.72, 0.34],
+  [0.86, 0.2],
+  [0.98, 0.12],
+];
+
+/** Slide 3: best lap of each session (square markers), the last one is the record. */
+function ProgressArt({ width }: { width: number }) {
+  const { colors } = useTheme();
+  const { t } = useTranslation('onboarding');
+  const w = width - 48;
+  const h = Math.round(width * 0.62) - 80;
+  const xy = PROGRESS_POINTS.map(([x, y]) => [Math.round(x * w), Math.round(y * h)] as const);
+  return (
+    <ArtCard width={width}>
+      <Svg width={w + 12} height={h + 12} viewBox={`-6 -6 ${w + 12} ${h + 12}`}>
         <Path
-          d="M20 150 C 50 110, 90 175, 120 140 S 175 120, 185 150"
-          stroke={withAlpha(c.accent, 0.35)}
-          strokeWidth={14}
-          strokeLinecap="round"
+          d={`M${xy.map(([x, y]) => `${x},${y}`).join(' L')}`}
+          stroke={colors.accent}
+          strokeWidth={3}
           fill="none"
         />
-        <Rect x={88} y={22} width={24} height={14} rx={4} fill={c.text} />
-        <Circle cx={100} cy={105} r={62} fill={c.surface} stroke={c.text} strokeWidth={8} />
-        {Array.from({ length: 12 }, (_, i) => {
-          const a = (i * Math.PI) / 6;
+        {xy.map(([x, y], i) => {
+          const last = i === xy.length - 1;
           return (
-            <Line
+            <Rect
               key={i}
-              x1={100 + Math.sin(a) * 50}
-              y1={105 - Math.cos(a) * 50}
-              x2={100 + Math.sin(a) * (i % 3 === 0 ? 40 : 45)}
-              y2={105 - Math.cos(a) * (i % 3 === 0 ? 40 : 45)}
-              stroke={c.textDim}
-              strokeWidth={i % 3 === 0 ? 4 : 2}
-              strokeLinecap="round"
+              x={x - 5}
+              y={y - 5}
+              width={10}
+              height={10}
+              fill={last ? colors.personalBest : colors.surface}
+              stroke={last ? colors.personalBest : colors.accent}
+              strokeWidth={2}
             />
           );
         })}
-        <Circle cx={100} cy={105} r={6} fill={c.accent} />
       </Svg>
-      <Animated.View
-        style={[
-          {
-            position: 'absolute',
-            left: 0,
-            top: 0,
-            width: size,
-            height: size,
-            // hand rotates around the dial centre (100, 105 in the 200 viewBox)
-            transformOrigin: ['50%', '52.5%', 0],
-          },
-          hand,
-        ]}
-      >
-        <Svg width={size} height={size} viewBox="0 0 200 200">
-          <Line
-            x1={100}
-            y1={105}
-            x2={100}
-            y2={58}
-            stroke={c.accent}
-            strokeWidth={6}
-            strokeLinecap="round"
-          />
-        </Svg>
-      </Animated.View>
-    </View>
+      <Badge label={t('welcome.record')} tone="best" glyph="▲" />
+    </ArtCard>
   );
 }
 
-function Bar({
-  x,
-  h,
-  color,
-  t,
-  delay,
-}: {
-  x: number;
-  h: number;
-  color: string;
-  t: SharedValue<number>;
-  delay: number;
-}) {
-  // bars grow in turn, hold, then shrink back (a "lap after lap" rhythm)
-  const style = useAnimatedStyle(() => {
-    const p = t.get();
-    const local = Math.min(1, Math.max(0, (p - delay) * 4));
-    const k = p > 0.85 ? Math.max(0.15, (1 - p) / 0.15) : 0.15 + 0.85 * local;
-    return { height: `${h * k}%` };
-  });
-  return (
-    <Animated.View
-      style={[
-        {
-          position: 'absolute',
-          bottom: '18%',
-          left: `${x}%`,
-          width: '11%',
-          borderRadius: 6,
-          backgroundColor: color,
-        },
-        style,
-      ]}
-    />
-  );
-}
-
-function AnalysisArt({ size }: { size: number }) {
-  const theme = useTheme();
-  const { reduced } = useMotion();
-  const loop = useLoop(3200);
-  const still = useSharedValue(1);
-  const t = reduced ? still : loop;
-  const c = theme.colors;
-  const bars = [
-    { h: 42, color: c.slower },
-    { h: 55, color: c.textDim },
-    { h: 50, color: c.faster },
-    { h: 66, color: c.faster },
-    { h: 60, color: c.personalBest },
-  ];
-  return (
-    <View style={{ width: size, height: size }}>
-      <Svg width={size} height={size} viewBox="0 0 200 200">
-        <Rect x={14} y={24} width={172} height={152} rx={18} fill={c.surface} />
-        <Line x1={30} y1={146} x2={170} y2={146} stroke={c.border} strokeWidth={3} />
-        <Path
-          d="M30 70 L 60 88 L 90 64 L 120 76 L 150 50 L 170 58"
-          stroke={c.accent}
-          strokeWidth={4}
-          fill="none"
-          strokeLinejoin="round"
-          strokeLinecap="round"
-        />
-      </Svg>
-      {bars.map((b, i) => (
-        <Bar key={i} x={20 + i * 13.5} h={b.h * 0.6} color={b.color} t={t} delay={i * 0.1} />
-      ))}
-    </View>
-  );
-}
-
-function ProgressArt({ size }: { size: number }) {
-  const theme = useTheme();
-  const t = useLoop(1800);
-  const pulse = useAnimatedStyle(() => {
-    const p = t.get();
-    const k = 1 + 0.08 * Math.sin(p * Math.PI * 2);
-    return { transform: [{ scale: k }] };
-  });
-  const c = theme.colors;
-  return (
-    <View style={{ width: size, height: size }}>
-      <Svg width={size} height={size} viewBox="0 0 200 200">
-        {/* three steps going up: session after session */}
-        <Rect x={22} y={130} width={46} height={46} rx={8} fill={c.surfaceAlt} />
-        <Rect x={77} y={100} width={46} height={76} rx={8} fill={c.surface} />
-        <Rect x={132} y={70} width={46} height={106} rx={8} fill={withAlpha(c.accent, 0.3)} />
-        <Path
-          d="M30 118 L 100 86 L 150 58"
-          stroke={c.faster}
-          strokeWidth={5}
-          strokeLinecap="round"
-          strokeDasharray="10 8"
-          fill="none"
-        />
-      </Svg>
-      <Animated.View style={[{ position: 'absolute', left: size * 0.6, top: size * 0.08 }, pulse]}>
-        <Svg width={size * 0.3} height={size * 0.3} viewBox="0 0 60 60">
-          <Path d="M16 8 H44 V22 C44 32 37 38 30 38 C23 38 16 32 16 22 Z" fill={c.personalBest} />
-          <Path
-            d="M16 12 H8 C8 22 12 26 18 27 M44 12 H52 C52 22 48 26 42 27"
-            stroke={c.personalBest}
-            strokeWidth={4}
-            fill="none"
-          />
-          <Rect x={26} y={38} width={8} height={8} fill={c.personalBest} />
-          <Rect x={18} y={46} width={24} height={6} rx={2} fill={c.personalBest} />
-        </Svg>
-      </Animated.View>
-    </View>
-  );
-}
-
+/** Welcome illustration: a Cockpit card `size` wide. Fades in once; no loop (Reduce Motion safe). */
 export function WelcomeArt({ kind, size = 200 }: { kind: WelcomeArtKind; size?: number }) {
   const appear = useAppear();
   return (
     <Animated.View style={appear} {...hidden} testID={`onboarding-art-${kind}`}>
       {kind === 'chrono' ? (
-        <ChronoArt size={size} />
+        <ChronoArt width={size} />
       ) : kind === 'analysis' ? (
-        <AnalysisArt size={size} />
+        <AnalysisArt width={size} />
       ) : (
-        <ProgressArt size={size} />
+        <ProgressArt width={size} />
       )}
     </Animated.View>
   );
