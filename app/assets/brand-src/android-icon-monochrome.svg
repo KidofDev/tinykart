@@ -1,14 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
-  <g transform="translate(204.8 204.8) scale(0.6)">
-    <rect x="462" y="146" width="100" height="72" rx="18" fill="#FFFFFF"/>
-    <rect x="490" y="210" width="44" height="60" fill="#FFFFFF"/>
-    <circle cx="512" cy="560" r="300" fill="none" stroke="#FFFFFF" stroke-width="64"/>
-    <rect x="560" y="380" width="46" height="46" fill="#FFFFFF"/>
-    <rect x="560" y="472" width="46" height="46" fill="#FFFFFF"/>
-    <rect x="606" y="426" width="46" height="46" fill="#FFFFFF"/>
-    <rect x="652" y="380" width="46" height="46" fill="#FFFFFF"/>
-    <rect x="652" y="472" width="46" height="46" fill="#FFFFFF"/>
-    <line x1="512" y1="560" x2="664" y2="408" stroke="#FFFFFF" stroke-width="40" stroke-linecap="round"/>
-    <circle cx="512" cy="560" r="42" fill="#FFFFFF"/>
-  </g>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 108" width="108" height="108"><rect x="30.0" y="45.7" width="3.1" height="16.6" rx="0.5" fill="#FFFFFF"/><rect x="35.6" y="45.7" width="3.1" height="16.6" rx="0.5" fill="#FFFFFF"/><rect x="41.2" y="45.7" width="3.1" height="16.6" rx="0.5" fill="#FFFFFF"/><rect x="46.8" y="45.7" width="3.1" height="16.6" rx="0.5" fill="#FFFFFF"/><rect x="52.4" y="36.0" width="3.1" height="36.0" rx="0.5" fill="#FFFFFF"/><rect x="58.0" y="45.7" width="3.1" height="16.6" rx="0.5" fill="#FFFFFF"/><rect x="63.6" y="45.7" width="3.1" height="16.6" rx="0.5" fill="#FFFFFF"/><rect x="69.3" y="45.7" width="3.1" height="16.6" rx="0.5" fill="#FFFFFF"/><rect x="74.9" y="45.7" width="3.1" height="16.6" rx="0.5" fill="#FFFFFF"/></svg>
