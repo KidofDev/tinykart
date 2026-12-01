@@ -41,13 +41,14 @@ fs.writeFileSync(path.join(here, '04-icons.js'), iconsJs);
 
 // ---------- 06 : icône d'app + Guide
 const tickRects = (cx, cy, span, height) => {
-  const n = 7;
-  const w = span / (n * 1.55);
+  const n = 9;
+  const w = span / (n * 1.7);
   const step = (span - w) / (n - 1);
   const out = [];
   for (let i = 0; i < n; i++) {
-    const h = height * (0.38 + 0.62 * (i / (n - 1)));
-    out.push({ x: +(cx - span / 2 + i * step).toFixed(1), y: +(cy + height / 2 - h).toFixed(1), w: +w.toFixed(1), h: +h.toFixed(1), r: +(w * 0.16).toFixed(1), lit: i < 5 });
+    const mid = i === 4;
+    const h = mid ? height : height * 0.46;
+    out.push({ x: +(cx - span / 2 + i * step).toFixed(1), y: +(cy - h / 2).toFixed(1), w: +w.toFixed(1), h: +h.toFixed(1), r: +(w * 0.16).toFixed(1), c: mid ? '#EEF3FF' : i > 4 ? '#5AA8FF' : '#2B3A5E' });
   }
   return out;
 };
@@ -65,13 +66,13 @@ const appJs = `// use_figma — 06a : frames d'icône d'app / splash (page « De
 // NON TESTÉ : l'appel a été refusé par la limite Starter le 2026-12-01.
 ${hexFn}
 await figma.setCurrentPageAsync(figma.root.children.find(p=>p.name==='Design system'));
-const frame=(name,size,bg,tks,x,y)=>{const f=figma.createFrame();f.name=name;f.resize(size,size);f.x=x;f.y=y;f.fills=bg?[{type:'SOLID',color:hex(bg)}]:[];f.clipsContent=true;for(const t of tks){const r=figma.createRectangle();r.x=t.x;r.y=t.y;r.resize(t.w,t.h);r.cornerRadius=t.r;r.fills=[{type:'SOLID',color:hex(t.lit?'#5AA8FF':'#2B3A5E')}];f.appendChild(r);}return f;};
+const frame=(name,size,bg,tks,x,y)=>{const f=figma.createFrame();f.name=name;f.resize(size,size);f.x=x;f.y=y;f.fills=bg?[{type:'SOLID',color:hex(bg)}]:[];f.clipsContent=true;for(const t of tks){const r=figma.createRectangle();r.x=t.x;r.y=t.y;r.resize(t.w,t.h);r.cornerRadius=t.r;r.fills=[{type:'SOLID',color:hex(t.c)}];f.appendChild(r);}return f;};
 const baseY=figma.currentPage.children.reduce((m,n)=>Math.max(m,n.y+n.height),0)+120;
 const frames=[
  frame('Icône app iOS 1024',1024,'#070B14',${JSON.stringify(tickRects(512, 512, 580, 440))},0,baseY),
  frame('Android adaptatif — fond 108',108,'#070B14',[],1100,baseY),
  frame('Android adaptatif — premier plan 108',108,null,${JSON.stringify(tickRects(54, 54, 48, 36))},1240,baseY),
- frame('Splash 512',512,'#070B14',${JSON.stringify(tickRects(256, 256, 290, 220))},1400,baseY)];
+ frame('Splash 512',512,'#070B14',${JSON.stringify(tickRects(256, 256, 330, 230))},1400,baseY)];
 return {frames:frames.map(f=>f.id)};
 `;
 const guideJs = `// use_figma — 06b : page « Guide » (texte tiré de .design/GUIDE.md). GÉNÉRÉ par build-replay.mjs.
