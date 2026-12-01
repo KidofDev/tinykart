@@ -2,7 +2,7 @@
 -- pagination, karts de location (k-anonymat), invalidation, reconstruction.
 begin;
 
-select plan(50);
+select plan(51);
 
 create schema tests;
 grant usage on schema tests to anon, authenticated;
@@ -111,6 +111,9 @@ select is((select count(*)::int from private.leaderboard_best), 8, 'meilleurs te
 select tests.as_user('00000000-0000-4000-8000-00000000000a');
 select is(tests.board(), 'Dee:1:48000,Ann:2:50000:moi,Ben:3:50500,Eve:4:51000,Fay:5:53000',
           'tous : profils publics seulement (Cid, privé, est absent), tours rejetés ignorés');
+select is((select bool_and((g.driven_at at time zone 'Europe/Paris')::time = time '00:00')
+           from public.get_leaderboard('cccccccc-0000-4000-8000-000000000001') g), true,
+          'S6 : la date de passage est arrondie au jour (pas d''heure précise)');
 select is(tests.board('all', 'month'), 'Ann:1:50000:moi,Ben:2:50500,Eve:3:51000,Dee:4:52000,Fay:5:53000',
           'mois courant : le tour d''il y a 70 jours sort');
 select is(tests.board('all', 'all', 'twoStroke'), 'Ann:1:50000:moi,Ben:2:51000', 'filtre par type de kart');
