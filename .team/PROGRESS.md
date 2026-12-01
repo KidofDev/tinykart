@@ -1,5 +1,7 @@
 # Avancement — mission « redesign » (refonte graphique)
 
+**MISSION TERMINÉE le 2026-12-01** (avec limites documentées). Rapport : `.design/REPORT.md` ; revue finale : `.design/FINAL_REVIEW.md`. Équipe arrêtée (`team-down`), aucun worktree ni branche `team/*` restant. Rien à reprendre : `/team-resume` n’a rien à relancer.
+
 Branche d'intégration : `redesign` (depuis `improve`). Mission : `MISSION.md`. Équipe : `docs/TEAM.md`, panes : `.team/PANES.md`.
 Mission précédente (« improve ») : terminée, voir `.team/archive/improve/PROGRESS.md` et `IMPROVE_REPORT.md`.
 
@@ -16,14 +18,14 @@ Mission précédente (« improve ») : terminée, voir `.team/archive/improve/PR
 - [x] Phase 2 — direction A « Cockpit » choisie par architect (`.design/DIRECTION.md`)
 - [x] Phase 3 — design system : Figma partiel (variables, icônes, Bouton/Badge/Jauge) + HTML complet `.design/system/` (Figma épuisé)
 - [x] Phase 4 — maquettes HTML (`.design/mockups/`, 191 PNG, prototype, motion, stores)
-- [x] Phase 5 — revue des maquettes : 2 passes reviewer, validée par architect (mineurs N3-N6 en cours)
+- [x] Phase 5 — revue des maquettes : 2 passes reviewer, validée par architect (N3-N6 corrigés)
 - [x] Phase 6 — implémentation : D1-D5 (dev) + C9-C12 (screens) fusionnés ; CI complète verte (611 app, 34 protocole, 80 timing-core, 41 RLS)
-- [ ] Phase 7 — captures après + COMPARE faits ; revue finale architect et doc en cours ; REPORT à écrire
+- [x] Phase 7 — captures après + COMPARE, revue finale architect, D6 (5 corrections), doc (README design, CHANGELOG), `.design/REPORT.md` ; CI complète verte (614 app, 34 protocole, 80 timing-core, 41 RLS)
 
 ## Agents
 | Agent | Branche | État |
 |---|---|---|
 | research | team/research | terminé, mergé, fermé |
-| dev | team/dev | D0 fusionné, D1 en cours |
+| dev | team/dev | terminé (D0-D6), fusionné, fermé |
 | system | team/system | terminé (Y1-Y8), fusionné, fermé |
 | screens | team/screens | terminé (C1-C12), fusionné, fermé |

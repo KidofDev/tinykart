@@ -18,3 +18,6 @@
 | 2026-12-01 | Revue D3/D4 | reviewer | sonnet / low | non |
 | 2026-12-01 | Revue finale | architect | opus / high | non |
 | 2026-12-01 | README design, CHANGELOG | doc-writer | haiku | non |
+| 2026-12-01 | D6 corrections revue finale | dev | sonnet / high | non |
+
+Bilan : Opus seulement via `architect` (3 appels : direction, validation des maquettes, revue finale) et la session du lead (voir DECISIONS 2026-11-30) ; aucune escalade de modèle.
