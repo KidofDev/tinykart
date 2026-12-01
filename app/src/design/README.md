@@ -155,6 +155,8 @@ action), `FadeIn`, `PressableScale`, `AnimatedNumber`, `PullToRefresh`.
 | Icônes                                               | `icons.ts` (generated from `.design/icons/*.svg`), `components/Icon.tsx`                                   |
 | Mouvement, rayons, espacements                       | `motion/`, `tokens.ts` (`radius`, `space`, `durations`, `elevation`)                                       |
 
+Autres fichiers de `components/` et `motion/` (tous exportés par `@/design`, sauf indication) : `Screen.tsx`, `ListItem.tsx`, `Divider.tsx`, `SectionHeader.tsx`, `TraceThumbnail.tsx`, `ShareCard.tsx`, `BrandMark.tsx`, `Gallery.tsx`, et `motion/` (`FadeIn`, `PressableScale`, `AnimatedNumber`, `PullToRefresh`, `Skeleton`, `Toast`).
+
 Helpers: `formatTime`, `formatDeltaMs`, `deltaTone` (worklets), `haptic(kind)`, `contrastRatio`,
 `mix`, `compose`, `withAlpha`, `simulateColorVision`, `projectTrace` / `simplify` / `toPathD` / `speedRuns`.
 
@@ -178,6 +180,44 @@ Helpers: `formatTime`, `formatDeltaMs`, `deltaTone` (worklets), `haptic(kind)`, 
 <Metric label={t('best')} value="1:00.87" deltaMs={-420} size="L" />
 <Button label={t('start')} icon="play" size="lg" block haptic="success" onPress={start} />
 ```
+
+### Jauge, badge, ligne de tour, barre d'onglets
+
+```tsx
+// Écart au tour de référence : 24 graduations, plus rapide à droite
+<SegmentedGauge accessibilityLabel={t('live.delta')} deltaMs={delta} animateIn />
+
+// Batterie : 8 graduations, la couleur suit le niveau (BatteryIndicator la règle déjà)
+<SegmentedGauge accessibilityLabel={t('kartbox.battery')} value={pct / 100} segments={8} tone="good" />
+
+<Badge label={t('bestLap')} tone="best" glyph="★" />
+
+<LapRow
+  n={3}
+  time={formatTime(lap.ms)}
+  best={isBest}
+  selected={selectedLap === 3}
+  deltaMs={lap.deltaMs}
+  accessibilityLabel={t('laps.row', { n: 3 })}
+  onPress={() => select(3)}
+/>
+
+// Options de la barre d'onglets (expo-router)
+<Tabs screenOptions={cockpitTabScreenOptions(theme)}>
+  <Tabs.Screen name="index" options={cockpitTab('flag', t('tabs.track'), 'tab-track')} />
+</Tabs>;
+```
+
+- `SegmentedGauge` : `accessibilityLabel` est obligatoire (la jauge n'a pas de texte). La valeur lue
+  par le lecteur d'écran est « 12 % » ou un écart signé en secondes (« -0,10 s »). `tone` accepte
+  `accent`, `faster`, `slower`, `good`, `fair`, `poor`, `neutral`. `animateIn` ne joue qu'au montage.
+- `Badge` : `tone` = `best`, `faster`, `slower`, `warning`, `danger`, `accent` ou `neutral`. Sans
+  `glyph`, le glyphe par défaut du ton est affiché (★ ▲ ▼). Un badge n'est pas interactif : pour un
+  bouton, utiliser `Chip`.
+- `LapRow` : rôle `button` seulement s'il a un `onPress`. Le tour record a un fond `accentSoft` et
+  une étoile ; le tour sélectionné a un liseré `text` de 2 pt (jamais `accent`).
+- `TabBar` : `TAB_BAR_HEIGHT` = 56 pt, filet `border` en haut, pas de pilule. Onglet actif = accent,
+  icône pleine, libellé gras (12 pt minimum). Utilisé dans `app/src/app/(tabs)/_layout.tsx`.
 
 ### Text input (`TextField`, `NumberField`)
 
@@ -211,6 +251,19 @@ Landscape first: the delta fills ~58 % of the width, the running lap time ~42 %,
 predicted along the bottom; portrait stacks delta above the clock. The background blends from
 neutral to green (faster) or red (slower) over 450 ms, with a minimum tint as soon as a delta
 exists and full colour at `±deltaRangeMs` (default 1 s). White figures stay ≥ 5:1 on every tint.
+
+Règles Live (à respecter dans chaque écran Live) :
+
+- Fond : neutre `#070B14`, mélangé vers vert ou rouge sur 450 ms. Zone morte `LIVE_DEADBAND_MS` = 25 ms
+  (demi-graduation) : sous ce seuil, le fond, l'étiquette ▲ / ▼ et la jauge restent neutres ensemble.
+- Chiffres sous le flash de tour : tous blancs (`liveFigureColor`). Libellés en `text` blanc, 14 pt
+  minimum. Aucun texte sous 14 pt.
+- Jauge d'écart : graduations blanches allumées / `#FFFFFF33` éteintes, **sans animation**, mise à
+  jour instantanée, 10 Hz au maximum.
+- Éléments interactifs : 64 pt. Indicateurs non interactifs (secteurs S1 / S2 / S3, état) : 44 pt,
+  sans bordure de bouton, rôle texte.
+- Écran toujours sombre, paysage ; le composant ne change pas l'état du système (écran allumé, rotation
+  gérés par la route).
 
 Drive the clock at display rate without React renders:
 
@@ -275,6 +328,18 @@ Other rules:
 - **Colour vision**: speed scale order tested under protanopia / deuteranopia / tritanopia
   (Machado 2009); faster / slower differ in lightness, plus sign and arrow.
 
+### Réduire les animations (Reduce Motion)
+
+Le réglage système est lu par `useMotion()` (`motion/useMotion.ts`). Quand il est activé :
+
+- jauges : pleines d'un coup (`animateIn` ignoré) ;
+- tracé de la carte et des graphes : affiché d'emblée, sans dessin ;
+- flash de tour : remplacé par un fondu de 150 ms ;
+- squelettes : fixes (pas de reflet) ;
+- mouvements et échelles : remplacés par des fondus, ou rien.
+
+Un composant qui anime doit passer par `useMotion()`, jamais tester le réglage lui-même.
+
 ## Motion
 
 Animations, micro-interactions, toasts, skeletons, pull to refresh, Live flash and chart drawing
@@ -316,5 +381,9 @@ Frame callbacks run once per commit; drive the clock with the helpers:
 import { advanceFrames, resetFrameClock } from '@/design/__tests__/mocks/reanimated';
 await act(async () => advanceFrames(500)); // 500 ms of 16 ms frames
 ```
+
+Autres fichiers de test : `__tests__/qaFixes.test.tsx` (corrections de revue) et
+`motion/__tests__/motion.test.tsx` (tokens de mouvement, Reduce Motion). Le test de flash Live est un
+vrai test de rendu depuis D3 (`features/live/__tests__/liveMotion.test.tsx`).
 
 `react-native-worklets` is still mocked per test file (`scheduleOnRN`, `scheduleOnUI`).
