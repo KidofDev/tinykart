@@ -1,12 +1,12 @@
 import type { ComponentRef, Ref } from 'react';
-import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
-import { LinearGradient } from 'expo-linear-gradient';
+import { View, type StyleProp, type ViewStyle } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { formatTime } from '../format';
 import { darkColors, fontFamilies } from '../tokens';
 import type { TraceInputPoint } from '../trace';
 import { formatDate } from './ActivityCard';
+import { Badge } from './Badge';
 import { BrandMark } from './BrandMark';
 import { TraceThumbnail } from './TraceThumbnail';
 import { ThemeProvider } from '../theme';
@@ -19,6 +19,15 @@ export interface ShareStat {
   unit?: string;
 }
 
+/** Story 9:16 (1080×1920) or square 1:1 (1080×1080). */
+export type ShareFormat = 'story' | 'square';
+
+/** Capture size (px) of each format. */
+export const SHARE_CAPTURE: Record<ShareFormat, { width: number; height: number }> = {
+  story: { width: 1080, height: 1920 },
+  square: { width: 1080, height: 1080 },
+};
+
 export interface ShareCardProps {
   trackName: string;
   /** Wall-clock date of the session. */
@@ -30,7 +39,11 @@ export interface ShareCardProps {
   trace?: readonly TraceInputPoint[];
   /** Optional line above the track name (session name, kart…). */
   kicker?: string;
-  /** Logical width (pt); height = width × 5 / 4. Capture at pixelRatio for 1080 px. */
+  /** `story` (default, 9:16) or `square` (1:1). */
+  format?: ShareFormat;
+  /** Shows the « Personal best » badge. */
+  personalBest?: boolean;
+  /** Logical width (pt); height = width × 16 / 9 (story) or width (square). */
   width?: number;
   style?: StyleProp<ViewStyle>;
   testID?: string;
@@ -39,8 +52,8 @@ export interface ShareCardProps {
 }
 
 /**
- * Render-only card for the share image (4:5, always dark). The app captures it with
- * react-native-view-shot: `captureRef(ref, { format: 'png', width: 1080, height: 1350 })`.
+ * Render-only card for the share image (story 9:16 or square 1:1, always dark, flat background,
+ * no gradient). The app captures it with react-native-view-shot at `SHARE_CAPTURE[format]`.
  */
 export function ShareCard({
   trackName,
@@ -49,6 +62,8 @@ export function ShareCard({
   stats,
   trace,
   kicker,
+  format = 'story',
+  personalBest = false,
   width = 360,
   style,
   testID = 'share-card',
@@ -57,7 +72,8 @@ export function ShareCard({
   const { t, i18n } = useTranslation('common');
   const c = darkColors;
   const u = width / 360; // all sizes designed at 360 pt
-  const height = (width * 5) / 4;
+  const square = format === 'square';
+  const height = square ? width : (width * 16) / 9;
   const traceSize = width - 48 * u;
   const hasSpeed = !!trace?.some((p) => p.speed != null);
 
@@ -69,12 +85,6 @@ export function ShareCard({
         testID={testID}
         style={[{ width, height, backgroundColor: c.bg, overflow: 'hidden' }, style]}
       >
-        <LinearGradient
-          colors={[c.accentSoft, 'transparent']}
-          start={{ x: 0, y: 0 }}
-          end={{ x: 0.8, y: 0.6 }}
-          style={StyleSheet.absoluteFill}
-        />
         <View style={{ flex: 1, padding: 24 * u }}>
           {kicker ? (
             <Text variant="label" color="accent" style={{ fontSize: 12 * u, lineHeight: 16 * u }}>
@@ -103,7 +113,7 @@ export function ShareCard({
               <TraceThumbnail
                 points={trace}
                 width={traceSize}
-                height={traceSize * 0.62}
+                height={traceSize * (square ? 0.5 : 0.62)}
                 strokeWidth={4 * u}
                 colorBySpeed={hasSpeed}
                 closed
@@ -122,10 +132,18 @@ export function ShareCard({
           <NumericText
             value={formatTime(bestLapMs, 3)}
             variant="numericXL"
-            fontSize={72 * u}
+            fontSize={(square ? 64 : 72) * u}
             color="personalBest"
             maxFontSizeMultiplier={1}
           />
+          {personalBest ? (
+            <Badge
+              label={t('share.personalBest')}
+              tone="best"
+              glyph="▲"
+              style={{ alignSelf: 'flex-start', marginTop: 8 * u }}
+            />
+          ) : null}
           <View
             style={{
               flexDirection: 'row',
