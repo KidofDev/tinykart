@@ -62,3 +62,9 @@ TESTS: npm run ci complet vert (test:db 503, jest, static, gen:check) ; deno 66 
 
 ## A10 — export complet (lead, 2026-12-01)
 - [ ] `export-data` inclut l'identité du compte : e-mail, date de création, fournisseurs liés (identities sans jetons), `user_metadata` (nom/photo Google-Apple, locale) — via l'API admin ; test Deno. `docs/backend/STAND.md` : préciser que le pseudo du pilote peut transiter dans le canal (éphémère).
+
+### A10 — 2026-12-01 (team/api)
+STATUS: DONE
+CHANGED: supabase/functions/export-data/handler.ts (+test), _shared/testing.ts, docs/backend/STAND.md
+TESTS: deno 66 ok, lint et check propres
+NOTE: `account` exporte maintenant phone, emailConfirmedAt, `identities` (fournisseur, dates, profil affichable en liste blanche : email, nom, avatar, locale ; ni id interne, ni `sub`, ni jetons) et `userMetadata` (clés ressemblant à token/secret/password écartées). Le test vérifie qu'aucun jeton ne sort. STAND.md précise que le pseudo peut transiter dans le canal (éphémère). Le seul id du compte reste `account.id`.
