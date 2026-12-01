@@ -18,6 +18,7 @@ import type { AuthUser } from '@/services/contracts';
 import { getSyncService, useSyncStatus } from '@/services/sync';
 
 import { DeleteAccountSheet } from './DeleteAccountSheet';
+import { SyncFailures, WifiOnlyToggle } from './SyncFailures';
 import { syncLines } from './syncLabels';
 
 export function AccountSection() {
@@ -131,6 +132,8 @@ function SignedIn({ user }: { user: AuthUser }) {
           iconColor={status.state === 'error' ? 'danger' : 'textDim'}
           testID="account-sync-status"
         />
+        <SyncFailures failures={status.failures ?? []} />
+        <WifiOnlyToggle />
         <Button
           label={t('auth:account.syncNow')}
           variant="secondary"

@@ -3,6 +3,7 @@
  * disabled service otherwise (app fully offline, no network call). See README.md.
  */
 import * as traceFormat from '@chrono/trace-format';
+import * as Network from 'expo-network';
 import { useSyncExternalStore } from 'react';
 import { AppState } from 'react-native';
 
@@ -74,6 +75,14 @@ function createDefaultHost(): SyncHost {
         if (applyingProfile || !s.hydrated || !prev.hydrated) return;
         if (s.settings.profile.updatedAt !== prev.settings.profile.updatedAt) cb();
       });
+    },
+    async isUnmetered() {
+      try {
+        const s = await Network.getNetworkStateAsync();
+        return s.type !== Network.NetworkStateType.CELLULAR;
+      } catch {
+        return true; // unknown: do not block the traces for ever
+      }
     },
     writeFile: writeCacheFile,
     setDirtyListener,

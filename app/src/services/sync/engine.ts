@@ -22,6 +22,7 @@ import {
   attachedFixCount,
   buildPush,
   countOutbox,
+  dismissFailures,
   countTraceJobs,
   dropTraceJob,
   enqueue,
@@ -29,17 +30,20 @@ import {
   failTraceJob,
   getMeta,
   importCandidates,
+  listFailures,
   listOutbox,
   listTraceJobs,
   loadTrace,
   localFixCount,
   localOnlyCount,
+  MAX_ATTEMPTS,
   markUploaded,
   PROFILE_ID,
   queueTrace,
   remoteWins,
   replaceTrace,
   resetSyncState,
+  retryFailures,
   sessionExists,
   setMeta,
   unmarkUploaded,
@@ -150,13 +154,16 @@ const BATCH = 100;
 /** a batch stays well under the 1 MB `sync_push` limit */
 const BATCH_BYTES = 700_000;
 const PULL_LIMIT = 500;
-const MAX_ATTEMPTS = 5;
 /** errors that no retry can fix: the element is dropped from the queue */
 const FATAL = new Set(['invalid', 'unknown_entity']);
 
 export interface SupabaseSyncService extends SyncService {
   /** Wipes the local queue / markers / cursors (account deleted). */
   resetLocalState(): Promise<void>;
+  /** Failed items get a fresh set of attempts, then a sync runs. */
+  retryFailed(): Promise<void>;
+  /** Forgets the failed items (local data kept). */
+  dismissFailed(): Promise<void>;
   /** "Wi-Fi only" for the GPS traces (default off). */
   setWifiOnly(on: boolean): Promise<void>;
   getWifiOnly(): Promise<boolean>;
@@ -194,7 +201,8 @@ export function createSyncEngine(deps: SyncEngineDeps): SupabaseSyncService {
       next.state === status.state &&
       next.lastSyncedAt === status.lastSyncedAt &&
       next.pending === status.pending &&
-      next.error === status.error
+      next.error === status.error &&
+      JSON.stringify(next.failures ?? []) === JSON.stringify(status.failures ?? [])
     ) {
       return;
     }
@@ -205,6 +213,17 @@ export function createSyncEngine(deps: SyncEngineDeps): SupabaseSyncService {
   /** queued changes + traces waiting for Storage (only counted once a codec can send them) */
   async function countPending(db: SqlDb): Promise<number> {
     return (await countOutbox(db)) + (codec() ? await countTraceJobs(db) : 0);
+  }
+
+  /** Ends a round: out-of-retry items turn the status into a visible error. */
+  async function settle(db: SqlDb, patch: Partial<SyncStatus>) {
+    const failures = await listFailures(db);
+    const pending = await countPending(db);
+    if (failures.length > 0) {
+      setStatus({ ...patch, state: 'error', error: 'sync:errors.rejected', failures, pending });
+    } else {
+      setStatus({ ...patch, failures: [], pending });
+    }
   }
 
   async function refreshPending() {
@@ -294,7 +313,7 @@ export function createSyncEngine(deps: SyncEngineDeps): SupabaseSyncService {
         for (const one of batch) await sendBatch(db, [one]);
         return false;
       }
-      await failOutbox(db, batch[0]!.item);
+      await failOutbox(db, batch[0]!.item, e.message);
       return false;
     }
     let progressed = false;
@@ -306,10 +325,10 @@ export function createSyncEngine(deps: SyncEngineDeps): SupabaseSyncService {
         await ackOutbox(db, item);
         progressed = true;
       } else if (res?.error && FATAL.has(res.error)) {
-        await ackOutbox(db, item); // can never succeed: stop retrying
-        progressed = true;
+        await failOutbox(db, item, res.error, true); // can never succeed: reported, not retried
       } else {
-        await failOutbox(db, item); // clock_skew, quota_exceeded, too_large, unreadable answer
+        // clock_skew, quota_exceeded, too_large, unreadable answer: 5 attempts, then reported
+        await failOutbox(db, item, res?.error ?? 'invalid_response');
       }
     }
     return progressed;
@@ -334,8 +353,8 @@ export function createSyncEngine(deps: SyncEngineDeps): SupabaseSyncService {
         let rec: PushRecord | null;
         try {
           rec = await recordFor(db, item);
-        } catch {
-          await failOutbox(db, item);
+        } catch (e) {
+          await failOutbox(db, item, e instanceof Error ? e.message : String(e));
           continue;
         }
         if (!rec) {
@@ -492,13 +511,13 @@ export function createSyncEngine(deps: SyncEngineDeps): SupabaseSyncService {
       await pullAll(db);
       await processTraces(db);
       if (host.isLiveActive()) {
-        setStatus({ state: 'idle', pending: await countPending(db) });
+        await settle(db, { state: 'idle' });
         schedule(liveRetryMs);
         return;
       }
       const at = now();
       await setMeta(db, 'lastSyncedAt', String(at));
-      setStatus({ state: 'idle', lastSyncedAt: at, pending: await countPending(db) });
+      await settle(db, { state: 'idle', lastSyncedAt: at });
     } catch (e) {
       const kind = e instanceof SyncError ? e.kind : 'server';
       const pending = await countPending(db).catch(() => status.pending);
@@ -629,6 +648,17 @@ export function createSyncEngine(deps: SyncEngineDeps): SupabaseSyncService {
       timer = null;
       interval = null;
     },
+    async retryFailed() {
+      const db = await deps.getDb();
+      await retryFailures(db);
+      await settle(db, { state: 'idle' });
+      await engine.syncNow();
+    },
+    async dismissFailed() {
+      const db = await deps.getDb();
+      await dismissFailures(db);
+      await settle(db, { state: 'idle' });
+    },
     async setWifiOnly(on) {
       await setMeta(await deps.getDb(), 'wifiOnly', on ? '1' : null);
     },
@@ -639,7 +669,7 @@ export function createSyncEngine(deps: SyncEngineDeps): SupabaseSyncService {
       const db = await deps.getDb();
       await writes;
       await resetSyncState(db);
-      setStatus({ state: 'disabled', lastSyncedAt: null, pending: 0 });
+      setStatus({ state: 'disabled', lastSyncedAt: null, pending: 0, failures: undefined });
     },
   };
   return engine;
