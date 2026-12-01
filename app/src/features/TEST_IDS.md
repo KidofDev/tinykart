@@ -88,6 +88,9 @@ le circuit de démonstration, ouvre directement l'écran Live). Paramètre rése
 
 | testID                                                                           | Élément                                                        |
 | -------------------------------------------------------------------------------- | -------------------------------------------------------------- |
+| `session-view`, `session-view-lap` / `-sectors` / `-map`                       | Vues du détail (Tour, Secteurs, Carte) ; carte et cercle d'adhérence ne sont rendus que sur leur vue |
+| `session-more`                                                                  | Menu d'actions (feuille) : `session-export`, `session-rename`, `session-open-track` / `session-create-track`, `session-delete` n'y sont visibles qu'ouverte |
+| `session-top-speed`, `session-sectors`                                          | Vitesse max, secteurs du tour sélectionné |
 | `session-title`                                                                  | Titre                                                          |
 | `session-best-lap`, `session-theoretical`, `session-consistency`, `session-laps` | Chiffres clés                                                  |
 | `session-lap-{n}`                                                                | Ligne de tour (sélectionne le tour)                            |

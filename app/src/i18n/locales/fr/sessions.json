@@ -12,7 +12,9 @@
     "theoretical": "Théorique",
     "consistency": "Régularité",
     "laps": "Tours",
-    "topSpeed": "V. max"
+    "topSpeed": "V. max",
+    "lapCount_one": "{{count}} tour",
+    "lapCount_other": "{{count}} tours"
   },
   "records": {
     "title": "Records personnels",
@@ -110,7 +112,8 @@
     "reference": "Tour de référence",
     "compared": "Tour comparé",
     "vs": "vs {{time}}",
-    "lapN": "Tour {{n}}"
+    "lapN": "Tour {{n}}",
+    "final": "Écart final"
   },
   "actions": {
     "title": "Actions",
@@ -141,5 +144,13 @@
     "vboHint": "Format Racelogic (Circuit Tools)",
     "json": "JSON Chrono Karting",
     "jsonHint": "Session complète, réimportable"
+  },
+  "views": {
+    "title": "Vue",
+    "lap": "Tour",
+    "sectors": "Secteurs",
+    "map": "Carte",
+    "sectorList": "Secteurs du tour {{n}}",
+    "noSectors": "Pas de temps par secteur pour ce tour."
   }
 }

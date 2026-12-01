@@ -72,6 +72,34 @@ export interface ChartSeries {
   points: readonly XY[];
   color: string;
   width?: number;
+  /** Colours the line by its own y value (speed): slow → fast over the chart's y range. */
+  speedScale?: readonly string[];
+}
+
+/** Splits a line into runs of one colour, by bucket of y over [y0, y1]; runs share their joints. */
+export function colorRuns(
+  points: readonly XY[],
+  y0: number,
+  y1: number,
+  scale: readonly string[],
+): { points: XY[]; color: string }[] {
+  const span = y1 - y0 || 1;
+  const bucket = (y: number) =>
+    Math.max(0, Math.min(scale.length - 1, Math.floor(((y - y0) / span) * scale.length)));
+  const runs: { points: XY[]; color: string }[] = [];
+  let cur: { points: XY[]; color: string } | null = null;
+  let curBucket = -1;
+  points.forEach((p, i) => {
+    const b = bucket(p.y);
+    if (!cur || b !== curBucket) {
+      const start: XY[] = i > 0 && cur ? [points[i - 1]!] : [];
+      cur = { points: start, color: scale[b]! };
+      runs.push(cur);
+      curBucket = b;
+    }
+    cur.points.push(p);
+  });
+  return runs.filter((r) => r.points.length > 1);
 }
 
 interface LineData {
@@ -98,19 +126,23 @@ function LineLayer({
   const { pts, d, series } = layer.item;
   return (
     <Group opacity={opacity}>
-      {pts.map((p, i) => (
-        <Path
-          key={i}
-          path={linePath(p, d, box)}
-          color={series[i]!.color}
-          style="stroke"
-          strokeWidth={series[i]!.width ?? 2}
-          strokeJoin="round"
-          strokeCap="round"
-          start={0}
-          end={first ? draw.end : 1}
-        />
-      ))}
+      {pts.flatMap((p, i) => {
+        const sc = series[i]!.speedScale;
+        const runs = sc ? colorRuns(p, d.y0, d.y1, sc) : [{ points: p, color: series[i]!.color }];
+        return runs.map((r, j) => (
+          <Path
+            key={`${i}-${j}`}
+            path={linePath(r.points, d, box)}
+            color={r.color}
+            style="stroke"
+            strokeWidth={series[i]!.width ?? 2}
+            strokeJoin="round"
+            strokeCap="round"
+            start={0}
+            end={first ? draw.end : 1}
+          />
+        ));
+      })}
     </Group>
   );
 }
