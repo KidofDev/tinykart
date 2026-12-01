@@ -271,7 +271,14 @@ export async function verifyLap(ctx: FunctionContext): Promise<VerifyReport> {
     p_session: sessionId,
     p_rows: verdicts.map((v) => rowFor(v, common)),
   });
-  if (error) throw upstream('recording verifications failed');
+  if (error) {
+    // Erreurs métier levées par `private.record_verifications` (errcode P0001).
+    if (error.message.includes('trace_changed')) {
+      throw new ApiError(409, 'trace_changed', 'the trace changed during verification; retry');
+    }
+    if (error.message.includes('not_found')) throw notFound('session not found');
+    throw upstream('recording verifications failed');
+  }
 
   return {
     ...base,
