@@ -157,8 +157,8 @@ select throws_ok($$insert into public.friendships (user_low, user_high, requeste
 select throws_ok($$update public.friendships set status = 'pending'$$, '42501', null, 'amis : modification directe refusée');
 
 -- blocage : invisible pour le bloqué
-select throws_ok($$select public.block_user('00000000-0000-4000-8000-00000000000a')$$, 'P0001', 'not_found', 'blocage : pas soi-même');
-select throws_ok($$select public.block_user('00000000-0000-4000-8000-0000000000ff')$$, 'P0001', 'not_found', 'blocage : utilisateur inconnu');
+select lives_ok($$select public.block_user('00000000-0000-4000-8000-00000000000a')$$, 'blocage : soi-même, sans effet ni erreur');
+select lives_ok($$select public.block_user('00000000-0000-4000-8000-0000000000ff')$$, 'blocage : uuid inconnu, silencieux (aucun oracle d''existence)');
 select lives_ok($$select public.block_user('00000000-0000-4000-8000-00000000000b')$$, 'A bloque B');
 select is((select row(username, status, direction)::text from public.list_friends()), '(Bob,blocked,outgoing)',
           'blocage : visible de celui qui bloque');

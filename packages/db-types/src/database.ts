@@ -809,6 +809,7 @@ export type Database = {
       };
       delete_my_account: { Args: Record<PropertyKey, never>; Returns: undefined };
       end_live_session: { Args: { p_id: string }; Returns: undefined };
+      export_friendships: { Args: { p_user: string }; Returns: unknown[] };
       gc_ack_deletions: { Args: { p_ok: number[]; p_failed?: Json }; Returns: undefined };
       gc_claim_deletions: {
         Args: { p_limit?: number };
