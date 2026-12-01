@@ -14,7 +14,9 @@ Get-ChildItem -Force $src | Where-Object { $_.Name -ne '@chrono' } | ForEach-Obj
 }
 $chrono = Join-Path $dst '@chrono'
 New-Item -ItemType Directory -Force $chrono | Out-Null
-@{ 'app' = 'app'; 'timing-core' = 'packages\timing-core'; 'kartbox-protocol' = 'packages\kartbox-protocol' }.GetEnumerator() | ForEach-Object {
+$map = @{ 'app' = 'app' }
+Get-ChildItem -Directory (Join-Path $Worktree 'packages') | ForEach-Object { $map[$_.Name] = "packages\$($_.Name)" }
+$map.GetEnumerator() | ForEach-Object {
   $link = Join-Path $chrono $_.Key
   if (-not (Test-Path $link)) { New-Item -ItemType Junction -Path $link -Target (Join-Path $Worktree $_.Value) | Out-Null }
 }
