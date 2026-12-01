@@ -192,3 +192,4 @@
 - 2026-12-01 — [dev] `liveColors.accent` = `#B3D6FF` (au lieu de `#A9D1FF` de DIRECTION §3.4) : seule valeur de même teinte qui tient le seuil existant ≥ 3:1 sous tous les flashs au pic 0,9 (`#A9D1FF` → 2,96). À répercuter par `system` dans tokens.css et DIRECTION.
 - 2026-12-01 — [dev] Règle « chiffres blancs sous flash » = `liveFigureColor(base, part_du_pic)` (blanc dès 30 % du pic), testée sur tout le balayage du flash ; le branchement dans LiveDisplay est reporté à la tâche Live.
 - 2026-12-01 — [lead] `liveColors.accent` = #B3D6FF (dev, D1) : #A9D1FF tombait à 2,96:1 sous le flash à 0,9 ; synchronisé dans tokens.css (x2), index.html, figma-replay et DIRECTION §3.4. Variable Figma non mise à jour (quota).
+- 2026-12-01 — [dev] D1fix (f) : `app/assets/brand-src` laissé tel quel, remplacé en D4 (nouvelle icône) ; `app.json` déjà à `#070B14`, les PNG d'icône gardent `#0B0D10` jusqu'à D4.
