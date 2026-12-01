@@ -51,3 +51,17 @@ TASK: C9
 CHANGED: app/src/features/onboarding (OnboardingScreen, steps/WelcomeStep, Illustrations), features/auth (AuthPanel, ImportFlow), i18n fr/en onboarding (welcome.record)
 TESTS: ok — tsc, expo lint --max-warnings 0, jest 595/595, prettier sur les fichiers modifiés, test:static (testIDs et i18n)
 NOTE: progression « Étape n sur 8 » + SegmentedGauge (S01), tirets 24×4 du carrousel, 3 illustrations d'accueil refaites en cartes Cockpit (delta, tracé, progression ; sans boucle, donc sûr sous Réduire les animations), e-mail en principal (S02), import centré + SegmentedGauge 16 segments (S04). Étapes 2-8 et mot de passe oublié (S03) héritent déjà du style Cockpit via les composants D2, non retouchés. `prettier --check .` signale 230 fichiers déjà non formatés hors périmètre (.design, etc.), pas touchés. Branche team/screens, commit sur team/screens.
+
+### [screens] 2026-12-01 — C10
+STATUS: DONE
+TASK: C10
+CHANGED: app/src/features/tracks (TracksScreen, TrackDetailScreen, TrackEditorScreen), features/simulator/SimulatorScreen, features/permissions (PermissionExplainer, BackgroundPermissionScreen)
+TESTS: ok — tsc, expo lint --max-warnings 0, jest 595/595, prettier (fichiers modifiés), test:static
+NOTE: S12 cartes (miniature, record, astuce sous le titre, « Créer » en pied, `tracks-create` conservé) ; S13 faits sous la carte + 2 tuiles Record/Sessions + carte Progression ; éditeur : instruction dans un bandeau accent, Enregistrer en pied ; S18 vitesse dans une carte, Lancer en pied ; S19/explications : titre à gauche, points dans une carte, « Pas maintenant » en secondaire. S14-S17 et S20 (KartBoxScreen, SettingsScreen, KartsScreen, AboutScreen) utilisaient déjà BatteryIndicator, Card, Segmented, Toggle, BrandMark de D2 et suivent la structure des maquettes : non modifiés. Écart assumé : maquette S18 propose ×8, le code gère ×1/×2/×4 (logique non touchée). Aucun testID changé.
+
+### [screens] 2026-12-01 — C11
+STATUS: DONE
+TASK: C11
+CHANGED: store/listing/fr-FR/full-description.txt, store/listing/en-US/full-description.txt
+TESTS: ok — prettier sur store/listing, descriptions < 4000 caractères (2638 / 2313)
+NOTE: DEMANDE À DEV (S21, `app/src/design/components/ShareCard.tsx`, hors de mon périmètre) : la carte actuelle est en 4:5 avec un `LinearGradient` (`accentSoft` → transparent) qui contredit « pas de dégradé » ; la maquette `partage-stores.html#S21` attend deux formats, story 9:16 (360×640 logique, capture 1080×1920) et carré 1:1 (480×480, 1080×1080), fond `bg` uni, tracé coloré par la vitesse, gros temps `personalBest`, badge « RECORD PERSONNEL » (▲), 3 statistiques séparées par un filet `border`, marque en pied. Ajouter une prop `format: 'story' | 'square'` (défaut story) et adapter `ShareSheet`/`features/share/actions.ts` en conséquence. Quand c’est livré, je pourrai ajouter « story 9:16 ou carré » à la description des stores ; je ne l’ai pas écrit pour ne pas annoncer un format absent. Textes stores : seule la ligne du delta change (jauge à segments, ▲/▼) ; les captures S23 (plan README) correspondent déjà aux légendes FR/EN de store-fr/en.html.
