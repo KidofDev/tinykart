@@ -102,3 +102,14 @@ Run https://github.com/KidofDev/tinykart/actions/runs/46738954327 : les 3 jobs q
 - [ ] Vérifie que `SUPABASE_CLI_VERSION` = 3.4.0 (même version qu'en local) et que les noms de services de `-x` sont valides pour cette version.
 - [ ] Analyse les causes probables sans attendre (lis `supabase/config.toml`, les migrations qui touchent `pg_cron`/`pg_net`/`vault`/`realtime`/`storage`, `seed.sql`) : un écart entre le stub PGlite et le vrai Postgres de Supabase est le suspect n°1 — si tu en trouves un, note-le dans ton compte-rendu (c'est db/api qui corrigeront).
 Commit sur team/ops ; je pousse et je lis les annotations.
+
+## Compte-rendu O12 (ops, 2026-12-01)
+STATUS: DONE (cause non vérifiée sur GitHub : pas de Docker ici)
+TASK: O12 (+ fusion de backend)
+CHANGED: .github/workflows/backend.yml, scripts/backend/run-logged.sh (nouveau), supabase/migrations/20261201180000_storage_hardening.sql → 20261201180100_storage_hardening.sql
+NOTE:
+- Diagnostic : `run-logged.sh <étiquette> <commande>` enregistre la sortie, et en cas d'échec émet jusqu'à 30 lignes pertinentes en `::error::` puis la fin du journal ; appliqué à `supabase start --debug` (3 jobs), `db reset`, `db lint`, `test db`.
+- Versions : SUPABASE_CLI_VERSION = 3.4.0 = CLI local ; tous les noms de `-x` sont dans la liste de `supabase start --help` (3.4.0).
+- SUSPECT n°1 (certain) : DEUX migrations portent la version 20261201180000 (`security_fixes` de db, `storage_hardening` d'api). `schema_migrations.version` est unique → l'application des migrations échoue au démarrage de la pile. Le harnais PGlite ne le voit pas (il applique par nom de fichier). Renommée en 180100 (l'ordre est inchangé). db/api : un seul horodatage par migration.
+- SUSPECT n°2 : `config.toml` active Google et Apple avec `env(SUPABASE_AUTH_EXTERNAL_*)` ; sans ces variables la CLI refuse la config. Valeurs factices ajoutées dans `env:` de backend.yml (CI uniquement).
+- Autres écarts PGlite/Postgres réel (pg_cron, pg_net, vault, realtime.messages, storage.objects) : non vérifiables sans la pile ; les annotations du prochain run les montreront.

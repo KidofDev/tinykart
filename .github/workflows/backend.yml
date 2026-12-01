@@ -17,6 +17,11 @@ concurrency:
 
 env:
   SUPABASE_CLI_VERSION: 3.4.0
+  # config.toml active Google/Apple avec env(...) : valeurs factices pour la pile locale de CI
+  SUPABASE_AUTH_EXTERNAL_GOOGLE_CLIENT_ID: ci-dummy-client-id
+  SUPABASE_AUTH_EXTERNAL_GOOGLE_SECRET: ci-dummy-secret
+  SUPABASE_AUTH_EXTERNAL_APPLE_CLIENT_ID: ci.dummy.app
+  SUPABASE_AUTH_EXTERNAL_APPLE_SECRET: ci-dummy-secret
   # Chemin des types générés (confirmé par l'agent db) : modifie-le ici seulement.
   DB_TYPES_PATH: packages/db-types/src/database.ts
 
@@ -85,22 +90,22 @@ jobs:
 
       - name: supabase start
         # Services inutiles pour les tests de base exclus : gain de temps.
-        run: supabase start -x imgproxy,logflare,vector,studio,mailpit,edge-runtime
+        run: bash scripts/backend/run-logged.sh supabase-start supabase start --debug -x imgproxy,logflare,vector,studio,mailpit,edge-runtime
 
       - name: Migrations + seed (db reset)
         run: |
           if [ -f supabase/seed.sql ]; then
-            supabase db reset
+            bash scripts/backend/run-logged.sh db-reset supabase db reset
           else
             echo "::notice::supabase/seed.sql absent : reset sans seed."
-            supabase db reset --no-seed
+            bash scripts/backend/run-logged.sh db-reset supabase db reset --no-seed
           fi
 
       - name: Lint SQL
-        run: supabase db lint --level warning --fail-on error
+        run: bash scripts/backend/run-logged.sh db-lint supabase db lint --level warning --fail-on error
 
       - name: Tests pgTAP
-        run: supabase test db
+        run: bash scripts/backend/run-logged.sh test-db supabase test db
 
       - name: Types (comparaison NON bloquante avec supabase gen types)
         # Le blocage est `npm run gen:check -w @chrono/db-types` (ci.yml) : le générateur PGlite
@@ -165,7 +170,7 @@ jobs:
           version: ${{ env.SUPABASE_CLI_VERSION }}
 
       - name: Pile locale pour le smoke test
-        run: supabase start -x imgproxy,logflare,vector,studio,mailpit
+        run: bash scripts/backend/run-logged.sh supabase-start supabase start --debug -x imgproxy,logflare,vector,studio,mailpit
 
       - name: Smoke test HTTP (functions serve)
         run: bash scripts/backend/smoke-functions.sh
@@ -197,7 +202,7 @@ jobs:
 
       # edge-runtime NON exclu : le test appelle verify-lap et delete-account
       - name: supabase start
-        run: supabase start -x imgproxy,logflare,vector,studio,mailpit
+        run: bash scripts/backend/run-logged.sh supabase-start supabase start --debug -x imgproxy,logflare,vector,studio,mailpit
 
       - name: Edge Functions (arrière-plan)
         run: |
