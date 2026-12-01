@@ -17,7 +17,7 @@ Mission précédente (« improve ») : terminée, voir `.team/archive/improve/PR
 - [x] Phase 3 — design system : Figma partiel (variables, icônes, Bouton/Badge/Jauge) + HTML complet `.design/system/` (Figma épuisé)
 - [x] Phase 4 — maquettes HTML (`.design/mockups/`, 191 PNG, prototype, motion, stores)
 - [x] Phase 5 — revue des maquettes : 2 passes reviewer, validée par architect (mineurs N3-N6 en cours)
-- [ ] Phase 6 — implémentation (dev)
+- [ ] Phase 6 — implémentation (dev + screens) : D1 jetons + SegmentedGauge fusionnés (570 tests) ; D2 composants en cours ; screens attend D2
 - [ ] Phase 7 — vérification, captures après, doc, REPORT
 
 ## Agents
