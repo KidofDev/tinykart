@@ -31,3 +31,51 @@ NOTE: voir les lignes [db] de DECISIONS.md (join_live_session renvoie 0 ligne si
 
 ## B7 — test de bout en bout (lead, 2026-12-01)
 - [ ] `supabase/tests/e2e/flow.test.mjs` (node --test + `@supabase/supabase-js`, contre la **vraie pile locale** `supabase start` + `supabase functions serve` en CI ; ignoré proprement si `SUPABASE_URL` absent) : inscription (e-mail de test, confirmation désactivée en local ou via l'API admin) → `sync_push` d'une session faite « hors ligne » (ids uuidv7, tours, kart de location) → upload de la trace CKT1 (`@chrono/trace-format`) + `attach_trace` → 2e client connecté au même compte : `sync_pull` retrouve tout → `verify-lap` → classement → `delete-account` → vérification qu'il ne reste **aucune** ligne ni aucun objet Storage de l'utilisateur (requêtes admin). Donne à ops la commande exacte pour `backend.yml` dans ton compte-rendu.
+
+---
+## Compte-rendu — B7 (test de bout en bout) : écrit, NON exécuté contre une vraie pile
+STATUS: DONE (écriture) — l'exécution réelle reste à faire en CI : pas de Docker sur ce poste
+TASK: B7
+CHANGED: supabase/tests/e2e/flow.test.mjs, supabase/tests/e2e/register-ts.mjs (backend déjà fusionné dans team/db)
+TESTS: vérifié ici seulement : syntaxe, formatage prettier, ignoré proprement sans `SUPABASE_URL`, démarrage jusqu'au premier appel réseau (échoue sur une pile absente, comme attendu), et hors réseau : circuit de démo + session simulée + encodage/décodage/empreinte CKT1 + `verifyLaps` (4 tours vérifiés à 62 000 ms) + `uuidv7` de l'app. Les appels PostgREST / Storage / Edge Functions n'ont PAS tourné : un échec de tel ou tel `assert` en CI peut venir d'une hypothèse sur la vraie pile (message d'erreur exact, clés `supabase status`), pas forcément d'un bug du backend.
+NOTE: scénario = inscription (API admin, e-mail confirmé) → publish_track + push « hors ligne » (uuidv7, tours, kart de location, profil) + rejeu → upload CKT1 + attach_trace (taille fausse refusée, intrus refusé) → 2e client même compte : attend 11 s (fenêtre de stabilité), sync_pull complet + curseur suivant vide + téléchargement de la trace (même empreinte) → autre compte isolé → verify-lap (4 vérifiés, kart de location n°12) → classement (pseudo public, rang 1, 62 000 ms, 7 colonnes seulement) → delete-account (verified, tables à 0, objets supprimés) → contrôle admin : utilisateur Auth, 12 tables, buckets `traces`/`avatars` vides, `public_tracks.created_by` NULL, jeton invalide. Sans Edge Functions : étapes verify-lap/classement ignorées, suppression par `delete_my_account` (fichiers seulement mis en file, non contrôlés) ; `E2E_REQUIRE_FUNCTIONS=1` fait échouer au lieu d'ignorer. Durée ≈ 25 s.
+
+### Commande exacte pour `backend.yml` (ops)
+Job séparé (Docker, `edge-runtime` NON exclu, `npm ci` à la racine pour `@supabase/supabase-js` et `@swc/core`) :
+```yaml
+  e2e:
+    name: Bout en bout (pile locale + Edge Functions)
+    needs: changes
+    if: needs.changes.outputs.backend == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: lts/* }
+      - run: npm ci
+      - uses: supabase/setup-cli@v3
+        with: { version: ${{ env.SUPABASE_CLI_VERSION }} }
+      - run: supabase start -x imgproxy,logflare,vector,studio,mailpit
+      - name: Edge Functions
+        run: |
+          supabase functions serve > "$RUNNER_TEMP/functions.log" 2>&1 &
+          echo $! > "$RUNNER_TEMP/functions.pid"
+      - name: Test de bout en bout
+        run: |
+          eval "$(supabase status -o env)"
+          export SUPABASE_URL="$API_URL" \
+                 SUPABASE_PUBLISHABLE_KEY="${PUBLISHABLE_KEY:-$ANON_KEY}" \
+                 SUPABASE_SECRET_KEY="${SECRET_KEY:-$SERVICE_ROLE_KEY}" \
+                 E2E_REQUIRE_FUNCTIONS=1
+          for i in $(seq 1 30); do
+            code=$(curl -s -o /dev/null -w '%{http_code}' -X OPTIONS "$API_URL/functions/v1/verify-lap" || true)
+            [ "$code" != "000" ] && [ "$code" != "404" ] && [ "$code" -lt 500 ] && break; sleep 2
+          done
+          node --import ./supabase/tests/e2e/register-ts.mjs --test supabase/tests/e2e/flow.test.mjs
+      - if: always()
+        run: cat "$RUNNER_TEMP/functions.log" || true
+      - if: always()
+        run: supabase stop --no-backup
+```
+Note lead : `package.json` racine (à toi) — script proposé `"test:e2e:backend": "node --import ./supabase/tests/e2e/register-ts.mjs --test supabase/tests/e2e/flow.test.mjs"` ; je n'y ai pas touché.

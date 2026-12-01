@@ -35,3 +35,10 @@ NOTE: client importe `@chrono/stand-protocol` (topicFor, encode/decode, Outbox c
 
 ## Suite (lead, 2026-12-01) — B6 fusionné dans backend
 - [ ] **A8** : migration `*_realtime_stand.sql` (politiques `realtime.messages` via `private.can_access_stand((select realtime.topic()))`) + tests pgTAP ; jobs cron `leaderboard-rebuild` (`private.rebuild_leaderboard()`) et `live-sessions-expire` (`private.expire_live_sessions()`) ; `verify-lap` branché sur `public.record_verifications`. Puis mets à jour `docs/backend/STAND.md` si besoin.
+
+### A8 — 2026-12-01 (team/api, après fusion de backend avec B6)
+STATUS: DONE
+TASK: A8 + jobs cron classement/stand + verify-lap branché sur public.record_verifications
+CHANGED: supabase/migrations/20261201174000_realtime_stand.sql, 20261201175000_cron_jobs_stand.sql, supabase/tests/database/100_realtime_stand.sql (17), 065_cron_stand.sql (5), supabase/functions/verify-lap/handler.ts (+test), docs/backend/STAND.md
+TESTS: test:db 493 ok (11 fichiers) ; deno 59 ok ; lint/check deno propres
+NOTE: verify-lap mappe trace_changed → 409 et not_found → 404 (erreurs P0001 de private.record_verifications). Clés de p_rows compatibles (kart_type/rental_number/driven_at sont recalculés côté base, mes valeurs sont ignorées). Ops : désactiver « Allow public access » dans les réglages Realtime. `npm run ci` complet non lancé ici.

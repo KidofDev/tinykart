@@ -69,3 +69,7 @@ TASK: O9 (+ fusion de backend 9d30dec dans team/ops, sans conflit)
 CHANGED: .github/workflows/backend.yml, .github/workflows/ci.yml, scripts/backend/compare-db-types.mjs (commit aad2aea)
 TESTS: gen:check ok, prettier ok, YAML + schéma ok ; le script de comparaison testé sur database.ts (157 noms, détecte une colonne retirée)
 NOTE: backend.yml : le diff texte bloquant est remplacé par `compare-db-types.mjs` (noms tables/vues/fonctions/enums + colonnes Row du schéma public, `::warning::` par différence, toujours exit 0, étape en continue-on-error, setup-node ajouté au job database). ci.yml : étape bloquante `npm run gen:check -w @chrono/db-types`. Le job functions de O8 (sync-vendor --check, deno test -A, delete.test.mjs) se déclenchera maintenant que api est fusionné ; non exécuté ici (pas de Deno dans cette session de test, vérifié seulement par lecture).
+
+## O10 — CI de bout en bout + suites d'api (lead, 2026-12-01)
+- [ ] Ajoute le job `e2e` de `backend.yml` donné par db (compte-rendu B7 en bas de `.team/tasks/db.md`, section « Commande exacte pour backend.yml ») : pile locale avec edge-runtime, `supabase functions serve` en arrière-plan, `node --test supabase/tests/e2e/`, journaux des fonctions en artefact si échec.
+- [ ] BACKEND_SETUP : désactiver « Allow public access » dans Realtime (mode stand privé), et vérifie que tous les secrets/variables cités par api (Vault `project_url`, `cron_secret_key`, `ALLOWED_ORIGINS`) et par db/client sont listés avec leur étape.
