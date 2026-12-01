@@ -160,6 +160,15 @@ export function HomeScreen() {
             <Text variant="bodyStrong" color={signalTone} testID="home-signal-text">
               {`${signalGlyph} ${t(`common:signal.${quality}`)}`}
             </Text>
+          ) : !boxConnected && !boxBusy ? (
+            <Button
+              label={t('live:home.pairBox')}
+              variant="ghost"
+              size="sm"
+              icon="bluetooth"
+              onPress={() => router.push('/kartbox')}
+              testID="home-pair-box"
+            />
           ) : null}
         </View>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: theme.space(3) }}>
@@ -187,16 +196,6 @@ export function HomeScreen() {
               pct={box.status.batteryPct}
               charging={box.status.charging}
               testID="home-battery"
-            />
-          ) : null}
-          {!boxConnected && !boxBusy ? (
-            <Button
-              label={t('live:home.pairBox')}
-              variant="ghost"
-              size="sm"
-              icon="bluetooth"
-              onPress={() => router.push('/kartbox')}
-              testID="home-pair-box"
             />
           ) : null}
         </View>
@@ -237,7 +236,7 @@ export function HomeScreen() {
                 ? chosenRecord
                   ? t('live:home.record', { time: lap(chosenRecord.timeMs, 3) })
                   : t('live:home.fixedHint')
-                : t('live:home.autoHint')}
+                : t('live:home.autoShort')}
             </Text>
           </View>
           <Icon name="chevronRight" size={20} color="textDim" />
@@ -245,7 +244,10 @@ export function HomeScreen() {
       </Card>
 
       {firstRun ? (
-        <Card style={{ gap: theme.space(3) }} testID="home-first-run">
+        <Card
+          style={{ gap: theme.space(3), borderColor: theme.colors.accent }}
+          testID="home-first-run"
+        >
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: theme.space(2) }}>
             <Icon name="play" color="accent" size={22} />
             <Text variant="headline" style={{ flex: 1 }}>

@@ -13,7 +13,7 @@
  * Calm screens light the ticks in (100 ms each, 12 ms apart, ≤ 400 ms in all; `animateIn`).
  * On Live (`onDark`): white ticks, never animated, updated instantly (10 Hz at most upstream).
  */
-import { useEffect, useState } from 'react';
+import { memo, useEffect, useState } from 'react';
 import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import Animated, {
@@ -166,7 +166,11 @@ export type SegmentedGaugeProps = CommonProps &
       }
   );
 
-export function SegmentedGauge(props: SegmentedGaugeProps) {
+/**
+ * Memoised: on Live the delta arrives at the GPS rate (up to 25 Hz) but only changes the gauge when
+ * it crosses a tick (50 ms), so most updates re-render nothing here.
+ */
+export const SegmentedGauge = memo(function SegmentedGauge(props: SegmentedGaugeProps) {
   const {
     tone,
     height = gaugeMetrics.height,
@@ -258,7 +262,7 @@ export function SegmentedGauge(props: SegmentedGaugeProps) {
       })}
     </View>
   );
-}
+});
 
 /** A lit tick that fades from unlit to lit (UI thread). */
 function EnteringTick({

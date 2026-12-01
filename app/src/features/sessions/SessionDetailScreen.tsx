@@ -143,7 +143,7 @@ export function SessionDetailScreen({ id }: { id: string }) {
     <Screen scroll contentStyle={{ gap: theme.space(3) }} testID="session-detail-screen">
       <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: theme.space(2) }}>
         <View style={{ flex: 1, gap: theme.space(0.5) }}>
-          <Text variant="display" accessibilityRole="header" testID="session-title">
+          <Text variant="title" accessibilityRole="header" testID="session-title" numberOfLines={2}>
             {title}
           </Text>
           <Text variant="caption" color="textDim">
@@ -174,7 +174,7 @@ export function SessionDetailScreen({ id }: { id: string }) {
           <Metric
             label={t('metrics.bestLap')}
             value={lap(best?.timeMs ?? null, 3)}
-            size="L"
+            size="M"
             testID="session-best-lap"
           />
           {insights.isRecord ? (
@@ -186,7 +186,7 @@ export function SessionDetailScreen({ id }: { id: string }) {
             label={t('metrics.topSpeed')}
             value={String(Math.round(speedValue(topSpeed, settings.units) ?? 0))}
             unit={unitLabel}
-            size="L"
+            size="M"
             testID="session-top-speed"
           />
         </Card>
@@ -282,6 +282,7 @@ export function SessionDetailScreen({ id }: { id: string }) {
                     label={t('analysis:speed.a11y', { n: selected.n })}
                     minLabel={(v) => `${Math.round(v)} ${unitLabel}`}
                     maxLabel={(v) => `${Math.round(v)} ${unitLabel}`}
+                    height={110}
                     testID="session-speed-chart"
                   />
                 ) : (

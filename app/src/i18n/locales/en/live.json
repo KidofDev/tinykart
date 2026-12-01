@@ -32,7 +32,8 @@
       "action": "Start the simulator"
     },
     "source": "GPS source",
-    "recordLabel": "Your record"
+    "recordLabel": "Your record",
+    "autoShort": "Detected at the start"
   },
   "labels": {
     "lap": "Lap",
