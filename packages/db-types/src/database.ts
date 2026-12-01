@@ -592,6 +592,10 @@ export type Database = {
     };
     Views: { [_ in never]: never };
     Functions: {
+      api_hit_rate_limit: {
+        Args: { p_user_id: string; p_action: string; p_max: number; p_window_seconds: number };
+        Returns: boolean;
+      };
       attach_trace: {
         Args: {
           p_session_id: string;
@@ -604,6 +608,12 @@ export type Database = {
         Returns: string;
       };
       delete_my_account: { Args: Record<PropertyKey, never>; Returns: undefined };
+      gc_ack_deletions: { Args: { p_ok: number[]; p_failed?: Json }; Returns: undefined };
+      gc_claim_deletions: {
+        Args: { p_limit?: number };
+        Returns: { id: number; bucket: string; path: string }[];
+      };
+      gc_enqueue_orphans: { Args: Record<PropertyKey, never>; Returns: number };
       nearest_tracks: {
         Args: { p_lat: number; p_lon: number; p_radius_m?: number };
         Returns: {

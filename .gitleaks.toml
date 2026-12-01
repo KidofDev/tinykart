@@ -1,0 +1,18 @@
+# Configuration gitleaks (scan de secrets, workflow backend.yml).
+# Règles par défaut de gitleaks + une liste d'autorisations très étroite.
+title = "Chrono Karting"
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Clés de démonstration publiques de la CLI Supabase locale et exemples de documentation."
+regexTarget = "match"
+regexes = [
+  # JWT de démo anon / service_role de `supabase start` (secret JWT public de la CLI)
+  '''eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9\.eyJpc3MiOiJzdXBhYmFzZS1kZW1v[A-Za-z0-9_\-\.]*''',
+]
+paths = [
+  '''package-lock\.json$''',
+  '''\.env\.example$''',
+]
