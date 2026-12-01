@@ -93,7 +93,7 @@ Luminance strictement monotone en vision normale, protanopie, deutéranopie et t
 | `liveColors.text` | `#FFFFFF` | neutre 19,68 / 15,69 · faster 6,09 / 4,96 · slower 7,70 / 6,44 |
 | `liveColors.textDim` | `#E6EBF0` | faster 5,07 / 4,14 (grands chiffres seulement sur verre) |
 | `liveColors.personalBest` | `#D9C2FF` | min 3,80 / 3,10 (≥ 32 pt) |
-| `liveColors.accent` | `#A9D1FF` (était `#8FE3FF`, même teinte que l'accent) | min 3,84 / 3,13 ; sous flash à 85 % : min 3,54 |
+| `liveColors.accent` | `#B3D6FF` (était `#8FE3FF` ; `#A9D1FF` donnait 2,96:1 sous flash à 0,9, amendé par dev le 2026-12-01) | min 4,05 à l'état stable ; sous flash à 0,9 : min 3,13 |
 | `liveFlashColors` | faster **`#0F7F46`** (était `#138A4E`, 2026-12-01), slower `#C62A22`, best `#7446D6`, neutral `#1C7EA8` | blanc sur flash nu à 100 % : 5,07 · 5,59 · 5,85 · 4,57 ; au pic `FLASH_PEAK` 0,9 sur le pire fond Live : 5,16 · 5,77 · 6,14 · 4,71 |
 | Verre (panneau) | fond `#FFFFFF1A`, bordure `#FFFFFF38`, rayon `md` | — |
 | Graduation allumée / éteinte | `#FFFFFF` / `#FFFFFF33` | allumée contre éteinte : neutre 11,04 · faster 4,04 · slower 5,16 |

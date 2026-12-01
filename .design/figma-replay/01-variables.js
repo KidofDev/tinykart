@@ -17,7 +17,7 @@ for (const [cname,mode,tbl] of [['Couleurs Sombre','Sombre',dark],['Couleurs Cla
   for(const k in tbl){const v=figma.variables.createVariable('color/'+k,c,'COLOR'); v.scopes=scopeFor(k); v.setValueForMode(m,hex(tbl[k])); v.setVariableCodeSyntax('WEB','var(--'+k.replace('/','-')+')'); ids[cname+':color/'+k]=v.id;}
 }
 const live = mk('Live','Toujours sombre'); const mv=live.modes[0].modeId;
-const lv={neutral:'#070B14',faster:'#0B7140',slower:'#A11F1A',text:'#FFFFFF',textDim:'#E6EBF0',personalBest:'#D9C2FF',accent:'#A9D1FF','flash/faster':'#0F7F46','flash/slower':'#C62A22','flash/best':'#7446D6','flash/neutral':'#1C7EA8','glass/fill':'#FFFFFF1A','glass/border':'#FFFFFF38','tick/on':'#FFFFFF','tick/off':'#FFFFFF33'};
+const lv={neutral:'#070B14',faster:'#0B7140',slower:'#A11F1A',text:'#FFFFFF',textDim:'#E6EBF0',personalBest:'#D9C2FF',accent:'#B3D6FF','flash/faster':'#0F7F46','flash/slower':'#C62A22','flash/best':'#7446D6','flash/neutral':'#1C7EA8','glass/fill':'#FFFFFF1A','glass/border':'#FFFFFF38','tick/on':'#FFFFFF','tick/off':'#FFFFFF33'};
 for(const k in lv){const v=figma.variables.createVariable('live/'+k,live,'COLOR'); v.scopes=['ALL_FILLS','STROKE_COLOR']; v.setValueForMode(mv,hex(lv[k])); ids['Live:live/'+k]=v.id;}
 function nums(cname,prefix,obj,scopes){const c=mk(cname,'Valeur');const m=c.modes[0].modeId;for(const k in obj){const v=figma.variables.createVariable(prefix+'/'+k,c,'FLOAT');v.scopes=scopes;v.setValueForMode(m,obj[k]);ids[cname+':'+prefix+'/'+k]=v.id;}}
 nums('Espacements','space',{'0':0,'1':4,'2':8,'3':12,'4':16,'5':20,'6':24,'8':32,'10':40,'11':44,'12':48,'16':64},['GAP','WIDTH_HEIGHT']);
