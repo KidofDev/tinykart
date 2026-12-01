@@ -214,7 +214,7 @@ export function AuthPanel({ context, onDone, testID }: AuthPanelProps) {
       <Button
         label={t('panel.email')}
         icon="chevronRight"
-        variant={google || apple ? 'secondary' : 'primary'}
+        variant="primary"
         size="lg"
         block
         disabled={busy !== null}
