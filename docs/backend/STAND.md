@@ -95,7 +95,10 @@ Realtime), taille cible ≤ 100 octets en pratique.
 
 - Entrées non fiables : tout payload passe par `decode` ; texte libre limité à 20 caractères, sans
   caractère de contrôle, affiché comme texte (jamais interprété).
-- Aucune donnée de position, aucun identifiant utilisateur dans les messages.
+- Aucune donnée de position, aucun identifiant utilisateur dans les messages. Le **pseudo** du pilote
+  (et le nom du circuit) peut en revanche transiter dans le canal, par exemple dans la réponse de
+  `join_live_session` et l'affichage du stand : donnée éphémère, jamais stockée, limitée aux membres
+  de la session (à mentionner dans `docs/privacy.md`).
 - La session expire seule (12 h) ; le pilote peut la terminer (`end_live_session`) et le stand
   est alors refusé à la reconnexion.
 - Test d'isolation (pgTAP, après B8) : un non-membre n'obtient ni lecture ni écriture sur
