@@ -189,6 +189,7 @@ function fakeChannel() {
     onStatus: () => () => {},
     track: () => {},
     others: () => 1,
+    roles: () => [],
     onPresence: () => () => {},
     deliver: (e: string, p: unknown) => msg.forEach((l) => l(e, p)),
   };

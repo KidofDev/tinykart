@@ -25,6 +25,8 @@ export interface StandChannel {
   track(meta: Record<string, unknown>): void;
   /** Number of OTHER devices present, or null when unknown. */
   others(): number | null;
+  /** `role` announced by every device present, this one included (A2: who claims to be the pilot). */
+  roles(): string[];
   onPresence(cb: (others: number) => void): () => void;
 }
 
@@ -52,6 +54,7 @@ export function createRealtimeChannel(
   let refreshedOnce = false;
   let meta: Record<string, unknown> | null = null;
   let others: number | null = null;
+  let roles: string[] = [];
   /** bumps on every (re)connection so late callbacks of an old channel are ignored */
   let gen = 0;
 
@@ -99,7 +102,11 @@ export function createRealtimeChannel(
     });
     channel.on('presence', { event: 'sync' }, () => {
       if (mine !== gen) return;
-      const total = Object.keys(channel.presenceState()).length;
+      const state = channel.presenceState() as Record<string, { role?: unknown }[]>;
+      const total = Object.keys(state).length;
+      roles = Object.values(state)
+        .flat()
+        .map((m) => String(m?.role ?? ''));
       others = Math.max(0, total - (meta ? 1 : 0));
       for (const l of presenceListeners) l(others);
     });
@@ -165,6 +172,7 @@ export function createRealtimeChannel(
       if (status === 'connected' && ch) void ch.track(m);
     },
     others: () => others,
+    roles: () => roles,
     onPresence(cb) {
       presenceListeners.add(cb);
       return () => presenceListeners.delete(cb);

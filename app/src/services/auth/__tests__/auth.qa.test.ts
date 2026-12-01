@@ -88,7 +88,9 @@ describe('error codes → AuthErrorCode (UI shows cause + fix, never the raw cod
     [{ name: 'AuthRetryableFetchError', message: '' }, 'network'],
     [new TypeError('Network request failed'), 'network'],
     [{ code: 'signup_disabled' }, 'notConfigured'],
-    [{ code: 'otp_expired' }, 'invalidCredentials'],
+    [{ code: 'otp_expired' }, 'linkInvalid'],
+    [{ code: 'flow_state_not_found' }, 'linkInvalid'],
+    [{ name: 'AuthPKCECodeVerifierMissingError', message: 'x' }, 'linkInvalid'],
     [{ code: 'PLAY_SERVICES_NOT_AVAILABLE' }, 'playServices'],
     // native cancellations: Apple, Google (Android 12501, iOS -5, string code)
     [{ code: 'ERR_REQUEST_CANCELED' }, 'cancelled'],

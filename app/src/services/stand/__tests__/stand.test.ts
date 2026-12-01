@@ -22,10 +22,12 @@ function pair() {
       setStatus(s: ChannelStatus): void;
       link(p: unknown): void;
       presence: number | null;
+      roleList: string[];
       firePresence(n: number): void;
     } = {
       sent,
       presence: null,
+      roleList: [],
       getStatus: () => status,
       open() {
         ch.setStatus('connected');
@@ -55,6 +57,7 @@ function pair() {
       },
       track() {},
       others: () => ch.presence,
+      roles: () => ch.roleList,
       onPresence(cb) {
         pres.add(cb);
         return () => pres.delete(cb);
@@ -257,6 +260,21 @@ describe('guest', () => {
     expect(guest.getView().state).toBeNull();
     expect(stand.getStatus()).toBe('connected');
     expect(stand.sent.map((m) => m.event)).toEqual(['hello']); // asks for a fresh state on connecting
+  });
+
+  it('A2: flags the display as unverified when several devices claim to be the pilot', () => {
+    const { stand, guest } = setup();
+    guest.start();
+    expect(guest.getView().unverified).toBe(false);
+    stand.roleList = ['driver', 'stand'];
+    stand.firePresence(1);
+    expect(guest.getView().unverified).toBe(false);
+    stand.roleList = ['driver', 'driver', 'stand']; // a guest announced itself as a driver
+    stand.firePresence(2);
+    expect(guest.getView().unverified).toBe(true);
+    stand.roleList = ['driver', 'stand'];
+    stand.firePresence(1);
+    expect(guest.getView().unverified).toBe(false);
   });
 
   it('commands: one every 2 s, re-sent every 5 s up to 3 times, then "not received"', () => {

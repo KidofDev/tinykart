@@ -37,6 +37,10 @@ export interface SupabaseAuthService extends AuthService {
   inRecovery(): boolean;
   /** "Use another address" on the check-your-inbox screen */
   clearPending(): void;
+  /** Applies the link that was waiting for the user's confirmation (another account is open). */
+  confirmPendingLink(): Promise<'signedIn' | 'recovery' | 'ignored'>;
+  dismissPendingLink(): void;
+  hasPendingLink(): boolean;
 }
 
 const PROVIDERS: AuthProvider[] = ['email', 'google', 'apple'];
@@ -140,6 +144,23 @@ export function createSupabaseAuthService(deps: SupabaseAuthDeps): SupabaseAuthS
 
   const clean = (email: string) => email.trim().toLowerCase();
 
+  /** true while this phone has asked for an e-mail link (sign-up, magic link, reset, resend) */
+  let expectingLink = false;
+  /** a link received while another account is open, waiting for the user's decision */
+  let pendingLink: string | null = null;
+
+  async function processLink(url: string, code: string): Promise<'signedIn' | 'recovery'> {
+    const isReset = /account\/reset/i.test(url);
+    const data = await run(auth.exchangeCodeForSession(code));
+    expectingLink = false;
+    signedIn(data.user);
+    if (isReset) {
+      recovery = true;
+      return 'recovery';
+    }
+    return 'signedIn';
+  }
+
   const svc: SupabaseAuthService = {
     configured: true,
     getState: () => state,
@@ -173,6 +194,7 @@ export function createSupabaseAuthService(deps: SupabaseAuthDeps): SupabaseAuthS
         return { needsVerification: false };
       }
       pendingEmail = clean(email);
+      expectingLink = true;
       set({ status: 'pendingVerification', email: pendingEmail });
       return { needsVerification: true };
     },
@@ -183,6 +205,7 @@ export function createSupabaseAuthService(deps: SupabaseAuthDeps): SupabaseAuthS
     },
 
     async sendMagicLink(email) {
+      expectingLink = true;
       await run(
         auth.signInWithOtp({
           email: clean(email),
@@ -192,6 +215,7 @@ export function createSupabaseAuthService(deps: SupabaseAuthDeps): SupabaseAuthS
     },
 
     async resendVerification(email) {
+      expectingLink = true;
       await run(
         auth.resend({
           type: 'signup',
@@ -202,6 +226,7 @@ export function createSupabaseAuthService(deps: SupabaseAuthDeps): SupabaseAuthS
     },
 
     async sendPasswordReset(email) {
+      expectingLink = true;
       await run(auth.resetPasswordForEmail(clean(email), { redirectTo: RESET_REDIRECT }));
     },
 
@@ -237,35 +262,33 @@ export function createSupabaseAuthService(deps: SupabaseAuthDeps): SupabaseAuthS
     async handleDeepLink(url) {
       if (!/^chronokart:\/\/(\/)?account\//i.test(url)) return 'ignored';
       const p = linkParams(url);
-      const isReset = /account\/reset/i.test(url) || p.type === 'recovery';
       if (p.error || p.error_code || p.error_description) {
         throw toAuthError({ code: p.error_code ?? p.error, message: p.error_description ?? '' });
       }
-      if (p.token_hash && p.type) {
-        const data = await run(
-          auth.verifyOtp({
-            token_hash: p.token_hash,
-            type: p.type as 'signup' | 'magiclink' | 'recovery' | 'email' | 'email_change',
-          }),
-        );
-        if (data.user) signedIn(data.user);
-      } else if (p.code) {
-        const data = await run(auth.exchangeCodeForSession(p.code));
-        signedIn(data.user);
-      } else if (p.access_token && p.refresh_token) {
-        const data = await run(
-          auth.setSession({ access_token: p.access_token, refresh_token: p.refresh_token }),
-        );
-        if (data.user) signedIn(data.user);
-      } else {
-        return 'ignored';
+      // Only a PKCE `code` is exchanged: it works solely with the verifier stored by the request made
+      // on this phone. `access_token` / `refresh_token` / `token_hash` in a link are ignored: a link
+      // carrying them would sign the user into whatever account the sender chose (login CSRF).
+      if (!p.code) return 'ignored';
+      // An account is open and this phone did not ask for a link: the user decides first.
+      if (state.status === 'signedIn' && !expectingLink) {
+        pendingLink = url;
+        return 'confirm';
       }
-      if (isReset) {
-        recovery = true;
-        return 'recovery';
-      }
-      return 'signedIn';
+      return processLink(url, p.code);
     },
+
+    async confirmPendingLink() {
+      const url = pendingLink;
+      pendingLink = null;
+      if (!url) return 'ignored';
+      return processLink(url, linkParams(url).code ?? '');
+    },
+
+    dismissPendingLink() {
+      pendingLink = null;
+    },
+
+    hasPendingLink: () => pendingLink != null,
 
     async signOut() {
       pendingEmail = null;

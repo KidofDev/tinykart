@@ -54,6 +54,9 @@ export function getSupabaseClient(): SupabaseClient | null {
       autoRefreshToken: true,
       persistSession: true,
       detectSessionInUrl: false,
+      // e-mail links carry a `code` that only THIS device can exchange (its stored verifier): a
+      // booby-trapped link cannot sign the victim into someone else's account (SECURITY.md A1)
+      flowType: 'pkce',
       lock: processLock,
     },
   });
