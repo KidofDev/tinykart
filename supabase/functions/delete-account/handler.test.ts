@@ -159,3 +159,11 @@ Deno.test('limite de débit : 429 + Retry-After, rien n est supprimé', async ()
   assertEquals(backend.state.userExists, true);
   assertEquals(backend.files.traces?.length, 3);
 });
+
+Deno.test('A12 : la vérification contrôle aussi public_tracks.created_by', async () => {
+  const backend = fakeBackend({
+    tables: { public_tracks: [{ id: 'p1', created_by: USER_ID }] },
+  });
+  const body = await (await setup(backend).handle(jsonRequest('POST', { confirm: true }))).json();
+  assertEquals(body.tables.public_tracks, 0);
+});

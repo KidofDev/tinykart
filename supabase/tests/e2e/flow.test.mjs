@@ -62,6 +62,7 @@ const USER_TABLES = [
   ['friendships', 'user_high'],
   ['live_sessions', 'owner_id'],
   ['live_session_members', 'user_id'],
+  ['public_tracks', 'created_by'],
 ];
 
 describe(
