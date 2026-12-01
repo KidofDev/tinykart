@@ -32,3 +32,12 @@ NOTE: voir ci-dessous.
 - Icône d'app : jauge montante de 7 graduations (5 allumées), PNG 1024 / adaptative 432 / splash 1024. Elle ressemble à un indicateur de réseau : à valider par l'utilisateur. Une première version (9 barres) ressemblait à une onde audio, je l'ai remplacée.
 - Y6 : 01-04 déjà joués et rejouables ; 05, 06a, 06b NON TESTÉS. Pas de script pour barre d'onglets, liste de tours, carte de circuit, graphes, feuille, barre de delta, panneaux Live (référence HTML seulement).
 - Les icônes gardent les formes de icons.ts (seul le trait change). Aucun appel Figma fait dans cette session.
+
+### 2026-12-01 [system] — Y7
+STATUS: DONE
+TASK: Y7 (REVIEW.md passe 1, points 6, 7, 10)
+CHANGED: .design/system/{index.src.html,index.html}, .design/mockups/assets/system.css (mêmes 3 règles), .design/brand/{make-icons.mjs,*.svg,*.png}, .design/GUIDE.md, .design/figma-replay/{build-replay.mjs,06a-app-icon.js}
+TESTS: sans objet. Icône vérifiée en rendu à 29, 60 et 180 px (barre centrale blanche lisible à 29). Hauteurs 44 px des segmented/puces non mesurées dans un navigateur : lues dans le CSS (`min-height:44px`).
+NOTE: aucune classe renommée, donc rien à changer côté screens ; `.seg button` et `.chip` font 44 px de haut (les maquettes qui les utilisent grandissent de ~7 à ~10 px, à re-capturer), `.tab` passe à 12 px / 16.
+- Icône : jauge delta centrée sur zéro (barre centrale blanche haute, 4 graduations accent à droite, 4 éteintes à gauche), plus de « signal réseau ». Splash : motif seul agrandi sur le fond d'écran ; je n'ai pas ajouté de mot-symbole (illisible à ~96 pt, et la première tentative était coupée), donc la remarque « splash identique à l'icône sombre » est traitée seulement en partie : le motif est le même, le fond est celui de l'écran.
+- Les PNG des maquettes (`.design/mockups/png/`) ne sont pas regénérés par moi : S24a et les écrans à segmented/puces demandent une nouvelle capture côté screens.
