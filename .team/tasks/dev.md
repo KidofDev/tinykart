@@ -8,6 +8,7 @@
 - [ ] D2fix — Revue de D2 (mineurs) : SignalIndicator `#FFFFFF` → token ; TabBar : polices via `designFontMap`/`Text`, `color` typé string ; test cible 44 pt du Button `sm` (hitSlop) ; tests contraste ≥ 3:1 `textFaint` sur `surface` et `bg` (clair/sombre) ; LapRow : rôle `button` seulement si `onPress`. À faire au fil de D3.
 - [ ] D3 — Écrans S05-S11 (Accueil, Sessions, Live, Résumé, Détail, Comparaison, Carte) selon `.design/mockups/` (accueil-sessions, live, analyse), Reduce Motion respecté.
 - [ ] D4 — Nouvelle icône et splash (`.design/brand/` → `assets/brand`, `app.json`), captures « après » avec `.design/capture/*.mjs` → `.design/after/`.
+- [ ] D5 — Après les captures « après » : comparaison côte à côte avec `.design/mockups/png/` (planche `.design/after/COMPARE.md` ou html), correction des écarts visibles ; mineurs de la revue D3 : icône « plus/ellipsis » pour `session-more` (ajoute-la au jeu si absente), légende min/max de l’échelle de vitesse dans `Charts`, Démarrer en `lg` dans la zone du pouce (Accueil, Résumé) ; mesure 60 fps Live et listes avec `design/motion/fpsProbe.ts` si possible en preview web, sinon noter la limite.
 
 ## Comptes-rendus
 
