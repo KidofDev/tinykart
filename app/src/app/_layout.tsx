@@ -14,7 +14,14 @@ function RootStack() {
   useKartBoxAutoConnect();
   useAccountBoot();
   const t = useTheme();
-  const { t: tr } = useTranslation(['settings', 'sessions', 'tracks', 'live', 'onboarding']);
+  const { t: tr } = useTranslation([
+    'settings',
+    'sessions',
+    'tracks',
+    'live',
+    'onboarding',
+    'cloud',
+  ]);
   return (
     <>
       <StatusBar style={t.scheme === 'dark' ? 'light' : 'dark'} />
@@ -45,6 +52,14 @@ function RootStack() {
         <Stack.Screen name="track/edit" options={{ title: tr('tracks:editor.title') }} />
         <Stack.Screen name="kartbox" options={{ title: tr('settings:kartbox.title') }} />
         <Stack.Screen name="karts" options={{ title: tr('settings:karts.title') }} />
+        <Stack.Screen name="friends" options={{ title: tr('cloud:friends.title') }} />
+        <Stack.Screen name="stand/index" options={{ title: tr('cloud:stand.title') }} />
+        <Stack.Screen name="stand/watch" options={{ title: tr('cloud:stand.watchTitle') }} />
+        <Stack.Screen name="stand/join" options={{ headerShown: false }} />
+        <Stack.Screen
+          name="leaderboard/[trackId]"
+          options={{ title: tr('cloud:leaderboard.title') }}
+        />
         <Stack.Screen name="about" options={{ title: tr('settings:about.title') }} />
         <Stack.Screen name="simulator" options={{ title: tr('live:simulator.title') }} />
         <Stack.Screen

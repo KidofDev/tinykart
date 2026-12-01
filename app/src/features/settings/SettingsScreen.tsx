@@ -25,6 +25,7 @@ import {
 } from '@/design';
 import { clearAll, getDatabase } from '@/data';
 import { AccountSection } from '@/features/auth/AccountSection';
+import { CommunitySection } from '@/features/community/CommunitySection';
 import { MAP_ATTRIBUTION } from '@/features/common/constants';
 import { useServices, useSettings } from '@/features/common/hooks';
 import { resetPendingDeletes } from '@/features/common/pendingDeletes';
@@ -106,6 +107,7 @@ export function SettingsScreen() {
       </Text>
 
       <AccountSection />
+      <CommunitySection />
 
       <SectionHeader title={t('settings:profile.title')} />
       <Card padding={0}>

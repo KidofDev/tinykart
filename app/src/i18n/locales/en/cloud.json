@@ -26,5 +26,126 @@
     "publicHint": "Only your pseudonym and times are shown. Never your name or e-mail.",
     "needUsername": "Pick a pseudonym to appear in leaderboards.",
     "loadFailed": "Public profile unavailable right now."
+  },
+  "community": {
+    "title": "Community",
+    "friends": "Friends",
+    "friendsHint": "Compare your times with friends",
+    "stand": "Pit stand",
+    "standHint": "Let someone follow your laps and send you signals"
+  },
+  "stand": {
+    "title": "Pit stand",
+    "watchTitle": "Following a pilot",
+    "shareTitle": "Share my session",
+    "shareHint": "A friend at the pit follows your laps live and can send you short signals. Timing never depends on the network.",
+    "start": "Start sharing",
+    "stop": "Stop sharing",
+    "code": "Code",
+    "codeHint": "Valid 12 hours, 5 guests at most.",
+    "share": "Send the invitation",
+    "shareMessage": "Follow my laps live in Chrono Karting. Code: {{code}}\nLink: {{link}}",
+    "connection": {
+      "idle": "Not connected",
+      "connecting": "Connecting…",
+      "connected": "Connected",
+      "down": "Connection lost, retrying…",
+      "denied": "Session ended or access removed"
+    },
+    "joinTitle": "Join a stand",
+    "joinHint": "Enter the 6-character code the pilot shows.",
+    "codeLabel": "Code",
+    "join": "Follow",
+    "invalidCode": "Unknown, expired or ended code. Check it with the pilot.",
+    "live": "Live",
+    "stale": "Connection lost: values may be out of date",
+    "waiting": "Waiting for the pilot…",
+    "lap": "Lap {{n}}",
+    "last": "Last",
+    "best": "Best",
+    "onTrack": "On track",
+    "stopped": "Stopped",
+    "ended": "The pilot ended the session.",
+    "laps": "Laps",
+    "newBest": "Best lap",
+    "send": "Send a signal",
+    "textLabel": "Short message",
+    "sendText": "Send",
+    "wait": "Wait a moment…",
+    "leave": "Leave",
+    "status": {
+      "sending": "Sending…",
+      "acked": "Received",
+      "failed": "Not received"
+    },
+    "commands": {
+      "BOX": "Come in",
+      "PLUS2": "+2 laps",
+      "PUSH": "Push",
+      "SLOW": "Slow down",
+      "OK": "All good",
+      "LAST": "Last lap",
+      "TXT": "Message"
+    },
+    "fromStand": "From the stand",
+    "dismiss": "OK",
+    "errors": {
+      "full": "This stand is full.",
+      "rate_limited": "Too many attempts. Try again later."
+    }
+  },
+  "leaderboard": {
+    "title": "Leaderboard",
+    "publish": "Add to the public catalogue",
+    "publishHint": "Needed to appear in leaderboards. The circuit becomes visible to everyone.",
+    "published": "Circuit added to the catalogue",
+    "duplicate": "This circuit already exists in the catalogue: linked.",
+    "scope": {
+      "all": "Everyone",
+      "friends": "Friends"
+    },
+    "period": {
+      "all": "All time",
+      "month": "This month"
+    },
+    "empty": "No time yet. Drive a lap and make your profile public.",
+    "emptyFriends": "No friend time yet.",
+    "me": "You",
+    "rental": "Rental karts",
+    "drivers": "{{count}} drivers",
+    "median": "Median of best laps",
+    "best": "Best",
+    "rentalEmpty": "Not enough data yet: a kart appears once 3 different drivers have driven it.",
+    "rentalTitle": "Rental karts",
+    "needPublic": "Add the circuit to the catalogue to see the leaderboards.",
+    "needUsername": "Choose a pseudonym and make your profile public to appear here."
+  },
+  "friends": {
+    "title": "Friends",
+    "add": "Add by pseudonym",
+    "addPlaceholder": "Pseudonym",
+    "addButton": "Send request",
+    "sent": "Request sent",
+    "nowFriends": "You are now friends",
+    "incoming": "Requests received",
+    "outgoing": "Requests sent",
+    "accepted": "Friends",
+    "blocked": "Blocked",
+    "accept": "Accept",
+    "decline": "Decline",
+    "remove": "Remove",
+    "block": "Block",
+    "unblock": "Unblock",
+    "cancel": "Cancel request",
+    "empty": "No friends yet. Add someone by pseudonym: they must have a public profile.",
+    "needUsername": "Choose a pseudonym first (Settings → Account)."
+  },
+  "rentalKart": {
+    "kind": "Rental kart",
+    "number": "Kart number",
+    "numberHint": "As painted on the kart, e.g. 12 or A3",
+    "centre": "Karting centre",
+    "centreNone": "None",
+    "centreHint": "Only circuits added to the public catalogue."
   }
 }
