@@ -85,3 +85,13 @@ NOTE: job `e2e` = commande de db B7 telle quelle (npm ci, supabase start sans -x
 - [ ] **S9** : la sauvegarde ne doit pas détenir de droits d'écriture ni un jeton de compte : `db dump --db-url` avec un rôle en **lecture seule** dédié (à créer par le propriétaire, procédure SQL dans BACKEND_SETUP), sans `SUPABASE_ACCESS_TOKEN` ; idem pour monitor.yml. Si un point l'impose quand même, documente la raison.
 - [ ] **S10** : `secure_password_change = true`.
 - [ ] **S14** : actions tierces épinglées par SHA (commentaire avec la version).
+
+## Compte-rendu O11 (ops, 2026-12-01)
+STATUS: DONE
+TASK: O11 (S9, S10, S14) (+ fusion de backend 09a3a82)
+CHANGED: .github/workflows/*.yml (SHA), backup.yml, monitor.yml, supabase/config.toml, docs/BACKEND_SETUP.md
+TESTS: YAML + schéma action-validator ok, prettier ok ; non exécutable ici (Docker / projet distant)
+NOTE:
+- S9 : backup.yml = `supabase db dump --remote="$PRODUCTION_DB_URL"` avec un rôle `backup_ro` (pg_read_all_data + bypassrls + default_transaction_read_only), plus de `link`, de SUPABASE_ACCESS_TOKEN, de PRODUCTION_DB_PASSWORD ni de ref dans `production-backup` (ne reste que PRODUCTION_DB_URL + BACKUP_AGE_PUBLIC_KEY + BACKUP_S3_*). monitor.yml utilise le même secret. Procédure SQL = BACKEND_SETUP étape 5 bis. Les 3 environnements doivent avoir Deployment branches = main ; jeton staging distinct recommandé (documenté). Limite assumée : `roles.sql` (rôles personnalisés) n'est pas lisible sans droits élevés → fichier-commentaire (étape en meilleur effort). `bypassrls` pour le rôle est à vérifier par le propriétaire (le dump serait vide sinon) : test indiqué dans la doc. Le dump distant (pg_dump via Docker) n'a pas pu être testé.
+- S10 : `secure_password_change = true`. IMPACT CLIENT : le changement de mot de passe exige maintenant une réauthentification (code e-mail, modèle `reauthentication` déjà fourni) → l'écran « changer le mot de passe » de l'app doit appeler `supabase.auth.reauthenticate()` puis `updateUser({ password, nonce })`. À confier à client.
+- S14 : épinglage SHA + commentaire de version pour gitleaks-action (v2), supabase/setup-cli (v3), setup-deno (v2.0.5, pas de tag v2), expo-github-action (v9), android-emulator-runner (v2), setup-arduino-cli (v2.1.0). SHA relevés via `git ls-remote` (tag annoté → commit pelé). Les actions `actions/*` restent en tag majeur (officielles GitHub), à épingler aussi si tu le souhaites.

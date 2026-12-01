@@ -51,3 +51,6 @@ TASK: K3bis
 CHANGED: app/src/data/{schema,repos}.ts (migration v4 : devices, setup_presets, karts.kind/kart_type/rental_number/center_track_id, tracks.public_track_id, sync_outbox.last_error ; dépôts devices/setupPresets), services/contracts.ts (SyncEntity +device/setup_preset, SyncFailure, Device, SetupPreset), services/sync/{engine,local,backend,index}.ts, features/auth/{SyncFailures,AccountSection}.tsx, i18n sync.json fr/en, tests
 TESTS: ok — tsc, lint 0, jest 629, test:static (testIDs + i18n), prettier
 NOTE: isUnmetered = expo-network (type ≠ CELLULAR). Un élément refusé `invalid`/`unknown_entity` passe aussitôt en échec, les autres refus après 5 essais ; statut « erreur » (`sync:errors.rejected`) + liste dans l'écran Compte avec Réessayer / Ignorer ; une nouvelle modification de l'élément le remet en file. `it.failing` remplacé par de vrais tests. Wi-Fi seulement : interrupteur dans l'écran Compte. Non testé : `isUnmetered` sur appareil réel.
+
+## K3ter (lead, 2026-12-01) — suite de l'audit (S10)
+- [ ] `secure_password_change = true` : le changement de mot de passe depuis l'app doit appeler `supabase.auth.reauthenticate()` (code envoyé par e-mail) puis `updateUser({ password, nonce })` ; écran avec saisie du code, FR/EN, erreurs propres, tests. À faire avec K4.
