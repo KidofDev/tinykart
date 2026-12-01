@@ -237,6 +237,8 @@ export type AuthErrorCode =
   | 'cancelled'
   | 'playServices'
   | 'notConfigured'
+  | 'invalidCode'
+  | 'reauthRequired'
   | 'unknown';
 
 export class AuthError extends Error {
@@ -261,8 +263,13 @@ export interface AuthService {
   sendMagicLink(email: string): Promise<void>;
   resendVerification(email: string): Promise<void>;
   sendPasswordReset(email: string): Promise<void>;
-  /** After a recovery deep link, or from the account screen. */
-  updatePassword(password: string): Promise<void>;
+  /**
+   * After a recovery deep link (no `nonce`), or from the account screen with
+   * `secure_password_change`: call `reauthenticate()` first, then pass the e-mailed code as `nonce`.
+   */
+  updatePassword(password: string, nonce?: string): Promise<void>;
+  /** Sends a 6-digit code to the account e-mail (`supabase.auth.reauthenticate()`). */
+  reauthenticate(): Promise<void>;
   /** Native Google sheet → ID token → `signInWithIdToken`. No browser redirect. */
   signInWithGoogle(): Promise<AuthUser>;
   /** iOS only (App Store 4.8). Native sheet → ID token (+ nonce) → `signInWithIdToken`. */

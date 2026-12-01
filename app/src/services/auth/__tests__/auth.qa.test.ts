@@ -45,9 +45,10 @@ function setup(over: Partial<NativeSignIn> = {}) {
     startAutoRefresh: jest.fn(),
     stopAutoRefresh: jest.fn(),
   };
-  const rpc = jest.fn(() => {
-    calls.push('rpc');
-    return ok(null);
+  const rpc = jest.fn(() => ok(null));
+  const invoke = jest.fn(() => {
+    calls.push('delete-account');
+    return ok({ status: 'deleted' });
   });
   const natives: NativeSignIn = {
     googleAvailable: () => true,
@@ -61,7 +62,7 @@ function setup(over: Partial<NativeSignIn> = {}) {
     calls.push('wipeSync');
   });
   const svc = createSupabaseAuthService({
-    client: { auth, rpc } as unknown as SupabaseClient,
+    client: { auth, rpc, functions: { invoke } } as unknown as SupabaseClient,
     natives,
     createNonce: async () => ({ raw: 'r', hashed: 'h' }),
     onAccountDeleted,
@@ -146,7 +147,7 @@ describe('account deletion then sign-out', () => {
     const { svc, calls } = setup();
     await svc.signInWithEmail('p@x.fr', 'abc12345');
     await svc.deleteAccount();
-    expect(calls).toEqual(['rpc', 'signOut', 'wipeSync']);
+    expect(calls).toEqual(['delete-account', 'signOut', 'wipeSync']);
     expect(svc.getState()).toEqual({ status: 'signedOut' });
   });
 

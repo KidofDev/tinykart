@@ -1,0 +1,30 @@
+{
+  "errors": {
+    "invalid_username": "Le pseudo doit faire 3 à 20 caractères : lettres, chiffres, _ . -",
+    "username_taken": "Ce pseudo est déjà pris.",
+    "username_required": "Choisis d'abord un pseudo.",
+    "rate_limited": "Trop d'essais. Réessaie plus tard.",
+    "not_found": "Introuvable.",
+    "already_friends": "Vous êtes déjà amis.",
+    "self": "C'est ton propre pseudo.",
+    "full": "Ce stand est complet.",
+    "invalid": "Valeur refusée par le serveur.",
+    "network": "Pas de connexion. Réessaie quand le réseau revient.",
+    "auth": "Ta connexion a expiré. Déconnecte-toi puis reconnecte-toi.",
+    "unknown": "Une erreur est survenue. Réessaie plus tard."
+  },
+  "profile": {
+    "title": "Profil public",
+    "username": "Pseudo",
+    "none": "Aucun pseudo",
+    "edit": "Choisir un pseudo",
+    "hint": "3 à 20 caractères : lettres, chiffres, _ . -",
+    "save": "Enregistrer",
+    "cancel": "Annuler",
+    "saved": "Pseudo enregistré",
+    "public": "Apparaître dans les classements publics",
+    "publicHint": "Seuls ton pseudo et tes temps sont visibles. Jamais ton prénom ni ton e-mail.",
+    "needUsername": "Choisis un pseudo pour apparaître dans les classements.",
+    "loadFailed": "Profil public indisponible pour le moment."
+  }
+}

@@ -18,6 +18,7 @@ import fr_share from './locales/fr/share.json';
 import fr_auth from './locales/fr/auth.json';
 import fr_sync from './locales/fr/sync.json';
 import fr_tips from './locales/fr/tips.json';
+import fr_cloud from './locales/fr/cloud.json';
 import en_common from './locales/en/common.json';
 import en_onboarding from './locales/en/onboarding.json';
 import en_live from './locales/en/live.json';
@@ -30,6 +31,7 @@ import en_share from './locales/en/share.json';
 import en_auth from './locales/en/auth.json';
 import en_sync from './locales/en/sync.json';
 import en_tips from './locales/en/tips.json';
+import en_cloud from './locales/en/cloud.json';
 
 export const namespaces = [
   'common',
@@ -44,6 +46,7 @@ export const namespaces = [
   'auth',
   'sync',
   'tips',
+  'cloud',
 ] as const;
 export type Namespace = (typeof namespaces)[number];
 
@@ -61,6 +64,7 @@ export const resources = {
     auth: fr_auth,
     sync: fr_sync,
     tips: fr_tips,
+    cloud: fr_cloud,
   },
   en: {
     common: en_common,
@@ -75,6 +79,7 @@ export const resources = {
     auth: en_auth,
     sync: en_sync,
     tips: en_tips,
+    cloud: en_cloud,
   },
 } as const;
 
