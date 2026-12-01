@@ -4,3 +4,10 @@
 - [ ] D1 — Tokens de la direction « Cockpit » dans le code : applique la section 8 de `.design/DIRECTION.md` à `app/src/design/tokens.ts` (+ polices, `radius.xs`, `liveColors`), remplace le `test.failing` du flash Live par un test de la règle « chiffres blancs », tests de contraste verts. Puis composant `SegmentedGauge` (delta 24 graduations × 0,05 s, batterie, signal, progression) avec tests.
 
 ## Comptes-rendus
+
+### [dev] D0 — 2026-12-01
+STATUS: DONE
+TASK: D0
+CHANGED: .design/before/ (146 PNG + README.md), .design/capture/*.mjs (scripts de capture réutilisables) — commit 95cf3b7 sur team/dev. Aucun fichier de app/ modifié (shims de preview non commités, retirés du worktree ; recette dans .design/before/README.md).
+TESTS: sans objet (aucun code produit modifié) ; prettier OK sur les fichiers commités.
+NOTE: captures clair/sombre, 390×844 et Live 844×390, de S01 à S22 + S24. Non capturés (détail dans le README) : connexion/erreur/chargement des comptes S02-S04 (backend absent de la preview, seul l'état « comptes indisponibles » est capturé), GPS faible/bon et KartBox connectée (S05, S14), Live « plus lent »/« meilleur tour » (S07), « Quoi de neuf » (S20), S23 (Maestro sur appareil), animations (tracé, graphes).
