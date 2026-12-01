@@ -6,6 +6,12 @@
 - [ ] Y4 — Icône d'app et splash
 - [ ] Y5 — Page Guide
 
+### Suite après blocage Figma (lead, 2026-12-01)
+- [ ] Y2b — Composants en HTML : `.design/system/index.html` (+ `tokens.css` généré depuis `.design/DIRECTION.md`), toutes les familles avec variantes et états, clair/sombre (bascule), ouvrable dans le navigateur wmux.
+- [ ] Y4b — Icône d’app finale (iOS 1024, Android adaptative premier plan/fond) + splash en SVG/PNG dans `.design/brand/`.
+- [ ] Y5b — `.design/GUIDE.md` (règles d’usage composants et couleurs, dont « pas de halo »).
+- [ ] Y6 — `.design/figma-replay/*.js` : les scripts `use_figma` des composants et du Guide, prêts à rejouer quand le quota Figma revient.
+
 ## Comptes-rendus
 
 ### 2026-12-01 [system] — compte-rendu partiel
