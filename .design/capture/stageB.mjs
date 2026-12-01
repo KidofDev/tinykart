@@ -53,7 +53,7 @@ await step('sessions', async () => {
   await snap('S06-sessions-liste');
   await scrollBottom(); await snap('S06-sessions-liste-bas');
 });
-fs.writeFileSync(`${process.env.TEMP}/first-${scheme}.txt`, firstSession ?? '');
+if (firstSession) fs.writeFileSync(`${process.env.TEMP}/first-${scheme}.txt`, firstSession);
 
 // ---------- S08 resume
 await step('summary', async () => {

@@ -137,6 +137,11 @@ interface CommonProps {
   stretch?: boolean;
   /** Live: white lit ticks over the Live background, never animated. */
   onDark?: boolean;
+  /**
+   * Unlit tick colour: `surfaceAlt` on cards (default); `textFaint` on the page background, where
+   * `surfaceAlt` would be ~1.1:1 (progress of the onboarding).
+   */
+  off?: 'surfaceAlt' | 'textFaint';
   /** Light the ticks in at mount only (calm screens; off under Reduce Motion and on Live). Later
    *  changes are instant. */
   animateIn?: boolean;
@@ -177,6 +182,7 @@ export const SegmentedGauge = memo(function SegmentedGauge(props: SegmentedGauge
     tickWidth = gaugeMetrics.tickWidth,
     stretch = false,
     onDark = false,
+    off: offTone = 'surfaceAlt',
     animateIn = false,
     accessibilityLabel,
     style,
@@ -208,7 +214,7 @@ export const SegmentedGauge = memo(function SegmentedGauge(props: SegmentedGauge
     neutral: colors.text,
   };
   const on = onDark ? liveGauge.on : toneColors[resolved];
-  const off = onDark ? liveGauge.off : colors.surfaceAlt;
+  const off = onDark ? liveGauge.off : colors[offTone];
 
   // entry, decided once at mount (like FadeIn): from the left (level) or from the zero outward
   // (delta); never on Live, never under Reduce Motion. Ticks lit later appear at once.

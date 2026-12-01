@@ -73,19 +73,20 @@ const mockBox = {
   info: null,
   protocolVersion: null,
   reconnectAttempt: 0,
-  error: null,
+  error: null as string | null,
   firmware: { path: 'upToDate', current: '1.0.0', latest: '1.0.0', steps: [] },
   client: { forget: jest.fn(), disconnect: jest.fn(), setRate: jest.fn(), setImu: jest.fn() },
 };
+const mockScan = {
+  scanning: false,
+  devices: [],
+  error: null as string | null,
+  start: jest.fn(),
+  stop: jest.fn(),
+};
 jest.mock('@/services/ble/hooks', () => ({
   useKartBox: () => mockBox,
-  useKartBoxScan: () => ({
-    scanning: false,
-    devices: [],
-    error: null,
-    start: jest.fn(),
-    stop: jest.fn(),
-  }),
+  useKartBoxScan: () => mockScan,
 }));
 jest.mock('@/services/gps/hooks', () => ({
   useGpsStatus: () => ({
@@ -498,6 +499,20 @@ describe('Settings', () => {
       }),
     );
     expect(await screen.findByText('Régulier · 2 temps')).toBeTruthy();
+  });
+
+  it('KartBox: a Bluetooth error is shown once, under the pairing button', async () => {
+    mockBox.error = 'bluetoothOff';
+    mockScan.error = 'bluetoothOff';
+    await renderScreen(<KartBoxScreen />);
+    expect(screen.getAllByText('Active le Bluetooth pour utiliser le boîtier.')).toHaveLength(1);
+    expect(screen.getByTestId('kartbox-error')).toBeTruthy();
+    // an error raised by the box alone (no scan error) is also shown once
+    await screen.unmount();
+    mockScan.error = null;
+    await renderScreen(<KartBoxScreen />);
+    expect(screen.getAllByText('Active le Bluetooth pour utiliser le boîtier.')).toHaveLength(1);
+    mockBox.error = null;
   });
 
   it('KartBox: technical settings are folded under Advanced', async () => {
