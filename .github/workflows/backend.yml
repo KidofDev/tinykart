@@ -102,7 +102,7 @@ jobs:
           fi
 
       - name: Lint SQL
-        run: bash scripts/backend/run-logged.sh db-lint supabase db lint --level warning --fail-on error
+        run: node scripts/backend/lint-sql.mjs
 
       - name: Tests pgTAP
         run: bash scripts/backend/run-logged.sh test-db supabase test db

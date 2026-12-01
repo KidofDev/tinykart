@@ -34,10 +34,15 @@ done
 
 fail=0
 for n in "${names[@]}"; do
-  code="$(curl -s -o /dev/null -w '%{http_code}' -X POST "$API_URL/functions/v1/$n" || true)"
+  # premier appel = démarrage à froid du worker : 502/503/000 transitoires, on réessaie (≈ 60 s)
+  for _ in $(seq 1 12); do
+    code="$(curl -s -o /dev/null -w '%{http_code}' -X POST "$API_URL/functions/v1/$n" || true)"
+    case "$code" in 502|503|000) sleep 5 ;; *) break ;; esac
+  done
   echo "$n -> HTTP $code"
   case "$code" in
-    5*|000) echo "::error::La fonction $n répond $code"; fail=1 ;;
+    5*|000) echo "::error::La fonction $n répond $code"; fail=1
+      tail -20 "$log" | while IFS= read -r l; do echo "::error title=functions serve::${l//%/%25}"; done ;;
   esac
 done
 exit "$fail"
