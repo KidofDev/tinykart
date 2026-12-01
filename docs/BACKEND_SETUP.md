@@ -340,3 +340,56 @@ sont redimensionnés dans l'app) et pas de sauvegarde automatique.
 
 Tests de bout en bout : le job `e2e` de `backend.yml` n'a besoin d'aucun secret (clés locales de
 `supabase start`, lues avec `supabase status -o env`).
+
+## L. Checklist de mise en production (propriétaire)
+
+À cocher **avant** de pousser en production. Chaque point dit où cliquer et comment vérifier.
+
+**C1 — CI verte.** Sur GitHub → Actions → workflow « Backend » (branche `main` ou `backend`) :
+les jobs « Base (reset, lint, pgTAP, types) », « Edge Functions » et « Bout en bout » doivent être
+**tous verts**. Le lint SQL est celui qui bloque le plus souvent : en cas d'échec, les annotations
+de l'exécution (page de résumé, sans ouvrir les journaux) donnent pour chaque erreur la fonction, le
+message, le contexte et la requête (`scripts/backend/lint-sql.mjs`).
+
+**S9-r — Environnements GitHub** (Settings → Environments, pour `staging`, `production` et
+`production-backup`) :
+
+- [ ] **Deployment branches and tags** → « Selected branches and tags » → ajouter la règle `main`
+      uniquement (pas « All branches »).
+- [ ] `production` : **Required reviewers** coché avec ton compte (relecture avant chaque déploiement),
+      et « Prevent self-review » décoché si tu es seul.
+- [ ] `production-backup` : contient `PRODUCTION_DB_URL` et `BACKUP_AGE_PUBLIC_KEY` (+ `BACKUP_S3_*`) et
+      **aucun** `SUPABASE_ACCESS_TOKEN`, `PRODUCTION_DB_PASSWORD` ni ref de projet.
+- [ ] `staging` : son `SUPABASE_ACCESS_TOKEN` n'ouvre que le projet staging (jeton distinct, étape 5).
+- [ ] Secrets de dépôt : Settings → Secrets and variables → Actions → l'onglet « Secrets » ne contient
+      rien d'autre que ce que le tableau de la section K liste.
+
+**S9-r — Rôle `backup_ro`** (étape 5 bis), test de connexion en lecture seule, à lancer depuis ton
+poste avec l'URI `PRODUCTION_DB_URL` :
+
+```bash
+psql "$PRODUCTION_DB_URL" -c "select current_user, current_setting('transaction_read_only');"
+#  attendu : backup_ro | on
+psql "$PRODUCTION_DB_URL" -c "create table zz_test(a int);"
+#  attendu : ERROR: cannot execute CREATE TABLE in a read-only transaction
+psql "$PRODUCTION_DB_URL" -c "delete from public.sessions;"
+#  attendu : ERROR: cannot execute DELETE in a read-only transaction
+psql "$PRODUCTION_DB_URL" -tc "select count(*) from public.sessions;"
+#  attendu : un nombre égal au vrai total (si 0 alors qu'il y a des données, `bypassrls` manque)
+```
+
+- [ ] Les 4 commandes donnent le résultat attendu.
+- [ ] Actions → « Sauvegarde » → Run workflow : l'exécution est verte et l'artefact chiffré existe.
+
+**R1 — Realtime « Allow public access » désactivé** (chaque projet, staging **et** production) :
+
+1. Ouvre le projet sur supabase.com.
+2. Menu de gauche → **Realtime** (icône éclair) → onglet **Settings** (en haut de la page, à côté de
+   « Inspector » et « Policies »). Variante : Project Settings → Realtime.
+3. Dans la section « Channel restrictions », l'interrupteur **« Allow public access »** doit être
+   **éteint** (gris, à gauche). S'il est vert, clique dessus, puis **Save changes** en bas de la section.
+4. Recharge la page : l'interrupteur doit rester éteint.
+
+- [ ] Staging : « Allow public access » éteint.
+- [ ] Production : « Allow public access » éteint.
+- [ ] Test : un client sans compte qui s'abonne à un canal `stand:<id>` est refusé (section H).
