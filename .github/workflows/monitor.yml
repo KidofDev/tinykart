@@ -1,0 +1,93 @@
+name: Monitor quotas
+
+# Supervision légère du plan Free : une fois par jour, mesure la taille de la base, du stockage
+# et le nombre de comptes de la PRODUCTION, et ouvre une issue GitHub au-delà de 80 % d'un quota.
+# Aucune télémétrie utilisateur : seulement des totaux. Ignoré tant que le secret est absent.
+# (La sortie réseau « egress » n'a pas d'API vérifiée : à regarder dans le tableau de bord, voir
+# docs/BACKEND_SETUP.md.)
+
+on:
+  schedule:
+    - cron: '43 6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+env:
+  # Quotas du plan Free (supabase.com/pricing, vérifiés le 2026-12-01)
+  DB_LIMIT_MB: '500'
+  STORAGE_LIMIT_MB: '1024'
+  USERS_LIMIT: '50000'
+  THRESHOLD_PERCENT: '80'
+
+jobs:
+  usage:
+    name: Usage de la production
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      # URI du pooler (mode session) du projet de production : le direct est en IPv6 seulement
+      DB_URL: ${{ secrets.PRODUCTION_DB_URL }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Secret présent ?
+        id: c
+        run: |
+          if [ -n "$DB_URL" ]; then
+            echo "configured=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::PRODUCTION_DB_URL absent : supervision ignorée."
+          fi
+
+      - name: Mesurer
+        id: m
+        if: steps.c.outputs.configured == 'true'
+        run: |
+          set -euo pipefail
+          q() { psql "$DB_URL" -v ON_ERROR_STOP=1 -At -c "$1"; }
+          db_mb="$(q "select round(pg_database_size(current_database()) / 1048576.0)")"
+          st_mb="$(q "select coalesce(round(sum((metadata->>'size')::bigint) / 1048576.0), 0) from storage.objects")"
+          users="$(q "select count(*) from auth.users")"
+          echo "db_mb=$db_mb" >> "$GITHUB_OUTPUT"
+          echo "st_mb=$st_mb" >> "$GITHUB_OUTPUT"
+          echo "users=$users" >> "$GITHUB_OUTPUT"
+          {
+            echo "### Usage production"
+            echo "| Mesure | Valeur | Quota Free |"
+            echo "|---|---|---|"
+            echo "| Base | $db_mb Mo | $DB_LIMIT_MB Mo |"
+            echo "| Stockage | $st_mb Mo | $STORAGE_LIMIT_MB Mo |"
+            echo "| Comptes | $users | $USERS_LIMIT |"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Ouvrir une issue si > seuil
+        if: steps.c.outputs.configured == 'true'
+        env:
+          DB_MB: ${{ steps.m.outputs.db_mb }}
+          ST_MB: ${{ steps.m.outputs.st_mb }}
+          USERS: ${{ steps.m.outputs.users }}
+        run: |
+          set -euo pipefail
+          over=""
+          check() { # nom valeur limite unité
+            if [ $(( $2 * 100 )) -ge $(( $3 * THRESHOLD_PERCENT )) ]; then
+              over="$over- **$1** : $2 $4 sur $3 (seuil $THRESHOLD_PERCENT %)"$'\n'
+            fi
+          }
+          check "Base de données" "$DB_MB" "$DB_LIMIT_MB" "Mo"
+          check "Stockage" "$ST_MB" "$STORAGE_LIMIT_MB" "Mo"
+          check "Comptes (MAU max)" "$USERS" "$USERS_LIMIT" ""
+          if [ -z "$over" ]; then
+            echo "Sous les seuils."
+            exit 0
+          fi
+          title="Quota Supabase Free proche de la limite"
+          if [ -n "$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --search "\"$title\" in:title" --json number --jq '.[0].number')" ]; then
+            echo "Une issue ouverte existe déjà."
+            exit 0
+          fi
+          body="Mesures du $(date -u +%F) :"$'\n\n'"$over"$'\n'"Passer au plan Pro, ou faire le ménage (voir docs/BACKEND_SETUP.md, section Supervision)."
+          gh issue create --repo "$GITHUB_REPOSITORY" --title "$title" --body "$body"

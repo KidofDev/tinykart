@@ -99,10 +99,10 @@ jobs:
             echo "::notice::$DB_TYPES_PATH n'existe pas encore : comparaison ignorée."
             exit 0
           fi
-          supabase gen types --lang typescript --local > "$RUNNER_TEMP/db.ts"
+          supabase gen types --lang typescript > "$RUNNER_TEMP/db.ts"
           # normalise les fins de ligne avant comparaison
           if ! diff -u <(tr -d '\r' < "$DB_TYPES_PATH") <(tr -d '\r' < "$RUNNER_TEMP/db.ts"); then
-            echo "::error::$DB_TYPES_PATH est périmé. Régénère-le : supabase gen types --lang typescript --local > $DB_TYPES_PATH"
+            echo "::error::$DB_TYPES_PATH est périmé. Régénère-le : supabase gen types --lang typescript > $DB_TYPES_PATH"
             exit 1
           fi
 

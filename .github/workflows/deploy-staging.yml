@@ -1,0 +1,79 @@
+name: Deploy staging
+
+# Déploiement automatique sur le projet Supabase de STAGING à chaque merge dans main.
+# S'arrête proprement (job ignoré + message) tant que les secrets ne sont pas configurés.
+# Aucune commande destructive : jamais de `db reset`.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'supabase/**'
+      - '.github/workflows/deploy-staging.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-staging
+  cancel-in-progress: false
+
+env:
+  SUPABASE_CLI_VERSION: 3.4.0
+
+jobs:
+  check:
+    name: Secrets présents ?
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    outputs:
+      configured: ${{ steps.c.outputs.configured }}
+    steps:
+      - id: c
+        env:
+          ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          PROJECT_REF: ${{ secrets.STAGING_PROJECT_REF }}
+          DB_PASSWORD: ${{ secrets.STAGING_DB_PASSWORD }}
+        run: |
+          if [ -n "$ACCESS_TOKEN" ] && [ -n "$PROJECT_REF" ] && [ -n "$DB_PASSWORD" ]; then
+            echo "configured=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::Staging non configuré (SUPABASE_ACCESS_TOKEN, STAGING_PROJECT_REF, STAGING_DB_PASSWORD) : déploiement ignoré. Voir docs/BACKEND_SETUP.md."
+          fi
+
+  deploy:
+    name: Migrations + Edge Functions (staging)
+    needs: check
+    if: needs.check.outputs.configured == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: staging
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      SUPABASE_DB_PASSWORD: ${{ secrets.STAGING_DB_PASSWORD }}
+      PROJECT_REF: ${{ secrets.STAGING_PROJECT_REF }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: supabase/setup-cli@v3
+        with:
+          version: ${{ env.SUPABASE_CLI_VERSION }}
+
+      - name: Lier le projet staging
+        run: supabase link --project-ref "$PROJECT_REF"
+
+      - name: Migrations à appliquer (dry run)
+        run: supabase db push --dry-run
+
+      - name: Appliquer les migrations
+        run: supabase db push
+
+      - name: Déployer les Edge Functions
+        run: |
+          if find supabase/functions -mindepth 2 -maxdepth 2 -name index.ts 2>/dev/null | grep -q .; then
+            supabase functions deploy
+          else
+            echo "::notice::Aucune Edge Function à déployer."
+          fi

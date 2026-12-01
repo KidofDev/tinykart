@@ -1,0 +1,85 @@
+name: Deploy production
+
+# Production : déclenchement MANUEL uniquement, avec saisie du ref du projet pour confirmer,
+# et environnement GitHub « production » (relecture requise, à configurer par le propriétaire).
+# Aucune commande destructive : jamais de `db reset`.
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: 'Tape le ref du projet de production pour confirmer'
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+env:
+  SUPABASE_CLI_VERSION: 3.4.0
+
+jobs:
+  check:
+    name: Confirmation et secrets
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    outputs:
+      ok: ${{ steps.c.outputs.ok }}
+    steps:
+      - id: c
+        env:
+          CONFIRM: ${{ inputs.confirm }}
+          ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          PROJECT_REF: ${{ secrets.PRODUCTION_PROJECT_REF }}
+          DB_PASSWORD: ${{ secrets.PRODUCTION_DB_PASSWORD }}
+        run: |
+          if [ -z "$ACCESS_TOKEN" ] || [ -z "$PROJECT_REF" ] || [ -z "$DB_PASSWORD" ]; then
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::Production non configurée (SUPABASE_ACCESS_TOKEN, PRODUCTION_PROJECT_REF, PRODUCTION_DB_PASSWORD) : rien déployé. Voir docs/BACKEND_SETUP.md."
+            exit 0
+          fi
+          if [ "$CONFIRM" != "$PROJECT_REF" ]; then
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+            echo "::error::La confirmation saisie ne correspond pas au ref du projet de production : rien déployé."
+            exit 1
+          fi
+          echo "ok=true" >> "$GITHUB_OUTPUT"
+
+  deploy:
+    name: Migrations + Edge Functions (production)
+    needs: check
+    if: needs.check.outputs.ok == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: production
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      SUPABASE_DB_PASSWORD: ${{ secrets.PRODUCTION_DB_PASSWORD }}
+      PROJECT_REF: ${{ secrets.PRODUCTION_PROJECT_REF }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: supabase/setup-cli@v3
+        with:
+          version: ${{ env.SUPABASE_CLI_VERSION }}
+
+      - name: Lier le projet de production
+        run: supabase link --project-ref "$PROJECT_REF"
+
+      - name: Migrations à appliquer (dry run)
+        run: supabase db push --dry-run
+
+      - name: Appliquer les migrations
+        run: supabase db push
+
+      - name: Déployer les Edge Functions
+        run: |
+          if find supabase/functions -mindepth 2 -maxdepth 2 -name index.ts 2>/dev/null | grep -q .; then
+            supabase functions deploy
+          else
+            echo "::notice::Aucune Edge Function à déployer."
+          fi
