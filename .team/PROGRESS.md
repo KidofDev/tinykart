@@ -11,7 +11,7 @@ Mission précédente (« improve ») : terminée, voir `.team/archive/improve/PR
 
 ## Phases
 - [x] Phase 0 — inventaire MCP (`.design/TOOLS.md`), liste des écrans (`.design/SCREENS.md`)
-- [ ] Phase 0 — captures « avant » (dev, D0)
+- [x] Phase 0 — captures « avant » : 146 PNG `.design/before/` (manques listés dans son README)
 - [x] Phase 1 — recherche (research, R1) — mergé, agent fermé (team-down testé)
 - [x] Phase 2 — direction A « Cockpit » choisie par architect (`.design/DIRECTION.md`)
 - [x] Phase 3 — design system : Figma partiel (variables, icônes, Bouton/Badge/Jauge) + HTML complet `.design/system/` (Figma épuisé)
@@ -24,6 +24,6 @@ Mission précédente (« improve ») : terminée, voir `.team/archive/improve/PR
 | Agent | Branche | État |
 |---|---|---|
 | research | team/research | terminé, mergé, fermé |
-| dev | team/dev | lancé (D0) |
+| dev | team/dev | D0 fusionné, D1 en cours |
 | system | team/system | fusionné, pane gardé pour les demandes de screens |
 | screens | team/screens | fusionné, en attente des corrections de revue |
