@@ -650,7 +650,16 @@ export async function queueTrace(
      ON CONFLICT(session_id) DO UPDATE SET direction = excluded.direction, path = excluded.path,
        sha256 = excluded.sha256, bytes = excluded.bytes, fix_count = excluded.fix_count,
        imu_count = excluded.imu_count, attempts = 0, queued_at = excluded.queued_at`,
-    [job.sessionId, job.direction, job.path, job.sha256, job.bytes, job.fixCount, job.imuCount, now],
+    [
+      job.sessionId,
+      job.direction,
+      job.path,
+      job.sha256,
+      job.bytes,
+      job.fixCount,
+      job.imuCount,
+      now,
+    ],
   );
 }
 
@@ -722,20 +731,18 @@ export async function loadTrace(
     gz: number | null;
   }>('SELECT t, ax, ay, az, gx, gy, gz FROM imu WHERE session_id = ? ORDER BY idx', [sessionId]);
   return {
-    fixes: fx.map(
-      (f): GpsFix => ({
-        t: f.t,
-        lat: f.lat,
-        lon: f.lon,
-        speed: f.speed,
-        heading: f.heading,
-        hAcc: f.hacc,
-        alt: f.alt,
-        sats: f.sats,
-        fixType: f.fix_type,
-        source: f.source as GpsFix['source'],
-      }),
-    ),
+    fixes: fx.map((f): GpsFix => ({
+      t: f.t,
+      lat: f.lat,
+      lon: f.lon,
+      speed: f.speed,
+      heading: f.heading,
+      hAcc: f.hacc,
+      alt: f.alt,
+      sats: f.sats,
+      fixType: f.fix_type,
+      source: f.source as GpsFix['source'],
+    })),
     imu: im.map((r): ImuSample => {
       const s: ImuSample = { t: r.t, ax: r.ax, ay: r.ay, az: r.az };
       if (r.gx != null) s.gx = r.gx;

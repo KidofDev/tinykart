@@ -261,7 +261,15 @@ export function createSyncEngine(deps: SyncEngineDeps): SupabaseSyncService {
       if (n > 0 && (await attachedFixCount(db, rec.id)) !== n) {
         await queueTrace(
           db,
-          { sessionId: rec.id, direction: 'up', path: null, sha256: null, bytes: 0, fixCount: n, imuCount: 0 },
+          {
+            sessionId: rec.id,
+            direction: 'up',
+            path: null,
+            sha256: null,
+            bytes: 0,
+            fixCount: n,
+            imuCount: 0,
+          },
           now(),
         );
       }
@@ -336,7 +344,8 @@ export function createSyncEngine(deps: SyncEngineDeps): SupabaseSyncService {
           continue;
         }
         const size = JSON.stringify(rec.payload).length;
-        if (batch.length >= BATCH || (batch.length > 0 && bytes + size > BATCH_BYTES)) await flush();
+        if (batch.length >= BATCH || (batch.length > 0 && bytes + size > BATCH_BYTES))
+          await flush();
         batch.push({ item, rec });
         bytes += size;
       }

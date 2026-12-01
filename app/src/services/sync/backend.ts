@@ -7,13 +7,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 
 import type { SyncEntity } from '@/services/contracts';
 
-import {
-  SyncError,
-  type Cursor,
-  type PullPage,
-  type PushResult,
-  type SyncBackend,
-} from './engine';
+import { SyncError, type Cursor, type PullPage, type PushResult, type SyncBackend } from './engine';
 import { PROFILE_ID, type RemoteRow } from './local';
 
 const BUCKET = 'traces';
