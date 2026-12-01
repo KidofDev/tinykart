@@ -36,7 +36,7 @@ Chiffres qui changent en continu (Live, chrono) : `monospaceDigits`. Plafonds `m
 ## 4. Espacements, rayons, cibles, ombres
 - Grille de 4 pt. Marge d'écran 16, padding de carte 12, écart entre cartes 8, entre sections 24. Live : marge 16 + zone sûre, 12 entre panneaux.
 - Rayons : `xs` 2 (graduations), `sm` 6 (champs, segmented), `md` 12 (cartes, boutons, verre), `lg` 20 (feuilles, haut seulement), `pill` (puces, badges).
-- Cibles : 44 minimum, 64 sur Live, boutons principaux 52 de haut.
+- Cibles : 44 minimum (segmented, puces et onglets compris : `min-height` 44), 64 sur Live, boutons principaux 52 de haut.
 - Ombres : cartes = niveau 0 (bordure, pas d'ombre). Niveau 1 menus et puces flottantes, 2 toasts, 3 feuilles. Ombres noires et neutres uniquement.
 
 ## 5. Composants
@@ -46,7 +46,7 @@ Chiffres qui changent en continu (Live, chrono) : `monospaceDigits`. Plafonds `m
 | **Icône-bouton** | 44 × 44 mini, `aria-label` obligatoire. |
 | **Champ** | Bord `textFaint`, focus = bord et anneau `accent`, erreur = bord `danger` + message précédé de ▲, désactivé 40 %. Le libellé reste visible (pas de placeholder seul). |
 | **Segmented / puce / interrupteur** | Bord `textFaint` ; sélection = remplissage `accent` (segmented) ou `accentSoft` + bord `accent` (puce) ; interrupteur éteint = bord `textFaint`. |
-| **Barre d'onglets** | Pleine largeur, filet `border` en haut, pas de pilule flottante. Actif = accent + icône pleine + libellé gras. |
+| **Barre d'onglets** | Pleine largeur, filet `border` en haut, pas de pilule flottante. Actif = accent + icône pleine + libellé gras ; libellé d'onglet 12 px minimum. |
 | **Jauge segmentée** | Allumée = couleur sémantique (`faster`, `slower`, `accent`, `signal*`), éteinte = `surfaceAlt`, écart 2 pt, hauteur 6–16 pt, rayon `xs`. Delta : 24 graduations, 0,05 s chacune (saturation ±0,6 s), plus rapide à **droite**, plus lent à **gauche**, valeur chiffrée et ▲ / ▼ affichés à côté. Batterie, signal, progression : 5 à 16 graduations, l'état se lit au nombre allumé. Composant unique `SegmentedGauge`. |
 | **Carte de session / tuile de stat** | `surface` plat + bordure 1 px, titre `headline`, chiffre `numericM`, libellé `label`. Meilleur temps accompagné du badge ★. |
 | **Liste de tours** | Numéro `textDim`, temps `numericS`, écart signé coloré. Meilleur tour : fond `accentSoft` + ★ ; tour sélectionné : liseré `text` 2 pt. |
@@ -71,8 +71,7 @@ Durées : `fast` 150 (retour d'appui), `standard` 250 (entrées / sorties), `emp
 Voyants qui s'allument (écrans calmes) : 100 ms par graduation, décalage 12 ms, total ≤ 400 ms. Tracé qui se dessine : durée du tour ÷ 20, bornée 600–1200 ms. « Réduire les animations » : jauges pleines d'un coup, tracé affiché, flash remplacé par un fondu de 150 ms.
 
 ## 9. Icône d'app
-Jauge montante de 7 graduations (5 allumées en `accent`, 2 éteintes) sur `bg` sombre. iOS 1024 sans transparence ; Android adaptative : fond uni 108 dp + premier plan contenu dans la zone sûre (66 dp) ; splash : motif seul sur `bg`. Sources et PNG : `.design/brand/` (`make-icons.mjs` régénère les SVG).
-Limite : le motif ressemble à un indicateur de réseau ; c'est une proposition à valider (variante possible : graduations inclinées en virage).
+Jauge delta centrée sur zéro : 9 graduations, la centrale (zéro / ligne d'arrivée) plus haute et blanche, 4 allumées en `accent` à droite (plus rapide), 4 éteintes à gauche, sur `bg` sombre. Lisible à 29 px (la barre centrale reste visible). iOS 1024 sans transparence ; Android adaptative : fond uni 108 dp + premier plan contenu dans la zone sûre (66 dp) ; splash : motif seul, le fond est celui de l'écran (`bg`). Sources et PNG : `.design/brand/` (`make-icons.mjs` régénère les SVG).
 
 ## 10. À ne pas faire
 Halo ou lueur autour de l'accent · dégradé ou flou · couleur seule pour un état · `border` pour délimiter un champ · `accent` pour le curseur de carte · chiffres serrés ou en police proportionnelle · texte < 14 pt sur Live · animation de jauge sur Live · réordonner `speedScale`.

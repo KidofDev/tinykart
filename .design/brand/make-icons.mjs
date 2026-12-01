@@ -1,4 +1,4 @@
-// Génère les SVG d'icône d'app et de splash (jauge montante : 7 graduations, 5 allumées).
+// Génère les SVG d'icône d'app et de splash (jauge delta centrée sur zéro).
 // Usage : node .design/brand/make-icons.mjs  (les PNG sont rendus ensuite par Edge headless, voir GUIDE.md)
 import fs from 'node:fs';
 import path from 'node:path';
@@ -9,17 +9,19 @@ const ON = '#5AA8FF';
 const OFF = '#2B3A5E';
 const BG = '#070B14';
 
-/** Graduations de hauteur croissante, base alignée (comme un indicateur de vitesse / signal). */
+/** Jauge delta centrée sur zéro : 9 graduations, la centrale (ligne d'arrivée / zéro) plus haute et blanche,
+ *  4 allumées à droite (plus rapide) en accent, 4 éteintes à gauche. Distincte d'un indicateur de réseau. */
+const CENTER = '#EEF3FF';
 function ticks(cx, cy, span, height) {
-  const n = 7;
-  const w = span / (n * 1.55);
+  const n = 9;
+  const w = span / (n * 1.7);
   const step = (span - w) / (n - 1);
   let out = '';
   for (let i = 0; i < n; i++) {
-    const h = height * (0.38 + 0.62 * (i / (n - 1)));
+    const mid = i === 4;
+    const h = mid ? height : height * 0.46;
     const x = cx - span / 2 + i * step;
-    const y = cy + height / 2 - h;
-    out += `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" rx="${(w * 0.16).toFixed(1)}" fill="${i < 5 ? ON : OFF}"/>`;
+    out += `<rect x="${x.toFixed(1)}" y="${(cy - h / 2).toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" rx="${(w * 0.16).toFixed(1)}" fill="${mid ? CENTER : i > 4 ? ON : OFF}"/>`;
   }
   return out;
 }
@@ -31,5 +33,6 @@ write('app-icon-1024.svg', svg(1024, `<rect width="1024" height="1024" fill="${B
 write('adaptive-background-108.svg', svg(108, `<rect width="108" height="108" fill="${BG}"/>`));
 // zone sûre Android : disque de 66 dp au centre → motif contenu dans 52 dp
 write('adaptive-foreground-108.svg', svg(108, ticks(54, 54, 48, 36)));
-write('splash-icon.svg', svg(512, ticks(256, 256, 290, 220)));
+// splash : motif seul sur le fond de l'écran (le fond est posé par app.json) ; un mot-symbole serait illisible à ~96 pt
+write('splash-icon.svg', svg(512, ticks(256, 256, 330, 230)));
 console.log('SVG écrits dans', here);
