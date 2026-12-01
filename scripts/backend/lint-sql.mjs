@@ -8,7 +8,19 @@ import { tmpdir } from 'node:os';
 const log = `${process.env.RUNNER_TEMP ?? tmpdir()}/db-lint.json`;
 const r = spawnSync(
   'supabase',
-  ['db', 'lint', '--level', 'warning', '--fail-on', 'error', '--output-format', 'json'],
+  [
+    'db',
+    'lint',
+    '--schema',
+    // nos schémas seulement : le code tiers (PostGIS dans `extensions`…) n'est pas le nôtre
+    'public,private',
+    '--level',
+    'warning',
+    '--fail-on',
+    'error',
+    '--output-format',
+    'json',
+  ],
   { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 },
 );
 const out = `${r.stdout ?? ''}`;

@@ -144,3 +144,9 @@ NOTE:
 
 ## O15 — lint SQL limité à nos schémas (lead, 2026-12-01)
 - [ ] Le lint remonte des erreurs dans le code tiers de PostGIS (`extensions.addauth`, `lockrow`, `postgis_full_version`, `populate_geometry_columns`…). Limite `supabase db lint` à nos schémas (`--schema public,private` — vérifie le flag avec `--help`) dans `lint-sql.mjs`/`backend.yml`. À faire avec O14.
+
+## Compte-rendu O15 (ops, 2026-12-01)
+STATUS: DONE (non exécutable ici : pas de Docker ; `node --check` et prettier ok)
+TASK: O15 (avec O14 ; fusion de backend, conflit de fin de fichier dans ops.md résolu en gardant les deux blocs)
+CHANGED: scripts/backend/lint-sql.mjs
+NOTE: `supabase db lint --schema public,private …` (flag `--schema, -s`, liste séparée par des virgules, confirmé par `supabase db lint --help` 3.4.0). backend.yml appelle déjà `node scripts/backend/lint-sql.mjs`, donc rien d'autre à changer. Les erreurs du code PostGIS (`extensions.addauth`, `lockrow`…) ne sont plus lues. Si un autre de nos schémas contient des fonctions (ex. `cron`, `net` : tiers, non inclus), ajoute-le à cette liste.
