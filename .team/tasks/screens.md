@@ -31,3 +31,10 @@ TASK: C7
 CHANGED: .design/mockups (assets/mockup.css, build.mjs, motion.mjs, screens-b.mjs, png/ 191)
 TESTS: ok — build sans erreur, 191/191 PNG
 NOTE: N3 `.dots i` en textFaint ; N4 S13b : carte de session entière (carte 150 px, 2 tuiles, progression 64 px) ; N5 plus aucune couleur hex dans mockup.css/build.mjs/motion.mjs (var(--…)). C8 : attend la fusion de Y8 (system).
+
+### [screens] 2026-12-01 — C8
+STATUS: DONE
+TASK: C8
+CHANGED: .design/mockups/assets/mockup.css (.secs), png/S07a-f, png/store-fr-*/store-en-* (16)
+TESTS: ok — build sans erreur, S07 et stores regénérés avec `--flash-faster:#0F7F46` (merge de redesign)
+NOTE: N6 : secteurs inactifs sans fond + trait 4 px tick-off, actif plein. motion.html lit assets/tokens.css : à jour sans PNG. Les autres PNG (clair/sombre hors Live) n'utilisent pas flash-faster, non regénérés.
