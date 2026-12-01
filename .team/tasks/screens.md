@@ -7,3 +7,10 @@
 - [ ] C5 — PNG de chaque frame + colonne Maquette dans SCREENS.md
 
 ## Comptes-rendus
+
+### [screens] 2026-12-01
+STATUS: DONE
+TASK: C1-C5
+CHANGED: .design/mockups/ (7 pages de groupe, index.html prototype, motion.html, store-fr/en.html, frames/, png/ 191, build.mjs, shot.mjs), .design/SCREENS.md (colonne Maquette)
+TESTS: ok — build.mjs sans erreur, 191/191 PNG (Edge headless, `node .design/mockups/build.mjs && node .design/mockups/shot.mjs`)
+NOTE: aucun outil Figma. Manques pour system : pas d'icônes Google/Apple (règle « pas de marques »), onglets = Piste/Sessions/Circuits/Réglages (i18n) au lieu de Live/Analyse du système. EN des stores traduit à la main dans store.mjs (pas depuis i18n/en). Branche team/screens, non fusionnée.
