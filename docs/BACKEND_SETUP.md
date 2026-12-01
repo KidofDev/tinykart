@@ -55,15 +55,23 @@ secrets ne sont pas configurés.
     seuls les canaux privés (RLS sur `realtime.messages`) sont autorisés.
 11. **Extensions** (Database → Extensions) : activer **`pg_cron`** (Supabase Cron) et **`pg_net`** ;
     `postgis` est créé par les migrations (schéma `extensions`).
-12. **Secrets des Edge Functions** (jamais dans le dépôt) :
-    `supabase secrets set --remote=<ref> --env-file supabase/functions/.env.<env>` (fichier ignoré
-    par git). Les noms ne peuvent pas commencer par `SUPABASE_`. Liste exacte : à compléter quand
-    l'agent `api` aura livré les fonctions.
+12. **Secrets des Edge Functions et du Vault** (jamais dans le dépôt), **par projet** (staging et
+    production, valeurs différentes) :
+    - secret Edge `ALLOWED_ORIGINS` (origines autorisées par CORS : l'origine GitHub Pages de la page
+      de suppression, par ex. `https://<toi>.github.io`, séparées par des virgules) :
+      `npx supabase secrets set --remote=<ref> ALLOWED_ORIGINS=https://<toi>.github.io`
+      (ou `--env-file supabase/functions/.env.<env>`, fichier ignoré par git). Les noms ne peuvent
+      pas commencer par `SUPABASE_` ;
+    - secrets **Vault** lus par les tâches Cron (SQL Editor du projet, une seule fois) :
+      `select vault.create_secret('https://<ref>.supabase.co', 'project_url');` et
+      `select vault.create_secret('<clé secrète sb_secret_…>', 'cron_secret_key');`
+      (la clé **secrète** du projet, étape 3 ; elle ne quitte jamais Supabase). Pour une rotation :
+      `vault.update_secret`.
 13. **Secrets EAS** (builds cloud) : `EXPO_PUBLIC_SUPABASE_URL` et
     `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (section E), un jeu par environnement EAS
     (`development` et `preview` → staging ; `production` → production).
 14. **Premier déploiement** (section F) : staging d'abord, vérification, puis production.
-15. **Page de suppression de compte** pour Google Play (section G) et mise à jour de
+15. **Page de suppression de compte** pour Google Play (section G : `config.js`, URL de redirection Auth) et mise à jour de
     `docs/privacy.md`.
 16. **Test de restauration** de sauvegarde sur un projet jetable (`scripts/backend/restore.md`).
 17. **Vérification finale** (section H).
@@ -197,10 +205,11 @@ Prérequis : CLI Supabase (`npx supabase`, version 3.4.0 déjà en devDependency
 export SUPABASE_ACCESS_TOKEN=sbp_xxx
 export SUPABASE_DB_PASSWORD=<mot-de-passe-base>
 npx supabase link --project-ref <ref>
+# les fonctions importent des dossiers hors de supabase/functions : --use-api bundle côté serveur, sans Docker
 npx supabase db push --remote --dry-run        # lire la liste
 npx supabase db push --remote --yes
 npx supabase config push --remote=<ref>        # Auth, fournisseurs, modèles (lit supabase/.env)
-npx supabase functions deploy --remote --yes      # toutes les fonctions
+npx supabase functions deploy --use-api --remote --yes      # toutes les fonctions
 npx supabase secrets set --remote=<ref> --env-file supabase/functions/.env.<env>
 ```
 
@@ -228,7 +237,13 @@ Google Play exige une URL publique expliquant comment supprimer son compte :
 3. Play Console → _App content → Data safety → Data deletion_ : colle cette URL. Déclare aussi
    les nouvelles données (e-mail, identifiants de compte, sessions GPS sauvegardées) dans _Data
    safety_ et mets à jour `docs/privacy.md`.
-4. Les demandes reçues par e-mail se traitent dans Supabase : **Authentication → Users →** l'utilisateur
+4. **Configuration de la page** : renseigne `docs/delete-account/config.js` avec l'URL du projet de
+   **production** et sa clé **publishable** (publiques ; jamais la clé secrète).
+5. **Auth → URL Configuration → Redirect URLs** : ajoute l'URL publique de la page (par ex.
+   `https://<toi>.github.io/<depot>/delete-account/`), sinon le retour de connexion Google / lien
+   magique vers la page est refusé. Ajoute la même URL dans `additional_redirect_urls` de
+   `supabase/config.toml` (puis `supabase config push --remote=<ref>`).
+6. Les demandes reçues par e-mail se traitent dans Supabase : **Authentication → Users →** l'utilisateur
    **→ Delete user** (les tables suivent par cascade).
 
 ## H. Vérification finale
