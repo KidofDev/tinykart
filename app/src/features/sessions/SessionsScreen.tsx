@@ -49,8 +49,6 @@ export function SessionsScreen() {
   const records = (data?.records ?? []).filter(
     (r) => !sessionHidden(r.sessionId) && !trackHidden(r.trackId),
   );
-  const trackName = (id: string | null) =>
-    (id && tracks.find((x) => x.id === id)?.name) || t('noTrack');
   const recordIds = new Set(records.map((r) => r.sessionId));
   const doImport = () => void importFile().then((ok) => ok && reload());
 

@@ -1,6 +1,6 @@
 import { describe, expect, test } from '@jest/globals';
 
-import { colorRuns } from '../Charts';
+import { colorRuns } from '../colorRuns';
 
 const scale = ['#000001', '#000002', '#000003', '#000004'] as const;
 const line = (ys: number[]) => ys.map((y, x) => ({ x, y }));
@@ -21,7 +21,7 @@ describe('colorRuns (speed-coloured chart line)', () => {
   });
 
   test('values outside the range clamp to the end colours; a flat line is one run', () => {
-    expect(colorRuns(line([-5, 99]), 0, 10, scale).map((r) => r.color)).toEqual([
+    expect(colorRuns(line([-5, -5, 99, 99]), 0, 10, scale).map((r) => r.color)).toEqual([
       '#000001',
       '#000004',
     ]);

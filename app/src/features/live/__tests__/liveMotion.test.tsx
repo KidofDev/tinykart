@@ -10,7 +10,14 @@ import * as Haptics from 'expo-haptics';
 
 import type { TimingEvent } from '@chrono/timing-core';
 
-import { contrastRatio, LiveDisplay, liveColors, liveFlashColors } from '@/design';
+import {
+  contrastRatio,
+  FLASH_WHITE_AT,
+  LiveDisplay,
+  liveColors,
+  liveFlashColors,
+  liveGauge,
+} from '@/design';
 import { deltaBarValue } from '@/design/components/LiveDisplay';
 import { makeMutable, takeSequenceLog } from '@/design/__tests__/mocks/reanimated';
 import { renderWithTheme } from '@/design/__tests__/mocks/renderWithTheme';
@@ -154,11 +161,9 @@ describe('line-crossing flash', () => {
   });
 });
 
-// DIRECTION.md §2.7 (« under a lap flash every figure is white »). The helper `liveFigureColor` and
-// its tokens are tested in design/__tests__/tokens.test.ts, but LiveDisplay does not apply it yet:
-// the best-lap violet stays violet on the violet flash. These two render tests document that and
-// are `test.failing` until D3 wires the flash into LiveDisplay (a `flash` shared value prop):
-// then remove `.failing` and drop the cast below.
+// DIRECTION.md §2.7: under a lap flash every figure is white. The coloured figures (best lap in
+// violet, last lap when it is a record) carry a white twin that fades in with the flash (UI thread);
+// `liveFigureColor` (tokens.test.ts) is the same rule as a pure function.
 describe('white figures under a lap flash (rendered)', () => {
   const live = {
     lapTimeMs: 1000,
@@ -172,28 +177,49 @@ describe('white figures under a lap flash (rendered)', () => {
     predictedMs: 51_300,
     viewport: { width: 800, height: 400 },
   };
-  const figureColor = (id: string, text: string) =>
-    (
-      StyleSheet.flatten(within(screen.getByTestId(id)).getByText(text).props.style) as {
-        color?: string;
-      }
-    ).color;
-  // the flash is an `underlay` + a shared value; `flash` is the prop D3 adds
-  const withFlash = (peak: number) => ({ flash: makeMutable(peak) }) as object;
+  const hidden = { includeHiddenElements: true } as const;
+  // the Reanimated mock's shared value, typed for the prop
+  const shared = (v: number) => makeMutable(v) as never;
+  const opacityOf = (id: string) =>
+    (StyleSheet.flatten(screen.getByTestId(id, hidden).props.style) as { opacity?: number })
+      .opacity;
+  const colorOf = (id: string) =>
+    (StyleSheet.flatten(screen.getByTestId(id, hidden).props.style) as { color?: string }).color;
 
-  test.failing('« Best » is white at the peak of the flash', async () => {
-    await renderWithTheme(<LiveDisplay {...live} {...withFlash(FLASH_PEAK)} />);
-    expect(figureColor('live-best', '51.24')).toBe(liveColors.text);
-  });
-
-  test.failing('« Last » (a best lap) is white at the peak of the flash', async () => {
-    await renderWithTheme(<LiveDisplay {...live} {...withFlash(FLASH_PEAK)} />);
-    expect(figureColor('live-last', '51.24')).toBe(liveColors.text);
-  });
-
-  test('at rest (no flash) « Best » keeps its violet', async () => {
+  test('at rest the figures keep their colours and the white twin is invisible', async () => {
     await renderWithTheme(<LiveDisplay {...live} />);
-    expect(figureColor('live-best', '51.24')).toBe(liveColors.personalBest);
+    expect(colorOf('live-best-text')).toBe(liveColors.personalBest);
+    expect(colorOf('live-last-text')).toBe(liveColors.personalBest);
+    expect(opacityOf('live-best-white')).toBe(0);
+    expect(opacityOf('live-last-white')).toBe(0);
+  });
+
+  test.each(['live-best', 'live-last'])(
+    '« %s » is fully white at the peak of the flash',
+    async (id) => {
+      await renderWithTheme(
+        <LiveDisplay {...live} flash={shared(FLASH_PEAK)} flashPeak={FLASH_PEAK} />,
+      );
+      expect(opacityOf(`${id}-white`)).toBe(1);
+      // the twin is the same figure drawn in the Live white
+      const twin = within(screen.getByTestId(`${id}-white`, hidden)).getByText('51.24', hidden);
+      expect(StyleSheet.flatten(twin.props.style as never)).toMatchObject({
+        color: liveColors.text,
+      });
+    },
+  );
+
+  test('it is progressive: half-way to the « all white » threshold, half white', async () => {
+    const share = FLASH_WHITE_AT / 2;
+    await renderWithTheme(
+      <LiveDisplay {...live} flash={shared(FLASH_PEAK * share)} flashPeak={FLASH_PEAK} />,
+    );
+    expect(opacityOf('live-best-white')).toBeCloseTo(0.5, 5);
+  });
+
+  test('the white figures themselves have no twin (already white)', async () => {
+    await renderWithTheme(<LiveDisplay {...live} flash={shared(FLASH_PEAK)} />);
+    expect(screen.queryByTestId('live-predicted-white', hidden)).toBeNull();
   });
 });
 
@@ -217,17 +243,52 @@ describe('LiveDisplay motion', () => {
     expect(deltaBarValue(-5000, 1000)).toBe(1);
   });
 
-  test('delta bar is decorative and follows the delta', async () => {
+  test('the delta gauge is decorative, instant and follows the delta (24 ticks of 0.05 s)', async () => {
     await renderWithTheme(<LiveDisplay {...base} deltaMs={-500} />);
     expect(screen.queryByTestId('live-delta-bar')).toBeNull();
     const bar = screen.getByTestId('live-delta-bar', { includeHiddenElements: true });
-    const scales = bar.children
-      .filter((c): c is Exclude<typeof c, string> => typeof c !== 'string')
-      .map((c) => StyleSheet.flatten(c.props.style) as { transform?: { scaleX?: number }[] })
-      .map((s) => s.transform?.find((t) => 'scaleX' in t)?.scaleX)
-      .filter((v): v is number => v != null);
-    expect(scales[0]).toBeCloseTo(0.5);
-    expect(scales[1]).toBeLessThan(0.001);
+    expect(bar.props.accessibilityElementsHidden).toBe(true);
+    const tick = (i: number) =>
+      (
+        StyleSheet.flatten(
+          screen.getByTestId(`live-delta-gauge-tick-${i}`, { includeHiddenElements: true }).props
+            .style,
+        ) as { backgroundColor?: string }
+      ).backgroundColor;
+    // −0.50 s = 10 ticks to the right of the zero, white; everything else unlit; no animation
+    for (let i = 12; i < 22; i++) expect(tick(i)).toBe(liveGauge.on);
+    expect(tick(11)).toBe(liveGauge.off);
+    expect(tick(22)).toBe(liveGauge.off);
+    // never animated on Live: a plain view, no entry overlay
+    expect(
+      screen.getByTestId('live-delta-gauge-tick-12', { includeHiddenElements: true }).children,
+    ).toHaveLength(0);
+  });
+
+  test('direction label: ▲ faster / ▼ slower, hidden at zero', async () => {
+    await renderWithTheme(<LiveDisplay {...base} deltaMs={-214} />);
+    expect(screen.getByTestId('live-direction').children.join('')).toContain('▲');
+    await screen.unmount();
+    await renderWithTheme(<LiveDisplay {...base} deltaMs={300} />);
+    expect(screen.getByTestId('live-direction').children.join('')).toContain('▼');
+    await screen.unmount();
+    await renderWithTheme(<LiveDisplay {...base} deltaMs={0} />);
+    expect(screen.queryByTestId('live-direction')).toBeNull();
+  });
+
+  test('sector indicators are display-only: 44 pt, no border, current one filled', async () => {
+    await renderWithTheme(<LiveDisplay {...base} lapN={3} sector={1} sectorCount={3} />);
+    const st = (n: number) =>
+      StyleSheet.flatten(screen.getByTestId(`live-sector-${n}`).props.style) as {
+        minHeight: number;
+        backgroundColor: string;
+        borderWidth?: number;
+        borderBottomWidth?: number;
+      };
+    expect(st(2)).toMatchObject({ minHeight: 44, backgroundColor: liveColors.text });
+    expect(st(1)).toMatchObject({ backgroundColor: 'transparent', borderBottomWidth: 4 });
+    expect(st(1).borderWidth).toBeUndefined();
+    expect(screen.getByTestId('live-sector-1').props.onPress).toBeUndefined();
   });
 
   test('a new best lap pulses « Best » once; not on the first lap', async () => {

@@ -28,7 +28,7 @@ import { Tip, TIP_IDS } from '@/features/common/Tip';
 import { LiveTour } from '@/features/onboarding/LiveTour';
 
 import { createFeedback, lapTone } from './announcer';
-import { LapFlash, useLapFlash } from './LapFlash';
+import { FLASH_PEAK, LapFlash, useLapFlash } from './LapFlash';
 import { statusErrorKey } from './status';
 import { StopHint } from './StopHint';
 import { useRunningClock } from './useRunningClock';
@@ -225,6 +225,8 @@ function LiveSession() {
         signalHz={status?.rateHz ?? null}
         orientation="landscape"
         underlay={<LapFlash flash={flash.flash} tone={flash.tone} />}
+        flash={flash.flash}
+        flashPeak={FLASH_PEAK}
         testID="live-display"
       />
       <View

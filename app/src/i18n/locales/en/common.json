@@ -45,7 +45,9 @@
     "predicted": "Predicted",
     "delta": "Delta",
     "lapTime": "Lap time",
-    "waiting": "Waiting for the line"
+    "waiting": "Waiting for the line",
+    "fasterLabel": "Faster",
+    "slowerLabel": "Slower"
   },
   "activity": {
     "trace": "Track trace",
