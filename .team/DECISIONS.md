@@ -194,3 +194,4 @@
 - 2026-12-01 — [lead] `liveColors.accent` = #B3D6FF (dev, D1) : #A9D1FF tombait à 2,96:1 sous le flash à 0,9 ; synchronisé dans tokens.css (x2), index.html, figma-replay et DIRECTION §3.4. Variable Figma non mise à jour (quota).
 - 2026-12-01 — [dev] D1fix (f) : `app/assets/brand-src` laissé tel quel, remplacé en D4 (nouvelle icône) ; `app.json` déjà à `#070B14`, les PNG d'icône gardent `#0B0D10` jusqu'à D4.
 - 2026-12-01 — [lead] `.design/` ajouté à .prettierignore : maquettes HTML, frames générées et scripts de design (230 fichiers) ne sont pas du code de l'app ; `npm run ci` (format:check) redevient vert.
+- 2026-12-01 — [lead] ShareCard (S21) confié à screens (C12) plutôt qu'à dev, déjà chargé par D3 : exception de périmètre limitée à ShareCard.tsx et features/share.

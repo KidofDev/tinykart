@@ -14,6 +14,7 @@ Lis `.team/briefs/dev.md` (règles de code : node_modules en jonctions, rien à 
 - [ ] C9 — Écrans S01-S04 (onboarding, compte) selon `demarrage-compte.html`.
 - [ ] C10 — Écrans S12-S20 (circuits, éditeur, KartBox, profil, réglages, karts, simulateur, permissions, à propos) selon `circuits-kartbox.html` et `reglages.html`.
 - [ ] C11 — S21 image de partage (`ShareCard` : demande à dev via compte-rendu si c’est dans design/) et textes stores.
+- [ ] C12 — S21 ShareCard selon ta propre demande (C11) : tu es autorisé à modifier `app/src/design/components/ShareCard.tsx` (+ ses tests), `features/share/**` ; prop `format: "story" | "square"`, fond uni sans dégradé, puis ajoute « story 9:16 ou carré » aux textes des stores. dev ne touche pas à ces fichiers.
 
 ## Comptes-rendus
 
