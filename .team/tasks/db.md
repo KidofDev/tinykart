@@ -86,3 +86,20 @@ Note lead : `package.json` racine (à toi) — script proposé `"test:e2e:backen
 - [ ] **S3 BLOQUANT** : quota vérifié aussi à l'update (réactivation d'une ligne supprimée).
 - [ ] MINEURS à faire aussi : S6 (`driven_at` arrondi au jour dans les classements), S7 (uid non déductible de `avatar_path` si faisable sans casser api — coordonne dans ton compte-rendu), S8 (`publish_track` ne copie que les champs géométriques nécessaires), S11 (l'export ne révèle pas les blocages posés par les autres — vue/fonction utilisée par export-data), **S13** (tests pgTAP manquants : `devices`, `setup_presets`, `private.*`, update/delete directs sur `lap_verifications`, `friendships`, `live_*`, et anon sur chacune).
 Nouvelles migrations uniquement. Tests de non-régression pour chaque faille.
+
+---
+## Compte-rendu — B8 (audit de sécurité) : prêt à fusionner
+STATUS: DONE
+TASK: B8 (S1 S2 S3 bloquants ; S6 S8 S11 S13 ; S7 partiel)
+CHANGED: supabase/migrations/20261201180000_security_fixes.sql, supabase/tests/database/110_security.sql (nouveau, 75 tests), 070_social.sql (block_user silencieux), 080_leaderboards.sql (S6), packages/db-types/src/database.ts (régénéré : + export_friendships)
+TESTS: ok — test:db 12 fichiers / 569 tests (dont ceux d'api) ; test:rls 41 (contrat v1 intact, y compris blobs `fixesGz`) ; db-types typecheck + gen:check. Sans la migration, 110_security échoue.
+NOTE:
+- S1 : v1 → les blobs passent par `private.set_legacy_blobs` ; PostgREST direct ne peut plus les écrire. Quota 40 Mo (testé avec 20 × 2 M caractères), blob > 2 M refusé, tombe libère le quota. Le client v1 reçoit une erreur P0001 `too_large`/`quota_exceeded` sur dépassement (rien de plus à faire côté app v1).
+- S2/S3 : testés dans les deux sens (le blocage de B tient après block+unblock de A ; résurrection par UPDATE et par upsert refusée au quota ; 201e ligne refusée, tombes comprises ; modification d'une ligne existante toujours possible).
+- S7 : `block_user` n'est plus un oracle, MAIS `avatar_path` contient toujours l'uid (voir DECISIONS) — décision d'architecture à prendre (avatars privés + URL signées ?) ; je ne l'ai pas changé pour ne pas casser `api`/`client`.
+- S8 : le circuit public est reconstruit à partir de champs contrôlés ; testé avec des clés libres (`secret`, `notes`, `email`, clés ajoutées dans les portes et le tracé).
+- S11 → **api** : dans `export-data`, lire les amitiés via `admin.rpc('export_friendships', { p_user: userId })` au lieu de `from('friendships').or(...)` (la fonction filtre `status <> 'blocked' or blocked_by = uid`) ; `account-data.ts` : S16 (`setups` n'a pas de colonne `id` : `orderBy: ['session_id']`) reste à toi.
+- S13 : couverts dans 110 — devices, setup_presets (B ne lit/insère/modifie/supprime pas, anon), `private.*` (authenticated et anon, + fonctions internes non exécutables), update/delete directs de lap_verifications / friendships / live_sessions / live_session_members, anon sur chacune. Reste hors harnais : « B ne supprime pas le fichier de A » (Storage réel) → à ajouter au test e2e contre la vraie pile (non fait ici).
+
+## B9 — e2e Storage croisé (lead, 2026-12-01)
+- [ ] Dans `supabase/tests/e2e/flow.test.mjs` : un 2e compte B ne peut ni lire, ni écraser, ni supprimer la trace ni l'avatar de A via l'API Storage (attendus : erreurs / objets intacts) ; vérifie aussi qu'un chemin `traces/<uid de A>/...` refusé à l'upload pour B. Exécution réelle en CI.

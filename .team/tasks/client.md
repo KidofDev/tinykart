@@ -54,3 +54,10 @@ NOTE: isUnmetered = expo-network (type ≠ CELLULAR). Un élément refusé `inva
 
 ## K3ter (lead, 2026-12-01) — suite de l'audit (S10)
 - [ ] `secure_password_change = true` : le changement de mot de passe depuis l'app doit appeler `supabase.auth.reauthenticate()` (code envoyé par e-mail) puis `updateUser({ password, nonce })` ; écran avec saisie du code, FR/EN, erreurs propres, tests. À faire avec K4.
+
+## Compte-rendu K4 + K3ter (client)
+STATUS: DONE
+TASK: K4, K3ter
+CHANGED: services/auth/{supabase,errors,index}.ts + contracts.ts (AuthService.reauthenticate, updatePassword(pw, nonce), codes invalidCode/reauthRequired) ; services/sync/backend.ts (export via `export-data`, repli sur les tables si 404) ; services/cloud/{api,index}.ts (nouveau : profil, circuits, classements, karts de location, amis, stand — RPC de DATA_MODEL §3.3-3.7) ; features/auth/{PublicProfile,AccountScreens,AccountSection}.tsx ; i18n auth + nouveau namespace `cloud` (fr/en) ; tests
+TESTS: ok — tsc, lint 0, jest 652 (49 suites), test:static, prettier
+NOTE: K4 — suppression = Edge Function `delete-account` {confirm:true} (repli RPC `delete_my_account` si 404 ; en cas d'échec la session est conservée), export = `export-data` {traceLinks:true}, pseudo (3-20 car., erreurs username_taken / invalid_username / rate_limited traduites) + interrupteur « profil public » (verrouillé sans pseudo). L'import des sessions locales avec progression existait (ImportFlow), il envoie maintenant aussi devices/réglages. K3ter — écran « changer le mot de passe » en 2 étapes : envoi du code (`reauthenticate()`), puis code à 6 chiffres + nouveau mot de passe (`updateUser({password, nonce})`) ; un lien de récupération n'exige pas de code. `supabase/config.toml` (ops) a encore `secure_password_change = false` : à passer à true pour que l'étape soit imposée côté serveur. Non testé contre un vrai projet.

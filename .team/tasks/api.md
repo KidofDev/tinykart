@@ -47,3 +47,15 @@ NOTE: verify-lap mappe trace_changed → 409 et not_found → 404 (erreurs P0001
 - [ ] **S16 IMPORTANT (bug)** : `_shared/account-data.ts:25` trie `setups` par une colonne `id` inexistante → `export-data` échoue pour tous. Corrige + test qui l'aurait attrapé (requête validée contre le schéma de `@chrono/db-types`).
 - [ ] **S4** : remplacer une trace vérifie le quota de 100 Mo (taille nette). **S5** : un seul avatar par utilisateur (chemin fixe ou nettoyage), taille et type MIME bornés.
 - [ ] MINEURS : S12 (seuls le pilote/les rôles prévus émettent les messages de commande du stand), S15 (regex de chemins Storage stricte), S7 si db te le demande.
+
+### A9 — 2026-12-01 (team/api)
+STATUS: DONE
+TASK: A9 (S16, S4, S5, S15, S11, S12)
+CHANGED: supabase/functions/_shared/{account-data.ts,schema.test.ts,testing.ts}, export-data/*, verify-lap/handler.ts (SELECTS exporté), storage-gc/*, supabase/migrations/20261201180000_storage_hardening.sql, supabase/tests/database/051_storage_hardening.sql (10), supabase/tests/e2e/flow.test.mjs (+ étape export-data), packages/stand-protocol (acceptsEvent + correction de la recherche dans le prototype), docs/backend/STAND.md
+TESTS: npm run ci complet vert (test:db 503, jest, static, gen:check) ; deno 66 ok ; e2e non exécutable ici (Docker).
+- S16 : `setups` triée par `session_id`. Nouveau `_shared/schema.test.ts` : lit `@chrono/db-types` et vérifie tables, colonnes propriétaire, tri, SESSION_COLUMNS, SELECTS de verify-lap et RPC ; muté avec l'ancienne valeur il échoue (« setups.id n'existe pas »). Étape export-data ajoutée au e2e (à lancer en CI).
+- S4 : `private.trace_quota_ok(name)` (taille nette hors fichier remplacé) sur insert ET update. S5 : `private.avatar_slots_ok()` ≤ 3 avatars (pas 1 : l'ancien avatar reste jusqu'au passage de storage-gc, sinon on ne pourrait pas en changer). Taille/MIME : déjà bornés par le bucket (512 Ko, webp/jpeg/png).
+- S15 : regex d'UUID strictes (politiques, `gc_enqueue_orphans`, `PATH_RE`) et nom ne commençant pas par « . ».
+- S11 : l'export n'inclut plus les blocages posés par l'autre personne (omissions restantes : user_metadata Auth, public_tracks.created_by, rate_limits — non exportés, à documenter côté privacy).
+- S12 : politique Realtime inchangée (le champ `event` n'est pas garanti disponible à l'autorisation, non vérifiable sans Docker) → `acceptsEvent(receiver, event)` côté app, documenté. Bug trouvé au passage : `SENDERS`/`VALIDATORS` consultés avec `constructor` passaient (prototype) → `Object.hasOwn`.
+- S7 : non demandé par db, non traité.
