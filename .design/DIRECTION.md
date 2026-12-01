@@ -19,7 +19,7 @@ Ce document fait foi pour la phase 3 (Figma, agent `system`) et la phase 6 (code
 
 1. **Accent décalé vers le cyan historique** : `#5B9BFF` → `#5AA8FF` (sombre), `#1650C8` → `#0E5AA7` (clair). Raison : en clair, l'accent `#1650C8` (teinte 220°) n'était qu'à 38° du violet « meilleur tour » `#6A3BD0` (259°) ; « Tour 7 » et « ★ meilleur » se confondaient. Nouvel écart : 52° (sombre) / 49° (clair), même teinte (210-212°) dans les deux thèmes.
 2. **Pas de halo, pas de dégradé, pas de flou.** Cartes à fond plat `surface` + bordure 1 px (le dégradé de 4 % des esquisses est supprimé). Le « verre » du Live = remplissage blanc 10 % + bordure blanche 22 %, sans `BlurView`. Aucune ombre colorée ni lueur autour de l'accent : la lumière d'un voyant = son contraste allumé / éteint. C'est le garde-fou contre le « néon sur noir ».
-3. **Live, tailles minimales** (les esquisses mettaient 11 px et 26 px) : libellés ≥ 14 pt en `text` blanc (jamais `textDim` sur le verre au-dessus du vert : 4,14:1), chiffres secondaires ≥ 32 pt (`numericM`), temps au tour 56 pt (`numericL`), delta ≥ 96 pt (`numericXL` réduit à la largeur). Cibles 64 pt.
+3. **Live, tailles minimales** (les esquisses mettaient 11 px et 26 px) : libellés ≥ 14 pt en `text` blanc (jamais `textDim` sur le verre au-dessus du vert : 4,14:1), chiffres secondaires ≥ 32 pt (`numericM`), temps au tour 56 pt (`numericL`), delta ≥ 96 pt (`numericXL` réduit à la largeur). Cibles **interactives** 64 pt (« Terminer », toute commande utilisable en roulant). *Amendement du 2026-12-01 (validation des maquettes)* : les indicateurs **non interactifs** du Live (secteur courant S1/S2/S3, état, batterie, signal) ne sont pas des cibles : hauteur ≥ 44 pt suffit, aucun rôle bouton (`accessibilityRole` texte, libellé « Secteur 2 sur 3 »), aucune bordure de bouton, aucun `onPress`. S'ils deviennent un jour appuyables, ils passent à 64 pt. Style : secteur courant = fond graduation allumée `#FFFFFF` + texte `liveColors.neutral` ; secteurs inactifs = **sans remplissage** (texte blanc directement sur le verre) + trait inférieur 4 pt graduation éteinte `#FFFFFF33`. Un remplissage `#FFFFFF33` sous un texte blanc 14 pt est interdit (3,42:1 sur verre au-dessus de `liveColors.faster`).
 4. **Bordure fonctionnelle** : `border` (1,4-1,6:1) est décoratif (cartes, séparateurs). Toute limite d'élément interactif (champ, segmented, interrupteur éteint, puce non sélectionnée) utilise `textFaint` (4,73:1 / 4,42:1 sur `surface`, WCAG 1.4.11).
 5. **Curseur et sélection sur la carte** en `text` (blanc / encre) avec liseré `bg` 2 px, jamais en `accent` : les premiers paliers de `speedScale` sont bleus.
 6. **Onglet actif** = accent + icône pleine + libellé gras (jamais la couleur seule).
@@ -94,7 +94,7 @@ Luminance strictement monotone en vision normale, protanopie, deutéranopie et t
 | `liveColors.textDim` | `#E6EBF0` | faster 5,07 / 4,14 (grands chiffres seulement sur verre) |
 | `liveColors.personalBest` | `#D9C2FF` | min 3,80 / 3,10 (≥ 32 pt) |
 | `liveColors.accent` | `#A9D1FF` (était `#8FE3FF`, même teinte que l'accent) | min 3,84 / 3,13 ; sous flash à 85 % : min 3,54 |
-| `liveFlashColors` | inchangés : `#138A4E` `#C62A22` `#7446D6` `#1C7EA8` | blanc sous flash à 85 % : 5,60 · 7,06 · 7,22 · 5,76 |
+| `liveFlashColors` | faster **`#0F7F46`** (était `#138A4E`, 2026-12-01), slower `#C62A22`, best `#7446D6`, neutral `#1C7EA8` | blanc sur flash nu à 100 % : 5,07 · 5,59 · 5,85 · 4,57 ; au pic `FLASH_PEAK` 0,9 sur le pire fond Live : 5,16 · 5,77 · 6,14 · 4,71 |
 | Verre (panneau) | fond `#FFFFFF1A`, bordure `#FFFFFF38`, rayon `md` | — |
 | Graduation allumée / éteinte | `#FFFFFF` / `#FFFFFF33` | allumée contre éteinte : neutre 11,04 · faster 4,04 · slower 5,16 |
 
@@ -126,7 +126,7 @@ Plafonds `maxFontSizeMultiplier` inchangés. Live : libellés = `label` à 14 pt
 ## 6. Espacements, rayons, cibles, ombres
 - Grille de 4 pt (`space(n) = 4n`) : marge d'écran 16, padding de carte 12, écart entre cartes 8, entre sections 24 ; Live : marge 16 + zone sûre, écart entre panneaux 12.
 - Rayons : `xs 2` (**ajout** : graduations), `sm 6` (champs, segmented, badges carrés), `md 12` (cartes, boutons, panneaux de verre), `lg 20` (feuilles, haut seulement), `pill 999` (puces, badges). Barre d'onglets pleine largeur avec filet `border` en haut (pas de pilule flottante : signature de B).
-- Cibles : `HIT 44` partout, 64 sur Live ; boutons principaux 52 de haut.
+- Cibles : `HIT 44` partout, 64 sur Live pour tout élément interactif (indicateurs non interactifs du Live : ≥ 44, voir §2.3) ; boutons principaux 52 de haut.
 - Ombres : recettes `elevation` actuelles inchangées. Cartes = niveau 0 (bordure, pas d'ombre) dans les deux thèmes ; niveau 1 = menus et puces flottantes, 2 = toasts, 3 = feuilles. En sombre, la hiérarchie passe par `surface` → `surfaceAlt`, pas par l'ombre.
 - Icônes : grille 24, trait 1,75 pt, terminaisons et angles carrés, pleines seulement à l'état actif ; un point de 4 pt sert de « voyant » d'état.
 
@@ -140,3 +140,11 @@ Plafonds `maxFontSizeMultiplier` inchangés. Live : libellés = `label` à 14 pt
 ## 8. À faire par rôle
 - `system` (Figma) : variables couleur modes clair / sombre avec les noms ci-dessus, + collection `live` ; composant `SegmentedGauge` (delta, batterie, signal, progression) avec états ; règles 2 à 6 dans la page « Guide ».
 - `dev` (phase 6) : modifier les valeurs de `tokens.ts` (accent, fonds, `liveColors.neutral` / `accent`, `label.letterSpacing`, `numericXL/L.letterSpacing`, `radius.xs`) ; `tokens.test.ts` doit rester vert sans changer ses seuils.
+
+### Amendement du 2026-12-01 (validation des maquettes, architect)
+- **Flash « plus rapide »** : `liveFlashColors.faster = '#0F7F46'` (au lieu de `#138A4E`). Teinte 149° (vert, inchangée à 1° près : se lit toujours « plus rapide ») ; distinct de `liveColors.faster` `#0B7140` (rapport de luminance 1,20 : le flash reste visible sur un fond déjà vert ; une valeur plus sombre comme `#0D7842` tomberait à 1,10, flash invisible) ; sans confusion avec `best` `#7446D6` (259°) ni `personalBest` `#D9C2FF`. Blanc dessus : 5,07:1 nu à 100 %, 5,16:1 au pic 0,9 sur le pire fond Live.
+- **Règle de mesure sous flash** : blanc sur flash nu à 100 % ≥ 4,5 (cas des maquettes) ; au pic, sous verre, seuls les chiffres (≥ 32 pt) doivent tenir 3:1 (4,29 pour faster, 3,95 pour neutral). Le flash est transitoire (< 1 s) : les libellés 14 pt sont exigés à 4,5 sur l'**état stable** (fond Live + verre : 4,96 au minimum).
+- **Correction** : le pic réel du flash est `FLASH_PEAK = 0,9` (`features/live/LapFlash.tsx`), pas 85 % : la mention « sous flash à 85 % » de la ligne `liveColors.accent` (§3.4) est à recalculer à 0,9 par `dev` (test existant).
+- `dev` : `app/src/design/tokens.ts` → `liveFlashColors.faster: '#0F7F46'` (`liveColors.faster` inchangé) ; vérifier que `tokens.test.ts` (bloc « Live lap flash ») et `liveMotion.test.tsx` restent verts sans toucher aux seuils ; secteurs du Live selon §2.3 (non interactifs).
+- `system` : `--flash-faster:#0F7F46` dans `.design/system/tokens.css`, `.design/mockups/assets/tokens.css` et la copie en ligne de `.design/system/index.html` ; GUIDE §4 et §6 : « 64 pt pour les éléments interactifs du Live ».
+- `screens` : regénérer les PNG (S07, `motion.html`) après le changement de jeton ; secteurs inactifs selon §2.3 (N6).
