@@ -73,3 +73,15 @@ NOTE: backend.yml : le diff texte bloquant est remplacé par `compare-db-types.m
 ## O10 — CI de bout en bout + suites d'api (lead, 2026-12-01)
 - [ ] Ajoute le job `e2e` de `backend.yml` donné par db (compte-rendu B7 en bas de `.team/tasks/db.md`, section « Commande exacte pour backend.yml ») : pile locale avec edge-runtime, `supabase functions serve` en arrière-plan, `node --test supabase/tests/e2e/`, journaux des fonctions en artefact si échec.
 - [ ] BACKEND_SETUP : désactiver « Allow public access » dans Realtime (mode stand privé), et vérifie que tous les secrets/variables cités par api (Vault `project_url`, `cron_secret_key`, `ALLOWED_ORIGINS`) et par db/client sont listés avec leur étape.
+
+## Compte-rendu O10 (ops, 2026-12-01)
+STATUS: DONE
+TASK: O10 (+ fusion de backend bc71093 dans team/ops)
+CHANGED: .github/workflows/backend.yml (job e2e), docs/BACKEND_SETUP.md
+TESTS: npm run ci vert ; YAML + schéma action-validator ok ; le job e2e lui-même ne peut tourner que sur GitHub (Docker)
+NOTE: job `e2e` = commande de db B7 telle quelle (npm ci, supabase start sans -x edge-runtime, functions serve en arrière-plan, attente OPTIONS verify-lap, E2E_REQUIRE_FUNCTIONS=1, flow.test.mjs), + artefact `e2e-functions-log` si échec ; aucun secret requis. BACKEND_SETUP : étape 10 réécrite (stand privé, Allow public access à désactiver sur chaque projet, test de vérification) et nouvelle section K, tableau récapitulatif de tous les secrets/variables avec leur étape (ALLOWED_ORIGINS, Vault project_url/cron_secret_key, EXPO_PUBLIC_*, config.js, SMTP, Google/Apple, GitHub). Recoupé avec le code : seul ALLOWED_ORIGINS est lu par les fonctions (Deno.env) ; seuls project_url et cron_secret_key sont lus dans le Vault. Le script racine `test:e2e:backend` proposé par db reste à ajouter par le lead. Correction de mon compte-rendu O9 : Deno est bien installé et les 3 étapes O8 (vendor, deno test 58/58, delete.test 8/8) ont tourné en local.
+
+## O11 — corrections de l'audit de sécurité (lead, 2026-12-01) — détails dans `docs/backend/SECURITY.md`
+- [ ] **S9** : la sauvegarde ne doit pas détenir de droits d'écriture ni un jeton de compte : `db dump --db-url` avec un rôle en **lecture seule** dédié (à créer par le propriétaire, procédure SQL dans BACKEND_SETUP), sans `SUPABASE_ACCESS_TOKEN` ; idem pour monitor.yml. Si un point l'impose quand même, documente la raison.
+- [ ] **S10** : `secure_password_change = true`.
+- [ ] **S14** : actions tierces épinglées par SHA (commentaire avec la version).

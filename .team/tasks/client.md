@@ -44,3 +44,10 @@ NOTE: moteur v2 contre un faux serveur calqué sur DATA_MODEL §3.2 : sync_push 
 ## Suite (lead, 2026-12-01) — `expo-network` est installé, backend contient B6 (social, classements, stand) et `@chrono/stand-protocol`
 - [ ] **K3bis** : `isUnmetered` branché sur `expo-network` ; entités `device` et `setup_preset` dans le moteur ; un élément refusé définitivement (5 échecs ou `invalid`) passe en **erreur visible** (statut de synchro « erreur » + détail dans l'écran de compte), plus jamais « en attente » silencieux — retire le `it.failing` correspondant.
 - [ ] **K4** puis **K5** (voir plus haut). Mode stand : utilise `@chrono/stand-protocol` et `docs/backend/STAND.md`.
+
+## Compte-rendu K3bis (client)
+STATUS: DONE
+TASK: K3bis
+CHANGED: app/src/data/{schema,repos}.ts (migration v4 : devices, setup_presets, karts.kind/kart_type/rental_number/center_track_id, tracks.public_track_id, sync_outbox.last_error ; dépôts devices/setupPresets), services/contracts.ts (SyncEntity +device/setup_preset, SyncFailure, Device, SetupPreset), services/sync/{engine,local,backend,index}.ts, features/auth/{SyncFailures,AccountSection}.tsx, i18n sync.json fr/en, tests
+TESTS: ok — tsc, lint 0, jest 629, test:static (testIDs + i18n), prettier
+NOTE: isUnmetered = expo-network (type ≠ CELLULAR). Un élément refusé `invalid`/`unknown_entity` passe aussitôt en échec, les autres refus après 5 essais ; statut « erreur » (`sync:errors.rejected`) + liste dans l'écran Compte avec Réessayer / Ignorer ; une nouvelle modification de l'élément le remet en file. `it.failing` remplacé par de vrais tests. Wi-Fi seulement : interrupteur dans l'écran Compte. Non testé : `isUnmetered` sur appareil réel.

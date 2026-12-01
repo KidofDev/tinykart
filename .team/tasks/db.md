@@ -79,3 +79,10 @@ Job séparé (Docker, `edge-runtime` NON exclu, `npm ci` à la racine pour `@sup
         run: supabase stop --no-backup
 ```
 Note lead : `package.json` racine (à toi) — script proposé `"test:e2e:backend": "node --import ./supabase/tests/e2e/register-ts.mjs --test supabase/tests/e2e/flow.test.mjs"` ; je n'y ai pas touché.
+
+## B8 — corrections de l'audit de sécurité (lead, 2026-12-01) — détails dans `docs/backend/SECURITY.md` (section Verdict)
+- [ ] **S1 BLOQUANT** : `fixes_gz`/`imu_gz` v1 → plafond 2 Mo, droits de colonne retirés là où possible sans casser l'app v1, quota d'octets par utilisateur.
+- [ ] **S2 BLOQUANT** : `block_user` ne doit jamais écraser/supprimer un blocage posé par l'autre (`on conflict … where status <> 'blocked'`, `unblock_user` ne lève que son propre blocage).
+- [ ] **S3 BLOQUANT** : quota vérifié aussi à l'update (réactivation d'une ligne supprimée).
+- [ ] MINEURS à faire aussi : S6 (`driven_at` arrondi au jour dans les classements), S7 (uid non déductible de `avatar_path` si faisable sans casser api — coordonne dans ton compte-rendu), S8 (`publish_track` ne copie que les champs géométriques nécessaires), S11 (l'export ne révèle pas les blocages posés par les autres — vue/fonction utilisée par export-data), **S13** (tests pgTAP manquants : `devices`, `setup_presets`, `private.*`, update/delete directs sur `lap_verifications`, `friendships`, `live_*`, et anon sur chacune).
+Nouvelles migrations uniquement. Tests de non-régression pour chaque faille.
