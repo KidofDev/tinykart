@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="fr" data-theme="dark">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chrono Karting — Design system « Cockpit »</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+/*TOKENS*/
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:400 16px/22px var(--f-text);padding:24px 24px 96px;max-width:1100px;margin-inline:auto}
+h2{font:700 22px/28px var(--f-text);letter-spacing:-.2px;margin:48px 0 4px}
+.lead,.note{color:var(--textDim);margin:4px 0 16px}
+.note{font-size:13px;line-height:18px}
+.bar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;position:sticky;top:0;background:var(--bg);padding:12px 0;z-index:5;border-bottom:1px solid var(--border);margin-bottom:8px}
+.bar a{color:var(--textDim);font-size:13px;text-decoration:none}
+.bar h1{font:700 24px/28px var(--f-num);letter-spacing:.2px;margin:0}
+.grid{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-start}
+.cell{display:flex;flex-direction:column;gap:6px}
+.cap{font:600 12px/16px var(--f-text);letter-spacing:1.4px;text-transform:uppercase;color:var(--textDim)}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-md);padding:12px}
+.label{font:600 12px/16px var(--f-text);letter-spacing:1.4px;text-transform:uppercase;color:var(--textDim)}
+.num{font-family:var(--f-num);font-weight:600;font-variant-numeric:tabular-nums lining-nums;letter-spacing:0}
+.nxl{font:700 112px/116px var(--f-num)} .nl{font-size:56px;line-height:60px} .nm{font-size:32px;line-height:36px} .ns{font-size:20px;line-height:24px}
+.mono{font:500 13px/18px var(--f-mono)} .caption{font-size:13px;line-height:18px;color:var(--textDim)}
+.btn{height:52px;min-width:160px;padding:0 20px;border-radius:var(--r-md);border:1px solid transparent;font:600 16px var(--f-text);display:inline-flex;gap:8px;align-items:center;justify-content:center;cursor:pointer;position:relative;overflow:hidden;transition:background var(--d-fast) var(--ease-standard)}
+.btn svg{width:20px;height:20px}
+.b-primary{background:var(--accent);color:var(--onAccent)}
+.b-secondary{background:var(--surfaceAlt);color:var(--text);border-color:var(--textFaint)}
+.b-danger{background:var(--danger);color:var(--bg)}
+.btn.pressed::after,.btn:active::after{content:"";position:absolute;inset:0;background:var(--pressed)}
+.btn.disabled{opacity:.4;cursor:not-allowed}
+.btn.error{outline:2px solid var(--danger);outline-offset:-2px}
+.spin{width:18px;height:18px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:sp 800ms linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.btn:focus-visible,.field input:focus-visible{outline:2px solid var(--text);outline-offset:2px}
+.field{display:flex;flex-direction:column;gap:6px;width:260px}
+.field input{height:48px;border-radius:var(--r-sm);border:1px solid var(--textFaint);background:var(--surface);color:var(--text);padding:0 12px;font:400 16px var(--f-text)}
+.field.focus input{border-color:var(--accent);outline:2px solid var(--accent);outline-offset:-1px}
+.field.err input{border-color:var(--danger)} .field.err .msg{color:var(--danger)}
+.field.dis{opacity:.4}
+.msg{font-size:13px;line-height:18px;color:var(--textDim)}
+.toggle{width:52px;height:32px;border-radius:999px;border:1px solid var(--textFaint);background:var(--surface);position:relative;display:inline-block}
+.toggle::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:var(--textFaint)}
+.toggle.on{background:var(--accent);border-color:var(--accent)} .toggle.on::after{left:23px;background:var(--onAccent)}
+.seg{display:inline-flex;border:1px solid var(--textFaint);border-radius:var(--r-sm);overflow:hidden}
+.seg button{all:unset;padding:10px 16px;min-width:72px;text-align:center;font:600 14px var(--f-text);color:var(--textDim);cursor:pointer}
+.seg button.on{background:var(--accent);color:var(--onAccent)}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;border:1px solid var(--textFaint);font:500 14px var(--f-text);color:var(--textDim);background:none;cursor:pointer}
+.chip svg{width:16px;height:16px}
+.chip.on{background:var(--accentSoft);border-color:var(--accent);color:var(--text)}
+.tabbar{display:flex;width:360px;background:var(--surface);border-top:1px solid var(--border)}
+.tab{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 0 10px;color:var(--textDim);font:500 11px/14px var(--f-text);min-height:56px;justify-content:center}
+.tab svg{width:24px;height:24px}
+.tab.on{color:var(--accent);font-weight:700}
+.badge{display:inline-flex;gap:4px;align-items:center;padding:4px 10px;border-radius:999px;border:1px solid currentColor;background:var(--surfaceAlt);font:600 12px/16px var(--f-text);letter-spacing:1.4px;text-transform:uppercase}
+.gauge{display:inline-flex;gap:2px;align-items:center}
+.gauge i{display:block;width:8px;height:16px;border-radius:var(--r-xs);background:var(--surfaceAlt);transition:background 100ms}
+.gauge.tall i{height:28px;width:10px}
+.gauge i.on{background:var(--c)}
+.live-ctx .gauge i{background:var(--tick-off)} .live-ctx .gauge i.on{background:var(--tick-on)}
+.deltarow{display:flex;align-items:center;gap:12px}
+.delta-val{font:700 40px/44px var(--f-num);font-variant-numeric:tabular-nums}
+.sess{width:340px;display:flex;flex-direction:column;gap:8px}
+.sess .row{display:flex;justify-content:space-between;align-items:baseline}
+.sess h3{font:600 17px/22px var(--f-text);margin:0}
+.tile{width:160px;display:flex;flex-direction:column;gap:2px}
+.tile .num{font-size:32px;line-height:36px}
+.laps{width:340px;padding:0}
+.lap{display:grid;grid-template-columns:36px 1fr auto;gap:8px;align-items:center;padding:10px 12px;border-bottom:1px solid var(--border)}
+.lap:last-child{border:0}
+.lap.best{background:var(--accentSoft)} .lap.sel{outline:2px solid var(--text);outline-offset:-2px}
+.sk{background:linear-gradient(90deg,var(--surfaceAlt) 0,var(--pressed) 50%,var(--surfaceAlt) 100%);background-size:200% 100%;animation:sh 1.2s linear infinite;border-radius:var(--r-sm)}
+@keyframes sh{to{background-position:-200% 0}}
+@media (prefers-reduced-motion:reduce){.sk,.spin{animation:none}}
+.sheet{width:360px;background:var(--surface);border-radius:var(--r-lg) var(--r-lg) 0 0;border:1px solid var(--border);padding:8px 16px 24px;box-shadow:var(--elev-3)}
+.sheet .grab{width:40px;height:4px;border-radius:2px;background:var(--textFaint);margin:0 auto 12px}
+.toast{display:flex;gap:12px;align-items:center;background:var(--surfaceAlt);border:1px solid var(--border);border-radius:var(--r-md);padding:12px 16px;box-shadow:var(--elev-2);width:340px}
+.toast svg{width:20px;height:20px;flex:none}
+.empty{width:340px;text-align:center;padding:24px 16px}
+.empty svg{width:48px;height:48px;color:var(--textFaint)}
+.live{width:640px;height:300px;border-radius:var(--r-md);color:var(--live-text);background:var(--live-neutral);display:grid;grid-template-columns:1fr 2fr 1fr;gap:12px;padding:16px;transition:background var(--d-live) var(--ease-standard)}
+.live.f{background:var(--live-faster)} .live.s{background:var(--live-slower)}
+.glass{background:var(--glass-fill);border:1px solid var(--glass-border);border-radius:var(--r-md);padding:12px;display:flex;flex-direction:column;justify-content:center}
+.glass .l{font:600 14px/18px var(--f-text);letter-spacing:1.4px;text-transform:uppercase}
+.live .nxl{font-size:96px;line-height:100px}
+.sw{width:112px}.sw b{display:block;height:44px;border-radius:var(--r-sm);border:1px solid var(--border)}
+.sw span{font:500 12px/16px var(--f-mono);display:block;color:var(--textDim)}
+.type-row{display:flex;gap:16px;align-items:baseline;padding:6px 0;border-bottom:1px solid var(--border)}
+.type-row small{width:150px;color:var(--textDim);font:500 12px var(--f-mono);flex:none}
+svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:square;stroke-linejoin:miter}
+.icons{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px}
+.icons div{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 4px;border:1px solid var(--border);border-radius:var(--r-sm);font:500 11px var(--f-mono);color:var(--textDim)}
+.icons svg{color:var(--text)}
+</style>
+</head>
+<body>
+<div class="bar">
+  <h1>Cockpit — design system</h1>
+  <span class="seg" id="themeSeg"><button data-t="dark" class="on">Sombre</button><button data-t="light">Clair</button></span>
+  <a href="#couleurs">Couleurs</a><a href="#typo">Typo</a><a href="#boutons">Boutons</a><a href="#champs">Champs</a><a href="#nav">Navigation</a><a href="#jauges">Jauges</a><a href="#cartes">Cartes</a><a href="#graphes">Graphes</a><a href="#feedback">Retours</a><a href="#live">Live</a><a href="#icones">Icônes</a>
+</div>
+<p class="lead">Source de vérité visuelle en attendant Figma (quota Starter atteint). Jetons : <span class="mono">tokens.css</span>, issus de <span class="mono">.design/DIRECTION.md</span>, mêmes noms que <span class="mono">contract.ts</span>. Règles d'usage : <span class="mono">.design/GUIDE.md</span>.</p>
+
+<h2 id="couleurs">Couleurs</h2>
+<p class="note">Bascule clair / sombre en haut. Pas de halo, de dégradé ni de flou : un voyant = contraste allumé / éteint.</p>
+<div class="grid" id="sw"></div>
+<h2>Échelle de vitesse et secteurs</h2>
+<div class="grid" id="sw2"></div>
+
+<h2 id="typo">Typographie</h2>
+<div id="typeScale"></div>
+
+<h2 id="boutons">Boutons</h2>
+<p class="note">52 pt de haut, cible ≥ 44. États : défaut, pressé (voile « pressed »), désactivé (40 %), chargement, erreur (liseré danger 2 pt). Cliquez pour l'état pressé réel.</p>
+<div id="btns"></div>
+<h2>Icône-bouton, puces, segmented, interrupteur, badges</h2>
+<div class="grid" id="misc"></div>
+
+<h2 id="champs">Champs</h2>
+<div class="grid">
+ <div class="field"><label class="label">Nom du circuit</label><input placeholder="Ex. Karting des Pins"><span class="msg">Défaut</span></div>
+ <div class="field focus"><label class="label">Nom du circuit</label><input value="Karting des P"><span class="msg">Focus : accent + anneau</span></div>
+ <div class="field err"><label class="label">Longueur (m)</label><input value="-12"><span class="msg">▲ Valeur positive requise</span></div>
+ <div class="field dis"><label class="label">Boîtier</label><input value="KartBox 01" disabled><span class="msg">Désactivé</span></div>
+</div>
+
+<h2 id="nav">Navigation</h2>
+<div class="grid">
+ <div class="cell"><span class="cap">Barre d'onglets</span><div class="tabbar" id="tabbar"></div></div>
+ <div class="cell"><span class="cap">En-tête d'écran</span><div class="card" style="width:340px"><div style="font:700 36px/40px var(--f-num);letter-spacing:.2px">Karting des Pins</div><div class="caption">Piste 1 · 1 042 m · 14 sessions</div></div></div>
+</div>
+
+<h2 id="jauges">Jauge segmentée</h2>
+<p class="note">Signature. 24 graduations pour le delta (0,05 s chacune, plus rapide = à droite, plus lent = à gauche), 5 à 16 pour batterie, GPS, progression. Allumée = couleur sémantique, éteinte = surfaceAlt, écart 2, rayon 2. Sur Live : aucune animation.</p>
+<div class="grid" id="gauges"></div>
+<p class="note">Entrée « les voyants s'allument » (écrans calmes) : 100 ms par graduation, décalage 12 ms. <button class="chip" id="replay">Rejouer</button> Immédiate si « réduire les animations ».</p>
+<div class="grid" id="gaugeAnim"></div>
+
+<h2 id="cartes">Cartes</h2>
+<div class="grid">
+ <div class="card sess"><div class="row"><h3>Karting des Pins</h3><span class="caption">Dim. 30 nov.</span></div><div class="caption">18 tours · piste sèche</div>
+  <div class="row"><div><div class="label">Meilleur</div><div class="num nm">0:42,318</div></div><span class="badge" style="color:var(--personalBest)">★ Meilleur tour</span></div></div>
+ <div class="card tile"><span class="label">Vitesse max</span><span class="num">96,4 <small class="caption">km/h</small></span><span class="caption" style="color:var(--faster)">▲ +1,2 vs précédent</span></div>
+ <div class="card tile"><span class="label">Tours</span><span class="num">18</span><span class="caption">dont 2 invalides</span></div>
+ <div class="card sess" id="trackCard"></div>
+</div>
+<h2>Liste de tours, secteurs, barres de delta</h2>
+<div class="grid"><div class="card laps" id="laps"></div>
+ <div class="card" id="sectors" style="width:200px"></div>
+ <div class="card" style="width:340px" id="deltaBars"></div></div>
+
+<h2 id="graphes">Graphes</h2>
+<p class="note">Vitesse (échelle speedScale), delta au tour de référence (zéro centré, faster au-dessus, slower en dessous), accélération G.</p>
+<div class="grid" id="charts"></div>
+
+<h2 id="feedback">Retours : feuille, toast, vide, squelette</h2>
+<div class="grid">
+ <div class="cell"><span class="cap">Feuille modale</span><div class="sheet"><div class="grab"></div><div style="font:700 22px/28px var(--f-text)">Supprimer la session ?</div><p class="caption">Les 18 tours seront effacés de cet appareil.</p><div style="display:flex;gap:8px"><button class="btn b-secondary" style="flex:1;min-width:0">Annuler</button><button class="btn b-danger" style="flex:1;min-width:0">Supprimer</button></div></div></div>
+ <div class="cell"><span class="cap">Toasts</span>
+  <div class="toast"><span class="ic" data-i="check" style="color:var(--faster)"></span><span>Session exportée en CSV</span></div>
+  <div class="toast"><span class="ic" data-i="warning" style="color:var(--warning)"></span><span>Signal GPS faible</span></div>
+  <div class="toast"><span class="ic" data-i="close" style="color:var(--danger)"></span><span>Boîtier introuvable</span></div></div>
+ <div class="cell"><span class="cap">État vide</span><div class="card empty"><span class="ic" data-i="flag"></span><div style="font:600 17px/22px var(--f-text);margin:8px 0 0">Aucune session</div><p class="caption">Allumez le boîtier et roulez un tour pour commencer.</p><button class="btn b-primary">Connecter le boîtier</button></div></div>
+ <div class="cell"><span class="cap">Squelette</span><div class="card sess"><div class="sk" style="height:22px;width:60%"></div><div class="sk" style="height:16px;width:40%"></div><div class="sk" style="height:36px;width:50%"></div></div></div>
+</div>
+
+<h2 id="live">Live (paysage, toujours sombre)</h2>
+<p class="note">Libellés ≥ 14 pt, chiffres secondaires ≥ 32 pt, temps 56 pt, delta ≥ 96 pt, cibles 64 pt. Chiffres blancs sous un flash. Mise à jour instantanée, au plus 10 Hz, sans animation de jauge.</p>
+<div class="seg" id="liveSeg" style="margin-bottom:12px"><button data-s="n" class="on">Neutre</button><button data-s="f">Plus rapide</button><button data-s="s">Plus lent</button></div>
+<div class="live live-ctx" id="liveBox">
+ <div class="glass"><span class="l">Précédent</span><span class="num nm">0:42,901</span><span class="l" style="margin-top:12px">Meilleur</span><span class="num nm">0:42,318</span></div>
+ <div class="glass" style="align-items:center;text-align:center"><span class="l">Delta</span><span class="num nxl" id="ld">0,000</span><div class="gauge tall" id="lg" style="margin-top:8px"></div><span class="num nl" style="margin-top:8px">0:21,640</span></div>
+ <div class="glass"><span class="l">Tour</span><span class="num nm">7</span><span class="l" style="margin-top:12px">Vitesse</span><span class="num nm">78</span></div>
+</div>
+
+<h2 id="icones">Icônes</h2>
+<p class="note">Grille 24, trait 1,75, angles carrés, pleines seulement à l'état actif. Fichiers : <span class="mono">.design/icons/*.svg</span>.</p>
+<div class="icons" id="iconGrid"></div>
+
+<h2>Mouvement, rayons, espacements</h2>
+<div class="grid" id="motion"></div>
+
+<script>
+const ICONS=/*ICONS*/{};
+const ic=(n,cls='i')=>`<svg class="${cls}" viewBox="0 0 24 24">${ICONS[n]||''}</svg>`;
+const $=s=>document.querySelector(s);
+const root=document.documentElement;
+document.querySelectorAll('#themeSeg button').forEach(b=>b.onclick=()=>{root.dataset.theme=b.dataset.t;document.querySelectorAll('#themeSeg button').forEach(x=>x.classList.toggle('on',x===b));paint()});
+const names=['bg','surface','surfaceAlt','border','text','textDim','textFaint','accent','onAccent','accentSoft','faster','slower','personalBest','warning','danger','signalGood','signalFair','signalPoor','pressed','scrim'];
+function paint(){
+ const cs=getComputedStyle(root);
+ $('#sw').innerHTML=names.map(n=>`<div class="sw"><b style="background:var(--${n})"></b><div style="margin-top:4px;font-weight:600;font-size:13px">${n}</div><span>${cs.getPropertyValue('--'+n).trim()}</span></div>`).join('');
+ $('#sw2').innerHTML=[1,2,3,4,5,6,7].map(i=>`<div class="sw" style="width:72px"><b style="background:var(--speed-${i})"></b><span>v${i}</span></div>`).join('')+'<div style="width:24px"></div>'+[1,2,3,4,5,6].map(i=>`<div class="sw" style="width:72px"><b style="background:var(--sector-${i})"></b><span>s${i}</span></div>`).join('');
+ charts();
+}
+const T=[['display','Barlow Cond. 700 · 36/40','Karting des Pins','font:700 36px/40px var(--f-num);letter-spacing:.2px'],['title','Inter 700 · 22/28','Titre de section','font:700 22px/28px var(--f-text);letter-spacing:-.2px'],['headline','Inter 600 · 17/22','Titre de carte','font:600 17px/22px var(--f-text)'],['body','Inter 400 · 16/22','Texte courant','font:400 16px/22px var(--f-text)'],['bodyStrong','Inter 600 · 16/22','Texte accentué','font:600 16px/22px var(--f-text)'],['label','Inter 600 · 12/16 · +1,4','Intitulé de tuile','font:600 12px/16px var(--f-text);letter-spacing:1.4px;text-transform:uppercase;color:var(--textDim)'],['caption','Inter 400 · 13/18','Métadonnées','font:400 13px/18px var(--f-text);color:var(--textDim)'],['mono','JetBrains Mono 500 · 13/18','48.8566, 2.3522 · AA:BB:CC','font:500 13px/18px var(--f-mono)'],['numericXL','Barlow Cond. 700 · 112/116','−0,214','font:700 112px/116px var(--f-num);font-variant-numeric:tabular-nums'],['numericL','Barlow Cond. 600 · 56/60','0:42,318','font:600 56px/60px var(--f-num);font-variant-numeric:tabular-nums'],['numericM','Barlow Cond. 600 · 32/36','96,4','font:600 32px/36px var(--f-num);font-variant-numeric:tabular-nums'],['numericS','Barlow Cond. 600 · 20/24','1:03,552','font:600 20px/24px var(--f-num);font-variant-numeric:tabular-nums']];
+$('#typeScale').innerHTML=T.map(([n,d,s,st])=>`<div class="type-row"><small>${n}<br>${d}</small><span style="${st}">${s}</span></div>`).join('');
+const states=[['Défaut',''],['Pressé','pressed'],['Désactivé','disabled'],['Chargement','loading'],['Erreur','error']];
+$('#btns').innerHTML=[['Primaire','b-primary'],['Secondaire','b-secondary'],['Danger','b-danger']].map(([n,c])=>`<div class="cap" style="margin:12px 0 6px">${n}</div><div class="grid">${states.map(([s,k])=>`<div class="cell"><button class="btn ${c} ${k==='pressed'?'pressed':''} ${k==='disabled'?'disabled':''} ${k==='error'?'error':''}">${k==='loading'?'<span class="spin"></span>En cours…':k==='error'?'Réessayer':'Valider'}</button><span class="caption">${s}</span></div>`).join('')}</div>`).join('');
+$('#misc').innerHTML=`<div class="cell"><span class="cap">Icône-bouton 44</span><button class="btn b-secondary" style="min-width:44px;width:44px;height:44px;padding:0" aria-label="Partager">${ic('share')}</button></div>
+<div class="cell"><span class="cap">Puces</span><div style="display:flex;gap:8px"><span class="chip on">${ic('check')}Sec</span><span class="chip">Humide</span></div></div>
+<div class="cell"><span class="cap">Segmented</span><div class="seg"><button class="on">Tour</button><button>Secteurs</button><button>Carte</button></div></div>
+<div class="cell"><span class="cap">Interrupteur</span><div style="display:flex;gap:12px"><span class="toggle"></span><span class="toggle on"></span></div></div>
+<div class="cell"><span class="cap">Badges</span><div style="display:flex;gap:8px;flex-wrap:wrap"><span class="badge" style="color:var(--personalBest)">★ Meilleur tour</span><span class="badge" style="color:var(--warning)">▲ Record</span><span class="badge" style="color:var(--faster)">− Plus rapide</span><span class="badge" style="color:var(--slower)">+ Plus lent</span></div></div>`;
+$('#tabbar').innerHTML=[['chrono','Live',1],['flag','Sessions'],['track','Circuits'],['chart','Analyse'],['settings','Réglages']].map(([i,l,on])=>`<div class="tab ${on?'on':''}">${ic(i)}<span>${l}</span></div>`).join('');
+function gauge(n,on,c){return `<div class="gauge" style="--c:var(${c})">${Array.from({length:n},(_,i)=>`<i class="${on(i)?'on':''}"></i>`).join('')}</div>`}
+const G=(cap,html,extra='')=>`<div class="cell card"><span class="cap">${cap}</span>${html}<span class="caption">${extra}</span></div>`;
+$('#gauges').innerHTML=G('Delta : plus rapide',gauge(24,i=>i>=12&&i<17,'--faster'),'−0,25 s · remplit à droite')+G('Delta : plus lent',gauge(24,i=>i>=8&&i<12,'--slower'),'+0,20 s · remplit à gauche')+G('Delta : zéro',gauge(24,()=>false,'--faster'),'aucune graduation')+G('Batterie 100 %',gauge(8,()=>true,'--signalGood'))+G('Batterie 50 %',gauge(8,i=>i<4,'--signalFair'))+G('Batterie 12 %',gauge(8,i=>i<1,'--signalPoor'))+G('GPS bon',gauge(5,()=>true,'--signalGood'),'12 satellites')+G('GPS moyen',gauge(5,i=>i<3,'--signalFair'))+G('GPS faible',gauge(5,i=>i<1,'--signalPoor'))+G('Progression 60 %',gauge(16,i=>i<10,'--accent'));
+function anim(){const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;$('#gaugeAnim').innerHTML=G('Entrée',gauge(16,()=>false,'--accent'));const g=$('#gaugeAnim .gauge');[...g.children].forEach((t,i)=>{if(i>=10)return;setTimeout(()=>t.classList.add('on'),reduce?0:i*12)})}
+$('#replay').onclick=anim;anim();
+function setLive(k){const f=k==='f',s=k==='s';$('#liveBox').className='live live-ctx '+(k==='n'?'':k);$('#ld').textContent=s?'+0,186':f?'−0,214':'0,000';const a=s?[8,12]:f?[12,16]:[0,0];$('#lg').innerHTML=Array.from({length:24},(_,i)=>`<i class="${i>=a[0]&&i<a[1]?'on':''}"></i>`).join('')}
+setLive('n');
+document.querySelectorAll('#liveSeg button').forEach(b=>b.onclick=()=>{setLive(b.dataset.s);document.querySelectorAll('#liveSeg button').forEach(x=>x.classList.toggle('on',x===b))});
+const laps=[['1','0:44,102'],['2','0:43,377'],['3','0:42,318','best'],['4','0:42,901','sel'],['5','0:43,020']];
+$('#laps').innerHTML=laps.map(([n,t,k],i)=>`<div class="lap ${k||''}"><span class="num ns" style="color:var(--textDim)">${n}</span><span class="num ns">${t}</span><span>${k==='best'?'<span class="badge" style="color:var(--personalBest)">★</span>':`<span class="caption" style="color:var(--${i%2?'slower':'faster'})">${i%2?'▼ +':'▲ −'}0,${String((i*37+50)%99).padStart(3,'0')}</span>`}</span></div>`).join('');
+$('#sectors').innerHTML=`<div class="label" style="margin-bottom:8px">Secteurs</div>`+[['S1','14,210',1],['S2','15,980',2],['S3','12,128',3]].map(([s,t,c])=>`<div style="display:flex;align-items:center;gap:8px;padding:6px 0"><span style="width:12px;height:12px;border-radius:2px;background:var(--sector-${c})"></span><span class="label" style="width:32px">${s}</span><span class="num ns">${t}</span></div>`).join('');
+$('#deltaBars').innerHTML=[['Tour 4 vs meilleur',-0.214],['Tour 5 vs meilleur',0.302],['Tour 2 vs meilleur',0.612]].map(([l,d])=>{const on=Math.min(12,Math.round(Math.abs(d)/0.05));const c=d<0?'faster':'slower';return `<div style="padding:8px 0"><div class="deltarow"><span class="caption" style="flex:1">${l}</span><span class="delta-val" style="color:var(--${c})">${d<0?'−':'+'}${Math.abs(d).toFixed(3).replace('.',',')}</span></div><div class="gauge" style="--c:var(--${c});margin-top:4px">${Array.from({length:24},(_,i)=>{const lit=d<0?(i>=12&&i<12+on):(i<12&&i>=12-on);return `<i class="${lit?'on':''}"></i>`}).join('')}</div></div>`}).join('');
+const pts=[];for(let i=0;i<=120;i++){const a=i/120*Math.PI*2;pts.push([100+70*Math.cos(a)+22*Math.cos(3*a),70+42*Math.sin(a)+14*Math.sin(2*a)])}
+function trace(w,h){let s='';for(let i=0;i<pts.length-1;i++){const k=Math.min(7,Math.max(1,Math.round(4+3*Math.sin(i/120*Math.PI*4))));s+=`<line x1="${pts[i][0]}" y1="${pts[i][1]}" x2="${pts[i+1][0]}" y2="${pts[i+1][1]}" stroke="var(--speed-${k})" stroke-width="5" stroke-linecap="round"/>`}return `<svg viewBox="0 0 200 140" width="${w}" height="${h}">${s}<circle cx="${pts[0][0]}" cy="${pts[0][1]}" r="5" fill="var(--text)" stroke="var(--bg)" stroke-width="2"/></svg>`}
+$('#trackCard').innerHTML=`<div class="row"><h3>Tracé du tour 3</h3><span class="caption">1 042 m</span></div>${trace(316,200)}<div style="display:flex;align-items:center;gap:6px"><span class="caption">lent</span>${[1,2,3,4,5,6,7].map(i=>`<i style="width:28px;height:8px;background:var(--speed-${i});display:block"></i>`).join('')}<span class="caption">rapide</span></div><span class="caption">Curseur en text + liseré bg, jamais en accent.</span>`;
+function charts(){
+ const W=330,H=120;let sp='',px=0,py=0;
+ for(let i=0;i<60;i++){const v=0.5+0.45*Math.sin(i/60*Math.PI*4);const x=i*W/59,y=H-8-v*(H-16),k=Math.min(7,Math.max(1,Math.round(1+v*6)));if(i)sp+=`<line x1="${px}" y1="${py}" x2="${x}" y2="${y}" stroke="var(--speed-${k})" stroke-width="3"/>`;px=x;py=y;}
+ let d='';for(let i=0;i<60;i++){const v=0.3*Math.sin(i/60*Math.PI*2.4)*(i/60);const x=i*W/59,y=H/2-v*H*1.3;d+=(i?'L':'M')+x.toFixed(1)+' '+y.toFixed(1)}
+ let gs='';for(let i=0;i<80;i++){const a=i/80*Math.PI*6;gs+=`<circle cx="${70+Math.cos(a)*(18+i*.35)*Math.cos(i*.2)}" cy="${70+Math.sin(a)*(10+i*.3)}" r="1.6" fill="var(--accent)"/>`}
+ $('#charts').innerHTML=`<div class="card cell"><span class="cap">Vitesse</span><svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}"><line x1="0" x2="${W}" y1="${H-4}" y2="${H-4}" stroke="var(--border)"/>${sp}</svg><span class="caption">0 → 98 km/h · couleur = speedScale</span></div>
+ <div class="card cell"><span class="cap">Delta</span><svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}"><rect x="0" y="0" width="${W}" height="${H/2}" fill="var(--faster)" opacity=".12"/><rect x="0" y="${H/2}" width="${W}" height="${H/2}" fill="var(--slower)" opacity=".12"/><line x1="0" x2="${W}" y1="${H/2}" y2="${H/2}" stroke="var(--textFaint)" stroke-dasharray="4 4"/><path d="${d}" fill="none" stroke="var(--text)" stroke-width="2"/></svg><span class="caption" style="display:flex;justify-content:space-between"><span style="color:var(--faster)">▲ plus rapide</span><span style="color:var(--slower)">▼ plus lent</span></span></div>
+ <div class="card cell"><span class="cap">Accélération G</span><svg viewBox="0 0 140 140" width="140" height="140"><circle cx="70" cy="70" r="60" fill="none" stroke="var(--border)"/><circle cx="70" cy="70" r="30" fill="none" stroke="var(--border)"/><line x1="10" x2="130" y1="70" y2="70" stroke="var(--border)"/><line x1="70" x2="70" y1="10" y2="130" stroke="var(--border)"/>${gs}</svg><span class="caption">1,2 G latéral max</span></div>`;
+}
+$('#iconGrid').innerHTML=Object.keys(ICONS).map(n=>`<div>${ic(n)}<span>${n}</span></div>`).join('');
+document.querySelectorAll('.ic').forEach(e=>e.innerHTML=ic(e.dataset.i,'i'));
+$('#motion').innerHTML=`<div class="card cell"><span class="cap">Durées</span>${[['instant',0],['fast',150],['standard',250],['emphasis',400],['live',450]].map(([n,v])=>`<span class="mono">${n} ${v} ms</span>`).join('')}<span class="mono">standard cubic-bezier(.2,0,0,1)</span></div><div class="card cell"><span class="cap">Rayons</span><div style="display:flex;gap:8px">${[['xs',2],['sm',6],['md',12],['lg',20],['pill',999]].map(([n,r])=>`<div style="text-align:center"><div style="width:48px;height:48px;border:2px solid var(--accent);border-radius:${r}px"></div><span class="mono">${n}</span></div>`).join('')}</div></div><div class="card cell"><span class="cap">Espacements (grille 4)</span><div style="display:flex;gap:8px;align-items:flex-end">${[1,2,3,4,6,8].map(n=>`<div style="text-align:center"><div style="width:${n*4}px;height:${n*4}px;background:var(--accent)"></div><span class="mono">${n*4}</span></div>`).join('')}</div></div>`;
+paint();
+</script>
+</body></html>
