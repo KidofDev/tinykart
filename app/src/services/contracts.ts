@@ -145,6 +145,41 @@ export interface KartsRepo {
   remove(id: string): Promise<void>;
 }
 
+/** A KartBox seen by this account (synchronised, DATA_MODEL §2.2). */
+export interface Device {
+  id: string;
+  /** firmware serial, or `ble:` + 16 hex of the SHA-256 of the BLE id (DATA_MODEL A14) */
+  serial: string;
+  name?: string | null;
+  hwRev?: number | null;
+  fwVersion?: string | null;
+  protocolVersion?: number | null;
+  features?: number | null;
+  lastSeenAt?: number | null;
+  createdAt: number;
+}
+
+export interface DevicesRepo {
+  list(): Promise<Device[]>;
+  upsert(d: Device): Promise<void>;
+  remove(id: string): Promise<void>;
+}
+
+/** A reusable kart setup (synchronised, DATA_MODEL §2.8). */
+export interface SetupPreset {
+  id: string;
+  name: string;
+  kartId?: string | null;
+  values: Record<string, unknown>;
+  createdAt: number;
+}
+
+export interface SetupPresetsRepo {
+  list(): Promise<SetupPreset[]>;
+  upsert(p: SetupPreset): Promise<void>;
+  remove(id: string): Promise<void>;
+}
+
 export interface SettingsRepo {
   get<T>(key: string, fallback: T): Promise<T>;
   set<T>(key: string, value: T): Promise<void>;
@@ -256,7 +291,15 @@ export interface PilotProfile {
 }
 
 // ---------------------------------------------------------------- sync
-export type SyncEntity = 'profile' | 'track' | 'session' | 'kart';
+export type SyncEntity = 'profile' | 'track' | 'session' | 'kart' | 'device' | 'setup_preset';
+
+/** An item the server refused for good (or after 5 attempts): shown, never silently pending. */
+export interface SyncFailure {
+  entity: SyncEntity;
+  id: string;
+  /** server error code (`invalid`, `quota_exceeded`, …) or message; null when unknown */
+  error: string | null;
+}
 
 export interface SyncStatus {
   state: 'disabled' | 'idle' | 'syncing' | 'offline' | 'error';
@@ -266,6 +309,8 @@ export interface SyncStatus {
   pending: number;
   /** i18n key `sync:errors.*` when state === 'error' */
   error?: string;
+  /** items out of retries; non-empty ⇒ state is 'error' (`sync:errors.rejected`) */
+  failures?: SyncFailure[];
 }
 
 export interface ImportProgress {

@@ -16,6 +16,34 @@
   "errors": {
     "network": "No connection. Sync will resume by itself.",
     "auth": "Your sign-in has expired. Sign out, then sign in again.",
-    "server": "The server did not answer correctly. Try again later."
+    "server": "The server did not answer correctly. Try again later.",
+    "rejected": "Some changes were refused by the server."
+  },
+  "failures": {
+    "title_one": "{{count}} item could not be synced",
+    "title_other": "{{count}} items could not be synced",
+    "retry": "Try again",
+    "dismiss": "Dismiss",
+    "dismissHint": "Your data stays on this phone. Editing an item queues it again.",
+    "entity": {
+      "profile": "Profile",
+      "track": "Track",
+      "kart": "Kart",
+      "session": "Session",
+      "device": "KartBox",
+      "setup_preset": "Setup"
+    },
+    "code": {
+      "invalid": "invalid data",
+      "quota_exceeded": "quota reached",
+      "too_large": "too large",
+      "clock_skew": "phone clock is off",
+      "unknown_entity": "unknown type",
+      "trace": "GPS trace"
+    }
+  },
+  "wifiOnly": {
+    "label": "GPS traces on Wi-Fi only",
+    "hint": "Trace files are large: on mobile data they wait for Wi-Fi."
   }
 }

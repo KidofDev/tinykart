@@ -10,8 +10,12 @@ import type {
 } from '@chrono/timing-core';
 
 import type {
+  Device,
+  DevicesRepo,
   KartsRepo,
   SessionsRepo,
+  SetupPreset,
+  SetupPresetsRepo,
   SettingsRepo,
   StoredSession,
   TracksRepo,
@@ -53,6 +57,7 @@ interface TrackRow {
   outline_json: string | null;
   length_m: number | null;
   source: string;
+  public_track_id: string | null;
   created_at: number;
   updated_at: number;
 }
@@ -68,6 +73,7 @@ const toTrack = (r: TrackRow): Track => ({
   outline: parse(r.outline_json, null),
   lengthM: r.length_m,
   source: r.source as Track['source'],
+  ...(r.public_track_id ? { publicTrackId: r.public_track_id } : {}),
   createdAt: r.created_at,
   updatedAt: r.updated_at,
 });
@@ -90,12 +96,12 @@ export function createTracksRepo(getDb: DbProvider): TracksRepo {
     async upsert(t) {
       const db = await getDb();
       await db.runAsync(
-        `INSERT INTO tracks (id, name, country, city, start_json, direction, splits_json, outline_json, length_m, source, created_at, updated_at)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        `INSERT INTO tracks (id, name, country, city, start_json, direction, splits_json, outline_json, length_m, source, public_track_id, created_at, updated_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
          ON CONFLICT(id) DO UPDATE SET name = excluded.name, country = excluded.country, city = excluded.city,
            start_json = excluded.start_json, direction = excluded.direction, splits_json = excluded.splits_json,
            outline_json = excluded.outline_json, length_m = excluded.length_m, source = excluded.source,
-           updated_at = excluded.updated_at`,
+           public_track_id = excluded.public_track_id, updated_at = excluded.updated_at`,
         [
           t.id,
           t.name,
@@ -107,6 +113,7 @@ export function createTracksRepo(getDb: DbProvider): TracksRepo {
           t.outline ? json(t.outline) : null,
           t.lengthM ?? null,
           t.source,
+          t.publicTrackId ?? null,
           t.createdAt,
           t.updatedAt,
         ],
@@ -498,6 +505,10 @@ interface KartRow {
   chassis: string | null;
   engine: string | null;
   notes: string | null;
+  kind: string | null;
+  kart_type: string | null;
+  rental_number: string | null;
+  center_track_id: string | null;
   created_at: number;
 }
 
@@ -506,7 +517,7 @@ export function createKartsRepo(getDb: DbProvider): KartsRepo {
     async list() {
       const db = await getDb();
       const rows = await db.getAllAsync<KartRow>(
-        'SELECT id, name, chassis, engine, notes, created_at FROM karts ORDER BY created_at',
+        'SELECT id, name, chassis, engine, notes, kind, kart_type, rental_number, center_track_id, created_at FROM karts ORDER BY created_at',
         [],
       );
       return rows.map((r): Kart => ({
@@ -515,21 +526,32 @@ export function createKartsRepo(getDb: DbProvider): KartsRepo {
         chassis: r.chassis,
         engine: r.engine,
         notes: r.notes,
+        ...(r.kind ? { kind: r.kind as Kart['kind'] } : {}),
+        ...(r.kart_type ? { kartType: r.kart_type as Kart['kartType'] } : {}),
+        ...(r.rental_number ? { rentalNumber: r.rental_number } : {}),
+        ...(r.center_track_id ? { centerTrackId: r.center_track_id } : {}),
         createdAt: r.created_at,
       }));
     },
     async upsert(k) {
       const db = await getDb();
       await db.runAsync(
-        `INSERT INTO karts (id, name, chassis, engine, notes, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?)
+        `INSERT INTO karts (id, name, chassis, engine, notes, kind, kart_type, rental_number, center_track_id, created_at, updated_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
          ON CONFLICT(id) DO UPDATE SET name = excluded.name, chassis = excluded.chassis,
-           engine = excluded.engine, notes = excluded.notes, updated_at = excluded.updated_at`,
+           engine = excluded.engine, notes = excluded.notes, kind = excluded.kind,
+           kart_type = excluded.kart_type, rental_number = excluded.rental_number,
+           center_track_id = excluded.center_track_id, updated_at = excluded.updated_at`,
         [
           k.id,
           k.name,
           k.chassis ?? null,
           k.engine ?? null,
           k.notes ?? null,
+          k.kind ?? null,
+          k.kartType ?? null,
+          k.rentalNumber ?? null,
+          k.centerTrackId ?? null,
           k.createdAt,
           nextUpdatedAt(),
         ],
@@ -540,6 +562,113 @@ export function createKartsRepo(getDb: DbProvider): KartsRepo {
       const db = await getDb();
       await db.runAsync('DELETE FROM karts WHERE id = ?', [id]);
       markDirty('kart', id, 'delete');
+    },
+  };
+}
+
+// ------------------------------------------------------------------ devices
+interface DeviceRow {
+  id: string;
+  serial: string;
+  name: string | null;
+  hw_rev: number | null;
+  fw_version: string | null;
+  protocol_version: number | null;
+  features: number | null;
+  last_seen_at: number | null;
+  created_at: number;
+}
+
+export function createDevicesRepo(getDb: DbProvider): DevicesRepo {
+  return {
+    async list() {
+      const db = await getDb();
+      const rows = await db.getAllAsync<DeviceRow>(
+        'SELECT id, serial, name, hw_rev, fw_version, protocol_version, features, last_seen_at, created_at FROM devices ORDER BY created_at',
+        [],
+      );
+      return rows.map((r): Device => ({
+        id: r.id,
+        serial: r.serial,
+        name: r.name,
+        hwRev: r.hw_rev,
+        fwVersion: r.fw_version,
+        protocolVersion: r.protocol_version,
+        features: r.features,
+        lastSeenAt: r.last_seen_at,
+        createdAt: r.created_at,
+      }));
+    },
+    async upsert(d) {
+      const db = await getDb();
+      await db.runAsync(
+        `INSERT INTO devices (id, serial, name, hw_rev, fw_version, protocol_version, features, last_seen_at, created_at, updated_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+         ON CONFLICT(id) DO UPDATE SET serial = excluded.serial, name = excluded.name,
+           hw_rev = excluded.hw_rev, fw_version = excluded.fw_version,
+           protocol_version = excluded.protocol_version, features = excluded.features,
+           last_seen_at = excluded.last_seen_at, updated_at = excluded.updated_at`,
+        [
+          d.id,
+          d.serial,
+          d.name ?? null,
+          d.hwRev ?? null,
+          d.fwVersion ?? null,
+          d.protocolVersion ?? null,
+          d.features ?? null,
+          d.lastSeenAt ?? null,
+          d.createdAt,
+          nextUpdatedAt(),
+        ],
+      );
+      markDirty('device', d.id, 'upsert');
+    },
+    async remove(id) {
+      const db = await getDb();
+      await db.runAsync('DELETE FROM devices WHERE id = ?', [id]);
+      markDirty('device', id, 'delete');
+    },
+  };
+}
+
+// ------------------------------------------------------------------ setup presets
+export function createSetupPresetsRepo(getDb: DbProvider): SetupPresetsRepo {
+  return {
+    async list() {
+      const db = await getDb();
+      const rows = await db.getAllAsync<{
+        id: string;
+        name: string;
+        kart_id: string | null;
+        values_json: string;
+        created_at: number;
+      }>(
+        'SELECT id, name, kart_id, values_json, created_at FROM setup_presets ORDER BY created_at',
+        [],
+      );
+      return rows.map((r): SetupPreset => ({
+        id: r.id,
+        name: r.name,
+        kartId: r.kart_id,
+        values: parse<Record<string, unknown>>(r.values_json, {}),
+        createdAt: r.created_at,
+      }));
+    },
+    async upsert(p) {
+      const db = await getDb();
+      await db.runAsync(
+        `INSERT INTO setup_presets (id, name, kart_id, values_json, created_at, updated_at)
+         VALUES (?, ?, ?, ?, ?, ?)
+         ON CONFLICT(id) DO UPDATE SET name = excluded.name, kart_id = excluded.kart_id,
+           values_json = excluded.values_json, updated_at = excluded.updated_at`,
+        [p.id, p.name, p.kartId ?? null, json(p.values), p.createdAt, nextUpdatedAt()],
+      );
+      markDirty('setup_preset', p.id, 'upsert');
+    },
+    async remove(id) {
+      const db = await getDb();
+      await db.runAsync('DELETE FROM setup_presets WHERE id = ?', [id]);
+      markDirty('setup_preset', id, 'delete');
     },
   };
 }

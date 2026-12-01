@@ -8,7 +8,13 @@ import { createHash } from 'node:crypto';
 
 import type { GpsFix, Lap, SessionSummary, Track } from '@chrono/timing-core';
 
-import { createKartsRepo, createSessionsRepo, createTracksRepo } from '@/data/repos';
+import {
+  createDevicesRepo,
+  createKartsRepo,
+  createSessionsRepo,
+  createSetupPresetsRepo,
+  createTracksRepo,
+} from '@/data/repos';
 import { setDirtyListener } from '@/data/dirty';
 import { migrate } from '@/data/schema';
 import type { SqlDb } from '@/data/sql';
@@ -49,7 +55,14 @@ interface ServerRow {
   trace?: RemoteTrace;
 }
 
-const ENTITY_ORDER: SyncEntity[] = ['profile', 'track', 'kart', 'session'];
+const ENTITY_ORDER: SyncEntity[] = [
+  'profile',
+  'device',
+  'track',
+  'kart',
+  'setup_preset',
+  'session',
+];
 
 class FakeServer implements SyncBackend {
   rows = new Map<string, ServerRow>();
@@ -984,27 +997,138 @@ describe('sync engine — qa', () => {
     expect((await h.repos.karts.list()).find((k) => k.id === 'k1')?.name).toBe('Newer');
   });
 
-  // BUGS.md (qa, vague 2): an item the server refuses MAX_ATTEMPTS (5) times stays in the outbox
-  // for ever, never retried, while the status says "idle" with 1 pending: the user is never told.
-  it.failing(
-    'an item refused 5 times by the server is reported, not left pending silently',
-    async () => {
-      const server = new FakeServer();
-      const h = track_(makeEngine(await freshDb(), server));
-      h.host.live = true;
-      h.engine.start();
-      await h.repos.tracks.upsert(track('bad'));
-      await flush(h.engine);
-      h.host.live = false;
-      const realPush = server.push.bind(server);
-      jest.spyOn(server, 'push').mockImplementation(async (r) => {
-        if (r.id === 'bad') throw new SyncError('server', 'value too long');
-        return realPush(r);
-      });
-      for (let i = 0; i < 6; i++) await h.engine.syncNow();
-      const st = h.engine.getStatus();
-      // what happens today: { state: 'idle', pending: 1 } for ever
-      expect(st.state === 'error' || st.pending === 0).toBe(true);
-    },
-  );
+  // formerly BUGS.md (qa, vague 2): an item refused for good used to stay "pending" silently
+  it('an item refused 5 times by the server is reported as a failure, not left pending', async () => {
+    const server = new FakeServer();
+    const h = track_(makeEngine(await freshDb(), server));
+    h.host.live = true;
+    h.engine.start();
+    await h.repos.tracks.upsert(track('bad'));
+    await flush(h.engine);
+    h.host.live = false;
+    const realPush = server.push.bind(server);
+    jest.spyOn(server, 'push').mockImplementation(async (r) => {
+      if (r.id === 'bad') throw new SyncError('server', 'value too long');
+      return realPush(r);
+    });
+    for (let i = 0; i < 6; i++) await h.engine.syncNow();
+    const st = h.engine.getStatus();
+    expect(st).toMatchObject({ state: 'error', error: 'sync:errors.rejected', pending: 0 });
+    expect(st.failures).toEqual([{ entity: 'track', id: 'bad', error: 'value too long' }]);
+
+    // retry gives it new attempts (and it succeeds once the server is fixed)
+    jest.restoreAllMocks();
+    await h.engine.retryFailed();
+    expect(h.engine.getStatus()).toMatchObject({ state: 'idle', pending: 0, failures: [] });
+    expect(server.get('track', 'bad')).toBeDefined();
+  });
+
+  it('an item the server calls invalid is reported at once and can be dismissed', async () => {
+    const server = new FakeServer();
+    const h = track_(makeEngine(await freshDb(), server));
+    h.host.live = true;
+    h.engine.start();
+    await h.repos.karts.upsert({ id: 'bad', name: 'Bad', createdAt: 1 });
+    await flush(h.engine);
+    h.host.live = false;
+    server.rejectIds.set('bad', 'invalid');
+    await h.engine.syncNow();
+    expect(h.engine.getStatus()).toMatchObject({
+      state: 'error',
+      error: 'sync:errors.rejected',
+      failures: [{ entity: 'kart', id: 'bad', error: 'invalid' }],
+    });
+    await h.engine.dismissFailed();
+    expect(h.engine.getStatus()).toMatchObject({ state: 'idle', pending: 0, failures: [] });
+    await h.engine.syncNow();
+    expect(h.engine.getStatus().state).toBe('idle');
+  });
+
+  it('a later edit queues a failed item again (fresh attempts)', async () => {
+    const server = new FakeServer();
+    const h = track_(makeEngine(await freshDb(), server));
+    h.host.live = true;
+    h.engine.start();
+    await h.repos.karts.upsert({ id: 'k', name: 'v1', createdAt: 1 });
+    await flush(h.engine);
+    h.host.live = false;
+    server.rejectIds.set('k', 'invalid');
+    await h.engine.syncNow();
+    expect(h.engine.getStatus().failures).toHaveLength(1);
+    server.rejectIds.clear();
+    await h.repos.karts.upsert({ id: 'k', name: 'v2', createdAt: 1 });
+    await flush(h.engine);
+    await h.engine.syncNow();
+    expect(h.engine.getStatus()).toMatchObject({ state: 'idle', pending: 0, failures: [] });
+    expect(server.get('kart', 'k')?.payload).toMatchObject({ name: 'v2' });
+  });
+
+  it('devices, setup presets and the rental-kart fields round-trip between two phones', async () => {
+    const server = new FakeServer();
+    const a = track_(makeEngine(await freshDb(), server));
+    a.engine.start();
+    await a.repos.karts.upsert({
+      id: 'k1',
+      name: 'Location 12',
+      kind: 'rental',
+      kartType: 'rental',
+      rentalNumber: '12',
+      centerTrackId: '0190c0de-0000-7000-8000-000000000001',
+      createdAt: 1,
+    });
+    await a.repos.tracks.upsert({
+      ...track('t1'),
+      publicTrackId: '0190c0de-0000-7000-8000-000000000002',
+    });
+    const devices = createDevicesRepo(async () => a.db);
+    const presets = createSetupPresetsRepo(async () => a.db);
+    await devices.upsert({
+      id: 'd1',
+      serial: 'ble:0123456789abcdef',
+      name: 'KartBox bleue',
+      fwVersion: '1.2.3',
+      protocolVersion: 2,
+      lastSeenAt: 5,
+      createdAt: 1,
+    });
+    await presets.upsert({
+      id: 'p1',
+      name: 'Sec',
+      kartId: 'k1',
+      values: { tyreFront: 0.8 },
+      createdAt: 1,
+    });
+    await flush(a.engine);
+    await a.engine.syncNow();
+    expect(server.get('device', 'd1')?.payload).toMatchObject({
+      serial: 'ble:0123456789abcdef',
+      fwVersion: '1.2.3',
+    });
+    expect(server.get('setup_preset', 'p1')?.payload).toMatchObject({ name: 'Sec', kartId: 'k1' });
+
+    const b = track_(makeEngine(await freshDb(), server));
+    await b.engine.syncNow();
+    const kart = (await b.repos.karts.list()).find((k) => k.id === 'k1');
+    expect(kart).toMatchObject({
+      kind: 'rental',
+      rentalNumber: '12',
+      centerTrackId: '0190c0de-0000-7000-8000-000000000001',
+    });
+    expect((await b.repos.tracks.get('t1'))?.publicTrackId).toBe(
+      '0190c0de-0000-7000-8000-000000000002',
+    );
+    expect(await createDevicesRepo(async () => b.db).list()).toMatchObject([
+      { id: 'd1', serial: 'ble:0123456789abcdef', name: 'KartBox bleue' },
+    ]);
+    expect(await createSetupPresetsRepo(async () => b.db).list()).toMatchObject([
+      { id: 'p1', name: 'Sec', values: { tyreFront: 0.8 } },
+    ]);
+
+    // deleting a preset is a tombstone that reaches the other phone
+    await createSetupPresetsRepo(async () => a.db).remove('p1');
+    await flush(a.engine);
+    await a.engine.syncNow();
+    await b.engine.syncNow();
+    expect(await createSetupPresetsRepo(async () => b.db).list()).toEqual([]);
+  });
 });
