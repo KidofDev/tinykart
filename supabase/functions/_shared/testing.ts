@@ -89,11 +89,14 @@ export function fakeBackend(opts: FakeBackendOptions = {}) {
   const matches = (row: Record<string, unknown>, or: string) =>
     or.split(',').some((part) => {
       const [col, op, ...rest] = part.split('.');
-      return op === 'eq' && String(row[col as string]) === rest.join('.');
+      const v = String(row[col as string]);
+      if (op === 'eq') return v === rest.join('.');
+      if (op === 'neq') return v !== rest.join('.');
+      return false;
     });
 
   function query(table: string) {
-    let orFilter = '';
+    const orFilters: string[] = [];
     const eqs: [string, unknown][] = [];
     const ins: [string, unknown[]][] = [];
     let single = false;
@@ -110,7 +113,7 @@ export function fakeBackend(opts: FakeBackendOptions = {}) {
       }
       let rows = (tables[table] ?? []).filter(
         (r) =>
-          (!orFilter || matches(r, orFilter)) &&
+          orFilters.every((f) => matches(r, f)) &&
           eqs.every(([c, v]) => r[c] === v) &&
           ins.every(([c, vs]) => vs.includes(r[c])),
       );
@@ -140,7 +143,7 @@ export function fakeBackend(opts: FakeBackendOptions = {}) {
         return q;
       },
       or: (f: string) => {
-        orFilter = f;
+        orFilters.push(f);
         return q;
       },
       order: (col: string) => {

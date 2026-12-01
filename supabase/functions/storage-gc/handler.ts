@@ -15,9 +15,9 @@ export const bodySchema = z
 const BUCKETS = ['traces', 'avatars'] as const;
 type Bucket = (typeof BUCKETS)[number];
 
-/** `<uuid>/<fichier>` : jamais de `..`, de `/` supplémentaire ni de chemin absolu. */
+/** `<uuid>/<fichier>` : ni `..`, ni `/` supplémentaire, ni nom commençant par `.` (S15). */
 const PATH_RE =
-  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\/[A-Za-z0-9._-]{1,120}$/;
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\/[A-Za-z0-9_-][A-Za-z0-9._-]{0,119}$/;
 
 export interface Claimed {
   id: number;

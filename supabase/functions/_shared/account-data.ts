@@ -11,6 +11,11 @@ export interface UserTable {
   select?: string;
   /** Tri stable pour la pagination de l'export. */
   orderBy: string[];
+  /**
+   * Filtre supplémentaire de l'export (combiné en ET avec le filtre propriétaire), au format
+   * `or()` de PostgREST. Sert à ne pas révéler les blocages posés par l'autre partie.
+   */
+  exportFilter?: (userId: string) => string;
   /** Données de l'utilisateur mais gérées par le serveur (jamais écrites par lui). */
   serverOwned?: boolean;
 }
@@ -22,7 +27,7 @@ export const USER_TABLES: UserTable[] = [
   { table: 'tracks', columns: ['user_id'], orderBy: ['id'] },
   { table: 'sessions', columns: ['user_id'], orderBy: ['id'] },
   { table: 'laps', columns: ['user_id'], orderBy: ['session_id', 'n'] },
-  { table: 'setups', columns: ['user_id'], orderBy: ['id'] },
+  { table: 'setups', columns: ['user_id'], orderBy: ['session_id'] },
   { table: 'setup_presets', columns: ['user_id'], orderBy: ['id'] },
   {
     table: 'lap_verifications',
@@ -30,7 +35,13 @@ export const USER_TABLES: UserTable[] = [
     orderBy: ['session_id', 'lap_n'],
     serverOwned: true,
   },
-  { table: 'friendships', columns: ['user_low', 'user_high'], orderBy: ['user_low', 'user_high'] },
+  {
+    table: 'friendships',
+    columns: ['user_low', 'user_high'],
+    orderBy: ['user_low', 'user_high'],
+    // un blocage posé par l'autre personne ne doit pas apparaître dans mon export
+    exportFilter: (uid) => `status.neq.blocked,blocked_by.eq.${uid}`,
+  },
   { table: 'live_sessions', columns: ['owner_id'], orderBy: ['id'] },
   { table: 'live_session_members', columns: ['user_id'], orderBy: ['live_session_id'] },
 ];

@@ -145,3 +145,28 @@ Deno.test('sujet non UUID : 401', async () => {
   const deps = fakeDeps({ principal: { admin: backend.admin, userId: 'x' } });
   assertEquals((await createHandler(options, deps)(jsonRequest('POST', {}))).status, 401);
 });
+
+Deno.test('S11 : un blocage posé par l autre personne n apparaît pas dans mon export', async () => {
+  const THIRD = '33333333-3333-4333-8333-333333333333';
+  const backend = fakeBackend({
+    tables: {
+      friendships: [
+        { user_low: USER_ID, user_high: OTHER, status: 'accepted', blocked_by: null },
+        { user_low: USER_ID, user_high: THIRD, status: 'blocked', blocked_by: THIRD },
+        {
+          user_low: USER_ID,
+          user_high: '44444444-4444-4444-8444-444444444444',
+          status: 'blocked',
+          blocked_by: USER_ID,
+        },
+      ],
+    },
+  });
+  const body = await (await setup(backend).handle(jsonRequest('POST', {}))).json();
+  const rows = body.tables.friendships.rows as { status: string; blocked_by: string | null }[];
+  assertEquals(rows.length, 2);
+  assertEquals(
+    rows.some((r) => r.blocked_by === THIRD),
+    false,
+  );
+});
