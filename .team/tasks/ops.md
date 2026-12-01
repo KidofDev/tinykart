@@ -46,3 +46,19 @@ NOTE:
 - Garde-fou staging : variable de dépôt `vars.PRODUCTION_PROJECT_REF` ; staging échoue si son ref lui est égal (documenté, étape 5).
 - gitleaks : `[[allowlists]]` (confirmé sur la config officielle).
 - monitor : « Comptes créés » (majorant des MAU). backend.yml : `db reset --no-seed` si supabase/seed.sql absent.
+
+## O8 — suites d'api (lead, 2026-12-01)
+- [ ] CI (`backend.yml` et/ou `ci.yml`) : `deno test -A` dans `supabase/functions`, `node supabase/functions/_shared/sync-vendor.mjs --check` (copie générée de timing-core/trace-format), `node --test docs/delete-account/delete.test.mjs`.
+- [ ] Déploiement : `supabase functions deploy --use-api` (sans Docker, imports hors dossier) — vérifie le flag avec `--help`.
+- [ ] BACKEND_SETUP : secrets Vault par projet `project_url` et `cron_secret_key` (clé secrète), secret Edge `ALLOWED_ORIGINS` (origine GitHub Pages), `docs/delete-account/config.js` (URL + clé publishable), URL de redirection de la page de suppression dans Auth → URL Configuration.
+Ces fichiers arrivent dans `backend` à la fusion de `team/api` (je te préviens) : prépare les changements de workflow dès maintenant, ils ne cassent rien si les dossiers sont absents.
+
+## Compte-rendu O8 (ops, 2026-12-01)
+STATUS: DONE
+TASK: O8
+CHANGED: .github/workflows/{backend,deploy-staging,deploy-production}.yml, docs/BACKEND_SETUP.md (branche team/ops, après fast-forward sur backend 8a5079c)
+TESTS: YAML + schéma action-validator ok, prettier ok ; non exécuté (dossiers api pas encore là)
+NOTE: backend.yml (job functions) : setup-node, `node supabase/functions/_shared/sync-vendor.mjs --check`, `deno test -A` dans supabase/functions, `node --test docs/delete-account/delete.test.mjs` ; chaque étape s'ignore avec un notice si ses fichiers manquent. Filtre de déclenchement élargi à `packages/**` et `docs/delete-account/**`. Déploiements : `functions deploy --use-api --remote --yes` (flag --use-api vérifié par --help). BACKEND_SETUP : étape 12 (ALLOWED_ORIGINS + secrets Vault project_url / cron_secret_key par projet, commandes vault.create_secret), section G (config.js, URL de redirection dans Auth + additional_redirect_urls), commandes manuelles. À vérifier à la fusion de team/api : le nom exact des secrets Vault et de ALLOWED_ORIGINS.
+
+## O9 — types générés (lead, 2026-12-01)
+- [ ] `db` génère `packages/db-types/src/database.ts` avec son propre générateur sur PGlite (`npm run gen:check -w @chrono/db-types`, désormais dans `npm run ci` racine, donc bloquant dans `ci.yml`). Dans `backend.yml`, la comparaison avec `supabase gen types` ne peut pas être un diff texte brut (en-tête, formatage, schémas différents) : remplace-la par une comparaison **non bloquante** et normalisée (ex. noms des tables/colonnes/fonctions du schéma `public` extraits des deux fichiers, avertissement `::warning::` si différence) — le blocage reste `gen:check`.
