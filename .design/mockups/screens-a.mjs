@@ -13,7 +13,7 @@ const ob = (n, title, body, inner, foot, o = {}) => phone(`
 const ctaFoot = (txt, go, second, go2) => `<div style="display:flex;flex-direction:column;gap:8px;padding-bottom:8px">${btn(txt, 'primary', { go })}${second ? btn(second, 'secondary', { go: go2 }) : ''}</div>`;
 const slide = (k, title, body, art, go, goBack) => phone(`
   ${flex(`<span style="flex:1"></span><button class="btn b-secondary bare" style="min-width:0;height:44px;padding:0 8px;color:var(--textDim)" data-go="S01d">Passer</button>`, 'height:52px;align-items:center;flex:none')}
-  ${stepper(1, 8, `Écran ${k} sur 3`)}
+  ${stepper(1, 8)}
   <div class="illu" style="height:300px;margin-top:8px">${art}</div>
   <div class="dots" style="margin:12px 0 4px">${[1, 2, 3].map((i) => `<i class="${i === k ? 'on' : ''}"></i>`).join('')}</div>
   <div class="disp">${esc(title)}</div>
@@ -81,7 +81,7 @@ const homeBody = (o) => `
     ${o.warn ? `<div class="caption" style="color:var(--warning)">▲ ${o.warn}</div>` : ''}
   </div>
   <div class="card" style="display:flex;gap:12px;align-items:center" data-go="S12b"><div style="width:84px;height:58px;flex:none">${trace(84, 58, { sw: 6 })}</div><div style="flex:1;min-width:0"><div class="caption">Circuit : <b style="color:var(--text)">Karting des Pins</b></div><div class="caption">détection auto · 1 042 m</div></div><span style="color:var(--textFaint)">${ic('chevronRight')}</span></div>
-  ${o.record ? `<div class="card" style="display:flex;justify-content:space-between;align-items:center"><div><div class="label">Ton record à Karting des Pins</div><div class="num nm">0:42,318</div></div>${best()}</div>` : ''}
+  ${o.record ? `<div class="card" style="display:flex;justify-content:space-between;align-items:center"><div><div class="label">Ton record</div><div class="num nm">0:42,318</div></div>${best()}</div>` : ''}
   ${o.first ? `<div class="card" style="border-color:var(--accent)"><div class="lr-title">Première fois ? Essaie le simulateur</div><div class="caption" style="margin:4px 0 12px">Il rejoue une vraie session sur un circuit de démo : chrono, écarts et analyse, sans quitter ton canapé.</div>${btn('Lancer le simulateur', 'secondary', { go: 'S18a' })}</div>` : ''}
   ${o.record ? `<div class="label" style="padding-top:4px">Dernière session</div>${sessionCard('Karting des Pins', 'Dim. 29 nov.', '18 tours · piste sèche', '0:42,318', { pb: true, go: 'S09a' })}` : ''}
   <div style="flex:1"></div>

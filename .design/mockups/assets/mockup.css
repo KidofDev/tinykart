@@ -89,10 +89,10 @@ a{color:inherit}
 .lv .mid{font:600 56px/60px var(--f-num);font-variant-numeric:tabular-nums lining-nums}
 .lv .sm{font:600 32px/36px var(--f-num);font-variant-numeric:tabular-nums lining-nums}
 .lv .banner{display:flex;align-items:center;justify-content:center;text-align:center;font:600 20px/26px var(--f-text);padding:12px;background:var(--glass-fill);border:1px solid var(--glass-border);border-radius:var(--r-md)}
-.hold{height:64px;border-radius:var(--r-md);background:var(--glass-fill);border:1px solid var(--glass-border);display:flex;align-items:center;justify-content:center;gap:8px;font:600 14px/18px var(--f-text);color:var(--live-text);flex:none;position:relative;overflow:hidden}
-.hold svg{width:24px;height:24px}
+.hold{height:64px;border-radius:var(--r-md);background:var(--glass-fill);border:2px solid var(--tick-on);display:flex;align-items:center;justify-content:center;gap:8px;font:600 14px/18px var(--f-text);color:var(--live-text);flex:none;position:relative;overflow:hidden}
+.hold svg{width:32px;height:32px;flex:none}
 .secs{display:flex;gap:8px}
-.secs span{flex:1;border:1px solid var(--glass-border);border-radius:var(--r-sm);padding:4px 6px;font:600 14px/18px var(--f-text);text-align:center}
+.secs span{flex:1;min-height:44px;display:flex;align-items:center;justify-content:center;background:var(--tick-off);border-radius:var(--r-sm);font:600 14px/18px var(--f-text)}
 .secs span.cur{background:var(--tick-on);color:var(--live-neutral)}
 
 /* carte de partage */
@@ -102,3 +102,4 @@ a{color:inherit}
 .badge{white-space:nowrap}
 .btn.bare{background:none;border-color:transparent}
 .scr>*{flex-shrink:0}
+.stepper .gauge i{background:var(--textFaint)}.stepper .gauge i.on{background:var(--c)}
