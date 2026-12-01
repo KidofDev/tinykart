@@ -8,7 +8,7 @@ $Parent = Split-Path $Main -Parent
 $Repo = Split-Path $Main -Leaf
 $wmux = 'wmux'
 if (-not (Get-Command wmux -ErrorAction SilentlyContinue)) { $wmux = Join-Path $env:LOCALAPPDATA 'Programs\wmux\resources\cli-bin\wmux' }
-if ($Roles.Count -eq 0) { $Roles = @('research', 'system', 'screens', 'dev') }
+if ($Roles.Count -eq 0) { $Roles = @('db', 'api', 'client', 'ops') }
 $Roles = $Roles | ForEach-Object { $_ -split ',' } | Where-Object { $_ }
 $agents = (& $wmux agent list | ConvertFrom-Json).agents
 foreach ($role in $Roles) {

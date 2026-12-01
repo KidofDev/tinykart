@@ -50,17 +50,30 @@ select ok((select users >= 1 and sessions >= 1 from private.usage_snapshots orde
   'le relevé compte utilisateurs et sessions');
 
 -- ------------------------------------------------------------------ appel d'Edge Function
+-- Requêtes HTTP envoyées : table du stub PGlite (`net._http_calls`) ou file réelle de pg_net
+-- (`net.http_request_queue`), lues à travers une vue temporaire commune.
+do $$
+begin
+  if to_regclass('net._http_calls') is not null then
+    execute 'create temp view http_calls as select id, url, headers from net._http_calls';
+  else
+    execute 'create temp view http_calls as select id, url, headers from net.http_request_queue';
+  end if;
+end $$;
+create temp table http_baseline as select count(*)::int as n from http_calls;
+
 select is((select private.call_edge_function('storage-gc')), null::bigint,
   'sans secrets Vault : appel ignoré, pas d''erreur');
-select is((select count(*)::int from net._http_calls), 0, 'aucune requête HTTP sans secrets');
+select is((select count(*)::int from http_calls) - (select n from http_baseline), 0,
+  'aucune requête HTTP sans secrets');
 
 select vault.create_secret('https://abcdefgh.supabase.co/', 'project_url');
 select vault.create_secret('sb_secret_test_value', 'cron_secret_key');
 select ok((select private.call_edge_function('storage-gc', '{"mode":"queue"}'::jsonb)) is not null,
   'avec secrets : requête envoyée');
-select is((select url from net._http_calls order by id desc limit 1),
+select is((select url from http_calls order by id desc limit 1),
   'https://abcdefgh.supabase.co/functions/v1/storage-gc', 'URL construite sans double barre');
-select is((select headers ->> 'apikey' from net._http_calls order by id desc limit 1), 'sb_secret_test_value',
+select is((select headers ->> 'apikey' from http_calls order by id desc limit 1), 'sb_secret_test_value',
   'clé secrète transmise dans l''en-tête apikey');
 select throws_ok($$select private.call_edge_function('../x')$$, '22023', null, 'nom de fonction invalide refusé');
 

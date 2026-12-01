@@ -301,18 +301,49 @@ Correction A1 (client) : supprimer la branche `access_token/refresh_token` ; `fl
 un autre compte est connecté, demander confirmation en affichant l'e-mail cible ; à terme, liens
 vérifiés (App Links / Universal Links) plutôt que `chronokart://`. Tests associés.
 
-## 14. Verdict final : VALIDÉ SOUS RÉSERVE
+## 14. Verdict final : VALIDÉ
 
 Backend : **aucun BLOQUANT ni IMPORTANT restant** ; S1-S16 corrigés ou acceptés, avec tests.
+A1 et C1 fermés par la relecture ciblée du 2026-12-01 (§15).
 
 | Gravité | # | Propriétaire | Reste à faire |
 |---|---|---|---|
-| IMPORTANT | A1 | client | Liens d'authentification (§13) : PKCE, plus de `setSession` depuis un lien, confirmation de changement de compte ; tests. |
-| IMPORTANT | C1 | ops | Lint SQL CI au vert (`supabase db lint`) avant toute mise en production. |
+| ~~IMPORTANT~~ | A1 | client | **Corrigé** (§15). |
+| ~~IMPORTANT~~ | C1 | ops / api | **Corrigé dans le code** (§15) ; le lead consigne le run CI vert du job lint avant la mise en production. |
+| MINEUR | A1-r | client | À terme : liens vérifiés (App Links / Universal Links) au lieu de `chronokart://` ; l'alerte de confirmation montre le compte ouvert, pas le compte cible (le `code` PKCE ne le porte pas) : acceptable. |
 | MINEUR | S9-r | ops / lead | Constater dans GitHub : *Deployment branches* = `main` pour `staging`, `production`, `production-backup` ; relecture sur `production` ; rôle `backup_ro` créé ; jeton staging distinct. |
 | MINEUR | R1 | lead | Désactiver « Allow public access » Realtime sur le projet hébergé (`docs/BACKEND_SETUP.md` étape 10). |
 | MINEUR | A2 / S12 | client | Garder le filtrage `SENDERS` ; signaler « non vérifié » si plusieurs appareils `driver` sont présents (présence `role`). |
 | MINEUR | S11-r | api | Export : ajouter les circuits publiés par l'utilisateur (`public_tracks` où `created_by = uid`). |
 
-Mise en production du backend possible une fois **A1 et C1** traités (relecture ciblée de
-l'architect, sans nouvel audit complet).
+Mise en production du backend : **autorisée** dès que le lead a constaté le job « lint SQL » vert
+sur la CI GitHub (aucune nouvelle relecture architect nécessaire). Les MINEURS ne bloquent pas.
+
+## 15. Relecture ciblée A1 / C1 (2026-12-01, architect)
+
+**A1 — liens d'authentification : CORRIGÉ.**
+- `app/src/services/auth/client.ts:56-59` : `detectSessionInUrl: false`, `flowType: 'pkce'`.
+- `app/src/services/auth/supabase.ts` `handleDeepLink` : schéma `chronokart://account/` seul ;
+  seul `code` est échangé (`exchangeCodeForSession`) ; `access_token` / `refresh_token` /
+  `token_hash` ignorés ; plus aucun appel `setSession` ni `verifyOtp` dans `app/src` (grep).
+  Un `code` étranger échoue faute de vérificateur PKCE local (`linkInvalid`, aucune session).
+- Compte ouvert + aucune demande locale (`expectingLink`) : retour `confirm`, lien gardé en
+  attente, appliqué uniquement par `confirmPendingLink` (alerte « Se connecter avec ce lien ? »
+  dans `features/auth/useAccountBoot.ts`), abandonné par `dismissPendingLink`. L'indicateur est en
+  mémoire et consommé à l'usage : après redémarrage, confirmation redemandée (sûr par défaut).
+- Tests `services/auth/__tests__/auth.test.ts` (jetons refusés, code sans vérificateur refusé,
+  confirmation / annulation, pas de confirmation pour une demande locale) et
+  `features/auth/__tests__/link-confirm.test.ts`. Modèles d'e-mail : `{{ .ConfirmationURL }}`
+  seulement, compatibles PKCE.
+
+**C1 — lint SQL : CORRIGÉ dans le code.**
+- `supabase/migrations/20261201181000_purge_tombstones_static.sql` : `create or replace` de même
+  signature (`int default 30`, `jsonb`) → droits d'origine conservés (révocations de
+  `20261201171000_cron_jobs.sql`), toujours `security definer set search_path = ''`, garde
+  `p_days >= 7` (22023), cinq `delete` statiques sur des tables qualifiées `public.` (plus de SQL
+  dynamique : surface d'injection supprimée). Tests `060_cron.sql` inchangés et applicables.
+- `scripts/backend/lint-sql.mjs` : `--schema public,private`, `--fail-on error`, échec aussi si la
+  CLI sort en erreur ou ne se lance pas ; sortie brute encadrée par `::stop-commands::` à jeton
+  aléatoire (pas d'injection de commandes de workflow). Exclure `extensions` (PostGIS, tiers) est
+  correct : tout notre code est dans `public` et `private`.
+- Reste factuel : constater le run CI vert (lead).

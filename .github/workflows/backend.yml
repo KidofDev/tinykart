@@ -90,7 +90,7 @@ jobs:
 
       - name: supabase start
         # Services inutiles pour les tests de base exclus : gain de temps.
-        run: bash scripts/backend/run-logged.sh supabase-start supabase start --debug -x imgproxy,logflare,vector,studio,mailpit,edge-runtime
+        run: bash scripts/backend/run-logged.sh supabase-start supabase start --debug -x imgproxy,logflare,vector,studio,mailpit,edge-runtime || { supabase stop --no-backup || true; sleep 10; bash scripts/backend/run-logged.sh supabase-start-retry supabase start --debug -x imgproxy,logflare,vector,studio,mailpit,edge-runtime; }
 
       - name: Migrations + seed (db reset)
         run: |
@@ -105,7 +105,7 @@ jobs:
         run: node scripts/backend/lint-sql.mjs
 
       - name: Tests pgTAP
-        run: bash scripts/backend/run-logged.sh test-db supabase test db
+        run: bash scripts/backend/run-logged.sh test-db supabase test db supabase/tests/database
 
       - name: Types (comparaison NON bloquante avec supabase gen types)
         # Le blocage est `npm run gen:check -w @chrono/db-types` (ci.yml) : le générateur PGlite
@@ -170,7 +170,7 @@ jobs:
           version: ${{ env.SUPABASE_CLI_VERSION }}
 
       - name: Pile locale pour le smoke test
-        run: bash scripts/backend/run-logged.sh supabase-start supabase start --debug -x imgproxy,logflare,vector,studio,mailpit
+        run: bash scripts/backend/run-logged.sh supabase-start supabase start --debug -x imgproxy,logflare,vector,studio,mailpit || { supabase stop --no-backup || true; sleep 10; bash scripts/backend/run-logged.sh supabase-start-retry supabase start --debug -x imgproxy,logflare,vector,studio,mailpit; }
 
       - name: Smoke test HTTP (functions serve)
         run: bash scripts/backend/smoke-functions.sh
@@ -202,7 +202,7 @@ jobs:
 
       # edge-runtime NON exclu : le test appelle verify-lap et delete-account
       - name: supabase start
-        run: bash scripts/backend/run-logged.sh supabase-start supabase start --debug -x imgproxy,logflare,vector,studio,mailpit
+        run: bash scripts/backend/run-logged.sh supabase-start supabase start --debug -x imgproxy,logflare,vector,studio,mailpit || { supabase stop --no-backup || true; sleep 10; bash scripts/backend/run-logged.sh supabase-start-retry supabase start --debug -x imgproxy,logflare,vector,studio,mailpit; }
 
       - name: Edge Functions (arrière-plan)
         run: |

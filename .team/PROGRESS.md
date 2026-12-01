@@ -1,5 +1,7 @@
 # Avancement — mission « backend » (Supabase)
 
+**MISSION TERMINÉE le 2026-12-01.** Rapport : `.team/BACKEND_REPORT.md` ; sécurité VALIDÉE (`docs/backend/SECURITY.md`). Équipe arrêtée (`team-down`), aucun worktree ni branche `team/*` restant. Rien à reprendre.
+
 Branche d'intégration : `backend` (depuis `redesign`). Mission : `MISSION.md`. Équipe : `docs/TEAM.md`, panes : `.team/PANES.md`, protocole : `.team/PROTOCOL.md`.
 Faits vérifiés (règle 7) : `.team/BACKEND_DOCS.md`. Mission précédente « redesign » : `.team/archive/redesign/`.
 
@@ -14,14 +16,14 @@ Faits vérifiés (règle 7) : `.team/BACKEND_DOCS.md`. Mission précédente « r
 - [x] Phase 1 — modèle de données : B1-B5 fusionnés (471 tests pgTAP)
 - [x] Phase 2 — A0-A11 fusionnés (Storage, Edge Functions, Realtime stand, cron, page de suppression, corrections d'audit)
 - [x] Phase 3 — K1-K4 + K3bis/K3ter fusionnés (auth, synchro v2, import, suppression/export, profil, mot de passe)
-- [~] Phase 4 — CI/CD, environnements, sauvegardes, docs (ops : O1-O7 fusionnés, revus ; CI réelle à vérifier sur GitHub)
+- [x] Phase 4 — CI/CD, environnements, sauvegardes, supervision, docs (ops : O1-O15 fusionnés ; e2e vert sur GitHub)
 - [x] Phase 5 — classements, karts de location, mode stand, amis : SQL, Realtime et écrans fusionnés
-- [ ] Phase 6 — audit sécurité (architect), test de bout en bout, confidentialité, `.team/BACKEND_REPORT.md`
+- [x] Phase 6 — audit sécurité VALIDÉ (2 passes + relecture), e2e vert sur la vraie pile, confidentialité, `.team/BACKEND_REPORT.md`
 
 ## Agents
 | Agent | Branche | État |
 |---|---|---|
-| db | team/db | B1-B6 fusionnés ; B7 (e2e) en cours |
-| api | team/api | A0-A7 + protocole stand fusionnés ; A8 en cours |
-| client | team/client | K1-K3 fusionnés ; K3bis, K4, K5 |
-| ops | team/ops | O1-O8 fusionnés ; O9 (comparaison des types) en cours |
+| db | team/db | terminé, fusionné, fermé |
+| api | team/api | terminé, fusionné, fermé |
+| client | team/client | terminé, fusionné, fermé |
+| ops | team/ops | terminé, fusionné, fermé |
