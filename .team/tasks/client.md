@@ -27,3 +27,16 @@ TASK: K2
 CHANGED: aucun (déjà conforme depuis la mission « improve » ; clé anon en repli ajoutée en K1)
 TESTS: ok (auth.test + auth.qa.test : e-mail, magic link, reset, Google natif, Apple + nonce SHA-256, jetons expirés → signedOut, erreurs réseau → AuthError('network'), déconnexion sans réseau)
 NOTE: rien à ajouter sans projet distant réel ; test réel contre un vrai projet = à faire par l'utilisateur (clés + fournisseurs Google/Apple).
+
+## Compte-rendu K3 (client)
+STATUS: DONE
+TASK: K3
+CHANGED: app/src/services/sync/{engine,backend,local,traces,index}.ts, README.md, __tests__/sync.test.ts ; app/src/data/schema.ts (migration SQLite v3 : table sync_traces) ; app/package.json (+@chrono/trace-format)
+TESTS: ok — tsc, lint 0 warning, jest 626 (24 de synchro dont 7 nouveaux), `npm run ci` racine vert (pgTAP 297, gen:check). Branche : backend fusionné dans team/client.
+NOTE: moteur v2 contre un faux serveur calqué sur DATA_MODEL §3.2 : sync_push par lots ≤100 (repli élément par élément), sync_pull multi-entités + curseurs + reset_required, traces CKT1 via Storage + attach_trace (reprise, SHA-256, 5 essais, Wi-Fi seulement). Jamais testé contre un vrai Postgres/Storage.
+
+À savoir :
+- Le node_modules de mon worktree n'avait pas @chrono/trace-format ni @chrono/db-types (seul le dépôt principal était à jour) : j'ai ajouté les 2 jonctions manquantes à la main, sans installer. Un `npm install` dans le worktree les recréerait.
+- « Wi-Fi seulement » : l'option existe (`setWifiOnly`) mais `host.isUnmetered` n'est pas branché faute de dépendance. BLOCKED (pour le lead) : `npx expo install expo-network` puis implémenter `isUnmetered` dans `sync/index.ts` (NetworkStateType.CELLULAR → false). Sans ça, l'option est sans effet. UI de l'option : K4.
+- Non fait (reporté) : entités `device` et `setup_preset` (ignorées au pull), remappage des ids non-UUID avant 1er envoi (le serveur les rejette `invalid` → abandonnés de la file ; ids réels de l'app = UUID, seuls des fichiers importés d'ailleurs seraient touchés), `sessions.device_id`/`gps_*`.
+- Bug connu inchangé (it.failing existant) : un élément refusé 5 fois reste « en attente » sans erreur visible.

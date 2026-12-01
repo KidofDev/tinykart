@@ -20,3 +20,11 @@ TASK: B1 B2 B5, B4 (cœur : tests §8 hors social/classements/stand)
 CHANGED: supabase/tests/harness/{stub.sql,lib.mjs,run.mjs,README.md}, supabase/migrations/20261201141600_v2_foundation.sql, …141700_v2_sync_tables.sql, …141800_v2_tracks_catalog.sql, …141900_v2_sync_api.sql, supabase/tests/database/{001_v1_rls,010_derived_columns,020_sync_api,030_tracks_catalog}.sql, supabase/tests/rls.test.mjs (boot via le harnais, 3 nouvelles tables publiques acceptées), packages/db-types/** (nouveau workspace)
 TESTS: ok — test:db 4 fichiers / 223 tests ; test:rls 41 ; typecheck db-types + lint ok. `npm run ci` : format:check échoue sur `.team/scripts/watch-team.mjs` (pas à moi) ; un test jest `cockpitComponents` a échoué une fois (timeout sous charge) puis passe seul (30/30).
 NOTE: voir les lignes [db] de DECISIONS.md. Pour ops : `[storage]`, `[realtime]` et `[db.seed]` à activer dans config.toml. Pour lead : `npm install` lie `@chrono/db-types` (non fait). api/client : RPC `sync_push/sync_pull/attach_trace/nearest_tracks/publish_track`, codes d'erreur = message P0001 (voir types dans `packages/db-types/src/database.ts` ; `gen:check` compare). Restent B3 (seed), puis B6.
+
+---
+## Compte-rendu — B3 + B6 (SQL) : prêt à fusionner (`team/db`, backend déjà fusionné dedans)
+STATUS: DONE
+TASK: B3, B6, B6 bis (record_verifications)
+CHANGED: supabase/seed.sql, supabase/migrations/20261201154000_v2_social.sql, …172000_v2_leaderboards.sql, …173000_v2_stand.sql, supabase/tests/database/{070_social,080_leaderboards,090_stand}.sql, supabase/tests/rls.test.mjs (liste des tables), packages/db-types/src/database.ts (régénéré : 13 tables, 29 fonctions)
+TESTS: ok — test:db 9 fichiers / 471 tests (inclut ceux d'api 050/060) ; test:rls 41 ; db-types typecheck + gen:check.
+NOTE: voir les lignes [db] de DECISIONS.md (join_live_session renvoie 0 ligne si code invalide). Pour api : cron `leaderboard-rebuild` → `private.rebuild_leaderboard()` ; `live-sessions-expire` → `private.expire_live_sessions()` ; politiques Realtime → `private.can_access_stand((select realtime.topic()))`. Reste : B4 complet (tests de §8 couverts : RLS, synchro, dérivées, privilèges, nearest, classements, stand, suppression de compte) — rien d'autre à ma charge.

@@ -62,3 +62,10 @@ NOTE: backend.yml (job functions) : setup-node, `node supabase/functions/_shared
 
 ## O9 — types générés (lead, 2026-12-01)
 - [ ] `db` génère `packages/db-types/src/database.ts` avec son propre générateur sur PGlite (`npm run gen:check -w @chrono/db-types`, désormais dans `npm run ci` racine, donc bloquant dans `ci.yml`). Dans `backend.yml`, la comparaison avec `supabase gen types` ne peut pas être un diff texte brut (en-tête, formatage, schémas différents) : remplace-la par une comparaison **non bloquante** et normalisée (ex. noms des tables/colonnes/fonctions du schéma `public` extraits des deux fichiers, avertissement `::warning::` si différence) — le blocage reste `gen:check`.
+
+## Compte-rendu O9 (ops, 2026-12-01)
+STATUS: DONE
+TASK: O9 (+ fusion de backend 9d30dec dans team/ops, sans conflit)
+CHANGED: .github/workflows/backend.yml, .github/workflows/ci.yml, scripts/backend/compare-db-types.mjs (commit aad2aea)
+TESTS: gen:check ok, prettier ok, YAML + schéma ok ; le script de comparaison testé sur database.ts (157 noms, détecte une colonne retirée)
+NOTE: backend.yml : le diff texte bloquant est remplacé par `compare-db-types.mjs` (noms tables/vues/fonctions/enums + colonnes Row du schéma public, `::warning::` par différence, toujours exit 0, étape en continue-on-error, setup-node ajouté au job database). ci.yml : étape bloquante `npm run gen:check -w @chrono/db-types`. Le job functions de O8 (sync-vendor --check, deno test -A, delete.test.mjs) se déclenchera maintenant que api est fusionné ; non exécuté ici (pas de Deno dans cette session de test, vérifié seulement par lecture).

@@ -26,3 +26,9 @@ NOTE: `npm run ci` complet non relancé après la dernière migration (voir ci-d
 4. **ops** : secrets Vault `project_url` et `cron_secret_key` (clé secrète) à créer une fois par projet ; `ALLOWED_ORIGINS` (Edge secrets) = origine GitHub Pages ; renseigner docs/delete-account/config.js (URL + clé publishable) et ajouter l'URL de redirection de la page dans Auth → URL Configuration ; déploiement avec `functions deploy --use-api` (sans Docker, imports hors dossier OK).
 5. Décisions : verify_jwt=false partout, jeton vérifié dans le code (preflight CORS + erreurs JSON) ; rate limiting via `public.api_hit_rate_limit` (service_role seul, compteur conservé en cas d'abus) ; trace invalide/absente ⇒ tours rejetés `no_trace` ; circuit non public ⇒ aucune ligne écrite (public_track_id NOT NULL).
 6. Reste : A8 (politiques realtime.messages) et jobs cron `leaderboard-rebuild` / `live-sessions-expire` après db B7/B8.
+
+### A8 préparatoire — 2026-12-01 (team/api)
+STATUS: DONE (spec + module) ; politiques realtime.messages à écrire après db B8
+CHANGED: docs/backend/STAND.md, packages/stand-protocol/** (@chrono/stand-protocol)
+TESTS: jest 16 ok (couverture au seuil), tsc et eslint propres. backend fusionné dans team/api : test:db 297 ok, deno 58 ok.
+NOTE: client importe `@chrono/stand-protocol` (topicFor, encode/decode, Outbox côté stand, Dedup côté pilote, backoffMs, isStale). Node_modules : le lien du nouveau workspace n'existe pas encore → `npm install` côté lead.
