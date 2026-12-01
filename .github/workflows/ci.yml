@@ -49,6 +49,9 @@ jobs:
       - name: Base locale (PGlite, pgTAP)
         run: npm run test:db --if-present
 
+      - name: Types db à jour (bloquant)
+        run: npm run gen:check -w @chrono/db-types
+
       - name: Expo config
         working-directory: app
         run: npx expo config --type public > /dev/null
