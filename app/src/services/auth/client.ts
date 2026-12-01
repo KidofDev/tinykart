@@ -18,7 +18,12 @@ export interface AuthEnv {
 export function readAuthEnv(): AuthEnv {
   return {
     url: (process.env.EXPO_PUBLIC_SUPABASE_URL ?? '').trim(),
-    key: (process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? '').trim(),
+    // legacy `anon` key still accepted until its announced deprecation
+    key: (
+      process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY ??
+      process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY ??
+      ''
+    ).trim(),
     googleWebClientId: (process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID ?? '').trim(),
     googleIosClientId: (process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID ?? '').trim(),
   };
