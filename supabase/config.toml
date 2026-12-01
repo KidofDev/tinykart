@@ -137,7 +137,19 @@ enabled = true
 client_id = "env(SUPABASE_AUTH_EXTERNAL_APPLE_CLIENT_ID)"
 secret = "env(SUPABASE_AUTH_EXTERNAL_APPLE_SECRET)"
 
-# Edge Functions: verify_jwt = true by default. Declare here each function that must stay
-# public (webhooks, cron-triggered) once the api agent delivers it, for example:
-# [functions.my-public-function]
-# verify_jwt = false
+# --- Edge Functions (section propriété de `api`) ----------------------------------------------
+# verify_jwt = false : la vérification du jeton est faite dans le code (`auth: 'user'` de
+# @supabase/server, voir supabase/functions/_shared/runtime.ts). Ainsi le preflight CORS (sans
+# en-tête Authorization) passe et les erreurs gardent le format JSON commun.
+[functions.delete-account]
+verify_jwt = false
+
+[functions.export-data]
+verify_jwt = false
+
+[functions.verify-lap]
+verify_jwt = false
+
+# Appelée par pg_cron avec la clé secrète (pas un JWT) : le contrôle est fait par `auth: secret`.
+[functions.storage-gc]
+verify_jwt = false

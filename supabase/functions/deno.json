@@ -1,0 +1,16 @@
+{
+  "imports": {
+    "@supabase/server": "npm:@supabase/server@1",
+    "@supabase/supabase-js": "npm:@supabase/supabase-js@2",
+    "zod": "npm:zod@3",
+    "@std/assert": "jsr:@std/assert@1"
+  },
+  "lint": { "exclude": ["_shared/vendor"] },
+  "fmt": { "exclude": ["_shared/vendor"] },
+  "tasks": {
+    "test": "deno test -A --no-check=remote .",
+    "check": "deno check _shared/*.ts */index.ts",
+    "vendor": "node _shared/sync-vendor.mjs",
+    "vendor:check": "node _shared/sync-vendor.mjs --check"
+  }
+}
