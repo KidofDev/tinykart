@@ -17,7 +17,7 @@ Mission précédente (« improve ») : terminée, voir `.team/archive/improve/PR
 - [x] Phase 3 — design system : Figma partiel (variables, icônes, Bouton/Badge/Jauge) + HTML complet `.design/system/` (Figma épuisé)
 - [x] Phase 4 — maquettes HTML (`.design/mockups/`, 191 PNG, prototype, motion, stores)
 - [x] Phase 5 — revue des maquettes : 2 passes reviewer, validée par architect (mineurs N3-N6 en cours)
-- [ ] Phase 6 — implémentation (dev + screens) : D1 jetons + SegmentedGauge fusionnés (570 tests) ; D2 composants fusionnés (595 tests) ; D3 (dev) et C9-C11 (screens) en cours
+- [ ] Phase 6 — implémentation (dev + screens) : D1 jetons + SegmentedGauge fusionnés (570 tests) ; D2 composants fusionnés (595 tests) ; C9-C12 (screens) fusionnés ; D3 (dev) en cours
 - [ ] Phase 7 — vérification, captures après, doc, REPORT
 
 ## Agents
@@ -26,4 +26,4 @@ Mission précédente (« improve ») : terminée, voir `.team/archive/improve/PR
 | research | team/research | terminé, mergé, fermé |
 | dev | team/dev | D0 fusionné, D1 en cours |
 | system | team/system | terminé (Y1-Y8), fusionné, fermé |
-| screens | team/screens | fusionné, en attente des corrections de revue |
+| screens | team/screens | terminé (C1-C12), fusionné, fermé |
