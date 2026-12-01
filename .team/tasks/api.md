@@ -59,3 +59,6 @@ TESTS: npm run ci complet vert (test:db 503, jest, static, gen:check) ; deno 66 
 - S11 : l'export n'inclut plus les blocages posés par l'autre personne (omissions restantes : user_metadata Auth, public_tracks.created_by, rate_limits — non exportés, à documenter côté privacy).
 - S12 : politique Realtime inchangée (le champ `event` n'est pas garanti disponible à l'autorisation, non vérifiable sans Docker) → `acceptsEvent(receiver, event)` côté app, documenté. Bug trouvé au passage : `SENDERS`/`VALIDATORS` consultés avec `constructor` passaient (prototype) → `Object.hasOwn`.
 - S7 : non demandé par db, non traité.
+
+## A10 — export complet (lead, 2026-12-01)
+- [ ] `export-data` inclut l'identité du compte : e-mail, date de création, fournisseurs liés (identities sans jetons), `user_metadata` (nom/photo Google-Apple, locale) — via l'API admin ; test Deno. `docs/backend/STAND.md` : préciser que le pseudo du pilote peut transiter dans le canal (éphémère).

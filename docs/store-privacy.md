@@ -133,3 +133,16 @@ dans le code ni dans la base.
    rien de cela n'est vérifié ici.
 10. **Âge** : la politique réserve la création de compte aux 15 ans et plus ; le public cible déclaré
     dans Play et App Store doit rester cohérent avec cette limite.
+
+## 4. Décisions du lead (2026-12-01)
+
+1. **Avatar** : public **uniquement si le profil est public** (avec le pseudo), sinon visible des seuls amis acceptés — c'est le comportement du code ; `privacy.md` le dit. L'uid dans le chemin de l'avatar est accepté (décision S7, `.team/DECISIONS.md`).
+2. **Nom et photo Google/Apple** : l'export (`export-data`) doit inclure l'identité du compte (e-mail, fournisseurs, métadonnées utilisateur) → corrigé par `api` (tâche A10).
+3. **Sauvegardes** : 30 jours (artefacts GitHub chiffrés, `backup.yml`) — valeur retenue.
+4. **Sous-traitants / région** : à confirmer par le propriétaire à la création des projets (`docs/BACKEND_SETUP.md`) : région `eu-west-3`, DPA Supabase, GitHub pour les sauvegardes chiffrées.
+5. **IMU** : l'app enregistre les mesures de mouvement **quand le boîtier KartBox les fournit** (trame `0006` du protocole, `imu_gz` / format CKT1) ; formulation « si votre boîtier en est équipé » conservée.
+6. **Journaux de connexion** : durée fixée par Supabase selon le plan ; à reporter dans la politique par le propriétaire après vérification sur la page des tarifs.
+7. **Export** : couvert par le test de bout en bout (exécution en CI).
+8. **Mode stand** : le pseudo du pilote peut transiter dans le canal privé (éphémère, non conservé) ; mention ajoutée ci-dessus.
+9. **Localisation en arrière-plan** : écran d'information existant (`app/permissions/background.tsx`, S19) ; justification Play à rédiger par le propriétaire lors de la soumission.
+10. **Âge** : public cible des fiches = 15 ans et plus pour le compte (l'app sans compte reste tous publics).
