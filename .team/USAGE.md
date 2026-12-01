@@ -6,3 +6,5 @@
 | 2026-11-30 | R1-R3 recherche et directions | research | sonnet / medium | non |
 | 2026-11-30 | D0 preview web + captures avant | dev | sonnet / high | non |
 | 2026-11-30 | docs/TEAM.md | doc-writer | haiku | non |
+| 2026-12-01 | Choix de la direction | architect | opus / high | non |
+| 2026-12-01 | Y1-Y5 design system Figma | system | sonnet / medium | non |
