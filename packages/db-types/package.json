@@ -1,0 +1,15 @@
+{
+  "name": "@chrono/db-types",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Types TypeScript du schéma Supabase (générés depuis les migrations, sans Docker).",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "sideEffects": false,
+  "scripts": {
+    "gen": "node scripts/gen-types.mjs",
+    "gen:check": "node scripts/gen-types.mjs --check",
+    "typecheck": "tsc --noEmit -p .",
+    "lint": "eslint src --max-warnings 0"
+  }
+}
