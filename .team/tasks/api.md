@@ -94,3 +94,9 @@ TESTS: test:db 579 ok (harnais inchangé : son regex neutralise déjà `create e
 
 ## A12 — revalidation (lead, 2026-12-01)
 - [ ] **S11-r MINEUR** : `export-data` exporte aussi les circuits publics publiés par l'utilisateur (`public_tracks` dont il est l'auteur) + test.
+
+### A12 — 2026-12-01 (team/api)
+STATUS: DONE
+CHANGED: supabase/functions/_shared/account-data.ts (+ public_tracks), export-data/handler.test.ts, delete-account/handler.test.ts, supabase/tests/e2e/flow.test.mjs (miroir USER_TABLES)
+TESTS: deno 70 ok, lint/check propres, prettier ok ; e2e non exécuté (Docker).
+NOTE: `public_tracks` (created_by = utilisateur) est exporté avec colonnes explicites (sans géométries PostGIS : l'objet `track` JSON porte déjà les portes). Effet de bord voulu : `delete-account` vérifie maintenant que `created_by` est bien repassé à NULL (la ligne du catalogue reste, anonymisée). Le test de schéma valide les colonnes contre db-types.
