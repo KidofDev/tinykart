@@ -13,8 +13,9 @@
  * Calm screens light the ticks in (100 ms each, 12 ms apart, ≤ 400 ms in all; `animateIn`).
  * On Live (`onDark`): white ticks, never animated, updated instantly (10 Hz at most upstream).
  */
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
+import { useTranslation } from 'react-i18next';
 import Animated, {
   useAnimatedStyle,
   useSharedValue,
@@ -26,8 +27,10 @@ import type { SignalQuality } from '@/services/contracts';
 
 import { motionDurations } from '../motion/durations';
 import { useMotion } from '../motion/useMotion';
+import { decimalSeparator, formatDeltaMs, PLACEHOLDER } from '../format';
 import { useTheme } from '../theme';
 import { gaugeMetrics, liveGauge } from '../tokens';
+import { spokenNumber } from './NumericText';
 
 /** Ticks of the delta gauge (12 each side of zero) and the delta covered by one tick. */
 export const DELTA_SEGMENTS = 24;
@@ -110,6 +113,19 @@ export function signalGauge(quality: SignalQuality): { value: number; tone: Gaug
   }
 }
 
+/** Spoken value of a level gauge: « 12 % » (the lit count is not meaningful out of context). */
+export function levelValueText(value: number | null | undefined): string {
+  if (value == null || !Number.isFinite(value)) return PLACEHOLDER;
+  return `${Math.round(Math.max(0, Math.min(1, value)) * 100)} %`;
+}
+
+/** Spoken value of a delta gauge: signed seconds with the locale separator, « -0,10 s » in French. */
+export function deltaValueText(deltaMs: number | null | undefined, locale?: string): string {
+  if (deltaMs == null || !Number.isFinite(deltaMs)) return PLACEHOLDER;
+  const n = spokenNumber(formatDeltaMs(deltaMs, 2));
+  return `${decimalSeparator(locale) === ',' ? n.replace('.', ',') : n} s`;
+}
+
 interface CommonProps {
   /** Lit colour (level mode; the delta mode takes `faster` / `slower` from the sign). */
   tone?: GaugeTone;
@@ -121,9 +137,13 @@ interface CommonProps {
   stretch?: boolean;
   /** Live: white lit ticks over the Live background, never animated. */
   onDark?: boolean;
-  /** Light the ticks in on mount (calm screens only; off under Reduce Motion and on Live). */
+  /** Light the ticks in at mount only (calm screens; off under Reduce Motion and on Live). Later
+   *  changes are instant. */
   animateIn?: boolean;
-  accessibilityLabel?: string;
+  /** What the gauge measures (« Battery », « GPS signal », « Delta »): required, the ticks say nothing. */
+  accessibilityLabel: string;
+  /** Spoken value; default « 12 % » (level) or the signed delta in seconds (« -0,10 s »). */
+  valueText?: string;
   style?: StyleProp<ViewStyle>;
   testID?: string;
 }
@@ -159,6 +179,7 @@ export function SegmentedGauge(props: SegmentedGaugeProps) {
     testID,
   } = props;
   const { colors, radius } = useTheme();
+  const { i18n } = useTranslation();
   const { reduced } = useMotion();
   const isDelta = props.deltaMs !== undefined;
   const segments = props.segments ?? (isDelta ? DELTA_SEGMENTS : BATTERY_SEGMENTS);
@@ -185,9 +206,10 @@ export function SegmentedGauge(props: SegmentedGaugeProps) {
   const on = onDark ? liveGauge.on : toneColors[resolved];
   const off = onDark ? liveGauge.off : colors.surfaceAlt;
 
-  // entry: from the left (level) or from the zero outward (delta); never on Live
-  const animate = animateIn && !onDark && !reduced;
-  const mid = segments / 2;
+  // entry, decided once at mount (like FadeIn): from the left (level) or from the zero outward
+  // (delta); never on Live, never under Reduce Motion. Ticks lit later appear at once.
+  const [entry] = useState(() => ({ on: animateIn && !onDark && !reduced, lit: lit.slice() }));
+  const mid = Math.floor(segments / 2);
   const order = (i: number) => (isDelta ? (i >= mid ? i - mid : mid - 1 - i) : i);
   const span = isDelta ? mid : segments;
   const stagger = Math.min(
@@ -196,11 +218,14 @@ export function SegmentedGauge(props: SegmentedGaugeProps) {
   );
 
   const litCount = lit.filter(Boolean).length;
+  const text =
+    props.valueText ??
+    (isDelta ? deltaValueText(props.deltaMs, i18n.language) : levelValueText(props.value));
   const a11y = isDelta
-    ? { accessibilityRole: 'image' as const }
+    ? { accessibilityRole: 'image' as const, accessibilityValue: { text } }
     : {
         accessibilityRole: 'progressbar' as const,
-        accessibilityValue: { min: 0, max: segments, now: litCount },
+        accessibilityValue: { min: 0, max: segments, now: litCount, text },
       };
 
   return (
@@ -218,7 +243,7 @@ export function SegmentedGauge(props: SegmentedGaugeProps) {
           ...(stretch ? { flex: 1 } : { width: tickWidth }),
         };
         const id = testID ? `${testID}-tick-${i}` : undefined;
-        return animate && isOn ? (
+        return entry.on && entry.lit[i] && isOn ? (
           <EnteringTick
             key={i}
             box={box}
