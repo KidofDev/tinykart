@@ -372,13 +372,20 @@ psql "$PRODUCTION_DB_URL" -c "select current_user, current_setting('transaction_
 #  attendu : backup_ro | on
 psql "$PRODUCTION_DB_URL" -c "create table zz_test(a int);"
 #  attendu : ERROR: cannot execute CREATE TABLE in a read-only transaction
-psql "$PRODUCTION_DB_URL" -c "delete from public.sessions;"
-#  attendu : ERROR: cannot execute DELETE in a read-only transaction
+psql "$PRODUCTION_DB_URL" -c "delete from public.sessions where false;"
+#  attendu : ERROR: permission denied for table sessions (aucune ligne visée : `where false`)
+psql "$PRODUCTION_DB_URL" -c "drop table if exists zz_test;"
+#  attendu : NOTICE « n'existe pas » (la table n'a jamais été créée) ; rien à nettoyer
 psql "$PRODUCTION_DB_URL" -tc "select count(*) from public.sessions;"
 #  attendu : un nombre égal au vrai total (si 0 alors qu'il y a des données, `bypassrls` manque)
 ```
 
-- [ ] Les 4 commandes donnent le résultat attendu.
+La garantie de lecture seule vient de **l'absence de droits d'écriture**, pas de
+`default_transaction_read_only`, qui n'est qu'un réglage par défaut (une session peut le lever avec
+`set default_transaction_read_only = off`). Vérifie les droits dans `psql` : `\dp public.*` ne doit
+montrer, pour `backup_ro`, aucun `a` (INSERT), `w` (UPDATE) ni `d` (DELETE), seulement `r` (SELECT).
+
+- [ ] Les 5 commandes donnent le résultat attendu et `\dp` ne montre que `r` pour `backup_ro`.
 - [ ] Actions → « Sauvegarde » → Run workflow : l'exécution est verte et l'artefact chiffré existe.
 
 **R1 — Realtime « Allow public access » désactivé** (chaque projet, staging **et** production) :

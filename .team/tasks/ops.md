@@ -133,5 +133,20 @@ NOTE:
 - [ ] `docs/BACKEND_SETUP.md:375` : `delete from public.sessions where false;` (jamais de DELETE sans WHERE sur la prod, même pour un test de droits) + `drop table if exists zz_test;` ; préciser que la garantie de lecture seule vient de l'absence de droits d'écriture (`\dp` : aucun INSERT/UPDATE/DELETE pour `backup_ro`), `default_transaction_read_only` n'étant qu'un défaut.
 - [ ] Mineurs : `lint-sql.mjs` (afficher `r.error?.message` ; échapper `:` et `,` dans le titre ; tronquer avant d'échapper ; protéger l'affichage brut par `::stop-commands::<jeton>`), `smoke-functions.sh` (même protection pour `cat "$log"`, retirer `\r`, tronquer à 400 car.).
 
+## Compte-rendu O14 (ops, 2026-12-01)
+STATUS: DONE (scripts vérifiés par `node --check` / `bash -n` / prettier ; lancement sans CLI testé : annotation « lancement impossible » + exit 1)
+TASK: O14 (+ fusion de backend)
+CHANGED: docs/BACKEND_SETUP.md (section L), scripts/backend/lint-sql.mjs, scripts/backend/smoke-functions.sh
+NOTE:
+- BACKEND_SETUP : `delete … where false` (jamais de DELETE sans WHERE), `drop table if exists zz_test`, et paragraphe sur la garantie de lecture seule = absence de droits d'écriture (`\dp public.*` : seulement `r` pour `backup_ro`), `default_transaction_read_only` n'étant qu'un défaut ; la case à cocher passe à 5 commandes + `\dp`.
+- lint-sql.mjs : `r.error.message` annoncé et exit 1 ; titre avec `:` → `%3A` et `,` → `%2C` ; troncature avant l'échappement ; sortie brute entre `::stop-commands::<jeton>` et `::<jeton>::` ; dossier temporaire = `os.tmpdir()` hors CI.
+- smoke-functions.sh : journal `serve` affiché sous `::stop-commands::`, `\r` retiré et lignes tronquées à 400 caractères avant les annotations.
+
 ## O15 — lint SQL limité à nos schémas (lead, 2026-12-01)
 - [ ] Le lint remonte des erreurs dans le code tiers de PostGIS (`extensions.addauth`, `lockrow`, `postgis_full_version`, `populate_geometry_columns`…). Limite `supabase db lint` à nos schémas (`--schema public,private` — vérifie le flag avec `--help`) dans `lint-sql.mjs`/`backend.yml`. À faire avec O14.
+
+## Compte-rendu O15 (ops, 2026-12-01)
+STATUS: DONE (non exécutable ici : pas de Docker ; `node --check` et prettier ok)
+TASK: O15 (avec O14 ; fusion de backend, conflit de fin de fichier dans ops.md résolu en gardant les deux blocs)
+CHANGED: scripts/backend/lint-sql.mjs
+NOTE: `supabase db lint --schema public,private …` (flag `--schema, -s`, liste séparée par des virgules, confirmé par `supabase db lint --help` 3.4.0). backend.yml appelle déjà `node scripts/backend/lint-sql.mjs`, donc rien d'autre à changer. Les erreurs du code PostGIS (`extensions.addauth`, `lockrow`…) ne sont plus lues. Si un autre de nos schémas contient des fonctions (ex. `cron`, `net` : tiers, non inclus), ajoute-le à cette liste.
