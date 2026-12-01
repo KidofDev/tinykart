@@ -15,7 +15,7 @@ export const head = (title, up = '') => `<!doctype html><html lang="fr" data-the
 
 const GROUPS = [groupA, groupB, groupLive, groupAnalyse, groupCircuits, groupReglages, groupPartage];
 const NAV = [['index.html', 'Prototype'], ...GROUPS.map((g) => [g.file, g.title]), ['motion.html', 'Mouvement'], ['store-fr.html', 'Stores FR'], ['store-en.html', 'Stores EN'], ['../system/index.html', 'Design system']];
-const nav = (cur) => `<div class="pg-h"><h1>Cockpit — maquettes</h1>${NAV.map(([f, t]) => `<a href="${f}" ${f === cur ? 'style="color:#EEF3FF;font-weight:700"' : ''}>${t}</a>`).join('')}</div>`;
+const nav = (cur) => `<div class="pg-h"><h1>Cockpit — maquettes</h1>${NAV.map(([f, t]) => `<a href="${f}" ${f === cur ? 'style="color:var(--text);font-weight:700"' : ''}>${t}</a>`).join('')}</div>`;
 
 const frames = [];
 const frameHtml = (f, theme) => (f.raw ? `<div class="rawwrap">${f.html()}</div>` : f.html());
@@ -67,18 +67,18 @@ for (const [id, f] of allFrames) {
 const protoCss = `
 body{display:flex;gap:32px;padding:24px;align-items:flex-start}
 .side{width:280px;flex:none;position:sticky;top:24px;max-height:calc(100vh - 48px);overflow:auto;display:flex;flex-direction:column;gap:12px}
-.side h1{font:700 28px/32px var(--f-num);margin:0;color:#EEF3FF}
-.flow{border:1px solid #26324F;border-radius:12px;padding:10px 12px}
-.flow h3{font:600 12px/16px var(--f-text);letter-spacing:1.4px;text-transform:uppercase;margin:0 0 6px;color:#9FB0D0}
-.flow a{display:inline-block;margin:2px 4px 2px 0;padding:2px 8px;border:1px solid #26324F;border-radius:999px;font:500 12px/18px var(--f-mono);text-decoration:none;color:#C9D4EE}
-.flow a.cur{background:#5AA8FF;color:#04112B;border-color:#5AA8FF}
+.side h1{font:700 28px/32px var(--f-num);margin:0;color:var(--text)}
+.flow{border:1px solid var(--border);border-radius:12px;padding:10px 12px}
+.flow h3{font:600 12px/16px var(--f-text);letter-spacing:1.4px;text-transform:uppercase;margin:0 0 6px;color:var(--textDim)}
+.flow a{display:inline-block;margin:2px 4px 2px 0;padding:2px 8px;border:1px solid var(--border);border-radius:999px;font:500 12px/18px var(--f-mono);text-decoration:none;color:var(--text)}
+.flow a.cur{background:var(--accent);color:var(--onAccent);border-color:var(--accent)}
 .stage{flex:1;display:flex;flex-direction:column;align-items:center;gap:12px}
 .stage .ctl{display:flex;gap:12px;align-items:center;flex-wrap:wrap;justify-content:center}
 .vp{background:var(--bg);color:var(--text);border-radius:40px;position:relative;overflow:hidden}
 .pscreen{display:none}.pscreen.on{display:block}
 .pscreen .phone{border:0}
 .viewport{transform-origin:top center}
-.hint{font:400 13px/18px var(--f-text);color:#9FB0D0;max-width:520px;text-align:center}
+.hint{font:400 13px/18px var(--f-text);color:var(--textDim);max-width:520px;text-align:center}
 `;
 const protoJs = `
 const NEXT=${JSON.stringify(flowNext)};
@@ -103,10 +103,10 @@ document.getElementById('nextb').onclick=()=>{const cur=(location.hash||'#S01a')
 document.getElementById('home').onclick=()=>location.hash='#S01a';
 route();
 `;
-out('index.html', `${head('Cockpit — prototype cliquable')}<body data-theme="dark"><aside class="side"><h1>Prototype</h1><p class="caption" style="color:#9FB0D0;margin:0">Touche les boutons, lignes, onglets, bascule de tour (Live) : les liens suivent les 4 parcours. L'écran Live est toujours sombre.</p>
+out('index.html', `${head('Cockpit — prototype cliquable')}<body data-theme="dark"><aside class="side"><h1>Prototype</h1><p class="caption" style="color:var(--textDim);margin:0">Touche les boutons, lignes, onglets, bascule de tour (Live) : les liens suivent les 4 parcours. L'écran Live est toujours sombre.</p>
 ${FLOWS.map(([n, ids]) => `<div class="flow"><h3>${n}</h3>${ids.map((i) => `<a href="#${i}">${i}</a>`).join('')}</div>`).join('')}
 <div class="flow"><h3>Autres pages</h3>${NAV.slice(1).map(([f, t]) => `<a href="${f}">${t}</a>`).join('')}</div></aside>
-<main class="stage" id="stage"><div class="ctl"><span class="seg"><button data-theme-set="dark" class="on">Sombre</button><button data-theme-set="light">Clair</button></span><button class="chip" id="home">↺ Début</button><button class="chip" id="nextb">Suivant →</button><span class="mono" id="cur" style="color:#9FB0D0"></span></div><div class="viewport" id="vp" data-theme="dark" style="width:390px;height:844px">${screensHtml}</div><p class="hint">Dans « Démarrer une session », touche le centre du Live pour passer de l'attente à un tour en cours, plus rapide, plus lent, puis meilleur tour ; maintiens « Maintenir pour terminer » pour ouvrir le résumé.</p></main>
+<main class="stage" id="stage"><div class="ctl"><span class="seg"><button data-theme-set="dark" class="on">Sombre</button><button data-theme-set="light">Clair</button></span><button class="chip" id="home">↺ Début</button><button class="chip" id="nextb">Suivant →</button><span class="mono" id="cur" style="color:var(--textDim)"></span></div><div class="viewport" id="vp" data-theme="dark" style="width:390px;height:844px">${screensHtml}</div><p class="hint">Dans « Démarrer une session », touche le centre du Live pour passer de l'attente à un tour en cours, plus rapide, plus lent, puis meilleur tour ; maintiens « Maintenir pour terminer » pour ouvrir le résumé.</p></main>
 <style>${protoCss}</style><script>${protoJs}</script></body></html>`);
 
 /* ---------- mouvement, stores ---------- */
