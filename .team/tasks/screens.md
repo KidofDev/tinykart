@@ -44,3 +44,10 @@ TASK: C8
 CHANGED: .design/mockups/assets/mockup.css (.secs), png/S07a-f, png/store-fr-*/store-en-* (16)
 TESTS: ok — build sans erreur, S07 et stores regénérés avec `--flash-faster:#0F7F46` (merge de redesign)
 NOTE: N6 : secteurs inactifs sans fond + trait 4 px tick-off, actif plein. motion.html lit assets/tokens.css : à jour sans PNG. Les autres PNG (clair/sombre hors Live) n'utilisent pas flash-faster, non regénérés.
+
+### [screens] 2026-12-01 — C9
+STATUS: DONE
+TASK: C9
+CHANGED: app/src/features/onboarding (OnboardingScreen, steps/WelcomeStep, Illustrations), features/auth (AuthPanel, ImportFlow), i18n fr/en onboarding (welcome.record)
+TESTS: ok — tsc, expo lint --max-warnings 0, jest 595/595, prettier sur les fichiers modifiés, test:static (testIDs et i18n)
+NOTE: progression « Étape n sur 8 » + SegmentedGauge (S01), tirets 24×4 du carrousel, 3 illustrations d'accueil refaites en cartes Cockpit (delta, tracé, progression ; sans boucle, donc sûr sous Réduire les animations), e-mail en principal (S02), import centré + SegmentedGauge 16 segments (S04). Étapes 2-8 et mot de passe oublié (S03) héritent déjà du style Cockpit via les composants D2, non retouchés. `prettier --check .` signale 230 fichiers déjà non formatés hors périmètre (.design, etc.), pas touchés. Branche team/screens, commit sur team/screens.

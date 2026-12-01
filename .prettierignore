@@ -8,3 +8,5 @@ ios/
 package-lock.json
 *.md
 packages/timing-core/fixtures/
+# maquettes et scripts de design générés (refonte) : hors code de l’app
+.design/
