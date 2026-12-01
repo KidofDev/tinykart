@@ -66,3 +66,10 @@ TASK: C11
 CHANGED: store/listing/fr-FR/full-description.txt, store/listing/en-US/full-description.txt
 TESTS: ok — prettier sur store/listing, descriptions < 4000 caractères (2638 / 2313)
 NOTE: DEMANDE À DEV (S21, `app/src/design/components/ShareCard.tsx`, hors de mon périmètre) : la carte actuelle est en 4:5 avec un `LinearGradient` (`accentSoft` → transparent) qui contredit « pas de dégradé » ; la maquette `partage-stores.html#S21` attend deux formats, story 9:16 (360×640 logique, capture 1080×1920) et carré 1:1 (480×480, 1080×1080), fond `bg` uni, tracé coloré par la vitesse, gros temps `personalBest`, badge « RECORD PERSONNEL » (▲), 3 statistiques séparées par un filet `border`, marque en pied. Ajouter une prop `format: 'story' | 'square'` (défaut story) et adapter `ShareSheet`/`features/share/actions.ts` en conséquence. Quand c’est livré, je pourrai ajouter « story 9:16 ou carré » à la description des stores ; je ne l’ai pas écrit pour ne pas annoncer un format absent. Textes stores : seule la ligne du delta change (jauge à segments, ▲/▼) ; les captures S23 (plan README) correspondent déjà aux légendes FR/EN de store-fr/en.html.
+
+### [screens] 2026-12-01 — C12
+STATUS: DONE
+TASK: C12
+CHANGED: app/src/design/components/ShareCard.tsx (+ __tests__/components.test.tsx), features/share/ShareSheet.tsx, features/sessions/SessionDetailScreen.tsx (prop personalBest), i18n fr/en common + share, store/listing fr-FR/en-US full-description
+TESTS: ok — tsc, expo lint --max-warnings 0, jest 596/596 (+1 test carré), prettier (fichiers modifiés), test:static
+NOTE: prop `format: 'story' | 'square'` (défaut story, 9:16 ; carré 1:1), `SHARE_CAPTURE` exporté (1080×1920 / 1080×1080) utilisé par la capture ; dégradé retiré (fond `bg` uni) ; prop `personalBest` → badge « Record personnel » (remplace le kicker « record » dans SessionDetailScreen) ; ShareSheet : Segmented Story/Carré (`share-format`), testID inchangés. Textes stores : « story 9:16 ou carré 1:1 » ajouté FR/EN. Clé `share:record` désormais inutilisée (laissée). Pas d'`expo-linear-gradient` retiré des dépendances.
