@@ -80,6 +80,8 @@ export function fakeBackend(opts: FakeBackendOptions = {}) {
 
   function query(table: string) {
     let orFilter = '';
+    const eqs: [string, unknown][] = [];
+    let single = false;
     let order: string[] = [];
     let range: [number, number] | null = null;
     let head = false;
@@ -91,17 +93,28 @@ export function fakeBackend(opts: FakeBackendOptions = {}) {
       if (fails.has(`select:${table}`)) {
         return { data: null, count: null, error: { code: 'XX000', message: 'boom' } };
       }
-      let rows = (tables[table] ?? []).filter((r) => !orFilter || matches(r, orFilter));
+      let rows = (tables[table] ?? []).filter(
+        (r) => (!orFilter || matches(r, orFilter)) && eqs.every(([c, v]) => r[c] === v),
+      );
       const count = rows.length;
       for (const key of [...order].reverse()) {
         rows = [...rows].sort((a, b) => String(a[key]).localeCompare(String(b[key])));
       }
       if (range) rows = rows.slice(range[0], range[1] + 1);
+      if (single) return { data: rows[0] ?? null, count, error: null };
       return { data: head ? null : rows, count, error: null };
     };
     const q = {
       select: (_cols?: string, o?: { head?: boolean }) => {
         head = o?.head ?? false;
+        return q;
+      },
+      eq: (col: string, value: unknown) => {
+        eqs.push([col, value]);
+        return q;
+      },
+      maybeSingle: () => {
+        single = true;
         return q;
       },
       or: (f: string) => {
@@ -150,15 +163,36 @@ export function fakeBackend(opts: FakeBackendOptions = {}) {
           files[bucket] = (files[bucket] ?? []).filter((p) => !paths.includes(p));
           return Promise.resolve({ data: paths.map((name) => ({ name })), error: null });
         },
-        createSignedUrl: (path: string, ttl: number) =>
+        createSignedUrls: (paths: string[], ttl: number) =>
           Promise.resolve({
-            data: { signedUrl: `https://signed.example/${bucket}/${path}?ttl=${ttl}` },
+            data: paths.map((path) => ({
+              path,
+              error: null,
+              signedUrl: `https://signed.example/${bucket}/${path}?ttl=${ttl}`,
+            })),
             error: null,
           }),
       }),
     },
     auth: {
       admin: {
+        getUserById: (id: string) =>
+          Promise.resolve(
+            state.userExists
+              ? {
+                  data: {
+                    user: {
+                      id,
+                      email: 'pilote@example.com',
+                      created_at: '2026-01-02T03:04:05Z',
+                      last_sign_in_at: '2026-11-30T10:00:00Z',
+                      app_metadata: { providers: ['google'] },
+                    },
+                  },
+                  error: null,
+                }
+              : { data: { user: null }, error: { status: 404, message: 'User not found' } },
+          ),
         deleteUser: (id: string) => {
           state.calls.push(`deleteUser:${id}`);
           if (fails.has('deleteUser')) {

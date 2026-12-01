@@ -124,3 +124,6 @@ secret = "env(SUPABASE_AUTH_EXTERNAL_APPLE_SECRET)"
 # en-tête Authorization) passe et les erreurs gardent le format JSON commun.
 [functions.delete-account]
 verify_jwt = false
+
+[functions.export-data]
+verify_jwt = false
