@@ -75,3 +75,51 @@ Deno.test('RPC appelées par les fonctions : présentes dans le schéma', () => 
     assert(new RegExp(`\\n {6}${rpc}: \\{`).test(functions), `rpc ${rpc} absente du schéma`);
   }
 });
+
+Deno.test(
+  'migrations : une seule migration par version (sinon `supabase start` échoue)',
+  async () => {
+    const dir = new URL('../../migrations/', import.meta.url);
+    const names: string[] = [];
+    for await (const e of Deno.readDir(dir))
+      if (e.isFile && e.name.endsWith('.sql')) names.push(e.name);
+    const versions = names.map((n) => n.split('_')[0]!);
+    for (const [i, v] of versions.entries()) {
+      assert(/^\d{14}$/.test(v), `${names[i]} : la version doit avoir 14 chiffres`);
+    }
+    const dup = versions.filter((v, i) => versions.indexOf(v) !== i);
+    assert(dup.length === 0, `versions en double : ${[...new Set(dup)].join(', ')}`);
+  },
+);
+
+Deno.test(
+  'migrations : create extension de pg_cron / pg_net précède leur premier usage',
+  async () => {
+    const dir = new URL('../../migrations/', import.meta.url);
+    const names: string[] = [];
+    for await (const e of Deno.readDir(dir))
+      if (e.isFile && e.name.endsWith('.sql')) names.push(e.name);
+    names.sort();
+    for (const [ext, usage] of [
+      ['pg_cron', /\bcron\.schedule\(/],
+      ['pg_net', /\bnet\.http_post\(/],
+    ] as const) {
+      let created = false;
+      for (const name of names) {
+        const sql = (await Deno.readTextFile(new URL(name, dir)))
+          .split('\n')
+          .filter((l) => !l.trimStart().startsWith('--'))
+          .join('\n');
+        if (
+          new RegExp(String.raw`create\s+extension\s+(if\s+not\s+exists\s+)?${ext}\b`, 'i').test(
+            sql,
+          )
+        ) {
+          created = true;
+        }
+        assert(created || !usage.test(sql), `${name} utilise ${ext} avant son create extension`);
+      }
+      assert(created, `${ext} n'est créée par aucune migration`);
+    }
+  },
+);
