@@ -4,5 +4,10 @@
   "dialogTitle": "Share my session",
   "errorTitle": "Sharing failed",
   "error": "The image couldn't be created or shared. Try again; if it still fails, check the phone's free space.",
-  "record": "Personal record"
+  "record": "Personal record",
+  "format": {
+    "label": "Image format",
+    "story": "Story 9:16",
+    "square": "Square 1:1"
+  }
 }

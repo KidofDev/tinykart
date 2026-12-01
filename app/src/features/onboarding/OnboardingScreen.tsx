@@ -11,7 +11,16 @@ import { router } from 'expo-router';
 import Animated, { FadeIn, SlideInRight } from 'react-native-reanimated';
 import { useTranslation } from 'react-i18next';
 
-import { Button, IconButton, Screen, Skeleton, Text, useMotion, useTheme } from '@/design';
+import {
+  Button,
+  IconButton,
+  Screen,
+  SegmentedGauge,
+  Skeleton,
+  Text,
+  useMotion,
+  useTheme,
+} from '@/design';
 import { AuthPanel } from '@/features/auth/AuthPanel';
 import { useServices, useSettings } from '@/features/common/hooks';
 import type { OnboardingState } from '@/services/contracts';
@@ -193,15 +202,7 @@ export function OnboardingScreen({ replay = false }: { replay?: boolean }) {
         ) : (
           <View style={{ width: theme.hitSlop }} />
         )}
-        <Text
-          variant="label"
-          color="textDim"
-          accessibilityLiveRegion="polite"
-          accessibilityLabel={progressLabel}
-          testID="onboarding-progress"
-        >
-          {progressLabel}
-        </Text>
+        <View style={{ flex: 1 }} />
         {showSkip ? (
           <Button
             label={t('skip')}
@@ -216,17 +217,29 @@ export function OnboardingScreen({ replay = false }: { replay?: boolean }) {
         )}
       </View>
       <View
-        style={{ height: 4, borderRadius: 2, backgroundColor: theme.colors.border }}
-        accessibilityElementsHidden
-        importantForAccessibility="no-hide-descendants"
+        style={{
+          flexDirection: 'row',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          gap: theme.space(3),
+        }}
       >
-        <View
-          style={{
-            height: 4,
-            borderRadius: 2,
-            width: `${(run.progress.index / run.progress.total) * 100}%`,
-            backgroundColor: theme.colors.accent,
-          }}
+        <Text
+          variant="label"
+          color="textDim"
+          accessibilityLiveRegion="polite"
+          accessibilityLabel={progressLabel}
+          testID="onboarding-progress"
+        >
+          {progressLabel}
+        </Text>
+        <SegmentedGauge
+          value={run.progress.index / run.progress.total}
+          segments={run.progress.total}
+          height={8}
+          tickWidth={8}
+          accessibilityLabel={progressLabel}
+          valueText={progressLabel}
         />
       </View>
     </View>

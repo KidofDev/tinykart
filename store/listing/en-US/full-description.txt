@@ -1,7 +1,7 @@
 Chrono Karting turns your phone into a karting lap timer. Mount it on the kart or keep it in your pocket: the app detects the track, counts your laps and shows live whether you are ahead of or behind your best lap.
 
 ON TRACK
-• Live predictive delta: green when you gain time, red when you lose it, against your best lap at the same point of the track.
+• Live predictive delta, in big digits and on a segmented gauge: ▲ green when you gain time, ▼ red when you lose it, against your best lap at the same point of the track.
 • Last lap, best lap, theoretical best (sum of your best sectors) and current sector, in big digits you read at a glance.
 • Full-screen flash, vibration and voice announcement on every lap, for an earpiece under the helmet.
 • Screen kept on in landscape, nothing to touch while driving. Long press to finish: no accidental stop.
@@ -21,7 +21,7 @@ AFTER THE SESSION
 • Speed over distance, racing line colored by speed, accelerations.
 • Overlay two laps to see where the gap is made.
 • Setup notes: tire pressures, gearing, weather, kart.
-• Share image of your session, CSV, GPX and JSON export.
+• Share image of your session as a 9:16 story or a 1:1 square, CSV, GPX and JSON export.
 
 YOUR PRIVACY
 • Optional account: without one, everything stays on your phone. With one (e-mail, Google or Apple), your sessions are backed up and synced across your devices.

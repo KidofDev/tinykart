@@ -20,7 +20,8 @@
     "slide3": {
       "title": "Progresse session après session",
       "body": "Records par circuit, régularité, réglages du kart notés : chaque sortie te rend plus rapide."
-    }
+    },
+    "record": "RECORD"
   },
   "account": {
     "title": "Sauvegarde tes sessions",

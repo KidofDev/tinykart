@@ -1,7 +1,7 @@
 Chrono Karting transforme ton téléphone en chronomètre de karting. Pose-le sur le kart ou garde-le dans ta poche : l'appli détecte le circuit, compte les tours et t'affiche en direct si tu es en avance ou en retard sur ton meilleur tour.
 
 EN PISTE
-• Delta prédictif en direct : vert quand tu gagnes du temps, rouge quand tu en perds, comparé à ton meilleur tour au même endroit du circuit.
+• Delta prédictif en direct, en gros chiffres et sur une jauge à segments : ▲ vert quand tu gagnes du temps, ▼ rouge quand tu en perds, comparé à ton meilleur tour au même endroit du circuit.
 • Dernier tour, meilleur tour, tour théorique (somme de tes meilleurs secteurs) et secteur en cours, en gros chiffres lisibles d'un coup d'œil.
 • Flash plein écran, vibration et annonce vocale à chaque tour, pour l'oreillette sous le casque.
 • Écran toujours allumé en paysage, aucune manipulation en roulant. Appui long pour terminer : pas d'arrêt accidentel.
@@ -21,7 +21,7 @@ APRÈS LA SESSION
 • Vitesse sur la distance, tracé coloré par la vitesse, accélérations.
 • Comparaison de deux tours superposés pour voir où se joue l'écart.
 • Notes de réglages : pressions, transmission, météo, kart.
-• Image de partage de ta session, export CSV, GPX et JSON.
+• Image de partage de ta session, en story 9:16 ou en carré 1:1, export CSV, GPX et JSON.
 
 RESPECT DE TA VIE PRIVÉE
 • Compte facultatif : sans compte, tout reste sur ton téléphone. Avec un compte (e-mail, Google ou Apple), tes sessions sont sauvegardées et synchronisées entre tes appareils.

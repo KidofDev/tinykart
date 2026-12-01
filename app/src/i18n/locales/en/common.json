@@ -55,7 +55,8 @@
   },
   "share": {
     "bestLap": "Best lap",
-    "brand": "Chrono Karting"
+    "brand": "Chrono Karting",
+    "personalBest": "Personal best"
   },
   "theme": {
     "system": "System",

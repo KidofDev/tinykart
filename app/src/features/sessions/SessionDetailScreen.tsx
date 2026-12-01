@@ -547,7 +547,7 @@ export function SessionDetailScreen({ id }: { id: string }) {
           date: session.startedAt,
           bestLapMs: best?.timeMs ?? null,
           trace: track?.outline ?? trace,
-          kicker: insights.isRecord ? t('share:record') : undefined,
+          personalBest: insights.isRecord,
           stats: [
             { label: t('metrics.laps'), value: String(laps.length) },
             { label: t('metrics.theoretical'), value: lap(insights.theoreticalMs) },

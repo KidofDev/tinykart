@@ -11,7 +11,7 @@ import { useTranslation } from 'react-i18next';
 
 import { distanceM, type Gate, type LatLon, type Track } from '@chrono/timing-core';
 
-import { Button, Card, Segmented, Screen, Text, TextField, useTheme } from '@/design';
+import { Button, Card, Icon, Segmented, Screen, Text, TextField, useTheme } from '@/design';
 import { decimate } from '@/features/charts/paths';
 import { Tip, TIP_IDS } from '@/features/common/Tip';
 import { useData, useServices, useSettings } from '@/features/common/hooks';
@@ -174,7 +174,23 @@ export function TrackEditorScreen({ id, sessionId }: { id?: string; sessionId?: 
         : t('editor.tapSplitA', { n: splits.length + 1 });
 
   return (
-    <Screen scroll contentStyle={{ gap: theme.space(4) }} testID="track-editor-screen">
+    <Screen
+      scroll
+      contentStyle={{ gap: theme.space(4) }}
+      footer={
+        <Button
+          label={t('editor.save')}
+          icon="check"
+          block
+          size="lg"
+          disabled={!canSave}
+          loading={saving}
+          onPress={() => void save()}
+          testID="editor-save"
+        />
+      }
+      testID="track-editor-screen"
+    >
       <TextField
         label={t('editor.name')}
         value={name}
@@ -195,9 +211,14 @@ export function TrackEditorScreen({ id, sessionId }: { id?: string; sessionId?: 
         testID="editor-mode"
       />
       <Tip id={TIP_IDS.editorLine} text={t('tips:editorLine')} placement="below" />
-      <Text accessibilityLiveRegion="polite" testID="editor-instruction">
-        {instruction}
-      </Text>
+      <Card variant="outline" padding={3} style={{ borderColor: theme.colors.accent }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: theme.space(3) }}>
+          <Icon name="gps" size={24} color="accent" />
+          <Text style={{ flex: 1 }} accessibilityLiveRegion="polite" testID="editor-instruction">
+            {instruction}
+          </Text>
+        </View>
+      </Card>
       <TrackMap
         lines={lines}
         dots={dots}
@@ -254,15 +275,6 @@ export function TrackEditorScreen({ id, sessionId }: { id?: string; sessionId?: 
       <Text variant="caption" color="textDim">
         {t('editor.summary', { count: splits.length + 1 })}
       </Text>
-      <Button
-        label={t('editor.save')}
-        icon="check"
-        block
-        disabled={!canSave}
-        loading={saving}
-        onPress={() => void save()}
-        testID="editor-save"
-      />
     </Screen>
   );
 }

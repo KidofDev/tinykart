@@ -55,7 +55,8 @@
   },
   "share": {
     "bestLap": "Meilleur tour",
-    "brand": "Chrono Karting"
+    "brand": "Chrono Karting",
+    "personalBest": "Record personnel"
   },
   "theme": {
     "system": "Système",
