@@ -30,6 +30,18 @@ export const USER_TABLES: UserTable[] = [
   { table: 'setups', columns: ['user_id'], orderBy: ['session_id'] },
   { table: 'setup_presets', columns: ['user_id'], orderBy: ['id'] },
   {
+    // circuits publiés au catalogue par l'utilisateur ; `created_by` passe à NULL à la suppression
+    // du compte (la vérification de `delete-account` contrôle donc aussi cet effacement du lien).
+    // Colonnes explicites : les géométries PostGIS (hex EWKB) n'ont pas d'intérêt dans l'export,
+    // l'objet `track` contient déjà les portes en JSON.
+    table: 'public_tracks',
+    columns: ['created_by'],
+    select:
+      'id,name,country,city,direction,length_m,track,status,geometry_version,created_by,source_track_id,created_at,updated_at',
+    orderBy: ['id'],
+    serverOwned: true,
+  },
+  {
     table: 'lap_verifications',
     columns: ['user_id'],
     orderBy: ['session_id', 'lap_n'],

@@ -186,3 +186,28 @@ Deno.test('S11 : un blocage posé par l autre personne n apparaît pas dans mon 
     false,
   );
 });
+
+Deno.test(
+  'A12 : circuits publics publiés par l utilisateur exportés, pas ceux des autres',
+  async () => {
+    const backend = fakeBackend({
+      tables: {
+        public_tracks: [
+          {
+            id: 'p1',
+            name: 'Mon circuit',
+            created_by: USER_ID,
+            status: 'public',
+            track: { id: 'p1' },
+          },
+          { id: 'p2', name: 'Circuit d un autre', created_by: OTHER, status: 'public', track: {} },
+          { id: 'p3', name: 'Sans auteur', created_by: null, status: 'public', track: {} },
+        ],
+      },
+    });
+    const body = await (await setup(backend).handle(jsonRequest('POST', {}))).json();
+    assertEquals(body.tables.public_tracks.count, 1);
+    assertEquals(body.tables.public_tracks.rows[0].id, 'p1');
+    assertEquals(JSON.stringify(body).includes('Circuit d un autre'), false);
+  },
+);
