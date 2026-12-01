@@ -97,7 +97,18 @@
     "pct": "%",
     "textField": "Track name",
     "textFieldHint": "Shown on the share card",
-    "numberField": "Front pressure"
+    "numberField": "Front pressure",
+    "gauges": "Segmented gauge",
+    "badges": "Badges",
+    "lapList": "Lap list",
+    "retry": "Retry",
+    "gaugeDelta": "Delta",
+    "gaugeBattery": "Battery",
+    "gaugeProgress": "Lap progress",
+    "badgeBest": "Best lap",
+    "badgeFaster": "Faster",
+    "badgeSlower": "Slower",
+    "badgeWeakGps": "Weak GPS"
   },
   "field": {
     "range": "Between {{min}} and {{max}}",

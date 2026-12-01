@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 
 import { ActivityCard } from './components/ActivityCard';
 import { BatteryIndicator } from './components/BatteryIndicator';
+import { Badge } from './components/Badge';
 import { Button } from './components/Button';
 import { Card } from './components/Card';
 import { Chip } from './components/Chip';
@@ -11,6 +12,8 @@ import { DeltaBadge } from './components/DeltaBadge';
 import { Divider } from './components/Divider';
 import { EmptyState } from './components/EmptyState';
 import { Icon } from './components/Icon';
+import { LapRow } from './components/LapRow';
+import { batteryGauge, BATTERY_SEGMENTS, SegmentedGauge } from './components/SegmentedGauge';
 import { IconButton } from './components/IconButton';
 import { ListItem } from './components/ListItem';
 import { LiveDisplay } from './components/LiveDisplay';
@@ -184,6 +187,33 @@ export function Gallery() {
           <Chip label={t('gallery.sampleTrack')} icon="track" onPress={() => {}} />
         </View>
         <Button label={t('gallery.openSheet')} variant="secondary" onPress={() => setSheet(true)} />
+        <Button label={t('gallery.retry')} error onPress={() => {}} />
+      </View>
+
+      <SectionHeader title={t('gallery.gauges')} style={{ paddingHorizontal: 0 }} />
+      <Card style={{ gap: space(3) }}>
+        <SegmentedGauge deltaMs={-250} accessibilityLabel={t('gallery.gaugeDelta')} animateIn />
+        <SegmentedGauge deltaMs={200} accessibilityLabel={t('gallery.gaugeDelta')} />
+        <SegmentedGauge
+          value={batteryGauge(12).value}
+          tone={batteryGauge(12).tone}
+          segments={BATTERY_SEGMENTS}
+          accessibilityLabel={t('gallery.gaugeBattery')}
+        />
+        <SegmentedGauge
+          value={0.6}
+          segments={16}
+          accessibilityLabel={t('gallery.gaugeProgress')}
+          animateIn
+        />
+      </Card>
+
+      <SectionHeader title={t('gallery.badges')} style={{ paddingHorizontal: 0 }} />
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space(2) }}>
+        <Badge tone="best" label={t('gallery.badgeBest')} />
+        <Badge tone="faster" label={t('gallery.badgeFaster')} />
+        <Badge tone="slower" label={t('gallery.badgeSlower')} />
+        <Badge tone="warning" label={t('gallery.badgeWeakGps')} />
       </View>
 
       <SectionHeader title={t('gallery.data')} style={{ paddingHorizontal: 0 }} />
@@ -205,6 +235,13 @@ export function Gallery() {
           <DeltaBadge deltaMs={0} />
           <DeltaBadge deltaMs={null} size="sm" />
         </View>
+      </Card>
+
+      <SectionHeader title={t('gallery.lapList')} style={{ paddingHorizontal: 0 }} />
+      <Card padding={0}>
+        <LapRow n={4} time="0:42.318" best deltaMs={-214} accessibilityLabel="4" />
+        <LapRow n={5} time="0:42.620" selected deltaMs={302} accessibilityLabel="5" />
+        <LapRow n={6} time="0:43.020" invalid invalidLabel="!" accessibilityLabel="6" />
       </Card>
 
       <SectionHeader title={t('gallery.lists')} style={{ paddingHorizontal: 0 }} />

@@ -33,7 +33,8 @@ const DRAG_CLOSE = 80;
  * the close button and Android back dismiss it.
  */
 export function Sheet({ visible, onClose, title, children, testID }: SheetProps) {
-  const { colors, radius, space } = useTheme();
+  const theme = useTheme();
+  const { colors, radius, space } = theme;
   const { t } = useTranslation('common');
   const insets = useSafeAreaInsets();
   const { height } = useWindowDimensions();
@@ -83,6 +84,10 @@ export function Sheet({ visible, onClose, title, children, testID }: SheetProps)
               backgroundColor: colors.surface,
               borderTopLeftRadius: radius.lg,
               borderTopRightRadius: radius.lg,
+              borderWidth: 1,
+              borderBottomWidth: 0,
+              borderColor: colors.border,
+              ...theme.elevation[3],
               paddingBottom: Math.max(insets.bottom, space(4)),
               maxHeight: height * 0.9,
             },
@@ -90,7 +95,7 @@ export function Sheet({ visible, onClose, title, children, testID }: SheetProps)
           ]}
         >
           <View {...pan.panHandlers} testID={testID ? `${testID}-handle` : undefined}>
-            <View style={[styles.grabber, { backgroundColor: colors.border }]} />
+            <View style={[styles.grabber, { backgroundColor: colors.textFaint }]} />
             <View
               style={{
                 flexDirection: 'row',
@@ -101,7 +106,7 @@ export function Sheet({ visible, onClose, title, children, testID }: SheetProps)
             >
               <View style={{ flex: 1 }}>
                 {title ? (
-                  <Text variant="headline" accessibilityRole="header">
+                  <Text variant="title" accessibilityRole="header">
                     {title}
                   </Text>
                 ) : null}

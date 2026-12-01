@@ -1,5 +1,6 @@
 import { Pressable, type StyleProp, type ViewStyle } from 'react-native';
 
+import { compose } from '../color';
 import { haptic, type HapticKind } from '../haptics';
 import type { IconName } from '../icons';
 import { useTheme } from '../theme';
@@ -36,7 +37,7 @@ export function IconButton({
   style,
   testID,
 }: IconButtonProps) {
-  const { colors } = useTheme();
+  const { colors, radius } = useTheme();
   const bg =
     variant === 'filled' ? colors.accent : variant === 'tonal' ? colors.surfaceAlt : 'transparent';
   const fg: TextColor = color ?? (variant === 'filled' ? 'onAccent' : 'text');
@@ -57,11 +58,17 @@ export function IconButton({
         {
           width: size,
           height: size,
-          borderRadius: size / 2,
+          borderRadius: radius.md,
           alignItems: 'center',
           justifyContent: 'center',
-          backgroundColor: pressed && variant === 'plain' ? colors.pressed : bg,
-          opacity: disabled ? 0.45 : pressed ? 0.8 : 1,
+          backgroundColor: pressed
+            ? variant === 'plain'
+              ? colors.pressed
+              : compose(bg, colors.pressed)
+            : bg,
+          borderWidth: variant === 'tonal' ? 1 : 0,
+          borderColor: colors.textFaint,
+          opacity: disabled ? 0.4 : 1,
         },
         style,
       ]}

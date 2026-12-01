@@ -1,17 +1,9 @@
 import { Redirect, Tabs } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 
-import { Icon, useTheme, type IconName } from '@/design';
+import { cockpitTab, cockpitTabScreenOptions, useTheme } from '@/design';
 import { WHATS_NEW_VERSION } from '@/features/onboarding/machine';
 import { useSettingsStore } from '@/stores/settings';
-
-function tabIcon(name: IconName) {
-  return function TabIcon({ color, size }: { color: unknown; size: number }) {
-    return (
-      <Icon name={name} rawColor={typeof color === 'string' ? color : undefined} size={size} />
-    );
-  };
-}
 
 export default function TabsLayout() {
   const t = useTheme();
@@ -21,45 +13,22 @@ export default function TabsLayout() {
   // first launch, or existing user who has not seen "what's new" yet (shown once)
   if (!onboardingDone || whatsNewSeen !== WHATS_NEW_VERSION) return <Redirect href="/onboarding" />;
   return (
-    <Tabs
-      screenOptions={{
-        headerShown: false,
-        tabBarActiveTintColor: t.colors.accent,
-        tabBarInactiveTintColor: t.colors.textDim,
-        tabBarStyle: { backgroundColor: t.colors.surface, borderTopColor: t.colors.border },
-      }}
-    >
+    <Tabs screenOptions={cockpitTabScreenOptions(t)}>
       <Tabs.Screen
         name="index"
-        options={{
-          title: tr('settings:tabs.track'),
-          tabBarIcon: tabIcon('flag'),
-          tabBarButtonTestID: 'tab-track',
-        }}
+        options={cockpitTab('flag', tr('settings:tabs.track'), 'tab-track')}
       />
       <Tabs.Screen
         name="sessions"
-        options={{
-          title: tr('settings:tabs.sessions'),
-          tabBarIcon: tabIcon('chrono'),
-          tabBarButtonTestID: 'tab-sessions',
-        }}
+        options={cockpitTab('chrono', tr('settings:tabs.sessions'), 'tab-sessions')}
       />
       <Tabs.Screen
         name="tracks"
-        options={{
-          title: tr('settings:tabs.tracks'),
-          tabBarIcon: tabIcon('map'),
-          tabBarButtonTestID: 'tab-tracks',
-        }}
+        options={cockpitTab('map', tr('settings:tabs.tracks'), 'tab-tracks')}
       />
       <Tabs.Screen
         name="settings"
-        options={{
-          title: tr('settings:tabs.settings'),
-          tabBarIcon: tabIcon('settings'),
-          tabBarButtonTestID: 'tab-settings',
-        }}
+        options={cockpitTab('settings', tr('settings:tabs.settings'), 'tab-settings')}
       />
     </Tabs>
   );

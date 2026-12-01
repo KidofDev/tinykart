@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { useTheme } from '../theme';
 import type { TraceInputPoint } from '../trace';
 import { Card } from './Card';
+import { Badge } from './Badge';
 import { Icon } from './Icon';
 import { Metric } from './Metric';
 import { Text } from './Text';
@@ -90,11 +91,13 @@ export function ActivityCard({
             <Text variant="headline" numberOfLines={1} style={{ flexShrink: 1 }}>
               {title}
             </Text>
-            {personalBest ? <Icon name="trophy" size={18} color="personalBest" /> : null}
           </View>
           <Text variant="caption" color="textDim" numberOfLines={1}>
             {subtitle ? `${when} · ${subtitle}` : when}
           </Text>
+          {personalBest ? (
+            <Badge tone="best" label={t('activity.personalBest')} style={{ marginTop: space(1) }} />
+          ) : null}
         </View>
       </View>
       <View

@@ -10,14 +10,11 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 
-import { withAlpha } from '../color';
 import { useTheme } from '../theme';
 import { useMotion } from './useMotion';
 
 /** One shimmer sweep (ms). */
 export const SHIMMER_MS = 1200;
-/** One Reduce Motion pulse (ms, there and back). */
-export const PULSE_MS = 1600;
 
 export interface SkeletonProps {
   width?: number | `${number}%`;
@@ -29,7 +26,7 @@ export interface SkeletonProps {
 
 /**
  * Loading placeholder block with the shape of the content to come. A light band sweeps across
- * it on the UI thread; under Reduce Motion it only breathes (opacity). Hidden from screen
+ * it on the UI thread; under Reduce Motion it stays still (flat `surfaceAlt`). Hidden from screen
  * readers: announce loading once on the container instead (`accessibilityState={{ busy }}`).
  */
 export function Skeleton({ width, height, radius, style, testID }: SkeletonProps) {
@@ -39,23 +36,14 @@ export function Skeleton({ width, height, radius, style, testID }: SkeletonProps
   const p = useSharedValue(0);
 
   useEffect(() => {
-    p.set(
-      withRepeat(
-        withTiming(1, {
-          duration: reduced ? PULSE_MS / 2 : SHIMMER_MS,
-          easing: reduced ? Easing.inOut(Easing.quad) : Easing.linear,
-        }),
-        -1,
-        reduced,
-      ),
-    );
+    if (reduced) return;
+    p.set(withRepeat(withTiming(1, { duration: SHIMMER_MS, easing: Easing.linear }), -1, false));
     return () => cancelAnimation(p);
   }, [p, reduced]);
 
   const band = useAnimatedStyle(() => ({
     transform: [{ translateX: (p.get() * 2 - 1) * w }],
   }));
-  const breathe = useAnimatedStyle(() => ({ opacity: 1 - 0.45 * p.get() }));
 
   return (
     <Animated.View
@@ -73,13 +61,12 @@ export function Skeleton({ width, height, radius, style, testID }: SkeletonProps
           overflow: 'hidden',
         },
         style,
-        reduced ? breathe : null,
       ]}
     >
       {!reduced && w > 0 ? (
         <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, band]}>
           <LinearGradient
-            colors={['transparent', withAlpha(theme.colors.text, 0.08), 'transparent']}
+            colors={['transparent', theme.colors.pressed, 'transparent']}
             start={{ x: 0, y: 0.5 }}
             end={{ x: 1, y: 0.5 }}
             style={StyleSheet.absoluteFill}

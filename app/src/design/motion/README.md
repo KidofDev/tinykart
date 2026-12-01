@@ -88,11 +88,11 @@ toast.show({ message: t('sessions:deleted'), action: { label: t('common:actions.
   start on mount, default 0, `null` = no roll), `durationMs`. Tabular figures; the accessibility
   label is always the final formatted value; Reduce Motion shows it directly. The roll updates
   text from the UI clock through the JS thread, so it is for calm screens only.
-- **Skeleton** — a light band sweeps across (1.2 s, UI thread); under Reduce Motion the block
-  breathes (opacity). Hidden from screen readers.
-- **Toast** — one at a time; slides up from the bottom with the gentle spring (fades under Reduce
+- **Skeleton** — a `pressed` band sweeps across the `surfaceAlt` block (1.2 s, UI thread); under
+  Reduce Motion it stays still. Hidden from screen readers.
+- **Toast** — `surfaceAlt` with a semantic icon (`tone`: neutral, success, warning, danger), one at a time; slides up from the bottom with the gentle spring (fades under Reduce
   Motion), light haptic, polite live region (+ explicit announcement on iOS), closes after
-  `durationMs` (5 s), by swiping down or sideways, by the screen reader escape gesture, or after
+  `durationMs` (3 s; 5 s when it has an action, so « Undo » stays reachable), by swiping down or sideways, by the screen reader escape gesture, or after
   its action. `testID`s: `toast`, `toast-action`.
 - **useSheetTransition / SheetTransition** — `{ mounted, progress, panelStyle, backdropStyle }`:
   gentle spring in, accelerate out, stays mounted until the exit ends.

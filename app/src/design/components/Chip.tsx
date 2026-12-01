@@ -3,6 +3,7 @@ import { Pressable, type StyleProp, type ViewStyle } from 'react-native';
 import { haptic } from '../haptics';
 import type { IconName } from '../icons';
 import { useTheme } from '../theme';
+import { HIT } from '../tokens';
 import { Icon } from './Icon';
 import { Text } from './Text';
 
@@ -17,7 +18,7 @@ export interface ChipProps {
   testID?: string;
 }
 
-/** Filter / tag chip. 32 pt high with a 44 pt touch area. */
+/** Filter / tag chip, 44 pt high. Off: `textFaint` outline; on: `accentSoft` fill + `accent` outline. */
 export function Chip({
   label,
   selected,
@@ -36,7 +37,6 @@ export function Chip({
       accessibilityLabel={label}
       accessibilityState={{ selected: on, checked: toggle ? on : undefined, disabled }}
       disabled={disabled || !onPress}
-      hitSlop={6}
       testID={testID}
       onPress={() => {
         haptic('select');
@@ -48,13 +48,13 @@ export function Chip({
           alignItems: 'center',
           alignSelf: 'flex-start',
           gap: 6,
-          minHeight: 32,
+          minHeight: HIT,
           paddingHorizontal: space(3),
           borderRadius: radius.pill,
           borderWidth: 1,
-          borderColor: on ? colors.accent : colors.border,
+          borderColor: on ? colors.accent : colors.textFaint,
           backgroundColor: on ? colors.accentSoft : pressed ? colors.pressed : 'transparent',
-          opacity: disabled ? 0.45 : 1,
+          opacity: disabled ? 0.4 : 1,
         },
         style,
       ]}
@@ -64,7 +64,7 @@ export function Chip({
       ) : icon ? (
         <Icon name={icon} size={16} color="textDim" />
       ) : null}
-      <Text variant="caption" color={on ? 'accent' : 'text'}>
+      <Text variant="caption" color={on ? 'text' : 'textDim'}>
         {label}
       </Text>
     </Pressable>

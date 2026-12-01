@@ -1,5 +1,6 @@
 import Svg, { Path } from 'react-native-svg';
 
+import { withAlpha } from '../color';
 import { icons, type IconName } from '../icons';
 import { useTheme } from '../theme';
 import type { TextColor } from './Text';
@@ -12,6 +13,8 @@ export interface IconProps {
   /** Raw colour, wins over `color`. */
   rawColor?: string;
   strokeWidth?: number;
+  /** Active state (tab bar): closed shapes are filled at 25 %, the stroke is heavier. */
+  filled?: boolean;
   /** When set, the icon is announced; otherwise it is decorative and hidden from readers. */
   accessibilityLabel?: string;
   testID?: string;
@@ -22,7 +25,8 @@ export function Icon({
   size = 24,
   color = 'text',
   rawColor,
-  strokeWidth = 2,
+  strokeWidth = 1.75,
+  filled = false,
   accessibilityLabel,
   testID,
 }: IconProps) {
@@ -47,11 +51,11 @@ export function Icon({
         <Path
           key={`s${i}`}
           d={d}
-          fill="none"
+          fill={filled && /z\s*$/i.test(d) ? withAlpha(c, 0.25) : 'none'}
           stroke={c}
-          strokeWidth={strokeWidth}
-          strokeLinecap="round"
-          strokeLinejoin="round"
+          strokeWidth={filled ? strokeWidth + 0.75 : strokeWidth}
+          strokeLinecap="square"
+          strokeLinejoin="miter"
         />
       ))}
     </Svg>

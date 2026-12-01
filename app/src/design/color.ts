@@ -34,6 +34,13 @@ export function withAlpha(hex: string, alpha: number): string {
   return `${rgbToHex(hexToRgb(hex))}${a.toUpperCase()}`;
 }
 
+/** Composites a #RRGGBBAA overlay (e.g. `pressed`) over an opaque colour; opaque overlays win. */
+export function compose(base: string, overlay: string): string {
+  if (overlay.length < 9) return overlay;
+  const a = parseInt(overlay.slice(7, 9), 16) / 255;
+  return mix(base, overlay.slice(0, 7), a);
+}
+
 /** Linear mix of two opaque colours, t = 0 → a, t = 1 → b. */
 export function mix(a: string, b: string, t: number): string {
   const x = hexToRgb(a);

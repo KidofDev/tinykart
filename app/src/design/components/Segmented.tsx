@@ -42,10 +42,10 @@ export function Segmented<T extends string>({
       style={[
         {
           flexDirection: 'row',
-          padding: 2,
-          gap: 2,
-          borderRadius: radius.md,
-          backgroundColor: colors.surfaceAlt,
+          borderRadius: radius.sm,
+          borderWidth: 1,
+          borderColor: colors.textFaint,
+          overflow: 'hidden',
         },
         style,
       ]}
@@ -70,13 +70,15 @@ export function Segmented<T extends string>({
               alignItems: 'center',
               justifyContent: 'center',
               paddingHorizontal: space(2),
-              borderRadius: radius.md - 2,
-              backgroundColor: selected ? colors.surface : 'transparent',
-              borderWidth: 1,
-              borderColor: selected ? colors.border : 'transparent',
+              backgroundColor: selected ? colors.accent : 'transparent',
             }}
           >
-            <Text variant="caption" color={selected ? 'text' : 'textDim'} numberOfLines={1}>
+            <Text
+              variant="bodyStrong"
+              style={{ fontSize: 14, lineHeight: 18 }}
+              color={selected ? 'onAccent' : 'textDim'}
+              numberOfLines={1}
+            >
               {o.label}
             </Text>
           </Pressable>
