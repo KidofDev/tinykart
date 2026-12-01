@@ -24,3 +24,10 @@ TASK: C6
 CHANGED: .design/mockups (screens-a/b, lib.mjs, assets/mockup.css, store.mjs, png/ 191), .design/REVIEW.md (réponses)
 TESTS: ok — build sans erreur, 191/191 PNG après merge de redesign
 NOTE: bloquants 1-3 et mineurs 4, 5, 8, 9 corrigés ; 6-7 faits par system ; 10 hors périmètre. Branche team/screens à jour avec redesign.
+
+### [screens] 2026-12-01 — C7
+STATUS: DONE
+TASK: C7
+CHANGED: .design/mockups (assets/mockup.css, build.mjs, motion.mjs, screens-b.mjs, png/ 191)
+TESTS: ok — build sans erreur, 191/191 PNG
+NOTE: N3 `.dots i` en textFaint ; N4 S13b : carte de session entière (carte 150 px, 2 tuiles, progression 64 px) ; N5 plus aucune couleur hex dans mockup.css/build.mjs/motion.mjs (var(--…)). C8 : attend la fusion de Y8 (system).
