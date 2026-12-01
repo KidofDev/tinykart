@@ -33,7 +33,7 @@ export interface Theme {
   colors: ThemeColors;
   /** 4-pt grid */
   space: (n: number) => number;
-  radius: { sm: number; md: number; lg: number; pill: number };
+  radius: { xs: number; sm: number; md: number; lg: number; pill: number };
   /** font families; numbers always use tabular figures */
   fonts: { text: string; numeric: string; display: string };
   /** minimum touch target (44) */

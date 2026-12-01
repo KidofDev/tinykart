@@ -1,8 +1,10 @@
 /**
- * Design tokens — Chrono Karting.
+ * Design tokens — Chrono Karting, direction « Cockpit » (rules: `.design/DIRECTION.md` and
+ * `.design/GUIDE.md`; reference values: `.design/system/tokens.css`).
  *
- * Accent « Cyan chrono » : continuity with the legacy icon's hand, cold and technical,
- * far from orange and red (red / green stay reserved for slower / faster).
+ * The signature is the segmented gauge on flat panels, not the colour: no halo, gradient or blur.
+ * Accent `#5AA8FF` / `#0E5AA7` (same hue in both themes, 49-52° away from the best-lap violet);
+ * red / green stay reserved for slower / faster.
  * All text pairs are checked AA in `__tests__/tokens.test.ts` (see README for the table).
  */
 import type { ThemeColors } from './contract';
@@ -14,7 +16,8 @@ export interface DesignColors extends ThemeColors {
   pressed: string;
   /** dimmed backdrop behind sheets */
   scrim: string;
-  /** large-text-only dim colour (≥ 3:1), e.g. units next to big numbers */
+  /** dim colour for large text and unit labels, and the outline of every interactive element
+   *  (field, segmented, switch, chip: ≥ 3:1, WCAG 1.4.11); `border` is decorative only */
   textFaint: string;
   /** accent used as a fill behind small text is `accent`; `accentSoft` is a low-alpha tint */
   accentSoft: string;
@@ -45,16 +48,16 @@ export const speedScaleLight = [
 ] as const;
 
 export const darkColors: DesignColors = {
-  bg: '#0B0D10',
-  surface: '#14181D',
-  surfaceAlt: '#1C2229',
-  border: '#2A323C',
-  text: '#F3F5F7',
-  textDim: '#9DA8B4',
-  textFaint: '#6C7782',
-  accent: '#3CC8F4',
-  onAccent: '#03141B',
-  accentSoft: '#3CC8F429',
+  bg: '#070B14',
+  surface: '#0F1626',
+  surfaceAlt: '#17203A',
+  border: '#26324F',
+  text: '#EEF3FF',
+  textDim: '#9FB0D0',
+  textFaint: '#7083A8',
+  accent: '#5AA8FF',
+  onAccent: '#04112B',
+  accentSoft: '#5AA8FF29',
   faster: '#34D399',
   slower: '#FF6B5E',
   personalBest: '#C29BFF',
@@ -70,16 +73,16 @@ export const darkColors: DesignColors = {
 };
 
 export const lightColors: DesignColors = {
-  bg: '#F4F6F9',
+  bg: '#EEF2FA',
   surface: '#FFFFFF',
-  surfaceAlt: '#E9EDF2',
-  border: '#D3DAE2',
-  text: '#0B0D10',
-  textDim: '#525C67',
-  textFaint: '#7A848F',
-  accent: '#006C99',
+  surfaceAlt: '#E2E8F5',
+  border: '#C5CFE4',
+  text: '#0A1226',
+  textDim: '#4A5878',
+  textFaint: '#6A7898',
+  accent: '#0E5AA7',
   onAccent: '#FFFFFF',
-  accentSoft: '#006C991F',
+  accentSoft: '#0E5AA71F',
   faster: '#08713F',
   slower: '#C2261D',
   personalBest: '#6A3BD0',
@@ -89,8 +92,8 @@ export const lightColors: DesignColors = {
   signalFair: '#8A5300',
   signalPoor: '#B3261E',
   speedScale: speedScaleLight,
-  pressed: '#0B0D1014',
-  scrim: '#0B0D1099',
+  pressed: '#0A122614',
+  scrim: '#0A122699',
   sectors: ['#0072B2', '#7A6A00', '#A8507E', '#007A5A', '#5B47C8', '#4A4F57'],
 };
 
@@ -99,13 +102,13 @@ export const lightColors: DesignColors = {
  * theme. The background blends neutral → faster / slower; white text stays ≥ 4.5:1 on all three.
  */
 export const liveColors = {
-  neutral: '#0B0D10',
+  neutral: '#070B14',
   faster: '#0B7140',
   slower: '#A11F1A',
   text: '#FFFFFF',
   textDim: '#E6EBF0',
   personalBest: '#D9C2FF',
-  accent: '#8FE3FF',
+  accent: '#B3D6FF',
 } as const;
 
 /**
@@ -114,7 +117,7 @@ export const liveColors = {
  * strength, and the flash peaks below full opacity over the dark background.
  */
 export const liveFlashColors = {
-  faster: '#138A4E',
+  faster: '#0F7F46',
   slower: '#C62A22',
   best: '#7446D6',
   neutral: '#1C7EA8',
@@ -122,11 +125,28 @@ export const liveFlashColors = {
 
 export type LiveFlashTone = keyof typeof liveFlashColors;
 
+/** Live « glass » panel: flat white fill + white outline, no BlurView. */
+export const liveGlass = { fill: '#FFFFFF1A', border: '#FFFFFF38' } as const;
+
+/** Live gauge ticks, lit / unlit (lit vs unlit ≥ 4:1 on every Live background). */
+export const liveGauge = { on: '#FFFFFF', off: '#FFFFFF33' } as const;
+
 /** 4-pt grid. `space(4)` = 16. */
 export const GRID = 4;
 export const space = (n: number): number => n * GRID;
 
-export const radius = { sm: 6, md: 12, lg: 20, pill: 999 } as const;
+/** `xs` = gauge ticks. Outlines of interactive elements use `textFaint`, never `border` (decorative). */
+export const radius = { xs: 2, sm: 6, md: 12, lg: 20, pill: 999 } as const;
+
+/** Segmented gauge geometry (pt): gap between ticks, default tick size (6 to 16 in the app, 28 on Live). */
+export const gaugeMetrics = {
+  gap: 2,
+  height: 16,
+  tickWidth: 8,
+  minHeight: 6,
+  maxHeight: 16,
+  liveHeight: 28,
+} as const;
 
 /** Minimum touch target (pt). */
 export const HIT = 44;
@@ -233,7 +253,7 @@ export const typography: Record<TypeVariant | NumericVariant, TypeStyle> = {
     fontFamily: fontFamilies.textSemiBold,
     fontSize: 12,
     lineHeight: 16,
-    letterSpacing: 0.8,
+    letterSpacing: 1.4,
     textTransform: 'uppercase',
     maxFontSizeMultiplier: 1.8,
   },
@@ -253,14 +273,14 @@ export const typography: Record<TypeVariant | NumericVariant, TypeStyle> = {
     fontFamily: fontFamilies.numericBold,
     fontSize: 112,
     lineHeight: 116,
-    letterSpacing: -1,
+    letterSpacing: 0, // tight digits fuse under vibration
     maxFontSizeMultiplier: 1,
   },
   numericL: {
     fontFamily: fontFamilies.numeric,
     fontSize: 56,
     lineHeight: 60,
-    letterSpacing: -0.5,
+    letterSpacing: 0,
     maxFontSizeMultiplier: 1.15,
   },
   numericM: {
