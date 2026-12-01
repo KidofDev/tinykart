@@ -42,3 +42,10 @@ TESTS: sans objet. Icône vérifiée en rendu à 29, 60 et 180 px (barre central
 NOTE: aucune classe renommée, donc rien à changer côté screens ; `.seg button` et `.chip` font 44 px de haut (les maquettes qui les utilisent grandissent de ~7 à ~10 px, à re-capturer), `.tab` passe à 12 px / 16.
 - Icône : jauge delta centrée sur zéro (barre centrale blanche haute, 4 graduations accent à droite, 4 éteintes à gauche), plus de « signal réseau ». Splash : motif seul agrandi sur le fond d'écran ; je n'ai pas ajouté de mot-symbole (illisible à ~96 pt, et la première tentative était coupée), donc la remarque « splash identique à l'icône sombre » est traitée seulement en partie : le motif est le même, le fond est celui de l'écran.
 - Les PNG des maquettes (`.design/mockups/png/`) ne sont pas regénérés par moi : S24a et les écrans à segmented/puces demandent une nouvelle capture côté screens.
+
+### 2026-12-01 [system] — Y8
+STATUS: DONE
+TASK: Y8
+CHANGED: .design/system/{tokens.css,index.html}, .design/mockups/assets/tokens.css, .design/figma-replay/01-variables.js, .design/GUIDE.md (§4, §6), .design/FIGMA.md
+TESTS: sans objet ; `grep 138A4E` ne trouve plus que DIRECTION.md et REVIEW.md (historique).
+NOTE: `--flash-faster:#0F7F46` partout. La variable Figma `live/flash/faster` garde l'ancienne valeur (quota) : écart noté dans FIGMA.md. `index.src.html` ne contenait pas la valeur (jetons injectés par build.mjs).
