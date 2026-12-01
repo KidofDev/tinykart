@@ -24,20 +24,44 @@ secrets ne sont pas configurés.
    Functions et à la CI : ne la copie nulle part ailleurs.
 4. **Environnements GitHub** (Settings → Environments) : crée **trois** environnements, car les
    secrets sont des **secrets d'environnement** (pas de secrets au niveau du dépôt) :
-   - `staging` : sans protection ;
+   - `staging` : sans relecture ;
    - `production` : **Required reviewers** = toi (relecture obligatoire) et *Deployment branches* =
      **`main` uniquement** (le workflow refuse de toute façon un autre ref) ;
    - `production-backup` : **sans relecture** (un job planifié ne peut pas attendre une validation) ;
-     porte les secrets de production dont ont besoin `backup.yml` et `monitor.yml`.
+     ne porte **que** des secrets sans pouvoir d'écriture (URI d'un rôle en lecture seule, clé
+     publique de chiffrement) ;
+   - **les trois** : _Deployment branches_ = **`main` uniquement**. Sinon un workflow poussé sur une
+     autre branche pourrait lire les secrets et contourner la relecture de `production`.
 5. **Secrets GitHub**, à créer *dans chaque environnement* (Environment secrets → *Add secret*) :
 
    | Environnement                    | Secret                                                         | Valeur                                                    |
    | -------------------------------- | -------------------------------------------------------------- | --------------------------------------------------------- |
    | `staging`                        | `SUPABASE_ACCESS_TOKEN`, `STAGING_PROJECT_REF`, `STAGING_DB_PASSWORD` | jeton `sbp_…` de l'étape 2, ref et mot de passe staging    |
    | `production`                     | `SUPABASE_ACCESS_TOKEN`, `PRODUCTION_PROJECT_REF`, `PRODUCTION_DB_PASSWORD` | jeton, ref et mot de passe production                      |
-   | `production-backup`              | les mêmes trois secrets de production, plus `BACKUP_AGE_PUBLIC_KEY` | clé **publique** `age1…` (voir `scripts/backend/restore.md`) |
-   | `production-backup` (facultatif) | `PRODUCTION_DB_URL`                                            | URI du **pooler, mode session** de la production (Connect → Session pooler) ; sert à `monitor.yml` |
+   | `production-backup`              | `PRODUCTION_DB_URL`, `BACKUP_AGE_PUBLIC_KEY` | URI du **pooler, mode session** avec le rôle **`backup_ro`** en lecture seule (étape 5 bis) ; clé **publique** `age1…` (voir `scripts/backend/restore.md`) |
    | `production-backup` (facultatif) | `BACKUP_S3_BUCKET`, `BACKUP_S3_ACCESS_KEY_ID`, `BACKUP_S3_SECRET_ACCESS_KEY`, `BACKUP_S3_REGION`, `BACKUP_S3_ENDPOINT` | bucket S3 compatible (Backblaze B2, Scaleway, R2…) |
+
+   **Pas de jeton de compte dans `production-backup`** (audit S9) : `SUPABASE_ACCESS_TOKEN` vaut pour
+   tout ton compte Supabase ; il n'est que dans `staging` et `production`. Idéalement, utilise pour le
+   staging un **jeton distinct** (créé depuis un autre compte ou une autre organisation qui ne contient
+   que le projet staging) : une fuite côté staging ne touche pas la production.
+
+   **5 bis. Rôle de sauvegarde en lecture seule** (une fois, SQL Editor du projet de **production**,
+   avec un mot de passe long et unique rangé dans le gestionnaire de mots de passe) :
+
+   ```sql
+   create role backup_ro login password '<mot-de-passe-long>' bypassrls;
+   grant pg_read_all_data to backup_ro;
+   alter role backup_ro set default_transaction_read_only = on;
+   ```
+
+   `pg_read_all_data` donne la lecture de toutes les tables sans aucune écriture ; `bypassrls` est
+   nécessaire, sinon la RLS rendrait le dump vide ou partiel. Construis l'URI du **pooler en mode
+   session** (Connect → Session pooler) avec l'utilisateur `backup_ro.<ref>` :
+   `postgresql://backup_ro.<ref>:<mot-de-passe>@<hôte-pooler>:5432/postgres` → secret
+   `PRODUCTION_DB_URL`. Vérifie : `psql "$URI" -c "create table t(a int)"` doit échouer. Limite
+   connue : les **rôles personnalisés** ne sont pas lisibles sans droits élevés, `roles.sql` est alors
+   un fichier-commentaire ; les rôles Supabase existent déjà dans un projet neuf.
 
    **Garde-fou staging** : crée aussi une **variable** (pas un secret) au niveau du dépôt
    (Settings → Secrets and variables → Actions → *Variables*) : `PRODUCTION_PROJECT_REF` = ref de la
@@ -274,7 +298,7 @@ Google Play exige une URL publique expliquant comment supprimer son compte :
 ## I. Sauvegardes, supervision et journaux
 
 - **Sauvegardes** (plan Free : aucune automatique) : `backup.yml`, chaque nuit à 03:17 UTC :
-  `supabase db dump` (rôles, schéma, données) de la production, chiffré avec `age`, artefact GitHub
+  `supabase db dump --remote=<URI du rôle backup_ro>` (schéma et données ; rôles au mieux) de la production, **sans jeton de compte ni droit d'écriture**, chiffré avec `age`, artefact GitHub
   conservé **30 jours** ; copie S3 compatible facultative (secrets `BACKUP_S3_*`). Les fichiers du
   Storage ne sont pas dans le dump. Le plan **Pro** (dès 25 $/mois) apporte 7 jours de sauvegardes
   quotidiennes et supprime la pause d'inactivité : à envisager dès les premiers vrais utilisateurs.
@@ -297,12 +321,12 @@ sont redimensionnés dans l'app) et pas de sauvegarde automatique.
 
 | Nom | Où | Étape | Rôle |
 | --- | --- | --- | --- |
-| `SUPABASE_ACCESS_TOKEN` | secret d'environnement GitHub (`staging`, `production`, `production-backup`) | 2, 5 | jeton `sbp_…` de la CLI en CI |
+| `SUPABASE_ACCESS_TOKEN` | secret d'environnement GitHub (`staging` et `production` seulement) | 2, 5 | jeton `sbp_…` de la CLI en CI |
 | `STAGING_PROJECT_REF`, `STAGING_DB_PASSWORD` | secrets de l'environnement `staging` | 5 | déploiement staging |
-| `PRODUCTION_PROJECT_REF`, `PRODUCTION_DB_PASSWORD` | secrets de `production` et `production-backup` | 5 | déploiement et sauvegarde |
+| `PRODUCTION_PROJECT_REF`, `PRODUCTION_DB_PASSWORD` | secrets de l'environnement `production` | 5 | déploiement |
 | `PRODUCTION_PROJECT_REF` (**variable**, pas secret) | variable de dépôt | 5 | garde-fou : le staging refuse le ref de production |
 | `BACKUP_AGE_PUBLIC_KEY` | secret de `production-backup` | 5 | chiffrement des sauvegardes |
-| `PRODUCTION_DB_URL` | secret de `production-backup` (facultatif) | 5 | supervision des quotas |
+| `PRODUCTION_DB_URL` | secret de `production-backup` (rôle `backup_ro`, lecture seule) | 5, 5 bis | sauvegarde et supervision des quotas |
 | `BACKUP_S3_*` (5 secrets) | secrets de `production-backup` (facultatif) | 5 | copie hors GitHub |
 | `SUPABASE_AUTH_EXTERNAL_GOOGLE_CLIENT_ID` / `_SECRET`, `SUPABASE_AUTH_EXTERNAL_APPLE_CLIENT_ID` / `_SECRET` | `supabase/.env` local, lu par `supabase config push` | 9, B | connexion Google / Apple |
 | SMTP (hôte, utilisateur, mot de passe) | Dashboard → Authentication → SMTP | 7 | e-mails de production |
