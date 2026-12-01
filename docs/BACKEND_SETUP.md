@@ -51,8 +51,12 @@ secrets ne sont pas configurés.
 8. **Auth** : URL de redirection et modèles d'e-mails (section B). Les réglages viennent de
    `supabase/config.toml`, poussés par `supabase config push` (étape 14).
 9. **Google** (section C) et **Apple** (section D) : consoles, puis client IDs et secrets.
-10. **Realtime** : Project Settings → Realtime settings → **désactiver « Allow public access »** :
-    seuls les canaux privés (RLS sur `realtime.messages`) sont autorisés.
+10. **Realtime (mode stand privé)** : Project Settings → Realtime settings (ou Realtime → Settings) →
+    **désactiver « Allow public access »**, sur **chaque** projet. Le mode stand n'utilise que des canaux
+    **privés** `stand:<id>` : l'accès est décidé par RLS sur `realtime.messages`
+    (`private.can_access_stand`) ; avec l'accès public activé, ces politiques seraient contournées.
+    Aucun message ni position n'est stocké. Vérification : un client sans compte qui s'abonne à un
+    canal `stand:…` doit être refusé.
 11. **Extensions** (Database → Extensions) : activer **`pg_cron`** (Supabase Cron) et **`pg_net`** ;
     `postgis` est créé par les migrations (schéma `extensions`).
 12. **Secrets des Edge Functions et du Vault** (jamais dans le dépôt), **par projet** (staging et
@@ -288,3 +292,27 @@ Base 500 Mo, stockage 1 Go, egress 5 Go, 50 000 MAU, 500 000 invocations de fonc
 Realtime par mois, 200 connexions Realtime simultanées, **pause après 1 semaine d'inactivité**,
 2 projets actifs (staging + production = les deux), **pas de transformations d'images** (les avatars
 sont redimensionnés dans l'app) et pas de sauvegarde automatique.
+
+## K. Récapitulatif : tous les secrets et variables, avec leur étape
+
+| Nom | Où | Étape | Rôle |
+| --- | --- | --- | --- |
+| `SUPABASE_ACCESS_TOKEN` | secret d'environnement GitHub (`staging`, `production`, `production-backup`) | 2, 5 | jeton `sbp_…` de la CLI en CI |
+| `STAGING_PROJECT_REF`, `STAGING_DB_PASSWORD` | secrets de l'environnement `staging` | 5 | déploiement staging |
+| `PRODUCTION_PROJECT_REF`, `PRODUCTION_DB_PASSWORD` | secrets de `production` et `production-backup` | 5 | déploiement et sauvegarde |
+| `PRODUCTION_PROJECT_REF` (**variable**, pas secret) | variable de dépôt | 5 | garde-fou : le staging refuse le ref de production |
+| `BACKUP_AGE_PUBLIC_KEY` | secret de `production-backup` | 5 | chiffrement des sauvegardes |
+| `PRODUCTION_DB_URL` | secret de `production-backup` (facultatif) | 5 | supervision des quotas |
+| `BACKUP_S3_*` (5 secrets) | secrets de `production-backup` (facultatif) | 5 | copie hors GitHub |
+| `SUPABASE_AUTH_EXTERNAL_GOOGLE_CLIENT_ID` / `_SECRET`, `SUPABASE_AUTH_EXTERNAL_APPLE_CLIENT_ID` / `_SECRET` | `supabase/.env` local, lu par `supabase config push` | 9, B | connexion Google / Apple |
+| SMTP (hôte, utilisateur, mot de passe) | Dashboard → Authentication → SMTP | 7 | e-mails de production |
+| `ALLOWED_ORIGINS` | secret **Edge Functions** de chaque projet (`supabase secrets set`) | 12 | CORS des fonctions (page de suppression) |
+| `project_url`, `cron_secret_key` | secrets **Vault** de chaque projet (`vault.create_secret`) | 12 | les tâches Cron appellent les Edge Functions (`cron_secret_key` = clé **secrète** du projet) |
+| `EXPO_PUBLIC_SUPABASE_URL`, `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | `app/.env` et secrets EAS | 13, E | l'app (clé `ANON` acceptée en repli) |
+| `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID`, `_IOS_CLIENT_ID`, `_IOS_URL_SCHEME` | `app/.env` et secrets EAS | 13, C, E | connexion Google dans l'app |
+| `docs/delete-account/config.js` (URL + clé publishable) | fichier publié avec la page | 15, G | page publique de suppression |
+| « Allow public access » (Realtime) | réglage de chaque projet | 10 | mode stand privé |
+| `pg_cron`, `pg_net` | extensions de chaque projet | 11 | tâches planifiées |
+
+Tests de bout en bout : le job `e2e` de `backend.yml` n'a besoin d'aucun secret (clés locales de
+`supabase start`, lues avec `supabase status -o env`).

@@ -173,3 +173,64 @@ jobs:
       - name: supabase stop
         if: always()
         run: supabase stop --no-backup
+
+  e2e:
+    name: Bout en bout (pile locale + Edge Functions)
+    needs: changes
+    if: needs.changes.outputs.backend == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: lts/*
+          cache: npm
+
+      # @supabase/supabase-js et @swc/core (chargeur TypeScript du test)
+      - run: npm ci
+
+      - uses: supabase/setup-cli@v3
+        with:
+          version: ${{ env.SUPABASE_CLI_VERSION }}
+
+      # edge-runtime NON exclu : le test appelle verify-lap et delete-account
+      - name: supabase start
+        run: supabase start -x imgproxy,logflare,vector,studio,mailpit
+
+      - name: Edge Functions (arrière-plan)
+        run: |
+          supabase functions serve > "$RUNNER_TEMP/functions.log" 2>&1 &
+          echo $! > "$RUNNER_TEMP/functions.pid"
+
+      - name: Test de bout en bout
+        run: |
+          eval "$(supabase status -o env)"
+          export SUPABASE_URL="$API_URL" \
+                 SUPABASE_PUBLISHABLE_KEY="${PUBLISHABLE_KEY:-$ANON_KEY}" \
+                 SUPABASE_SECRET_KEY="${SECRET_KEY:-$SERVICE_ROLE_KEY}" \
+                 E2E_REQUIRE_FUNCTIONS=1
+          for i in $(seq 1 30); do
+            code=$(curl -s -o /dev/null -w '%{http_code}' -X OPTIONS "$API_URL/functions/v1/verify-lap" || true)
+            if [ "$code" != "000" ] && [ "$code" != "404" ] && [ "$code" -lt 500 ]; then break; fi
+            sleep 2
+          done
+          node --import ./supabase/tests/e2e/register-ts.mjs --test supabase/tests/e2e/flow.test.mjs
+
+      - name: Journaux des fonctions
+        if: always()
+        run: cat "$RUNNER_TEMP/functions.log" || true
+
+      - name: Journaux en artefact (échec)
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: e2e-functions-log
+          path: ${{ runner.temp }}/functions.log
+          retention-days: 7
+          if-no-files-found: ignore
+
+      - name: supabase stop
+        if: always()
+        run: supabase stop --no-backup
