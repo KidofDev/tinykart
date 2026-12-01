@@ -25,3 +25,5 @@ Lecture en code : `figma.variables.getLocalVariablesAsync()` via `use_figma` (ex
 Fait dans Figma : 8 collections / 150 variables (Y1) ; 12 styles de texte `type/*` ; pages « Design system », « Icônes », « Guide » ; page Design system : `Bouton` (set 1:208, 15 variantes Style × État), `Badge` (1:217, 4), `Jauge segmentée` (1:355, 10) ; page Icônes : 38 composants `icon/*` (ids 2:5 … 2:189), trait lié à `color/text`.
 Pas fait dans Figma : autres composants (champs, onglets, barre de navigation, carte de session, tuile de stat, barre de delta, liste de tours, carte de circuit, graphes, feuille, toast, état vide, squelette), frames d'icône d'app / splash, contenu de la page Guide.
 Styles de texte : display S:6d368f4a…, bodyStrong S:2ffeba2c…, label S:cb16ec5c… (liste complète via `getLocalTextStyles()`).
+
+Écart connu (2026-12-01) : la variable `live/flash/faster` du fichier Figma vaut encore `#138A4E` ; la valeur retenue est `#0F7F46` (DIRECTION §8). `figma-replay/01-variables.js` est à jour ; à corriger dans Figma au retour du quota (mise à jour de la variable, un seul `use_figma`).
