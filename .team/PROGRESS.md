@@ -15,7 +15,7 @@ Mission précédente (« improve ») : terminée, voir `.team/archive/improve/PR
 - [x] Phase 1 — recherche (research, R1) — mergé, agent fermé (team-down testé)
 - [x] Phase 2 — direction A « Cockpit » choisie par architect (`.design/DIRECTION.md`)
 - [x] Phase 3 — design system : Figma partiel (variables, icônes, Bouton/Badge/Jauge) + HTML complet `.design/system/` (Figma épuisé)
-- [ ] Phase 4 — maquettes (screens)
+- [x] Phase 4 — maquettes HTML (`.design/mockups/`, 191 PNG, prototype, motion, stores)
 - [ ] Phase 5 — revue des maquettes (reviewer, architect)
 - [ ] Phase 6 — implémentation (dev)
 - [ ] Phase 7 — vérification, captures après, doc, REPORT
@@ -26,4 +26,4 @@ Mission précédente (« improve ») : terminée, voir `.team/archive/improve/PR
 | research | team/research | terminé, mergé, fermé |
 | dev | team/dev | lancé (D0) |
 | system | team/system | fusionné, pane gardé pour les demandes de screens |
-| screens | team/screens | lancé (C1-C5) |
+| screens | team/screens | fusionné, en attente des corrections de revue |

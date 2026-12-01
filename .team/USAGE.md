@@ -9,3 +9,4 @@
 | 2026-12-01 | Choix de la direction | architect | opus / high | non |
 | 2026-12-01 | Y1-Y5 design system Figma | system | sonnet / medium | non |
 | 2026-12-01 | C1-C5 maquettes HTML | screens | sonnet / medium | non |
+| 2026-12-01 | Revue maquettes passe 1 | reviewer | sonnet / low | non |
