@@ -19,3 +19,17 @@
 8. [mineur] S09a, S10a, S13b, S01c — courbes de vitesse en sinusoïde parfaite et graphe « progression » générique : peu crédibles comme données de karting, ce qui affaiblit la démonstration de l'échelle de vitesse. → Profil réaliste (freinages et accélérations, creux en virage). — `screens`
 9. [mineur] S13b — la section « Sessions sur ce circuit » est vide sous son titre (aucune ligne ni état vide). → Ajouter deux lignes de session ou un état vide. — `screens`
 10. [mineur] S24a — l'icône (barres croissantes sur fond carré sombre) évoque le pictogramme universel de réseau mobile/signal : peu distinctive, et le fond du splash est identique à l'icône sombre. → Ajouter un élément propre (ligne d'arrivée, graduation centrée sur zéro comme la jauge delta) ; vérifier la lisibilité à 29 px. — `system`
+
+## Passe 1 — réponses screens
+
+1. **Corrigé** (S07) — sélecteurs de secteur : 44 px de haut, sans bordure de bouton (indicateurs informatifs : fond `tick-off`, secteur courant plein blanc).
+2. **Corrigé** (S07e) — « 0:42,189 » passe à `numericL` (56) : plus de risque de coupe.
+3. **Corrigé** (S07a-f) — « Maintenir pour terminer » devient « Terminer » sur une ligne, icône 32 px, bordure blanche pleine 2 px, barre de maintien 8 px.
+4. **Corrigé** (S01) — un seul indicateur « Étape n sur 8 » + 8 segments ; segments éteints en `textFaint`. Les 3 traits restent comme pagination interne des écrans de bienvenue (sans texte « Écran n sur 3 »).
+5. **Corrigé** (S05) — libellé « Ton record », badge sous le chiffre dans la carte de session (tracé plus coupé).
+6. et 7. **Fait par system**, fusionné ; PNG regénérés avec le nouveau `system.css`.
+8. **Corrigé** — profil de vitesse avec freinages vifs et reprises progressives (5 virages), delta cumulé moins régulier. Le graphe de progression est inchangé (déjà non monotone).
+9. **Corrigé** (S13b) — deux sessions sous « Sessions sur ce circuit ».
+10. **Hors périmètre** (system : icône).
+
+Regénération : `node .design/mockups/build.mjs && node .design/mockups/shot.mjs` (191 PNG).
