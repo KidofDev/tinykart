@@ -1,0 +1,86 @@
+/* Copie non modifiée du <style> de .design/system/index.src.html (hors jetons) */
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:400 16px/22px var(--f-text);padding:24px 24px 96px;max-width:1100px;margin-inline:auto}
+h2{font:700 22px/28px var(--f-text);letter-spacing:-.2px;margin:48px 0 4px}
+.lead,.note{color:var(--textDim);margin:4px 0 16px}
+.note{font-size:13px;line-height:18px}
+.bar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;position:sticky;top:0;background:var(--bg);padding:12px 0;z-index:5;border-bottom:1px solid var(--border);margin-bottom:8px}
+.bar a{color:var(--textDim);font-size:13px;text-decoration:none}
+.bar h1{font:700 24px/28px var(--f-num);letter-spacing:.2px;margin:0}
+.grid{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-start}
+.cell{display:flex;flex-direction:column;gap:6px}
+.cap{font:600 12px/16px var(--f-text);letter-spacing:1.4px;text-transform:uppercase;color:var(--textDim)}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-md);padding:12px}
+.label{font:600 12px/16px var(--f-text);letter-spacing:1.4px;text-transform:uppercase;color:var(--textDim)}
+.num{font-family:var(--f-num);font-weight:600;font-variant-numeric:tabular-nums lining-nums;letter-spacing:0}
+.nxl{font:700 112px/116px var(--f-num)} .nl{font-size:56px;line-height:60px} .nm{font-size:32px;line-height:36px} .ns{font-size:20px;line-height:24px}
+.mono{font:500 13px/18px var(--f-mono)} .caption{font-size:13px;line-height:18px;color:var(--textDim)}
+.btn{height:52px;min-width:160px;padding:0 20px;border-radius:var(--r-md);border:1px solid transparent;font:600 16px var(--f-text);display:inline-flex;gap:8px;align-items:center;justify-content:center;cursor:pointer;position:relative;overflow:hidden;transition:background var(--d-fast) var(--ease-standard)}
+.btn svg{width:20px;height:20px}
+.b-primary{background:var(--accent);color:var(--onAccent)}
+.b-secondary{background:var(--surfaceAlt);color:var(--text);border-color:var(--textFaint)}
+.b-danger{background:var(--danger);color:var(--bg)}
+.btn.pressed::after,.btn:active::after{content:"";position:absolute;inset:0;background:var(--pressed)}
+.btn.disabled{opacity:.4;cursor:not-allowed}
+.btn.error{outline:2px solid var(--danger);outline-offset:-2px}
+.spin{width:18px;height:18px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:sp 800ms linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.btn:focus-visible,.field input:focus-visible{outline:2px solid var(--text);outline-offset:2px}
+.field{display:flex;flex-direction:column;gap:6px;width:260px}
+.field input{height:48px;border-radius:var(--r-sm);border:1px solid var(--textFaint);background:var(--surface);color:var(--text);padding:0 12px;font:400 16px var(--f-text)}
+.field.focus input{border-color:var(--accent);outline:2px solid var(--accent);outline-offset:-1px}
+.field.err input{border-color:var(--danger)} .field.err .msg{color:var(--danger)}
+.field.dis{opacity:.4}
+.msg{font-size:13px;line-height:18px;color:var(--textDim)}
+.toggle{width:52px;height:32px;border-radius:999px;border:1px solid var(--textFaint);background:var(--surface);position:relative;display:inline-block}
+.toggle::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:var(--textFaint)}
+.toggle.on{background:var(--accent);border-color:var(--accent)} .toggle.on::after{left:23px;background:var(--onAccent)}
+.seg{display:inline-flex;border:1px solid var(--textFaint);border-radius:var(--r-sm);overflow:hidden}
+.seg button{all:unset;padding:10px 16px;min-width:72px;text-align:center;font:600 14px var(--f-text);color:var(--textDim);cursor:pointer}
+.seg button.on{background:var(--accent);color:var(--onAccent)}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;border:1px solid var(--textFaint);font:500 14px var(--f-text);color:var(--textDim);background:none;cursor:pointer}
+.chip svg{width:16px;height:16px}
+.chip.on{background:var(--accentSoft);border-color:var(--accent);color:var(--text)}
+.tabbar{display:flex;width:360px;background:var(--surface);border-top:1px solid var(--border)}
+.tab{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 0 10px;color:var(--textDim);font:500 11px/14px var(--f-text);min-height:56px;justify-content:center}
+.tab svg{width:24px;height:24px}
+.tab.on{color:var(--accent);font-weight:700}
+.badge{display:inline-flex;gap:4px;align-items:center;padding:4px 10px;border-radius:999px;border:1px solid currentColor;background:var(--surfaceAlt);font:600 12px/16px var(--f-text);letter-spacing:1.4px;text-transform:uppercase}
+.gauge{display:inline-flex;gap:2px;align-items:center}
+.gauge i{display:block;width:8px;height:16px;border-radius:var(--r-xs);background:var(--surfaceAlt);transition:background 100ms}
+.gauge.tall i{height:28px;width:10px}
+.gauge i.on{background:var(--c)}
+.live-ctx .gauge i{background:var(--tick-off)} .live-ctx .gauge i.on{background:var(--tick-on)}
+.deltarow{display:flex;align-items:center;gap:12px}
+.delta-val{font:700 40px/44px var(--f-num);font-variant-numeric:tabular-nums}
+.sess{width:340px;display:flex;flex-direction:column;gap:8px}
+.sess .row{display:flex;justify-content:space-between;align-items:baseline}
+.sess h3{font:600 17px/22px var(--f-text);margin:0}
+.tile{width:160px;display:flex;flex-direction:column;gap:2px}
+.tile .num{font-size:32px;line-height:36px}
+.laps{width:340px;padding:0}
+.lap{display:grid;grid-template-columns:36px 1fr auto;gap:8px;align-items:center;padding:10px 12px;border-bottom:1px solid var(--border)}
+.lap:last-child{border:0}
+.lap.best{background:var(--accentSoft)} .lap.sel{outline:2px solid var(--text);outline-offset:-2px}
+.sk{background:linear-gradient(90deg,var(--surfaceAlt) 0,var(--pressed) 50%,var(--surfaceAlt) 100%);background-size:200% 100%;animation:sh 1.2s linear infinite;border-radius:var(--r-sm)}
+@keyframes sh{to{background-position:-200% 0}}
+@media (prefers-reduced-motion:reduce){.sk,.spin{animation:none}}
+.sheet{width:360px;background:var(--surface);border-radius:var(--r-lg) var(--r-lg) 0 0;border:1px solid var(--border);padding:8px 16px 24px;box-shadow:var(--elev-3)}
+.sheet .grab{width:40px;height:4px;border-radius:2px;background:var(--textFaint);margin:0 auto 12px}
+.toast{display:flex;gap:12px;align-items:center;background:var(--surfaceAlt);border:1px solid var(--border);border-radius:var(--r-md);padding:12px 16px;box-shadow:var(--elev-2);width:340px}
+.toast svg{width:20px;height:20px;flex:none}
+.empty{width:340px;text-align:center;padding:24px 16px}
+.empty svg{width:48px;height:48px;color:var(--textFaint)}
+.live{width:640px;height:300px;border-radius:var(--r-md);color:var(--live-text);background:var(--live-neutral);display:grid;grid-template-columns:1fr 2fr 1fr;gap:12px;padding:16px;transition:background var(--d-live) var(--ease-standard)}
+.live.f{background:var(--live-faster)} .live.s{background:var(--live-slower)}
+.glass{background:var(--glass-fill);border:1px solid var(--glass-border);border-radius:var(--r-md);padding:12px;display:flex;flex-direction:column;justify-content:center}
+.glass .l{font:600 14px/18px var(--f-text);letter-spacing:1.4px;text-transform:uppercase}
+.live .nxl{font-size:96px;line-height:100px}
+.sw{width:112px}.sw b{display:block;height:44px;border-radius:var(--r-sm);border:1px solid var(--border)}
+.sw span{font:500 12px/16px var(--f-mono);display:block;color:var(--textDim)}
+.type-row{display:flex;gap:16px;align-items:baseline;padding:6px 0;border-bottom:1px solid var(--border)}
+.type-row small{width:150px;color:var(--textDim);font:500 12px var(--f-mono);flex:none}
+svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:square;stroke-linejoin:miter}
+.icons{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px}
+.icons div{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 4px;border:1px solid var(--border);border-radius:var(--r-sm);font:500 11px var(--f-mono);color:var(--textDim)}
+.icons svg{color:var(--text)}

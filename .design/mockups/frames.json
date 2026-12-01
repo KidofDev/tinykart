@@ -1,0 +1,1721 @@
+[
+ {
+  "name": "S01a-dark",
+  "w": 390,
+  "h": 844,
+  "dpr": 1,
+  "code": "S01",
+  "state": "Étape 1 · Bienvenue 1/3",
+  "file": "demarrage-compte.html#S01a"
+ },
+ {
+  "name": "S01a-light",
+  "w": 390,
+  "h": 844,
+  "dpr": 1,
+  "code": "S01",
+  "state": "Étape 1 · Bienvenue 1/3",
+  "file": "demarrage-compte.html#S01a"
+ },
+ {
+  "name": "S01b-dark",
+  "w": 390,
+  "h": 844,
+  "dpr": 1,
+  "code": "S01",
+  "state": "Étape 1 · Bienvenue 2/3",
+  "file": "demarrage-compte.html#S01b"
+ },
+ {
+  "name": "S01b-light",
+  "w": 390,
+  "h": 844,
+  "dpr": 1,
+  "code": "S01",
+  "state": "Étape 1 · Bienvenue 2/3",
+  "file": "demarrage-compte.html#S01b"
+ },
+ {
+  "name": "S01c-dark",
+  "w": 390,
+  "h": 844,
+  "dpr": 1,
+  "code": "S01",
+  "state": "Étape 1 · Bienvenue 3/3",
+  "file": "demarrage-compte.html#S01c"
+ },
+ {
+  "name": "S01c-light",
+  "w": 390,
+  "h": 844,
+  "dpr": 1,
+  "code": "S01",
+  "state": "Étape 1 · Bienvenue 3/3",
+  "file": "demarrage-compte.html#S01c"
+ },
+ {
+  "name": "S01d-dark",
+  "w": 390,
+  "h": 844,
+  "dpr": 1,
+  "code": "S01",
+  "state": "Étape 2 · Compte (optionnel)",
+  "file": "demarrage-compte.html#S01d"
+ },
+ {
+  "name": "S01d-light",
+  "w": 390,
+  "h": 844,
+  "dpr": 1,
+  "code": "S01",
+  "state": "Étape 2 · Compte (optionnel)",
+  "file": "demarrage-compte.html#S01d"
+ },
+ {
+  "name": "S01e-dark",
+  "w": 390,
+  "h": 844,
+  "dpr": 1,
+  "code": "S01",
+  "state": "Étape 3 · Profil de pilote",
+  "file": "demarrage-compte.html#S01e"
+ },
+ {
+  "name": "S01e-light",
+  "w": 390,
+  "h": 844,
+  "dpr": 1,
+  "code": "S01",
+  "state": "Étape 3 · Profil de pilote",
+  "file": "demarrage-compte.html#S01e"
+ },
+ {
+  "name": "S01f-dark",
+  "w": 390,
+  "h": 844,
+  "dpr": 1,
+  "code": "S01",
+  "state": "Étape 4 · Localisation",
+  "file": "demarrage-compte.html#S01f"
+ },
+ {
+  "name": "S01f-light",
+  "w": 390,
+  "h": 844,
+  "dpr": 1,
+  "code": "S01",
+  "state": "Étape 4 · Localisation",
+  "file": "demarrage-compte.html#S01f"
+ },
+ {
+  "name": "S01g-dark",
+  "w": 390,
+  "h": 844,
+  "dpr": 1,
+  "code": "S01",
+  "state": "Étape 4 · Bluetooth",
+  "file": "demarrage-compte.html#S01g"
+ },
+ {
+  "name": "S01g-light",
+  "w": 390,
+  "h": 844,
+  "dpr": 1,
+  "code": "S01",
+  "state": "Étape 4 · Bluetooth",
+  "file": "demarrage-compte.html#S01g"
+ },
+ {
+  "name": "S01h-dark",
+  "w": 390,
+  "h": 844,
+  "dpr": 1,
+  "code": "S01",
+  "state": "Étape 4 · Notification (refusée)",
+  "file": "demarrage-compte.html#S01h"
+ },
+ {
+  "name": "S01h-light",
+  "w": 390,
+  "h": 844,
+  "dpr": 1,
+  "code": "S01",
+  "state": "Étape 4 · Notification (refusée)",
+  "file": "demarrage-compte.html#S01h"
+ },
+ {
+  "name": "S01i-dark",
+  "w": 390,
+  "h": 844,
+  "dpr": 1,
+  "code": "S01",
+  "state": "Étape 5 · Écran éteint ?",
+  "file": "demarrage-compte.html#S01i"
+ },
+ {
+  "name": "S01i-light",
+  "w": 390,
+  "h": 844,
+  "dpr": 1,
+  "code": "S01",
+  "state": "Étape 5 · Écran éteint ?",
+  "file": "demarrage-compte.html#S01i"
+ },
+ {
+  "name": "S01j-dark",
+  "w": 390,
+  "h": 844,
+  "dpr": 1,
+  "code": "S01",
+  "state": "Étape 6 · Source GPS",
+  "file": "demarrage-compte.html#S01j"
+ },
+ {
+  "name": "S01j-light",
+  "w": 390,
+  "h": 844,
+  "dpr": 1,
+  "code": "S01",
+  "state": "Étape 6 · Source GPS",
+  "file": "demarrage-compte.html#S01j"
+ },
+ {
+  "name": "S01k-dark",
+  "w": 390,
+  "h": 844,
+  "dpr": 1,
+  "code": "S01",
+  "state": "Étape 7 · Fixer le téléphone",
+  "file": "demarrage-compte.html#S01k"
+ },
+ {
+  "name": "S01k-light",
+  "w": 390,
+  "h": 844,
+  "dpr": 1,
+  "code": "S01",
+  "state": "Étape 7 · Fixer le téléphone",
+  "file": "demarrage-compte.html#S01k"
+ },
+ {
+  "name": "S01l-dark",
+  "w": 390,
+  "h": 844,
+  "dpr": 1,
+  "code": "S01",
+  "state": "Étape 7 · Appairage : recherche",
+  "file": "demarrage-compte.html#S01l"
+ },
+ {
+  "name": "S01l-light",
+  "w": 390,
+  "h": 844,
+  "dpr": 1,
+  "code": "S01",
+  "state": "Étape 7 · Appairage : recherche",
+  "file": "demarrage-compte.html#S01l"
+ },
+ {
+  "name": "S01m-dark",
+  "w": 390,
+  "h": 844,
+  "dpr": 1,
+  "code": "S01",
+  "state": "Étape 7 · Appairage : boîtier connecté",
+  "file": "demarrage-compte.html#S01m"
+ },
+ {
+  "name": "S01m-light",
+  "w": 390,
+  "h": 844,
+  "dpr": 1,
+  "code": "S01",
+  "state": "Étape 7 · Appairage : boîtier connecté",
+  "file": "demarrage-compte.html#S01m"
+ },
+ {
+  "name": "S01n-dark",
+  "w": 390,
+  "h": 844,
+  "dpr": 1,
+  "code": "S01",
+  "state": "Étape 8 · Circuit détecté",
+  "file": "demarrage-compte.html#S01n"
+ },
+ {
+  "name": "S01n-light",
+  "w": 390,
+  "h": 844,
+  "dpr": 1,
+  "code": "S01",
+  "state": "Étape 8 · Circuit détecté",
+  "file": "demarrage-compte.html#S01n"
+ },
+ {
+  "name": "S01z-dark",
+  "w": 390,
+  "h": 844,
+  "dpr": 1,
+  "code": "S01",
+  "state": "Reprise (étape 3 sur 8)",
+  "file": "demarrage-compte.html#S01z"
+ },
+ {
+  "name": "S01z-light",
+  "w": 390,
+  "h": 844,
+  "dpr": 1,
+  "code": "S01",
+  "state": "Reprise (étape 3 sur 8)",
+  "file": "demarrage-compte.html#S01z"
+ },
+ {
+  "name": "S02a-dark",
+  "w": 390,
+  "h": 844,
+  "dpr": 1,
+  "code": "S02",
+  "state": "Choix de la méthode",
+  "file": "demarrage-compte.html#S02a"
+ },
+ {
+  "name": "S02a-light",
+  "w": 390,
+  "h": 844,
+  "dpr": 1,
+  "code": "S02",
+  "state": "Choix de la méthode",
+  "file": "demarrage-compte.html#S02a"
+ },
+ {
+  "name": "S02b-dark",
+  "w": 390,
+  "h": 844,
+  "dpr": 1,
+  "code": "S02",
+  "state": "E-mail : création",
+  "file": "demarrage-compte.html#S02b"
+ },
+ {
+  "name": "S02b-light",
+  "w": 390,
+  "h": 844,
+  "dpr": 1,
+  "code": "S02",
+  "state": "E-mail : création",
+  "file": "demarrage-compte.html#S02b"
+ },
+ {
+  "name": "S02c-dark",
+  "w": 390,
+  "h": 844,
+  "dpr": 1,
+  "code": "S02",
+  "state": "E-mail : connexion",
+  "file": "demarrage-compte.html#S02c"
+ },
+ {
+  "name": "S02c-light",
+  "w": 390,
+  "h": 844,
+  "dpr": 1,
+  "code": "S02",
+  "state": "E-mail : connexion",
+  "file": "demarrage-compte.html#S02c"
+ },
+ {
+  "name": "S02d-dark",
+  "w": 390,
+  "h": 844,
+  "dpr": 1,
+  "code": "S02",
+  "state": "Erreur de saisie",
+  "file": "demarrage-compte.html#S02d"
+ },
+ {
+  "name": "S02d-light",
+  "w": 390,
+  "h": 844,
+  "dpr": 1,
+  "code": "S02",
+  "state": "Erreur de saisie",
+  "file": "demarrage-compte.html#S02d"
+ },
+ {
+  "name": "S02e-dark",
+  "w": 390,
+  "h": 844,
+  "dpr": 1,
+  "code": "S02",
+  "state": "Chargement",
+  "file": "demarrage-compte.html#S02e"
+ },
+ {
+  "name": "S02e-light",
+  "w": 390,
+  "h": 844,
+  "dpr": 1,
+  "code": "S02",
+  "state": "Chargement",
+  "file": "demarrage-compte.html#S02e"
+ },
+ {
+  "name": "S02f-dark",
+  "w": 390,
+  "h": 844,
+  "dpr": 1,
+  "code": "S02",
+  "state": "Google (en cours)",
+  "file": "demarrage-compte.html#S02f"
+ },
+ {
+  "name": "S02f-light",
+  "w": 390,
+  "h": 844,
+  "dpr": 1,
+  "code": "S02",
+  "state": "Google (en cours)",
+  "file": "demarrage-compte.html#S02f"
+ },
+ {
+  "name": "S03a-dark",
+  "w": 390,
+  "h": 844,
+  "dpr": 1,
+  "code": "S03",
+  "state": "Lien envoyé",
+  "file": "demarrage-compte.html#S03a"
+ },
+ {
+  "name": "S03a-light",
+  "w": 390,
+  "h": 844,
+  "dpr": 1,
+  "code": "S03",
+  "state": "Lien envoyé",
+  "file": "demarrage-compte.html#S03a"
+ },
+ {
+  "name": "S03b-dark",
+  "w": 390,
+  "h": 844,
+  "dpr": 1,
+  "code": "S03",
+  "state": "Nouveau mot de passe",
+  "file": "demarrage-compte.html#S03b"
+ },
+ {
+  "name": "S03b-light",
+  "w": 390,
+  "h": 844,
+  "dpr": 1,
+  "code": "S03",
+  "state": "Nouveau mot de passe",
+  "file": "demarrage-compte.html#S03b"
+ },
+ {
+  "name": "S03c-dark",
+  "w": 390,
+  "h": 844,
+  "dpr": 1,
+  "code": "S03",
+  "state": "Lien invalide",
+  "file": "demarrage-compte.html#S03c"
+ },
+ {
+  "name": "S03c-light",
+  "w": 390,
+  "h": 844,
+  "dpr": 1,
+  "code": "S03",
+  "state": "Lien invalide",
+  "file": "demarrage-compte.html#S03c"
+ },
+ {
+  "name": "S03d-dark",
+  "w": 390,
+  "h": 844,
+  "dpr": 1,
+  "code": "S03",
+  "state": "Connexion en cours (rappel)",
+  "file": "demarrage-compte.html#S03d"
+ },
+ {
+  "name": "S03d-light",
+  "w": 390,
+  "h": 844,
+  "dpr": 1,
+  "code": "S03",
+  "state": "Connexion en cours (rappel)",
+  "file": "demarrage-compte.html#S03d"
+ },
+ {
+  "name": "S04a-dark",
+  "w": 390,
+  "h": 844,
+  "dpr": 1,
+  "code": "S04",
+  "state": "En cours (jauge animée)",
+  "file": "demarrage-compte.html#S04a"
+ },
+ {
+  "name": "S04a-light",
+  "w": 390,
+  "h": 844,
+  "dpr": 1,
+  "code": "S04",
+  "state": "En cours (jauge animée)",
+  "file": "demarrage-compte.html#S04a"
+ },
+ {
+  "name": "S04b-dark",
+  "w": 390,
+  "h": 844,
+  "dpr": 1,
+  "code": "S04",
+  "state": "Départ",
+  "file": "demarrage-compte.html#S04b"
+ },
+ {
+  "name": "S04b-light",
+  "w": 390,
+  "h": 844,
+  "dpr": 1,
+  "code": "S04",
+  "state": "Départ",
+  "file": "demarrage-compte.html#S04b"
+ },
+ {
+  "name": "S04c-dark",
+  "w": 390,
+  "h": 844,
+  "dpr": 1,
+  "code": "S04",
+  "state": "Fini",
+  "file": "demarrage-compte.html#S04c"
+ },
+ {
+  "name": "S04c-light",
+  "w": 390,
+  "h": 844,
+  "dpr": 1,
+  "code": "S04",
+  "state": "Fini",
+  "file": "demarrage-compte.html#S04c"
+ },
+ {
+  "name": "S05a-dark",
+  "w": 390,
+  "h": 844,
+  "dpr": 1,
+  "code": "S05",
+  "state": "GPS bon · téléphone",
+  "file": "accueil-sessions.html#S05a"
+ },
+ {
+  "name": "S05a-light",
+  "w": 390,
+  "h": 844,
+  "dpr": 1,
+  "code": "S05",
+  "state": "GPS bon · téléphone",
+  "file": "accueil-sessions.html#S05a"
+ },
+ {
+  "name": "S05b-dark",
+  "w": 390,
+  "h": 844,
+  "dpr": 1,
+  "code": "S05",
+  "state": "GPS faible",
+  "file": "accueil-sessions.html#S05b"
+ },
+ {
+  "name": "S05b-light",
+  "w": 390,
+  "h": 844,
+  "dpr": 1,
+  "code": "S05",
+  "state": "GPS faible",
+  "file": "accueil-sessions.html#S05b"
+ },
+ {
+  "name": "S05c-dark",
+  "w": 390,
+  "h": 844,
+  "dpr": 1,
+  "code": "S05",
+  "state": "KartBox connectée",
+  "file": "accueil-sessions.html#S05c"
+ },
+ {
+  "name": "S05c-light",
+  "w": 390,
+  "h": 844,
+  "dpr": 1,
+  "code": "S05",
+  "state": "KartBox connectée",
+  "file": "accueil-sessions.html#S05c"
+ },
+ {
+  "name": "S05d-dark",
+  "w": 390,
+  "h": 844,
+  "dpr": 1,
+  "code": "S05",
+  "state": "Premier lancement",
+  "file": "accueil-sessions.html#S05d"
+ },
+ {
+  "name": "S05d-light",
+  "w": 390,
+  "h": 844,
+  "dpr": 1,
+  "code": "S05",
+  "state": "Premier lancement",
+  "file": "accueil-sessions.html#S05d"
+ },
+ {
+  "name": "S06a-dark",
+  "w": 390,
+  "h": 844,
+  "dpr": 1,
+  "code": "S06",
+  "state": "Vide",
+  "file": "accueil-sessions.html#S06a"
+ },
+ {
+  "name": "S06a-light",
+  "w": 390,
+  "h": 844,
+  "dpr": 1,
+  "code": "S06",
+  "state": "Vide",
+  "file": "accueil-sessions.html#S06a"
+ },
+ {
+  "name": "S06b-dark",
+  "w": 390,
+  "h": 844,
+  "dpr": 1,
+  "code": "S06",
+  "state": "Squelette (chargement)",
+  "file": "accueil-sessions.html#S06b"
+ },
+ {
+  "name": "S06b-light",
+  "w": 390,
+  "h": 844,
+  "dpr": 1,
+  "code": "S06",
+  "state": "Squelette (chargement)",
+  "file": "accueil-sessions.html#S06b"
+ },
+ {
+  "name": "S06c-dark",
+  "w": 390,
+  "h": 844,
+  "dpr": 1,
+  "code": "S06",
+  "state": "Liste",
+  "file": "accueil-sessions.html#S06c"
+ },
+ {
+  "name": "S06c-light",
+  "w": 390,
+  "h": 844,
+  "dpr": 1,
+  "code": "S06",
+  "state": "Liste",
+  "file": "accueil-sessions.html#S06c"
+ },
+ {
+  "name": "S06d-dark",
+  "w": 390,
+  "h": 844,
+  "dpr": 1,
+  "code": "S06",
+  "state": "Tirer pour rafraîchir",
+  "file": "accueil-sessions.html#S06d"
+ },
+ {
+  "name": "S06d-light",
+  "w": 390,
+  "h": 844,
+  "dpr": 1,
+  "code": "S06",
+  "state": "Tirer pour rafraîchir",
+  "file": "accueil-sessions.html#S06d"
+ },
+ {
+  "name": "S06e-dark",
+  "w": 390,
+  "h": 844,
+  "dpr": 1,
+  "code": "S06",
+  "state": "Vide après filtre",
+  "file": "accueil-sessions.html#S06e"
+ },
+ {
+  "name": "S06e-light",
+  "w": 390,
+  "h": 844,
+  "dpr": 1,
+  "code": "S06",
+  "state": "Vide après filtre",
+  "file": "accueil-sessions.html#S06e"
+ },
+ {
+  "name": "S08a-dark",
+  "w": 390,
+  "h": 844,
+  "dpr": 1,
+  "code": "S08",
+  "state": "Réglages repliés",
+  "file": "accueil-sessions.html#S08a"
+ },
+ {
+  "name": "S08a-light",
+  "w": 390,
+  "h": 844,
+  "dpr": 1,
+  "code": "S08",
+  "state": "Réglages repliés",
+  "file": "accueil-sessions.html#S08a"
+ },
+ {
+  "name": "S08b-dark",
+  "w": 390,
+  "h": 844,
+  "dpr": 1,
+  "code": "S08",
+  "state": "Réglages dépliés",
+  "file": "accueil-sessions.html#S08b"
+ },
+ {
+  "name": "S08b-light",
+  "w": 390,
+  "h": 844,
+  "dpr": 1,
+  "code": "S08",
+  "state": "Réglages dépliés",
+  "file": "accueil-sessions.html#S08b"
+ },
+ {
+  "name": "S08c-dark",
+  "w": 390,
+  "h": 844,
+  "dpr": 1,
+  "code": "S08",
+  "state": "Première session sur ce circuit",
+  "file": "accueil-sessions.html#S08c"
+ },
+ {
+  "name": "S08c-light",
+  "w": 390,
+  "h": 844,
+  "dpr": 1,
+  "code": "S08",
+  "state": "Première session sur ce circuit",
+  "file": "accueil-sessions.html#S08c"
+ },
+ {
+  "name": "S07a-dark",
+  "w": 844,
+  "h": 390,
+  "dpr": 1,
+  "code": "S07",
+  "state": "Attente de la ligne",
+  "file": "live.html#S07a"
+ },
+ {
+  "name": "S07b-dark",
+  "w": 844,
+  "h": 390,
+  "dpr": 1,
+  "code": "S07",
+  "state": "Tour en cours",
+  "file": "live.html#S07b"
+ },
+ {
+  "name": "S07c-dark",
+  "w": 844,
+  "h": 390,
+  "dpr": 1,
+  "code": "S07",
+  "state": "Plus rapide (−)",
+  "file": "live.html#S07c"
+ },
+ {
+  "name": "S07d-dark",
+  "w": 844,
+  "h": 390,
+  "dpr": 1,
+  "code": "S07",
+  "state": "Plus lent (+)",
+  "file": "live.html#S07d"
+ },
+ {
+  "name": "S07e-dark",
+  "w": 844,
+  "h": 390,
+  "dpr": 1,
+  "code": "S07",
+  "state": "Nouveau meilleur tour (flash)",
+  "file": "live.html#S07e"
+ },
+ {
+  "name": "S07f-dark",
+  "w": 844,
+  "h": 390,
+  "dpr": 1,
+  "code": "S07",
+  "state": "Appui long : terminer (en cours)",
+  "file": "live.html#S07f"
+ },
+ {
+  "name": "S09a-dark",
+  "w": 390,
+  "h": 844,
+  "dpr": 1,
+  "code": "S09",
+  "state": "Tours + vitesse",
+  "file": "analyse.html#S09a"
+ },
+ {
+  "name": "S09a-light",
+  "w": 390,
+  "h": 844,
+  "dpr": 1,
+  "code": "S09",
+  "state": "Tours + vitesse",
+  "file": "analyse.html#S09a"
+ },
+ {
+  "name": "S09b-dark",
+  "w": 390,
+  "h": 844,
+  "dpr": 1,
+  "code": "S09",
+  "state": "Squelette",
+  "file": "analyse.html#S09b"
+ },
+ {
+  "name": "S09b-light",
+  "w": 390,
+  "h": 844,
+  "dpr": 1,
+  "code": "S09",
+  "state": "Squelette",
+  "file": "analyse.html#S09b"
+ },
+ {
+  "name": "S09c-dark",
+  "w": 390,
+  "h": 844,
+  "dpr": 1,
+  "code": "S09",
+  "state": "Graphes : delta + G",
+  "file": "analyse.html#S09c"
+ },
+ {
+  "name": "S09c-light",
+  "w": 390,
+  "h": 844,
+  "dpr": 1,
+  "code": "S09",
+  "state": "Graphes : delta + G",
+  "file": "analyse.html#S09c"
+ },
+ {
+  "name": "S09d-dark",
+  "w": 390,
+  "h": 844,
+  "dpr": 1,
+  "code": "S09",
+  "state": "Carte",
+  "file": "analyse.html#S09d"
+ },
+ {
+  "name": "S09d-light",
+  "w": 390,
+  "h": 844,
+  "dpr": 1,
+  "code": "S09",
+  "state": "Carte",
+  "file": "analyse.html#S09d"
+ },
+ {
+  "name": "S09e-dark",
+  "w": 390,
+  "h": 844,
+  "dpr": 1,
+  "code": "S09",
+  "state": "Menu d'actions (feuille)",
+  "file": "analyse.html#S09e"
+ },
+ {
+  "name": "S09e-light",
+  "w": 390,
+  "h": 844,
+  "dpr": 1,
+  "code": "S09",
+  "state": "Menu d'actions (feuille)",
+  "file": "analyse.html#S09e"
+ },
+ {
+  "name": "S10a-dark",
+  "w": 390,
+  "h": 844,
+  "dpr": 1,
+  "code": "S10",
+  "state": "2 tours superposés",
+  "file": "analyse.html#S10a"
+ },
+ {
+  "name": "S10a-light",
+  "w": 390,
+  "h": 844,
+  "dpr": 1,
+  "code": "S10",
+  "state": "2 tours superposés",
+  "file": "analyse.html#S10a"
+ },
+ {
+  "name": "S10b-dark",
+  "w": 390,
+  "h": 844,
+  "dpr": 1,
+  "code": "S10",
+  "state": "Carte des tracés superposés",
+  "file": "analyse.html#S10b"
+ },
+ {
+  "name": "S10b-light",
+  "w": 390,
+  "h": 844,
+  "dpr": 1,
+  "code": "S10",
+  "state": "Carte des tracés superposés",
+  "file": "analyse.html#S10b"
+ },
+ {
+  "name": "S10c-dark",
+  "w": 390,
+  "h": 844,
+  "dpr": 1,
+  "code": "S10",
+  "state": "Un seul tour (impossible)",
+  "file": "analyse.html#S10c"
+ },
+ {
+  "name": "S10c-light",
+  "w": 390,
+  "h": 844,
+  "dpr": 1,
+  "code": "S10",
+  "state": "Un seul tour (impossible)",
+  "file": "analyse.html#S10c"
+ },
+ {
+  "name": "S11a-dark",
+  "w": 390,
+  "h": 844,
+  "dpr": 1,
+  "code": "S11",
+  "state": "Tracé qui se dessine (60 %)",
+  "file": "analyse.html#S11a"
+ },
+ {
+  "name": "S11a-light",
+  "w": 390,
+  "h": 844,
+  "dpr": 1,
+  "code": "S11",
+  "state": "Tracé qui se dessine (60 %)",
+  "file": "analyse.html#S11a"
+ },
+ {
+  "name": "S11b-dark",
+  "w": 390,
+  "h": 844,
+  "dpr": 1,
+  "code": "S11",
+  "state": "Secteurs",
+  "file": "analyse.html#S11b"
+ },
+ {
+  "name": "S11b-light",
+  "w": 390,
+  "h": 844,
+  "dpr": 1,
+  "code": "S11",
+  "state": "Secteurs",
+  "file": "analyse.html#S11b"
+ },
+ {
+  "name": "S11c-dark",
+  "w": 390,
+  "h": 844,
+  "dpr": 1,
+  "code": "S11",
+  "state": "Hors ligne (sans fond)",
+  "file": "analyse.html#S11c"
+ },
+ {
+  "name": "S11c-light",
+  "w": 390,
+  "h": 844,
+  "dpr": 1,
+  "code": "S11",
+  "state": "Hors ligne (sans fond)",
+  "file": "analyse.html#S11c"
+ },
+ {
+  "name": "S12a-dark",
+  "w": 390,
+  "h": 844,
+  "dpr": 1,
+  "code": "S12",
+  "state": "Vide",
+  "file": "circuits-kartbox.html#S12a"
+ },
+ {
+  "name": "S12a-light",
+  "w": 390,
+  "h": 844,
+  "dpr": 1,
+  "code": "S12",
+  "state": "Vide",
+  "file": "circuits-kartbox.html#S12a"
+ },
+ {
+  "name": "S12b-dark",
+  "w": 390,
+  "h": 844,
+  "dpr": 1,
+  "code": "S12",
+  "state": "Liste",
+  "file": "circuits-kartbox.html#S12b"
+ },
+ {
+  "name": "S12b-light",
+  "w": 390,
+  "h": 844,
+  "dpr": 1,
+  "code": "S12",
+  "state": "Liste",
+  "file": "circuits-kartbox.html#S12b"
+ },
+ {
+  "name": "S13b-dark",
+  "w": 390,
+  "h": 844,
+  "dpr": 1,
+  "code": "S13",
+  "state": "Détail du circuit",
+  "file": "circuits-kartbox.html#S13b"
+ },
+ {
+  "name": "S13b-light",
+  "w": 390,
+  "h": 844,
+  "dpr": 1,
+  "code": "S13",
+  "state": "Détail du circuit",
+  "file": "circuits-kartbox.html#S13b"
+ },
+ {
+  "name": "S13a-dark",
+  "w": 390,
+  "h": 844,
+  "dpr": 1,
+  "code": "S13",
+  "state": "Éditeur : ligne à pied (1/2)",
+  "file": "circuits-kartbox.html#S13a"
+ },
+ {
+  "name": "S13a-light",
+  "w": 390,
+  "h": 844,
+  "dpr": 1,
+  "code": "S13",
+  "state": "Éditeur : ligne à pied (1/2)",
+  "file": "circuits-kartbox.html#S13a"
+ },
+ {
+  "name": "S13c-dark",
+  "w": 390,
+  "h": 844,
+  "dpr": 1,
+  "code": "S13",
+  "state": "Éditeur : ligne posée + secteurs",
+  "file": "circuits-kartbox.html#S13c"
+ },
+ {
+  "name": "S13c-light",
+  "w": 390,
+  "h": 844,
+  "dpr": 1,
+  "code": "S13",
+  "state": "Éditeur : ligne posée + secteurs",
+  "file": "circuits-kartbox.html#S13c"
+ },
+ {
+  "name": "S13d-dark",
+  "w": 390,
+  "h": 844,
+  "dpr": 1,
+  "code": "S13",
+  "state": "Éditeur : en roulant (création auto)",
+  "file": "circuits-kartbox.html#S13d"
+ },
+ {
+  "name": "S13d-light",
+  "w": 390,
+  "h": 844,
+  "dpr": 1,
+  "code": "S13",
+  "state": "Éditeur : en roulant (création auto)",
+  "file": "circuits-kartbox.html#S13d"
+ },
+ {
+  "name": "S13e-dark",
+  "w": 390,
+  "h": 844,
+  "dpr": 1,
+  "code": "S13",
+  "state": "Erreur : ligne trop courte",
+  "file": "circuits-kartbox.html#S13e"
+ },
+ {
+  "name": "S13e-light",
+  "w": 390,
+  "h": 844,
+  "dpr": 1,
+  "code": "S13",
+  "state": "Erreur : ligne trop courte",
+  "file": "circuits-kartbox.html#S13e"
+ },
+ {
+  "name": "S14a-dark",
+  "w": 390,
+  "h": 844,
+  "dpr": 1,
+  "code": "S14",
+  "state": "Recherche (ondes)",
+  "file": "circuits-kartbox.html#S14a"
+ },
+ {
+  "name": "S14a-light",
+  "w": 390,
+  "h": 844,
+  "dpr": 1,
+  "code": "S14",
+  "state": "Recherche (ondes)",
+  "file": "circuits-kartbox.html#S14a"
+ },
+ {
+  "name": "S14b-dark",
+  "w": 390,
+  "h": 844,
+  "dpr": 1,
+  "code": "S14",
+  "state": "Boîtier trouvé",
+  "file": "circuits-kartbox.html#S14b"
+ },
+ {
+  "name": "S14b-light",
+  "w": 390,
+  "h": 844,
+  "dpr": 1,
+  "code": "S14",
+  "state": "Boîtier trouvé",
+  "file": "circuits-kartbox.html#S14b"
+ },
+ {
+  "name": "S14c-dark",
+  "w": 390,
+  "h": 844,
+  "dpr": 1,
+  "code": "S14",
+  "state": "Connecté + batterie",
+  "file": "circuits-kartbox.html#S14c"
+ },
+ {
+  "name": "S14c-light",
+  "w": 390,
+  "h": 844,
+  "dpr": 1,
+  "code": "S14",
+  "state": "Connecté + batterie",
+  "file": "circuits-kartbox.html#S14c"
+ },
+ {
+  "name": "S14d-dark",
+  "w": 390,
+  "h": 844,
+  "dpr": 1,
+  "code": "S14",
+  "state": "Batterie faible",
+  "file": "circuits-kartbox.html#S14d"
+ },
+ {
+  "name": "S14d-light",
+  "w": 390,
+  "h": 844,
+  "dpr": 1,
+  "code": "S14",
+  "state": "Batterie faible",
+  "file": "circuits-kartbox.html#S14d"
+ },
+ {
+  "name": "S14e-dark",
+  "w": 390,
+  "h": 844,
+  "dpr": 1,
+  "code": "S14",
+  "state": "Erreur de connexion",
+  "file": "circuits-kartbox.html#S14e"
+ },
+ {
+  "name": "S14e-light",
+  "w": 390,
+  "h": 844,
+  "dpr": 1,
+  "code": "S14",
+  "state": "Erreur de connexion",
+  "file": "circuits-kartbox.html#S14e"
+ },
+ {
+  "name": "S14f-dark",
+  "w": 390,
+  "h": 844,
+  "dpr": 1,
+  "code": "S14",
+  "state": "Reconnexion automatique",
+  "file": "circuits-kartbox.html#S14f"
+ },
+ {
+  "name": "S14f-light",
+  "w": 390,
+  "h": 844,
+  "dpr": 1,
+  "code": "S14",
+  "state": "Reconnexion automatique",
+  "file": "circuits-kartbox.html#S14f"
+ },
+ {
+  "name": "S15a-dark",
+  "w": 390,
+  "h": 844,
+  "dpr": 1,
+  "code": "S15",
+  "state": "Progression et records",
+  "file": "reglages.html#S15a"
+ },
+ {
+  "name": "S15a-light",
+  "w": 390,
+  "h": 844,
+  "dpr": 1,
+  "code": "S15",
+  "state": "Progression et records",
+  "file": "reglages.html#S15a"
+ },
+ {
+  "name": "S15b-dark",
+  "w": 390,
+  "h": 844,
+  "dpr": 1,
+  "code": "S15",
+  "state": "Édition du profil",
+  "file": "reglages.html#S15b"
+ },
+ {
+  "name": "S15b-light",
+  "w": 390,
+  "h": 844,
+  "dpr": 1,
+  "code": "S15",
+  "state": "Édition du profil",
+  "file": "reglages.html#S15b"
+ },
+ {
+  "name": "S16a-dark",
+  "w": 390,
+  "h": 844,
+  "dpr": 1,
+  "code": "S16",
+  "state": "Simple · compte déconnecté",
+  "file": "reglages.html#S16a"
+ },
+ {
+  "name": "S16a-light",
+  "w": 390,
+  "h": 844,
+  "dpr": 1,
+  "code": "S16",
+  "state": "Simple · compte déconnecté",
+  "file": "reglages.html#S16a"
+ },
+ {
+  "name": "S16b-dark",
+  "w": 390,
+  "h": 844,
+  "dpr": 1,
+  "code": "S16",
+  "state": "Avancé déplié",
+  "file": "reglages.html#S16b"
+ },
+ {
+  "name": "S16b-light",
+  "w": 390,
+  "h": 844,
+  "dpr": 1,
+  "code": "S16",
+  "state": "Avancé déplié",
+  "file": "reglages.html#S16b"
+ },
+ {
+  "name": "S16c-dark",
+  "w": 390,
+  "h": 844,
+  "dpr": 1,
+  "code": "S16",
+  "state": "Section Compte : connecté",
+  "file": "reglages.html#S16c"
+ },
+ {
+  "name": "S16c-light",
+  "w": 390,
+  "h": 844,
+  "dpr": 1,
+  "code": "S16",
+  "state": "Section Compte : connecté",
+  "file": "reglages.html#S16c"
+ },
+ {
+  "name": "S17a-dark",
+  "w": 390,
+  "h": 844,
+  "dpr": 1,
+  "code": "S17",
+  "state": "Vide",
+  "file": "reglages.html#S17a"
+ },
+ {
+  "name": "S17a-light",
+  "w": 390,
+  "h": 844,
+  "dpr": 1,
+  "code": "S17",
+  "state": "Vide",
+  "file": "reglages.html#S17a"
+ },
+ {
+  "name": "S17b-dark",
+  "w": 390,
+  "h": 844,
+  "dpr": 1,
+  "code": "S17",
+  "state": "Liste",
+  "file": "reglages.html#S17b"
+ },
+ {
+  "name": "S17b-light",
+  "w": 390,
+  "h": 844,
+  "dpr": 1,
+  "code": "S17",
+  "state": "Liste",
+  "file": "reglages.html#S17b"
+ },
+ {
+  "name": "S17c-dark",
+  "w": 390,
+  "h": 844,
+  "dpr": 1,
+  "code": "S17",
+  "state": "Formulaire (feuille)",
+  "file": "reglages.html#S17c"
+ },
+ {
+  "name": "S17c-light",
+  "w": 390,
+  "h": 844,
+  "dpr": 1,
+  "code": "S17",
+  "state": "Formulaire (feuille)",
+  "file": "reglages.html#S17c"
+ },
+ {
+  "name": "S18a-dark",
+  "w": 390,
+  "h": 844,
+  "dpr": 1,
+  "code": "S18",
+  "state": "Réglages de la simulation",
+  "file": "reglages.html#S18a"
+ },
+ {
+  "name": "S18a-light",
+  "w": 390,
+  "h": 844,
+  "dpr": 1,
+  "code": "S18",
+  "state": "Réglages de la simulation",
+  "file": "reglages.html#S18a"
+ },
+ {
+  "name": "S19a-dark",
+  "w": 390,
+  "h": 844,
+  "dpr": 1,
+  "code": "S19",
+  "state": "Explication",
+  "file": "reglages.html#S19a"
+ },
+ {
+  "name": "S19a-light",
+  "w": 390,
+  "h": 844,
+  "dpr": 1,
+  "code": "S19",
+  "state": "Explication",
+  "file": "reglages.html#S19a"
+ },
+ {
+  "name": "S19b-dark",
+  "w": 390,
+  "h": 844,
+  "dpr": 1,
+  "code": "S19",
+  "state": "Accès refusé",
+  "file": "reglages.html#S19b"
+ },
+ {
+  "name": "S19b-light",
+  "w": 390,
+  "h": 844,
+  "dpr": 1,
+  "code": "S19",
+  "state": "Accès refusé",
+  "file": "reglages.html#S19b"
+ },
+ {
+  "name": "S20a-dark",
+  "w": 390,
+  "h": 844,
+  "dpr": 1,
+  "code": "S20",
+  "state": "À propos",
+  "file": "reglages.html#S20a"
+ },
+ {
+  "name": "S20a-light",
+  "w": 390,
+  "h": 844,
+  "dpr": 1,
+  "code": "S20",
+  "state": "À propos",
+  "file": "reglages.html#S20a"
+ },
+ {
+  "name": "S20b-dark",
+  "w": 390,
+  "h": 844,
+  "dpr": 1,
+  "code": "S20",
+  "state": "Quoi de neuf (feuille)",
+  "file": "reglages.html#S20b"
+ },
+ {
+  "name": "S20b-light",
+  "w": 390,
+  "h": 844,
+  "dpr": 1,
+  "code": "S20",
+  "state": "Quoi de neuf (feuille)",
+  "file": "reglages.html#S20b"
+ },
+ {
+  "name": "S21a-dark",
+  "w": 390,
+  "h": 844,
+  "dpr": 1,
+  "code": "S21",
+  "state": "Feuille de partage (aperçu)",
+  "file": "partage-stores.html#S21a"
+ },
+ {
+  "name": "S21a-light",
+  "w": 390,
+  "h": 844,
+  "dpr": 1,
+  "code": "S21",
+  "state": "Feuille de partage (aperçu)",
+  "file": "partage-stores.html#S21a"
+ },
+ {
+  "name": "S21b-dark",
+  "w": 360,
+  "h": 640,
+  "dpr": 3,
+  "code": "S21",
+  "state": "Story 9:16 (1080 × 1920)",
+  "file": "partage-stores.html#S21b"
+ },
+ {
+  "name": "S21c-dark",
+  "w": 480,
+  "h": 480,
+  "dpr": 2.25,
+  "code": "S21",
+  "state": "Carré 1:1 (1080 × 1080)",
+  "file": "partage-stores.html#S21c"
+ },
+ {
+  "name": "S21d-dark",
+  "w": 390,
+  "h": 844,
+  "dpr": 1,
+  "code": "S21",
+  "state": "Erreur de partage",
+  "file": "partage-stores.html#S21d"
+ },
+ {
+  "name": "S21d-light",
+  "w": 390,
+  "h": 844,
+  "dpr": 1,
+  "code": "S21",
+  "state": "Erreur de partage",
+  "file": "partage-stores.html#S21d"
+ },
+ {
+  "name": "S22a-dark",
+  "w": 390,
+  "h": 844,
+  "dpr": 1,
+  "code": "S22",
+  "state": "Toasts",
+  "file": "partage-stores.html#S22a"
+ },
+ {
+  "name": "S22a-light",
+  "w": 390,
+  "h": 844,
+  "dpr": 1,
+  "code": "S22",
+  "state": "Toasts",
+  "file": "partage-stores.html#S22a"
+ },
+ {
+  "name": "S22b-dark",
+  "w": 390,
+  "h": 844,
+  "dpr": 1,
+  "code": "S22",
+  "state": "Feuille : suppression de compte",
+  "file": "partage-stores.html#S22b"
+ },
+ {
+  "name": "S22b-light",
+  "w": 390,
+  "h": 844,
+  "dpr": 1,
+  "code": "S22",
+  "state": "Feuille : suppression de compte",
+  "file": "partage-stores.html#S22b"
+ },
+ {
+  "name": "S22c-dark",
+  "w": 390,
+  "h": 844,
+  "dpr": 1,
+  "code": "S22",
+  "state": "Erreurs et état vide",
+  "file": "partage-stores.html#S22c"
+ },
+ {
+  "name": "S22c-light",
+  "w": 390,
+  "h": 844,
+  "dpr": 1,
+  "code": "S22",
+  "state": "Erreurs et état vide",
+  "file": "partage-stores.html#S22c"
+ },
+ {
+  "name": "S22d-dark",
+  "w": 390,
+  "h": 844,
+  "dpr": 1,
+  "code": "S22",
+  "state": "Chargement : squelettes",
+  "file": "partage-stores.html#S22d"
+ },
+ {
+  "name": "S22d-light",
+  "w": 390,
+  "h": 844,
+  "dpr": 1,
+  "code": "S22",
+  "state": "Chargement : squelettes",
+  "file": "partage-stores.html#S22d"
+ },
+ {
+  "name": "S24a-dark",
+  "w": 820,
+  "h": 360,
+  "dpr": 1,
+  "code": "S24",
+  "state": "Icône iOS · Android adaptative · Splash",
+  "file": "partage-stores.html#S24a"
+ },
+ {
+  "name": "store-fr-1",
+  "w": 956,
+  "h": 440,
+  "dpr": 3,
+  "code": "S23",
+  "state": "Store FR 1 · Ton delta en direct",
+  "file": "store-fr.html#store-fr-1"
+ },
+ {
+  "name": "store-fr-2",
+  "w": 956,
+  "h": 440,
+  "dpr": 3,
+  "code": "S23",
+  "state": "Store FR 2 · Chaque tour, d'un coup d'œil",
+  "file": "store-fr.html#store-fr-2"
+ },
+ {
+  "name": "store-fr-3",
+  "w": 440,
+  "h": 956,
+  "dpr": 3,
+  "code": "S23",
+  "state": "Store FR 3 · Ce qu'il faut retenir",
+  "file": "store-fr.html#store-fr-3"
+ },
+ {
+  "name": "store-fr-4",
+  "w": 440,
+  "h": 956,
+  "dpr": 3,
+  "code": "S23",
+  "state": "Store FR 4 · Analyse chaque session",
+  "file": "store-fr.html#store-fr-4"
+ },
+ {
+  "name": "store-fr-5",
+  "w": 440,
+  "h": 956,
+  "dpr": 3,
+  "code": "S23",
+  "state": "Store FR 5 · Trouve où tu perds du temps",
+  "file": "store-fr.html#store-fr-5"
+ },
+ {
+  "name": "store-fr-6",
+  "w": 440,
+  "h": 956,
+  "dpr": 3,
+  "code": "S23",
+  "state": "Store FR 6 · Tes circuits, ta progression",
+  "file": "store-fr.html#store-fr-6"
+ },
+ {
+  "name": "store-fr-7",
+  "w": 440,
+  "h": 956,
+  "dpr": 3,
+  "code": "S23",
+  "state": "Store FR 7 · Partage tes chronos",
+  "file": "store-fr.html#store-fr-7"
+ },
+ {
+  "name": "store-fr-8",
+  "w": 440,
+  "h": 956,
+  "dpr": 3,
+  "code": "S23",
+  "state": "Store FR 8 · GPS 25 Hz en Bluetooth",
+  "file": "store-fr.html#store-fr-8"
+ },
+ {
+  "name": "store-en-1",
+  "w": 956,
+  "h": 440,
+  "dpr": 3,
+  "code": "S23",
+  "state": "Store EN 1 · Your live delta",
+  "file": "store-en.html#store-en-1"
+ },
+ {
+  "name": "store-en-2",
+  "w": 956,
+  "h": 440,
+  "dpr": 3,
+  "code": "S23",
+  "state": "Store EN 2 · Every lap at a glance",
+  "file": "store-en.html#store-en-2"
+ },
+ {
+  "name": "store-en-3",
+  "w": 440,
+  "h": 956,
+  "dpr": 3,
+  "code": "S23",
+  "state": "Store EN 3 · What matters, after each run",
+  "file": "store-en.html#store-en-3"
+ },
+ {
+  "name": "store-en-4",
+  "w": 440,
+  "h": 956,
+  "dpr": 3,
+  "code": "S23",
+  "state": "Store EN 4 · Analyze every session",
+  "file": "store-en.html#store-en-4"
+ },
+ {
+  "name": "store-en-5",
+  "w": 440,
+  "h": 956,
+  "dpr": 3,
+  "code": "S23",
+  "state": "Store EN 5 · Find where you lose time",
+  "file": "store-en.html#store-en-5"
+ },
+ {
+  "name": "store-en-6",
+  "w": 440,
+  "h": 956,
+  "dpr": 3,
+  "code": "S23",
+  "state": "Store EN 6 · Your tracks, your progress",
+  "file": "store-en.html#store-en-6"
+ },
+ {
+  "name": "store-en-7",
+  "w": 440,
+  "h": 956,
+  "dpr": 3,
+  "code": "S23",
+  "state": "Store EN 7 · Share your times",
+  "file": "store-en.html#store-en-7"
+ },
+ {
+  "name": "store-en-8",
+  "w": 440,
+  "h": 956,
+  "dpr": 3,
+  "code": "S23",
+  "state": "Store EN 8 · 25 Hz GPS over Bluetooth",
+  "file": "store-en.html#store-en-8"
+ }
+]
