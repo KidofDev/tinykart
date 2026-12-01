@@ -27,7 +27,7 @@ export interface ToggleProps {
 
 const W = 52;
 const H = 32;
-const KNOB = 26;
+const KNOB = 24;
 
 /** On/off switch, announced as a switch with its checked state. */
 export function Toggle({
@@ -48,13 +48,14 @@ export function Toggle({
     p.value = withTiming(value ? 1 : 0, { duration: reduced ? 0 : durations.fast });
   }, [value, reduced, durations.fast, p]);
 
-  const off = colors.textFaint;
-  const on = colors.accent;
+  // off: surface + textFaint outline and knob; on: accent track and onAccent knob
   const track = useAnimatedStyle(() => ({
-    backgroundColor: interpolateColor(p.value, [0, 1], [off, on]),
+    backgroundColor: interpolateColor(p.value, [0, 1], [colors.surface, colors.accent]),
+    borderColor: interpolateColor(p.value, [0, 1], [colors.textFaint, colors.accent]),
   }));
   const knob = useAnimatedStyle(() => ({
-    transform: [{ translateX: p.value * (W - KNOB - 6) }],
+    backgroundColor: interpolateColor(p.value, [0, 1], [colors.textFaint, colors.onAccent]),
+    transform: [{ translateX: p.value * (W - 2 - 6 - KNOB) }],
   }));
 
   return (
@@ -75,7 +76,7 @@ export function Toggle({
           gap: space(3),
           minHeight: HIT,
           minWidth: HIT,
-          opacity: disabled ? 0.45 : 1,
+          opacity: disabled ? 0.4 : 1,
         },
         style,
       ]}
@@ -87,7 +88,14 @@ export function Toggle({
       ) : null}
       <Animated.View
         style={[
-          { width: W, height: H, borderRadius: H / 2, padding: 3, justifyContent: 'center' },
+          {
+            width: W,
+            height: H,
+            borderRadius: H / 2,
+            borderWidth: 1,
+            padding: 3,
+            justifyContent: 'center',
+          },
           track,
         ]}
       >
@@ -97,7 +105,6 @@ export function Toggle({
               width: KNOB,
               height: KNOB,
               borderRadius: KNOB / 2,
-              backgroundColor: value ? colors.onAccent : colors.surface,
             },
             knob,
           ]}

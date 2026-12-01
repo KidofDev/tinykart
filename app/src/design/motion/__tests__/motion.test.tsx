@@ -33,6 +33,7 @@ import {
   STAGGER_MAX_ITEMS,
   STAGGER_MS,
   staggerDelay,
+  TOAST_ACTION_DURATION_MS,
   TOAST_DURATION_MS,
   ToastProvider,
   useCrossfadeLayers,
@@ -204,7 +205,7 @@ describe('Reduce Motion: fades replace movement', () => {
   test('disabled Button keeps its dimmed look (no press opacity override)', async () => {
     setReducedMotion(true);
     await renderWithTheme(<Button label="Go" disabled testID="b" />);
-    expect(flat(screen.getByTestId('b')).opacity).toBe(0.45);
+    expect(flat(screen.getByTestId('b')).opacity).toBe(0.4);
   });
 
   test('sheet transition: slides in, fades in place under Reduce Motion', async () => {
@@ -267,7 +268,7 @@ describe('Reduce Motion: fades replace movement', () => {
     expect(onPress).toHaveBeenCalled();
   });
 
-  test('Skeleton shimmers normally, breathes (no band) under Reduce Motion', async () => {
+  test('Skeleton shimmers normally, stays still (no band, no opacity animation) under Reduce Motion', async () => {
     await renderWithTheme(<Skeleton height={20} testID="sk" />);
     const node = screen.getByTestId('sk', { includeHiddenElements: true });
     await fireEvent(node, 'layout', { nativeEvent: { layout: { width: 200, height: 20 } } });
@@ -278,7 +279,7 @@ describe('Reduce Motion: fades replace movement', () => {
     await renderWithTheme(<Skeleton height={20} testID="sk" />);
     const reduced = screen.getByTestId('sk', { includeHiddenElements: true });
     expect(reduced.props.children).toBeFalsy();
-    expect(typeof flat(reduced).opacity).toBe('number');
+    expect(flat(reduced).opacity).toBeUndefined();
   });
 });
 
@@ -391,7 +392,7 @@ describe('Toast', () => {
     expect(screen.queryByTestId('toast')).toBeNull();
   });
 
-  test('closes by itself after its duration (5 s by default)', async () => {
+  test('closes by itself after its duration (3 s by default, 5 s with an action)', async () => {
     await renderWithTheme(
       <ToastProvider>
         <Trigger options={{ message: 'Saved' }} />
@@ -401,6 +402,19 @@ describe('Toast', () => {
     await act(async () => jest.advanceTimersByTime(TOAST_DURATION_MS - 100));
     expect(screen.getByTestId('toast')).toBeTruthy();
     await act(async () => jest.advanceTimersByTime(200));
+    expect(screen.queryByTestId('toast')).toBeNull();
+  });
+
+  test('a toast with an action stays 5 s (it must stay reachable)', async () => {
+    await renderWithTheme(
+      <ToastProvider>
+        <Trigger options={{ message: 'Deleted', action: { label: 'Undo', onPress: () => {} } }} />
+      </ToastProvider>,
+    );
+    await fireEvent.press(screen.getByTestId('show'));
+    await act(async () => jest.advanceTimersByTime(TOAST_DURATION_MS + 500));
+    expect(screen.getByTestId('toast')).toBeTruthy();
+    await act(async () => jest.advanceTimersByTime(TOAST_ACTION_DURATION_MS - TOAST_DURATION_MS));
     expect(screen.queryByTestId('toast')).toBeNull();
   });
 

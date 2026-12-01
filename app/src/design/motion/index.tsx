@@ -21,6 +21,7 @@ export { FadeIn, FadeInItem, type FadeInProps } from './FadeIn';
 export { AnimatedNumber, type AnimatedNumberProps } from './AnimatedNumber';
 export { Skeleton, type SkeletonProps } from './Skeleton';
 export {
+  TOAST_ACTION_DURATION_MS,
   TOAST_DURATION_MS,
   ToastProvider,
   useToast,

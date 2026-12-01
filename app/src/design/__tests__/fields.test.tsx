@@ -81,13 +81,13 @@ describe('TextField', () => {
         testID="n"
       />,
     );
-    expect(flat('n-box').borderColor).toBe(darkColors.border);
+    expect(flat('n-box').borderColor).toBe(darkColors.textFaint);
     expect(screen.getByTestId('n-hint')).toBeTruthy();
     await fireEvent(screen.getByTestId('n'), 'focus');
     expect(flat('n-box').borderColor).toBe(darkColors.accent);
     expect(flat('n-box').borderWidth).toBe(2);
     await fireEvent(screen.getByTestId('n'), 'blur');
-    expect(flat('n-box').borderColor).toBe(darkColors.border);
+    expect(flat('n-box').borderColor).toBe(darkColors.textFaint);
   });
 
   test('error state: message, danger border, hint for screen readers', async () => {

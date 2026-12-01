@@ -26,7 +26,7 @@ export function Card({
   onPress,
   variant = 'surface',
   elevation: elev = 0,
-  padding = 4,
+  padding = 3,
   accessibilityLabel,
   accessibilityHint,
   haptic: hapticKind,
@@ -36,12 +36,12 @@ export function Card({
   const theme = useTheme();
   const { colors, radius, space } = theme;
   const base: ViewStyle = {
-    borderRadius: radius.lg,
+    borderRadius: radius.md,
     padding: space(padding),
     backgroundColor:
       variant === 'outline' ? 'transparent' : variant === 'sunken' ? colors.bg : colors.surface,
     borderWidth: 1,
-    borderColor: variant === 'surface' && theme.scheme === 'dark' ? colors.surface : colors.border,
+    borderColor: colors.border,
     ...theme.elevation[elev],
   };
   if (!onPress) {

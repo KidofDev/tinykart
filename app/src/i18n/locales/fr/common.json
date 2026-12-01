@@ -97,7 +97,18 @@
     "pct": "%",
     "textField": "Nom du circuit",
     "textFieldHint": "Affiché sur la carte de partage",
-    "numberField": "Pression avant"
+    "numberField": "Pression avant",
+    "gauges": "Jauge segmentée",
+    "badges": "Badges",
+    "lapList": "Liste de tours",
+    "retry": "Réessayer",
+    "gaugeDelta": "Delta",
+    "gaugeBattery": "Batterie",
+    "gaugeProgress": "Progression du tour",
+    "badgeBest": "Meilleur tour",
+    "badgeFaster": "Plus rapide",
+    "badgeSlower": "Plus lent",
+    "badgeWeakGps": "GPS faible"
   },
   "field": {
     "range": "Entre {{min}} et {{max}}",

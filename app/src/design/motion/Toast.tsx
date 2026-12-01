@@ -25,7 +25,9 @@ import Animated, {
 } from 'react-native-reanimated';
 import { useTranslation } from 'react-i18next';
 
+import { Icon } from '../components/Icon';
 import { Text } from '../components/Text';
+import type { IconName } from '../icons';
 import { haptic } from '../haptics';
 import { useTheme } from '../theme';
 import { HIT } from '../tokens';
@@ -38,8 +40,8 @@ export interface ToastOptions {
   message: string;
   /** e.g. { label: t('common:actions.undo'), onPress: restore } */
   action?: { label: string; onPress: () => void };
-  tone?: 'neutral' | 'success' | 'danger';
-  /** default 5000 ms */
+  tone?: 'neutral' | 'success' | 'warning' | 'danger';
+  /** default 3000 ms (5000 with an action: it must stay reachable) */
   durationMs?: number;
 }
 
@@ -49,7 +51,9 @@ export interface ToastApi {
 }
 
 /** Default time on screen (ms). */
-export const TOAST_DURATION_MS = 5000;
+export const TOAST_DURATION_MS = 3000;
+/** Time on screen when the toast carries an action (« Undo »). */
+export const TOAST_ACTION_DURATION_MS = 5000;
 /** Entry distance (pt) of the slide from the bottom. */
 const ENTER_DY = 80;
 /** Drag beyond which a release dismisses the toast (pt). */
@@ -107,7 +111,8 @@ function ToastView({
   const { colors, space, radius } = theme;
   const { t } = useTranslation('common');
   const { reduced } = useMotion();
-  const { id, message, action, tone = 'neutral', durationMs = TOAST_DURATION_MS, closing } = toast;
+  const { id, message, action, tone = 'neutral', durationMs, closing } = toast;
+  const shownMs = durationMs ?? (action ? TOAST_ACTION_DURATION_MS : TOAST_DURATION_MS);
 
   const p = useSharedValue(0);
   const dx = useSharedValue(0);
@@ -154,9 +159,9 @@ function ToastView({
   // auto close (restarts after the toast is let go)
   useEffect(() => {
     if (held) return;
-    const timer = setTimeout(() => dismiss(), durationMs);
+    const timer = setTimeout(() => dismiss(), shownMs);
     return () => clearTimeout(timer);
-  }, [held, durationMs, dismiss]);
+  }, [held, shownMs, dismiss]);
 
   useEffect(() => {
     if (closing) dismiss();
@@ -193,8 +198,14 @@ function ToastView({
     ],
   }));
 
-  const stripe =
-    tone === 'success' ? colors.faster : tone === 'danger' ? colors.danger : colors.accent;
+  const sign: { icon: IconName; color: string } =
+    tone === 'success'
+      ? { icon: 'check', color: colors.faster }
+      : tone === 'warning'
+        ? { icon: 'warning', color: colors.warning }
+        : tone === 'danger'
+          ? { icon: 'close', color: colors.danger }
+          : { icon: 'info', color: colors.accent };
 
   return (
     <View pointerEvents="box-none" style={[StyleSheet.absoluteFill, styles.host]}>
@@ -218,18 +229,15 @@ function ToastView({
             paddingRight: action ? space(1) : space(4),
             gap: space(2),
             borderRadius: radius.md,
-            backgroundColor: colors.text,
-            borderLeftColor: stripe,
+            backgroundColor: colors.surfaceAlt,
+            borderColor: colors.border,
             ...theme.elevation[2],
           },
           style,
         ]}
       >
-        <Text
-          variant="body"
-          numberOfLines={3}
-          style={{ flex: 1, color: colors.bg, paddingVertical: space(3) }}
-        >
+        <Icon name={sign.icon} size={20} rawColor={sign.color} />
+        <Text variant="body" numberOfLines={3} style={{ flex: 1, paddingVertical: space(3) }}>
           {message}
         </Text>
         {action ? (
@@ -253,7 +261,7 @@ function ToastView({
               opacity: pressed ? 0.6 : 1,
             })}
           >
-            <Text variant="bodyStrong" style={{ color: colors.bg }}>
+            <Text variant="bodyStrong" color="accent">
               {action.label}
             </Text>
           </Pressable>
@@ -269,6 +277,6 @@ const styles = StyleSheet.create({
     position: 'absolute',
     flexDirection: 'row',
     alignItems: 'center',
-    borderLeftWidth: 4,
+    borderWidth: 1,
   },
 });

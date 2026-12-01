@@ -9,8 +9,6 @@ import {
 } from 'react-native';
 
 import { useTheme } from '../theme';
-import { HIT } from '../tokens';
-import { Icon } from './Icon';
 import { Text } from './Text';
 
 export type TextFieldKeyboard = 'default' | 'numeric' | 'decimal-pad' | 'number-pad';
@@ -44,6 +42,8 @@ export interface TextFieldProps extends Omit<
 }
 
 const MULTILINE_MIN = 88;
+/** Field height of the direction (48 pt; the hit target is 44). */
+const FIELD_HEIGHT = 48;
 
 /**
  * Labelled text input: 44 pt minimum height, themed, focus ring, error and disabled states.
@@ -80,13 +80,14 @@ export const TextField = forwardRef<ComponentRef<typeof TextInput>, TextFieldPro
     const hasError = !!error;
     const numeric = tabular ?? keyboardType !== 'default';
     const body = typography.body;
-    const borderColor = hasError ? colors.danger : focused ? colors.accent : colors.border;
+    // interactive outline = textFaint (never `border`)
+    const borderColor = hasError ? colors.danger : focused ? colors.accent : colors.textFaint;
     const ring = focused || hasError;
     const below = hasError ? error : hint;
     const a11yHint = [hasError ? error : null, hint, accessibilityHint].filter(Boolean).join('. ');
 
     return (
-      <View style={[{ gap: space(1), opacity: disabled ? 0.45 : 1 }, style]}>
+      <View style={[{ gap: space(1), opacity: disabled ? 0.4 : 1 }, style]}>
         <Text variant="label" color={hasError ? 'danger' : 'textDim'}>
           {label}
         </Text>
@@ -97,12 +98,12 @@ export const TextField = forwardRef<ComponentRef<typeof TextInput>, TextFieldPro
               flex: 1,
               flexDirection: 'row',
               alignItems: multiline ? 'flex-start' : 'center',
-              minHeight: multiline ? MULTILINE_MIN : HIT,
-              borderRadius: radius.md,
+              minHeight: multiline ? MULTILINE_MIN : FIELD_HEIGHT,
+              borderRadius: radius.sm,
               // 2 pt ring when focused / in error; padding shrinks by 1 so the text does not move.
               borderWidth: ring ? 2 : 1,
               borderColor,
-              backgroundColor: disabled ? colors.surfaceAlt : colors.surface,
+              backgroundColor: colors.surface,
               paddingHorizontal: space(3) - (ring ? 1 : 0),
               gap: space(2),
             }}
@@ -139,7 +140,7 @@ export const TextField = forwardRef<ComponentRef<typeof TextInput>, TextFieldPro
                   fontFamily: body.fontFamily,
                   fontSize: body.fontSize,
                   paddingVertical: space(2),
-                  minHeight: multiline ? MULTILINE_MIN - 4 : HIT - 4,
+                  minHeight: multiline ? MULTILINE_MIN - 4 : FIELD_HEIGHT - 4,
                   textAlignVertical: multiline ? 'top' : 'center',
                 },
                 numeric ? { fontVariant: ['tabular-nums', 'lining-nums'] } : null,
@@ -161,7 +162,11 @@ export const TextField = forwardRef<ComponentRef<typeof TextInput>, TextFieldPro
         </View>
         {below ? (
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: space(1) }}>
-            {hasError ? <Icon name="warning" size={14} color="danger" /> : null}
+            {hasError ? (
+              <Text variant="caption" color="danger" accessibilityElementsHidden>
+                ▲
+              </Text>
+            ) : null}
             <Text
               variant="caption"
               color={hasError ? 'danger' : 'textDim'}

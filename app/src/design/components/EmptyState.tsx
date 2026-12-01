@@ -1,4 +1,4 @@
-import { View, type StyleProp, type ViewStyle } from 'react-native';
+import { type StyleProp, type ViewStyle } from 'react-native';
 
 import type { IconName } from '../icons';
 import { FadeIn } from '../motion/FadeIn';
@@ -17,27 +17,15 @@ export interface EmptyStateProps {
 
 /** Fades in (rises slightly unless Reduce Motion) so an empty screen never just pops. */
 export function EmptyState({ icon = 'flag', title, message, action, style }: EmptyStateProps) {
-  const { colors, space } = useTheme();
+  const { space } = useTheme();
   return (
     <FadeIn style={[{ alignItems: 'center', padding: space(8), gap: space(3) }, style]}>
-      <View
-        style={{
-          width: 72,
-          height: 72,
-          borderRadius: 36,
-          backgroundColor: colors.surfaceAlt,
-          alignItems: 'center',
-          justifyContent: 'center',
-          marginBottom: space(2),
-        }}
-      >
-        <Icon name={icon} size={36} color="accent" />
-      </View>
+      <Icon name={icon} size={48} color="textFaint" />
       <Text variant="headline" align="center" accessibilityRole="header">
         {title}
       </Text>
       {message ? (
-        <Text variant="body" color="textDim" align="center">
+        <Text variant="caption" color="textDim" align="center">
           {message}
         </Text>
       ) : null}

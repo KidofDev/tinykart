@@ -1,5 +1,6 @@
 import { ActivityIndicator, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 
+import { compose } from '../color';
 import type { HapticKind } from '../haptics';
 import type { IconName } from '../icons';
 import { PressableScale } from '../motion/PressableScale';
@@ -19,6 +20,8 @@ export interface ButtonProps {
   icon?: IconName;
   loading?: boolean;
   disabled?: boolean;
+  /** Failed state: 2 pt `danger` outline (the label then says « Retry »). */
+  error?: boolean;
   /** Stretch to the container width. */
   block?: boolean;
   /** Haptic fired on press (none by default). */
@@ -29,7 +32,8 @@ export interface ButtonProps {
   testID?: string;
 }
 
-const HEIGHT: Record<ButtonSize, number> = { sm: 36, md: 48, lg: 60 };
+/** `md` = the 52 pt main button of the direction; `sm` keeps a 44 pt hit area. */
+const HEIGHT: Record<ButtonSize, number> = { sm: 36, md: 52, lg: 60 };
 
 /** Text button. One `primary` per screen: the obvious main action. */
 export function Button({
@@ -40,6 +44,7 @@ export function Button({
   icon,
   loading = false,
   disabled = false,
+  error = false,
   block = false,
   haptic: hapticKind,
   accessibilityLabel,
@@ -80,16 +85,25 @@ export function Button({
       haptic={hapticKind}
       scaleTo={block || size === 'lg' ? 0.98 : 0.96}
       onPress={() => onPress?.()}
-      style={[
+      style={({ pressed }) => [
         styles.base,
         {
           height,
           minWidth: HIT,
           paddingHorizontal: space(size === 'lg' ? 6 : size === 'md' ? 5 : 3),
-          borderRadius: size === 'lg' ? radius.lg : radius.md,
-          backgroundColor: bg[variant],
-          borderColor: variant === 'secondary' ? colors.border : 'transparent',
-          opacity: inactive ? 0.45 : 1,
+          borderRadius: radius.md,
+          // pressed = the `pressed` veil over the fill (never a different colour)
+          backgroundColor: pressed
+            ? compose(bg[variant] === 'transparent' ? colors.bg : bg[variant], colors.pressed)
+            : bg[variant],
+          // interactive outline = textFaint (never `border`); failure = 2 pt danger
+          borderColor: error
+            ? colors.danger
+            : variant === 'secondary'
+              ? colors.textFaint
+              : 'transparent',
+          borderWidth: error ? 2 : 1,
+          opacity: disabled ? 0.4 : 1,
         },
         block && styles.block,
         style,

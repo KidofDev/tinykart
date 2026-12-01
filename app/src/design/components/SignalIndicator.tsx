@@ -5,22 +5,24 @@ import type { SignalQuality } from '@/services/contracts';
 
 import { useTheme } from '../theme';
 import { NumericText } from './NumericText';
+import { SegmentedGauge, signalGauge, SIGNAL_SEGMENTS } from './SegmentedGauge';
 
 export interface SignalIndicatorProps {
   quality: SignalQuality;
-  /** Update rate, shown next to the bars when given. */
+  /** Update rate, shown next to the gauge when given. */
   hz?: number | null;
-  /** Bar height in pt (default 16). */
+  /** Tick height in pt (default 16). */
   size?: number;
-  /** Raw colour for inactive bars and text (Live screen). */
+  /** Raw colour for inactive ticks and text (Live screen). */
   onDark?: boolean;
   style?: StyleProp<ViewStyle>;
   testID?: string;
 }
 
-const LEVEL: Record<SignalQuality, number> = { none: 0, poor: 1, fair: 2, good: 3 };
-
-/** 3 ascending bars + rate. Filled-bar count carries the meaning, colour only reinforces it. */
+/**
+ * GPS signal: a 5-tick segmented gauge (good 5, fair 3, poor 1, none 0) + rate. The lit count
+ * carries the meaning, the colour only reinforces it.
+ */
 export function SignalIndicator({
   quality,
   hz,
@@ -31,22 +33,12 @@ export function SignalIndicator({
 }: SignalIndicatorProps) {
   const { colors, space } = useTheme();
   const { t } = useTranslation('common');
-  const level = LEVEL[quality];
-  const active =
-    quality === 'good'
-      ? colors.signalGood
-      : quality === 'fair'
-        ? colors.signalFair
-        : quality === 'poor'
-          ? colors.signalPoor
-          : colors.textFaint;
-  const inactive = onDark ? 'rgba(255,255,255,0.25)' : colors.border;
+  const g = signalGauge(quality);
   const q = t(`signal.${quality}`);
   const label =
     hz != null && quality !== 'none'
       ? t('signal.labelRate', { quality: q, hz: Math.round(hz) })
       : t('signal.label', { quality: q });
-  const barW = Math.max(3, Math.round(size / 4));
   return (
     <View
       accessible
@@ -55,20 +47,16 @@ export function SignalIndicator({
       testID={testID}
       style={[{ flexDirection: 'row', alignItems: 'center', gap: space(1.5) }, style]}
     >
-      <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 2, height: size }}>
-        {[1, 2, 3].map((i) => (
-          <View
-            key={i}
-            testID={testID ? `${testID}-bar-${i}` : undefined}
-            style={{
-              width: barW,
-              height: (size * (i + 1)) / 4,
-              borderRadius: 1.5,
-              backgroundColor: i <= level ? active : inactive,
-            }}
-          />
-        ))}
-      </View>
+      <SegmentedGauge
+        value={g.value}
+        tone={g.tone}
+        segments={SIGNAL_SEGMENTS}
+        height={size}
+        tickWidth={Math.max(4, Math.round(size / 2.5))}
+        onDark={onDark}
+        accessibilityLabel={label}
+        testID={testID ? `${testID}-gauge` : undefined}
+      />
       {hz != null && quality !== 'none' ? (
         <NumericText
           value={`${Math.round(hz)} Hz`}
