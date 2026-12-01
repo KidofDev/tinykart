@@ -117,7 +117,15 @@ describe('schema', () => {
     const map = Object.fromEntries(r.rows.map((x) => [x.relname, x.relrowsecurity]));
     for (const t of TABLES) assert.equal(map[t], true, `${t} without RLS`);
     // tables added by the v2 migrations (their own tests: supabase/tests/database/*.sql)
-    const V2 = ['devices', 'setup_presets', 'public_tracks'];
+    const V2 = [
+      'devices',
+      'setup_presets',
+      'public_tracks',
+      'friendships',
+      'lap_verifications',
+      'live_sessions',
+      'live_session_members',
+    ];
     assert.deepEqual(Object.keys(map).sort(), [...TABLES, ...V2].sort(), 'unexpected public table');
     for (const t of V2) assert.equal(map[t], true, `${t} without RLS`);
   });

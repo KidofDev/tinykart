@@ -120,7 +120,7 @@ begin
   return null;
 end $$;
 
-create trigger public_tracks_geometry after update of geometry_version on public.public_tracks
+create trigger public_tracks_geometry after update on public.public_tracks
   for each row when (old.geometry_version is distinct from new.geometry_version)
   execute function private.public_tracks_after_geometry();
 
