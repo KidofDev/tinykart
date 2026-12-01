@@ -68,3 +68,9 @@ STATUS: DONE
 CHANGED: supabase/functions/export-data/handler.ts (+test), _shared/testing.ts, docs/backend/STAND.md
 TESTS: deno 66 ok, lint et check propres
 NOTE: `account` exporte maintenant phone, emailConfirmedAt, `identities` (fournisseur, dates, profil affichable en liste blanche : email, nom, avatar, locale ; ni id interne, ni `sub`, ni jetons) et `userMetadata` (clés ressemblant à token/secret/password écartées). Le test vérifie qu'aucun jeton ne sort. STAND.md précise que le pseudo peut transiter dans le canal (éphémère). Le seul id du compte reste `account.id`.
+
+## A11 — URGENT : extensions manquantes sur le vrai Postgres (lead, 2026-12-01)
+CI GitHub : `supabase start` échoue (run 46738954327). Cause trouvée : `20261201171000_cron_jobs.sql` appelle `cron.schedule` et `net.http_post` mais **aucune migration ne crée `pg_cron` ni `pg_net`** (le stub PGlite les simule). 
+- [ ] Nouvelle migration **horodatée avant** la tienne, ex. `20261201170500_cron_extensions.sql` (autorisé : aucune base distante n'a encore ces migrations) : `create extension if not exists pg_cron` et `create extension if not exists pg_net` dans le schéma recommandé par la doc Supabase actuelle (vérifie : pg_cron → `pg_catalog`, pg_net → `extensions` ; vault est déjà actif par défaut sur Supabase, vérifie aussi). 
+- [ ] Coordonne avec db pour que le harnais PGlite accepte ces `create extension` (le stub peut pré-créer les schémas et ignorer/neutraliser ces deux extensions — c'est db qui modifie `supabase/tests/harness/**`, envoie-lui la demande via ton compte-rendu ou fais la modification minimale et signale-la).
+- [ ] Relis toutes les migrations (les tiennes et celles de db) à la recherche d'autres écarts stub ↔ Supabase réel : `realtime.messages`/`realtime.topic()`, `storage.*` (colonnes réelles de `storage.objects`, fonctions `storage.foldername`), `auth.*`, rôles, `supabase_vault`, privilèges de `service_role`. Liste-les dans ton compte-rendu.
