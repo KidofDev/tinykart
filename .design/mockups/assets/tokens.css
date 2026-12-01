@@ -23,7 +23,7 @@
   /* Live : toujours sombre */
   --live-neutral:#070B14; --live-faster:#0B7140; --live-slower:#A11F1A; --live-text:#FFFFFF; --live-textDim:#E6EBF0;
   --live-personalBest:#D9C2FF; --live-accent:#A9D1FF;
-  --flash-faster:#138A4E; --flash-slower:#C62A22; --flash-best:#7446D6; --flash-neutral:#1C7EA8;
+  --flash-faster:#0F7F46; --flash-slower:#C62A22; --flash-best:#7446D6; --flash-neutral:#1C7EA8;
   --glass-fill:#FFFFFF1A; --glass-border:#FFFFFF38; --tick-on:#FFFFFF; --tick-off:#FFFFFF33;
   /* grille 4 pt, rayons, cibles */
   --s1:4px; --s2:8px; --s3:12px; --s4:16px; --s6:24px; --s8:32px;

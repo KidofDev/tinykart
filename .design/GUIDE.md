@@ -36,7 +36,7 @@ Chiffres qui changent en continu (Live, chrono) : `monospaceDigits`. Plafonds `m
 ## 4. Espacements, rayons, cibles, ombres
 - Grille de 4 pt. Marge d'écran 16, padding de carte 12, écart entre cartes 8, entre sections 24. Live : marge 16 + zone sûre, 12 entre panneaux.
 - Rayons : `xs` 2 (graduations), `sm` 6 (champs, segmented), `md` 12 (cartes, boutons, verre), `lg` 20 (feuilles, haut seulement), `pill` (puces, badges).
-- Cibles : 44 minimum (segmented, puces et onglets compris : `min-height` 44), 64 sur Live, boutons principaux 52 de haut.
+- Cibles : 44 minimum (segmented, puces et onglets compris : `min-height` 44), boutons principaux 52 de haut. Sur Live : **64 pt pour les éléments interactifs** ; **44 pt pour un indicateur** non interactif (ex. secteurs S1/S2/S3), sans bordure de bouton.
 - Ombres : cartes = niveau 0 (bordure, pas d'ombre). Niveau 1 menus et puces flottantes, 2 toasts, 3 feuilles. Ombres noires et neutres uniquement.
 
 ## 5. Composants
@@ -59,8 +59,8 @@ Chiffres qui changent en continu (Live, chrono) : `monospaceDigits`. Plafonds `m
 | **Badges** | Pilule, glyphe + libellé en capitales `label`, bord et texte de la couleur sémantique sur `surfaceAlt`. |
 
 ## 6. Live (toujours sombre)
-- Fond : `liveColors.neutral`, mélangé vers `faster` / `slower` (450 ms). Flash de ligne : `liveFlashColors`, **tous les chiffres blancs** sous le flash.
-- Libellés ≥ 14 pt en `text` blanc (jamais `textDim` sur le verre au-dessus du vert : 4,14 : 1). Chiffres secondaires ≥ 32 pt, temps au tour 56 pt, delta ≥ 96 pt. Cibles 64 pt.
+- Fond : `liveColors.neutral`, mélangé vers `faster` / `slower` (450 ms). Flash de ligne : `liveFlashColors` (faster `#0F7F46`, distinct de `liveColors.faster` `#0B7140` pour rester visible), **tous les chiffres blancs** sous le flash.
+- Libellés ≥ 14 pt en `text` blanc (jamais `textDim` sur le verre au-dessus du vert : 4,14 : 1). Chiffres secondaires ≥ 32 pt, temps au tour 56 pt, delta ≥ 96 pt. Éléments interactifs 64 pt (indicateurs non interactifs : 44 pt, sans bordure de bouton).
 - Graduations : `#FFFFFF` allumée / `#FFFFFF33` éteinte. **Aucune animation de jauge** : mise à jour instantanée, 10 Hz maximum.
 
 ## 7. Icônes
