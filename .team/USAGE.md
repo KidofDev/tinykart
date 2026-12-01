@@ -13,3 +13,4 @@
 | 2026-12-01 | Revue maquettes passe 2 | reviewer | sonnet / low | non |
 | 2026-12-01 | C6 / Y7 corrections | screens / system | sonnet | non |
 | 2026-12-01 | D1 tokens + SegmentedGauge | dev | sonnet / high | non |
+| 2026-12-01 | Validation des maquettes | architect | opus / high | non |

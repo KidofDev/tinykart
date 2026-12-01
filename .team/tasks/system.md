@@ -12,6 +12,7 @@
 - [ ] Y5b — `.design/GUIDE.md` (règles d’usage composants et couleurs, dont « pas de halo »).
 - [ ] Y6 — `.design/figma-replay/*.js` : les scripts `use_figma` des composants et du Guide, prêts à rejouer quand le quota Figma revient.
 - [ ] Y7 — Corrections de la passe 1 de `.design/REVIEW.md` attribuées à system (Segmented/puces ≥ 44, onglet ≥ 12 px, icône d’app moins « signal réseau »), index.html et PNG de marque regénérés ; préviens screens si une classe change.
+- [ ] Y8 — Amendement DIRECTION §8 du 2026-12-01 : `--flash-faster:#0F7F46` dans `.design/system/tokens.css`, `.design/mockups/assets/tokens.css` et index.html ; GUIDE §4 et §6 « 64 pt pour les éléments interactifs du Live, 44 pt pour un indicateur ».
 
 ## Comptes-rendus
 

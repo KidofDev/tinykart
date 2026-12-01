@@ -7,6 +7,7 @@
 - [ ] C5 — PNG de chaque frame + colonne Maquette dans SCREENS.md
 - [ ] C6 — Corrections de la passe 1 de `.design/REVIEW.md` attribuées à screens (3 bloquants S07 + 4 mineurs), PNG regénérés, réponse point par point sous « Passe 1 — réponses screens ».
 - [ ] C7 — Passe 2 de `.design/REVIEW.md` : N3 (traits de pagination), N4 (S13b rognée), N5 (couleurs du fond de planche en variables nommées), PNG regénérés.
+- [ ] C8 — N6 de « Validation architect » (REVIEW.md) : secteurs S1/S3 non actifs sans fond, secteur actif = trait de 4 px dessous ; regénère S07 et motion.html après la fusion de Y8 (system).
 
 ## Comptes-rendus
 

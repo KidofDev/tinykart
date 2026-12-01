@@ -16,7 +16,7 @@ Mission précédente (« improve ») : terminée, voir `.team/archive/improve/PR
 - [x] Phase 2 — direction A « Cockpit » choisie par architect (`.design/DIRECTION.md`)
 - [x] Phase 3 — design system : Figma partiel (variables, icônes, Bouton/Badge/Jauge) + HTML complet `.design/system/` (Figma épuisé)
 - [x] Phase 4 — maquettes HTML (`.design/mockups/`, 191 PNG, prototype, motion, stores)
-- [ ] Phase 5 — revue des maquettes (reviewer, architect)
+- [x] Phase 5 — revue des maquettes : 2 passes reviewer, validée par architect (mineurs N3-N6 en cours)
 - [ ] Phase 6 — implémentation (dev)
 - [ ] Phase 7 — vérification, captures après, doc, REPORT
 
