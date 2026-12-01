@@ -14,7 +14,7 @@ Faits vérifiés (règle 7) : `.team/BACKEND_DOCS.md`. Mission précédente « r
 - [ ] Phase 1 — modèle de données (db : B1-B5)
 - [ ] Phase 2 — Storage, Edge Functions, Realtime, Cron (api : A1-A8)
 - [ ] Phase 3 — intégration app (client : K1-K4)
-- [ ] Phase 4 — CI/CD, environnements, sauvegardes, docs (ops : O1-O6)
+- [~] Phase 4 — CI/CD, environnements, sauvegardes, docs (ops : O1-O7 fusionnés, revus ; CI réelle à vérifier sur GitHub)
 - [ ] Phase 5 — classements, karts de location, mode stand, amis (db B6, api A7-A8, client K5)
 - [ ] Phase 6 — audit sécurité (architect), test de bout en bout, confidentialité, `.team/BACKEND_REPORT.md`
 
@@ -24,4 +24,4 @@ Faits vérifiés (règle 7) : `.team/BACKEND_DOCS.md`. Mission précédente « r
 | db | team/db | B1-B5 en cours |
 | api | team/api | A0, A1, A3-A5 (code) en cours |
 | client | team/client | K1-K3 en cours |
-| ops | team/ops | O1-O6 faits, O7 (corrections de revue) en cours |
+| ops | team/ops | O1-O7 fusionnés ; en attente (BACKEND_SETUP à compléter au fil des livraisons) |

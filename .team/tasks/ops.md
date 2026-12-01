@@ -33,3 +33,16 @@ NOTE: branche team/ops, 4 commits (61e335e…cd72122). Points à connaître :
 - [ ] `.gitleaks.toml` : syntaxe actuelle `[[allowlists]]` (vérifie la doc gitleaks).
 - [ ] `monitor.yml` : libellé « comptes créés » (pas MAU).
 - [ ] `[db.seed]` : garde-le (db livre `seed.sql` en B3) mais `backend.yml` ne doit pas casser si le fichier manque encore.
+
+## Compte-rendu O7 (ops, 2026-12-01)
+STATUS: DONE
+TASK: O7
+CHANGED: .github/workflows/{deploy-staging,deploy-production,backup,monitor,backend}.yml, .gitleaks.toml, docs/BACKEND_SETUP.md (commit 9c8beba sur team/ops)
+TESTS: npm run ci vert (41/41) ; YAML + schéma action-validator ok ; flags vérifiés avec `npx supabase <cmd> --help` (db push, functions deploy : --remote, --yes ; db dump : --remote)
+NOTE:
+- BLOQUANT corrigé : `db push --remote [--dry-run|--yes]`, `db dump --remote` (x3), `functions deploy --remote --yes`, commandes manuelles de BACKEND_SETUP + encadré « piège CLI 3.x ».
+- Production : refuse tout ref ≠ refs/heads/main (erreur explicite) ; doc : Deployment branches = main.
+- Secrets en secrets d'environnement : staging, production, et un 3e environnement `production-backup` (sans relecture) pour backup.yml et monitor.yml, car un job planifié ne peut pas attendre une validation et ne doit pas porter le jeu de secrets de `production`. Déploiements en un seul job (le check est un 1er step, l'environnement s'applique au job).
+- Garde-fou staging : variable de dépôt `vars.PRODUCTION_PROJECT_REF` ; staging échoue si son ref lui est égal (documenté, étape 5).
+- gitleaks : `[[allowlists]]` (confirmé sur la config officielle).
+- monitor : « Comptes créés » (majorant des MAU). backend.yml : `db reset --no-seed` si supabase/seed.sql absent.
