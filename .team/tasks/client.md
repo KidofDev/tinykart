@@ -74,3 +74,7 @@ LIMITES / À FAIRE PAR L'UTILISATEUR :
 - Pas d'avatars (set_avatar câblé dans le service seulement), pas de recherche de profils publics à l'écran (service `friends.search` prêt).
 - Pas de test sur appareil : lien profond du stand, vibration, partage natif.
 - Le test d'ouverture des écrans en jest ne couvre pas les routes expo-router elles-mêmes.
+
+## K6 — revalidation de sécurité (lead, 2026-12-01) — détails `docs/backend/SECURITY.md` (verdict final)
+- [ ] **A1 IMPORTANT** : un lien `chronokart://account/…` piégé peut connecter la victime au compte de l'attaquant (`app/src/services/auth/supabase.ts:236-259`). Passe les liens d'auth en **PKCE** (`flowType: 'pkce'`, `exchangeCodeForSession(code)`), n'accepte plus jamais de jetons `access_token/refresh_token` dans un lien, et demande confirmation si un autre compte est déjà connecté. Tests : lien avec jetons refusé, code PKCE accepté, confirmation de changement de compte. Vérifie le flux réel des e-mails (confirmation, magic link, réinitialisation) avec les modèles de `supabase/templates/` (`{{ .ConfirmationURL }}` / `token_hash`) — coordonne avec ops si un modèle doit changer.
+- [ ] **A2 MINEUR** : un invité du stand ne doit pas pouvoir afficher de faux temps aux autres invités : n'affiche que les états/temps émis par le pilote (vérification de l'émetteur selon le protocole/STAND.md ; si impossible côté client, documente la limite).

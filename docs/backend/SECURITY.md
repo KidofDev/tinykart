@@ -4,6 +4,8 @@ Audit du 2026-12-01 (architect), branche `backend`, sur les 13 migrations de `su
 les Edge Functions `supabase/functions/**`, `supabase/config.toml`, les workflows `.github/workflows/*`
 et, côté app, la gestion des clés et des sessions (`app/src/services/auth`, `app/src/services/sync`).
 `npm run test:db` : **11 fichiers, 493 tests pgTAP, 0 échec** (harnais PGlite ; en CI, `supabase test db`).
+Revalidation du même jour (passe 2) : **13 fichiers, 579 tests, 0 échec** — voir §12 à §14 et le
+**Verdict final** en fin de document. Les §1 à §11 décrivent l'état de la passe 1.
 
 Rappel du modèle : l'app n'a que l'URL et la **clé publishable** (`EXPO_PUBLIC_*`) ; tout accès passe
 par PostgREST (schéma `public` seulement, `api.schemas = ["public"]`), Storage, Realtime ou les Edge
@@ -204,7 +206,7 @@ anon (050), `friendships` (070), `lap_verifications` lecture/insertion + anon vi
 
 ---
 
-## Verdict : À CORRIGER
+## Verdict de la passe 1 (historique) : À CORRIGER
 
 Le socle est sain : RLS partout, `anon` sans accès, privilèges par colonnes, `search_path = ''`, aucun
 SQL injectable, clé secrète confinée, cron sans secret en clair. Mais trois failles permettent à
@@ -242,3 +244,75 @@ SQL injectable, clé secrète confinée, cron sans secret en clair. Mais trois f
 | S15 | `20261201170000_storage_buckets.sql:167` ; `storage-gc/handler.ts:315-316` | api | Interdire un nom commençant par `.` dans les regex d'orphelins / `PATH_RE` (défense en profondeur). |
 
 Après correction de S1-S5, S9, S10, S16 et ajout des tests associés : nouvelle passe architect.
+
+---
+
+# Passe 2 — revalidation (2026-12-01, architect)
+
+`npm run test:db` : **13 fichiers, 579 tests, 0 échec** (dont `051_storage_hardening.sql`,
+`110_security.sql` : 75 tests). CI GitHub réelle : `supabase start` OK, e2e `flow.test.mjs` VERT
+(Storage croisé, export). Lint SQL CI : en cours de correction au moment de la passe.
+Abréviations : `SF` = `supabase/migrations/20261201180000_security_fixes.sql`,
+`SH` = `supabase/migrations/20261201180100_storage_hardening.sql`, `T110` = `supabase/tests/database/110_security.sql`,
+`T051` = `supabase/tests/database/051_storage_hardening.sql`, `E2E` = `supabase/tests/e2e/flow.test.mjs`.
+
+## 12. Suivi des corrections S1-S16
+
+| # | État | Correction (fichier:ligne) | Test qui la couvre |
+|---|---|---|---|
+| S1 | **Corrigé** | `SF:15-16` (≤ 2 M car., `not valid`) ; `SF:20` (droits colonne retirés) ; `SF:24-48` `private.set_legacy_blobs` (auth.uid, 40 Mo/utilisateur) ; `SF:128` (seul chemin d'écriture, via `apply_change`) | `T110:97-125` |
+| S2 | **Corrigé** | `SF:291-311` (`on conflict … where status <> 'blocked'`, `SF:306`) | `T110:127-162` (blocage tenu, bloqueur conservé) |
+| S3 | **Corrigé** | `SF:227-270` `enforce_quota` (insert + résurrection, total ≤ 2 × quota) ; `SF:272-285` triggers `before insert or update` | `T110:164-190` (update, `sync_upsert`, 201e ligne) |
+| S4 | **Corrigé** | `SH:10` `trace_quota_ok(name)` (quota net) ; `SH:49-56` politique update | `T051:30-46` |
+| S5 | **Corrigé** | `SH:22` `avatar_slots_ok()` (≤ 3) ; `SH:59-64` | `T051:60` et suivantes |
+| S6 | **Corrigé** | `SF:371` (`driven_at` arrondi au jour, Europe/Paris) | `080_leaderboards.sql:116` |
+| S7 | **Accepté** (lead, `.team/DECISIONS.md:242`) | oracle `block_user` fermé `SF:299-301` (silencieux) ; uid dans `avatar_path` conservé | `T110:131` (appel sans effet) |
+| S8 | **Corrigé** | `SF:381-448` (`clean_public_track`, liste blanche) | `T110:192-217` |
+| S9 | **Corrigé (code) / à constater (réglages)** | `.github/workflows/backup.yml:30-34` (rôle `backup_ro`, `PRODUCTION_DB_URL`, plus de jeton Supabase) ; `docs/BACKEND_SETUP.md:28-54` (branches `main` seules, rôle lecture seule) | non automatisable : réglages d'environnements GitHub |
+| S10 | **Corrigé** | `supabase/config.toml:84` (`true`) ; `app/src/features/auth/AccountScreens.tsx:107-121` (`reauthenticate()`) | tests client de l'écran |
+| S11 | **Corrigé** (reste mineur) | `SF:454-463` `export_friendships` ; `supabase/functions/export-data/handler.ts:160-215` (identités, `user_metadata` filtré) | `T110:219-238` ; `export-data/handler.test.ts` |
+| S12 | **Accepté** (documenté `docs/backend/STAND.md:23`) | côté app : `SENDERS` + `decode` strict (`packages/stand-protocol/src/index.ts:89, 188`) | `app/src/services/stand/__tests__` |
+| S13 | **Corrigé** | `T110:39-96` (devices, presets, `private.*`, update/delete directs, anon) | `E2E:369-427` (Storage `remove` croisé `:390`, `:405`) |
+| S14 | **Corrigé** | SHA : `gitleaks-action`, `setup-cli`, `setup-deno` (`backend.yml:69, 87, 136, 168, 199`, `backup.yml:51`, `deploy-*.yml`) ; `actions/*` (GitHub) restent en tag majeur — accepté | revue des workflows |
+| S15 | **Corrigé** | `SH:86` ; `supabase/functions/storage-gc/handler.ts:19-20` (1er caractère sans `.`) | `T051:49-58` ; tests Deno |
+| S16 | **Corrigé** | `supabase/functions/_shared/account-data.ts:30` (`orderBy: ['session_id']`) | `E2E:532-536` (vrai appel `export-data`) |
+
+Vérifié en plus : `set_legacy_blobs` est security definer mais dans `private` (non exposé), borné à
+`auth.uid()`, révoqué à `anon` ; `export_friendships` réservé à `service_role`.
+
+## 13. Application (client) — stand, cloud, sync, auth
+
+| Point | Constat | Verdict |
+|---|---|---|
+| Clés | URL + clé publishable seulement (`app/src/services/auth/client.ts:3`) ; aucune clé secrète dans `services/{auth,cloud,sync,stand}` | OK |
+| Session | `expo-secure-store` découpé, `AFTER_FIRST_UNLOCK` (`client.ts:48-52`), `detectSessionInUrl:false` (`client.ts:56`) ; aucun jeton journalisé (aucun `console.*` dans ces dossiers) | OK |
+| Code du stand | serveur : 6 car. sur 32 symboles = 30 bits (octets 0-5 de l'uuid v4, tous aléatoires ; `% 32` sans biais) `20261201173000_v2_stand.sql:89-101` ; unique parmi les sessions ouvertes ; expiration 12 h (`:18`) ; 10 échecs/h/compte ; compte requis | OK (force brute irréaliste) |
+| Révocation | `end` à l'arrêt du partage (`stand/sharing.ts:105-113`), `kick`, `leave` (`cloud/api.ts:325-332`) ; effet Realtime ≤ 15 min (limite §11) | OK |
+| Lien `chronokart://stand/join?code=` | `app/src/app/stand/join.tsx:7-10` : `normalizeCode` puis RPC ; format validé côté serveur | OK |
+| Messages Realtime reçus | filtrés par rôle (`guest.ts:105`, `pilot.ts:109`), `Object.hasOwn` (pas de prototype), `decode` strict (clés exactes, bornes, texte ≤ 20 car., commandes en liste fermée) ; aucun WebView/HTML | OK |
+| Données envoyées | `state`/`lap` = temps et secteurs ; **aucune position GPS** ; présence `{role}` seulement | OK |
+| Sync / Storage | chemin `uid/<session>.ckt` construit depuis la session (`sync/backend.ts:134-137`) ; tout par RPC invoker | OK |
+| **A1 — liens d'authentification** | `app/src/services/auth/supabase.ts:236-259` `handleDeepLink` accepte `chronokart://account/…` avec `access_token`+`refresh_token` (`setSession`) ou `token_hash` **sans vérifier qu'une demande est en attente sur cet appareil** ni confirmer si un compte est déjà ouvert. Un lien piégé connecte la victime au compte de l'attaquant (« login CSRF ») : ses sessions et traces GPS partent ensuite chez lui. Le schéma personnalisé peut aussi être revendiqué par une autre appli Android. | **IMPORTANT** |
+| A2 — usurpation dans le canal | un membre peut émettre `state`/`lap` (Broadcast ne porte pas l'émetteur) : un invité malveillant peut afficher de faux temps aux autres invités | MINEUR (S12 accepté) |
+
+Correction A1 (client) : supprimer la branche `access_token/refresh_token` ; `flowType: 'pkce'` (le
+`code` n'est échangeable qu'avec le vérificateur stocké sur l'appareil demandeur) ; n'accepter
+`token_hash` que si une demande est en attente sur l'appareil (`pendingEmail` / reset demandé) ; si
+un autre compte est connecté, demander confirmation en affichant l'e-mail cible ; à terme, liens
+vérifiés (App Links / Universal Links) plutôt que `chronokart://`. Tests associés.
+
+## 14. Verdict final : VALIDÉ SOUS RÉSERVE
+
+Backend : **aucun BLOQUANT ni IMPORTANT restant** ; S1-S16 corrigés ou acceptés, avec tests.
+
+| Gravité | # | Propriétaire | Reste à faire |
+|---|---|---|---|
+| IMPORTANT | A1 | client | Liens d'authentification (§13) : PKCE, plus de `setSession` depuis un lien, confirmation de changement de compte ; tests. |
+| IMPORTANT | C1 | ops | Lint SQL CI au vert (`supabase db lint`) avant toute mise en production. |
+| MINEUR | S9-r | ops / lead | Constater dans GitHub : *Deployment branches* = `main` pour `staging`, `production`, `production-backup` ; relecture sur `production` ; rôle `backup_ro` créé ; jeton staging distinct. |
+| MINEUR | R1 | lead | Désactiver « Allow public access » Realtime sur le projet hébergé (`docs/BACKEND_SETUP.md` étape 10). |
+| MINEUR | A2 / S12 | client | Garder le filtrage `SENDERS` ; signaler « non vérifié » si plusieurs appareils `driver` sont présents (présence `role`). |
+| MINEUR | S11-r | api | Export : ajouter les circuits publiés par l'utilisateur (`public_tracks` où `created_by = uid`). |
+
+Mise en production du backend possible une fois **A1 et C1** traités (relecture ciblée de
+l'architect, sans nouvel audit complet).

@@ -91,3 +91,6 @@ TESTS: test:db 579 ok (harnais inchangé : son regex neutralise déjà `create e
   7. `net.http_post(url, body, params, headers, timeout_milliseconds)` : appel par paramètres nommés, signature identique à la réelle. Le stub n'exécute aucun HTTP ; la CI peut vérifier `net._http_response`.
   8. Type `jsonb`/`bigint` du retour de `net.http_post` (bigint) conforme.
   Aucun autre écart relevé dans les migrations existantes ; seule vraie exécution manquante : `supabase start` en CI.
+
+## A12 — revalidation (lead, 2026-12-01)
+- [ ] **S11-r MINEUR** : `export-data` exporte aussi les circuits publics publiés par l'utilisateur (`public_tracks` dont il est l'auteur) + test.
