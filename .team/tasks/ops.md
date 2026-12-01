@@ -132,3 +132,12 @@ NOTE:
 ## O14 — suites de la revue d'O13 (lead, 2026-12-01)
 - [ ] `docs/BACKEND_SETUP.md:375` : `delete from public.sessions where false;` (jamais de DELETE sans WHERE sur la prod, même pour un test de droits) + `drop table if exists zz_test;` ; préciser que la garantie de lecture seule vient de l'absence de droits d'écriture (`\dp` : aucun INSERT/UPDATE/DELETE pour `backup_ro`), `default_transaction_read_only` n'étant qu'un défaut.
 - [ ] Mineurs : `lint-sql.mjs` (afficher `r.error?.message` ; échapper `:` et `,` dans le titre ; tronquer avant d'échapper ; protéger l'affichage brut par `::stop-commands::<jeton>`), `smoke-functions.sh` (même protection pour `cat "$log"`, retirer `\r`, tronquer à 400 car.).
+
+## Compte-rendu O14 (ops, 2026-12-01)
+STATUS: DONE (scripts vérifiés par `node --check` / `bash -n` / prettier ; lancement sans CLI testé : annotation « lancement impossible » + exit 1)
+TASK: O14 (+ fusion de backend)
+CHANGED: docs/BACKEND_SETUP.md (section L), scripts/backend/lint-sql.mjs, scripts/backend/smoke-functions.sh
+NOTE:
+- BACKEND_SETUP : `delete … where false` (jamais de DELETE sans WHERE), `drop table if exists zz_test`, et paragraphe sur la garantie de lecture seule = absence de droits d'écriture (`\dp public.*` : seulement `r` pour `backup_ro`), `default_transaction_read_only` n'étant qu'un défaut ; la case à cocher passe à 5 commandes + `\dp`.
+- lint-sql.mjs : `r.error.message` annoncé et exit 1 ; titre avec `:` → `%3A` et `,` → `%2C` ; troncature avant l'échappement ; sortie brute entre `::stop-commands::<jeton>` et `::<jeton>::` ; dossier temporaire = `os.tmpdir()` hors CI.
+- smoke-functions.sh : journal `serve` affiché sous `::stop-commands::`, `\r` retiré et lignes tronquées à 400 caractères avant les annotations.

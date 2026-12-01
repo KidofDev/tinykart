@@ -23,7 +23,9 @@ API_URL="$(supabase status -o env | grep '^API_URL=' | cut -d= -f2- | tr -d '"')
 log="$(mktemp)"
 supabase functions serve >"$log" 2>&1 &
 serve_pid=$!
-trap 'kill "$serve_pid" 2>/dev/null || true; cat "$log" || true' EXIT
+# journal affiché sous `::stop-commands::` : il ne peut pas injecter de commande de workflow
+stop_token="stop-$RANDOM$RANDOM$RANDOM"
+trap 'kill "$serve_pid" 2>/dev/null || true; echo "::stop-commands::$stop_token"; cat "$log" || true; echo "::$stop_token::"' EXIT
 
 # attend que le runtime réponde (60 s max)
 for _ in $(seq 1 30); do
@@ -42,7 +44,7 @@ for n in "${names[@]}"; do
   echo "$n -> HTTP $code"
   case "$code" in
     5*|000) echo "::error::La fonction $n répond $code"; fail=1
-      tail -20 "$log" | while IFS= read -r l; do echo "::error title=functions serve::${l//%/%25}"; done ;;
+      tail -20 "$log" | while IFS= read -r l; do l="${l//$'\r'/}"; l="${l:0:400}"; echo "::error title=functions serve::${l//%/%25}"; done ;;
   esac
 done
 exit "$fail"

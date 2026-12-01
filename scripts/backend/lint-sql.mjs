@@ -3,8 +3,9 @@
 // en annotations (::error:: / ::warning::). Échoue si au moins une erreur. Aucune dépendance.
 import { spawnSync } from 'node:child_process';
 import { writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 
-const log = `${process.env.RUNNER_TEMP ?? '/tmp'}/db-lint.json`;
+const log = `${process.env.RUNNER_TEMP ?? tmpdir()}/db-lint.json`;
 const r = spawnSync(
   'supabase',
   ['db', 'lint', '--level', 'warning', '--fail-on', 'error', '--output-format', 'json'],
@@ -12,15 +13,16 @@ const r = spawnSync(
 );
 const out = `${r.stdout ?? ''}`;
 writeFileSync(log, out + (r.stderr ? `\n--- stderr ---\n${r.stderr}` : ''));
-// %, \r et \n ne passent pas tels quels dans une annotation
-const esc = (s) =>
+// Tronque AVANT d'échapper (sinon on couperait au milieu d'un `%25`), puis échappe %, \r et \n.
+const esc = (s, max = 3000) =>
   String(s ?? '')
+    .slice(0, max)
     .replace(/%/g, '%25')
     .replace(/\r/g, '')
-    .replace(/\n/g, '%0A')
-    .slice(0, 3000);
-const note = (level, title, msg) =>
-  console.log(`::${level} title=${esc(title).slice(0, 120)}::${msg}`);
+    .replace(/\n/g, '%0A');
+// Dans un titre, `:` et `,` sont aussi des séparateurs de propriétés : on les échappe.
+const escTitle = (s) => esc(s, 120).replace(/:/g, '%3A').replace(/,/g, '%2C');
+const note = (level, title, msg) => console.log(`::${level} title=${escTitle(title)}::${msg}`);
 
 let data;
 try {
@@ -49,6 +51,7 @@ for (const e of entries) {
     note(isErr ? 'error' : 'warning', `lint SQL ${fn}`, esc(parts.join('\n')));
   }
 }
+if (r.error) note('error', 'lint SQL (lancement impossible)', esc(r.error.message));
 if (!entries.length && r.status !== 0) {
   // sortie non JSON : republie le brut (30 dernières lignes)
   note(
@@ -60,5 +63,9 @@ if (!entries.length && r.status !== 0) {
 console.log(
   `lint SQL : ${errors} erreur(s), ${entries.length} fonction(s) signalée(s), exit CLI ${r.status}`,
 );
+// Sortie brute : `::stop-commands::` neutralise toute commande de workflow qu'elle contiendrait.
+const token = `stop-${Math.random().toString(36).slice(2)}`;
+console.log(`::stop-commands::${token}`);
 console.log(out.slice(0, 20000));
-process.exit(errors > 0 || r.status !== 0 ? 1 : 0);
+console.log(`::${token}::`);
+process.exit(errors > 0 || r.status !== 0 || r.error ? 1 : 0);
