@@ -33,3 +33,45 @@
 10. **Hors périmètre** (system : icône).
 
 Regénération : `node .design/mockups/build.mjs && node .design/mockups/shot.mjs` (191 PNG).
+
+## Passe 2
+
+**Verdict : À CORRIGER** (0 bloquant, 4 mineurs). Les 3 bloquants de la passe 1 sont levés. Vérifié sur S07a/e/f, S01a (clair), S05a, S13b, S24a (PNG regénérés) et dans `mockup.css`, `system.css`, `tokens.css`.
+
+### Statut des points de la passe 1
+
+1. **Levé** — S07 sélecteurs : `.secs span` à `min-height:44px`, sans bordure de bouton, courant en `tick-on`. Reste sous les 64 pt Live (voir N1).
+2. **Levé** — S07e : « 0:42,189 » à 56 px, marge visible dans le panneau central.
+3. **Levé** — « Terminer » sur une ligne, `.hold` 64 px, bordure 2 px `tick-on`, icône 32 px, barre de maintien 8 px visible en S07f.
+4. **Levé** — S01a : un seul « Étape 1 sur 8 » + 8 segments ; segments éteints en `textFaint`. Les 3 traits internes (`.dots i`, `surfaceAlt`) restent à ~1,1:1 (voir N3).
+5. **Levé** — S05a : « Ton record » sur une ligne, badge sous le chiffre, tracé contenu.
+6. **Levé** — `.seg button` et `.chip` à `min-height:44px` (system.css l. 39 et 41).
+7. **Levé** — `.tab` à 12 px (system.css l. 45).
+8. **Levé** — profil de vitesse crédible (S13b : progression non monotone).
+9. **Levé en partie** — S13b : une carte de session existe, mais elle est coupée par la barre d'onglets dans la capture (N4).
+10. **Levé** — S24a : le pictogramme est une graduation centrée sur une ligne d'arrivée blanche (cohérent avec la jauge delta), plus de confusion avec l'icône de réseau. Le fond du splash reste `bg`, quasi identique au fond de l'icône sombre (mineur, system, non bloquant).
+
+### Contrastes AA calculés (WCAG, rapport de luminance)
+
+| Paire | Rapport | Seuil | Résultat |
+|---|---|---|---|
+| `textFaint` sombre `#7083A8` / `bg` | 5,16 | 3 (bordure) / 4,5 (texte) | OK |
+| `textFaint` sombre / `surfaceAlt` | 4,22 | 3 / 4,5 | OK bordure, texte sous 4,5 |
+| `textFaint` clair `#6A7898` / `bg` | 3,94 | 3 / 4,5 | OK bordure, **texte KO** |
+| `textFaint` clair / `surfaceAlt` | 3,60 | 3 / 4,5 | OK bordure, **texte KO** |
+| `live-text` blanc / `flash-faster` `#138A4E` | **4,40** | 4,5 (14 px) | **KO** de peu |
+| blanc / `flash-neutral` | 4,57 | 4,5 | OK (marge faible) |
+| blanc / `flash-best` | 5,85 | 4,5 | OK |
+| blanc / `flash-slower` | 5,59 | 4,5 | OK |
+| `warning` clair / `bg` | 5,64 | 4,5 | OK |
+| `sector-2` clair / `surface` | 5,40 | 4,5 | OK |
+| `textDim` clair / `surfaceAlt` | 5,78 | 4,5 | OK |
+| `onAccent` / `accent` sombre | 7,57 | 4,5 | OK |
+
+### Nouveaux problèmes
+
+- N1. [mineur] `mockup.css` `.secs span` — 44 px conforme au minimum, mais DIRECTION §2.3 vise 64 pt en Live. Acceptable si purement informatifs (les noter tels quels dans DIRECTION) ; sinon passer à 64 px. — `screens`
+- N2. [mineur] `tokens.css` `--flash-faster:#138A4E` — blanc 14 px à 4,40:1 (S07 flash plus rapide : libellés « Dernier/Meilleur/Prévu »). → assombrir à `#0F7F46` environ (≥ 4,5:1) ou passer ces libellés à 16 px gras. Aussi : `--textFaint` clair ne doit pas servir de couleur de texte (3,94:1), seulement de bordure/segment ; vérifier `lib.mjs` (2 usages `color:var(--textFaint)`) et `index.src.html` (2). — `system`
+- N3. [mineur] `mockup.css` `.dots i` — traits inactifs en `surfaceAlt` (~1,1:1 sur `bg`), la même erreur que celle corrigée pour les 8 segments. → `textFaint`. — `screens`
+- N4. [mineur] S13b — la carte de session est rognée par la barre d'onglets, il faut défiler pour la lire ; réduire la carte de progression ou la hauteur de la carte pour la montrer entière. — `screens`
+- N5. [mineur] `mockup.css` l. 2-14 — couleurs en dur hors jetons (`#05070d`, `#C9D4EE`, `#26324F`, `#EEF3FF`, `#9FB0D0`, `#7083A8`, sur `.pg-h`, `.scr-h`, `.fig`, `.note-live`). Elles ne concernent que le fond de page de la planche (hors téléphone), mais l'en-tête du fichier affirme « uniquement avec les jetons ». → utiliser `var(--bg)`, `var(--text)`, `var(--textDim)`, `var(--textFaint)`, `var(--border)` ou corriger le commentaire. Le contenu des téléphones n'a aucune couleur en dur. — `screens`
