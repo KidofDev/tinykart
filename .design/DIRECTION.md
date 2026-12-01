@@ -148,3 +148,6 @@ Plafonds `maxFontSizeMultiplier` inchangés. Live : libellés = `label` à 14 pt
 - `dev` : `app/src/design/tokens.ts` → `liveFlashColors.faster: '#0F7F46'` (`liveColors.faster` inchangé) ; vérifier que `tokens.test.ts` (bloc « Live lap flash ») et `liveMotion.test.tsx` restent verts sans toucher aux seuils ; secteurs du Live selon §2.3 (non interactifs).
 - `system` : `--flash-faster:#0F7F46` dans `.design/system/tokens.css`, `.design/mockups/assets/tokens.css` et la copie en ligne de `.design/system/index.html` ; GUIDE §4 et §6 : « 64 pt pour les éléments interactifs du Live ».
 - `screens` : regénérer les PNG (S07, `motion.html`) après le changement de jeton ; secteurs inactifs selon §2.3 (N6).
+
+### Amendement du 2026-12-01 (revue finale, architect) — Notation des temps
+Tous les temps chronométriques (tour, delta, secteur, théorique, record, horloge Live) s'écrivent avec un **point**, en français comme en anglais (`0:42.318`, `−0.214`) : notation du chronométrage sport auto, format unique du contrat `@chrono/timing-core` (`formatLap` / `formatDelta`) et de `design/format.ts`. Pas de formatage selon la locale pour ces valeurs. Les grandeurs non chronométriques restent localisées (`96,4 km/h`, `1,04 km`). Les virgules des maquettes sont une erreur des maquettes, pas de l'app. Voir `.design/FINAL_REVIEW.md` §2.
