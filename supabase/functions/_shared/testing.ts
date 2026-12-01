@@ -60,6 +60,10 @@ export interface FakeBackendOptions {
   missingTables?: string[];
   files?: Record<string, string[]>;
   userExists?: boolean;
+  /** Contenu binaire des objets Storage, clé `<bucket>/<chemin>`. */
+  blobs?: Record<string, Uint8Array>;
+  /** Erreur renvoyée par `rpc('record_verifications')`. */
+  rpcError?: string;
   /** Fait échouer une opération : `list:traces`, `remove:traces`, `deleteUser`, `select:sessions`. */
   failures?: string[];
 }
@@ -68,7 +72,12 @@ export interface FakeBackendOptions {
 export function fakeBackend(opts: FakeBackendOptions = {}) {
   const tables = structuredClone(opts.tables ?? {});
   const files = structuredClone(opts.files ?? {}) as Record<string, string[]>;
-  const state = { userExists: opts.userExists ?? true, calls: [] as string[] };
+  const state = {
+    userExists: opts.userExists ?? true,
+    calls: [] as string[],
+    rpcCalls: [] as { fn: string; args: Record<string, unknown> }[],
+  };
+  const blobs = opts.blobs ?? {};
   const fails = new Set(opts.failures ?? []);
   const missing = new Set(opts.missingTables ?? []);
 
@@ -81,6 +90,7 @@ export function fakeBackend(opts: FakeBackendOptions = {}) {
   function query(table: string) {
     let orFilter = '';
     const eqs: [string, unknown][] = [];
+    const ins: [string, unknown[]][] = [];
     let single = false;
     let order: string[] = [];
     let range: [number, number] | null = null;
@@ -94,7 +104,10 @@ export function fakeBackend(opts: FakeBackendOptions = {}) {
         return { data: null, count: null, error: { code: 'XX000', message: 'boom' } };
       }
       let rows = (tables[table] ?? []).filter(
-        (r) => (!orFilter || matches(r, orFilter)) && eqs.every(([c, v]) => r[c] === v),
+        (r) =>
+          (!orFilter || matches(r, orFilter)) &&
+          eqs.every(([c, v]) => r[c] === v) &&
+          ins.every(([c, vs]) => vs.includes(r[c])),
       );
       const count = rows.length;
       for (const key of [...order].reverse()) {
@@ -111,6 +124,10 @@ export function fakeBackend(opts: FakeBackendOptions = {}) {
       },
       eq: (col: string, value: unknown) => {
         eqs.push([col, value]);
+        return q;
+      },
+      in: (col: string, values: unknown[]) => {
+        ins.push([col, values]);
         return q;
       },
       maybeSingle: () => {
@@ -138,7 +155,13 @@ export function fakeBackend(opts: FakeBackendOptions = {}) {
 
   const admin = asClient({
     from: (table: string) => query(table),
-    rpc: () => Promise.resolve({ data: true, error: null }),
+    rpc: (fn: string, args: Record<string, unknown>) => {
+      state.rpcCalls.push({ fn, args });
+      if (fn === 'record_verifications' && opts.rpcError) {
+        return Promise.resolve({ data: null, error: { message: opts.rpcError } });
+      }
+      return Promise.resolve({ data: true, error: null });
+    },
     storage: {
       from: (bucket: string) => ({
         list: (prefix: string, o: { limit?: number } = {}) => {
@@ -162,6 +185,14 @@ export function fakeBackend(opts: FakeBackendOptions = {}) {
           }
           files[bucket] = (files[bucket] ?? []).filter((p) => !paths.includes(p));
           return Promise.resolve({ data: paths.map((name) => ({ name })), error: null });
+        },
+        download: (path: string) => {
+          const bytes = blobs[`${bucket}/${path}`];
+          return Promise.resolve(
+            bytes
+              ? { data: new Blob([bytes as BlobPart]), error: null }
+              : { data: null, error: { message: 'Object not found' } },
+          );
         },
         createSignedUrls: (paths: string[], ttl: number) =>
           Promise.resolve({
